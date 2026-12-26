@@ -4,6 +4,12 @@ Open the repository root in Codex, OpenCode, VS Code or another Linux client.
 Load [AGENTS.md](../AGENTS.md) first. Use the same [Git workflow](../CONTRIBUTING.md)
 in every client. No editor extension, cloud workspace or saved transcript is required.
 
+This repository is an independent distribution of ZeroClaw, not a plugin or
+overlay. Owned identifiers follow the `0x1337Claw` / `ox1337claw` target
+contract; optional external integrations default closed and live under
+`customizations/`. See [CONTRIBUTING.md](../CONTRIBUTING.md#distribution-vs-integrations)
+for the distinction.
+
 ## Session start
 
 A useful first prompt follows.

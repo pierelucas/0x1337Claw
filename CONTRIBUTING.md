@@ -5,6 +5,17 @@ coding agents, Git and the GitHub CLI. A terminal in VS Code and a standalone
 shell use the same commands. Start agents with [AGENTS.md](AGENTS.md).
 If a client does not load it automatically, include it in the first prompt.
 
+## Distribution vs. integrations
+
+0x1337Claw is an independent distribution, not a ZeroClaw plugin. The owned
+identity (`0x1337Claw`, `0x1337claw`, `ox1337claw` packages and crates,
+`OX1337CLAW_*` environment, `~/.0x1337claw/` state root) is being rolled out
+in the sequence tracked by `ACTUAL-REBRAND-STATE.md`. Optional integrations
+(external skills, plugins, servers, channels) stay in
+[customizations](customizations/README.md) and default closed: they require
+explicit configuration or activation and never grant tool rights by presence
+alone. Upstream provenance, license files and attribution remain intact.
+
 ## Resume a session
 
 Run these read-only commands at the repository root before choosing a branch.

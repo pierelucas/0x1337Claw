@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "base_commit": "5696cb07699f08e97bdcf5ad61611f2395f6bebd",
+  "toolchain": {
+    "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+    "cargo": "cargo 1.101.0 (6b5fa4792 2026-12-16)"
+  },
+  "workspace": {
+    "members": 56,
+    "zeroclaw_packages": [
+      "zeroclaw",
+      "zeroclaw-a2a",
+      "zeroclaw-api",
+      "zeroclaw-buildinfo",
+      "zeroclaw-channel-egress-plugin-fixture",
+      "zeroclaw-channel-open-request-plugin-fixture",
+      "zeroclaw-channel-plugin-fixture",
+      "zeroclaw-channel-websocket-plugin-fixture",
+      "zeroclaw-channels",
+      "zeroclaw-commands",
+      "zeroclaw-config",
+      "zeroclaw-desktop",
+      "zeroclaw-dist",
+      "zeroclaw-egress-plugin-fixture",
+      "zeroclaw-eval",
+      "zeroclaw-gateway",
+      "zeroclaw-gemini-live",
+      "zeroclaw-goal",
+      "zeroclaw-hardware",
+      "zeroclaw-i18n",
+      "zeroclaw-infra",
+      "zeroclaw-kernel",
+      "zeroclaw-log",
+      "zeroclaw-log-attribution-macro-consumer",
+      "zeroclaw-log-attribution-macro-support",
+      "zeroclaw-macros",
+      "zeroclaw-memory",
+      "zeroclaw-memory-plugin-fixture",
+      "zeroclaw-observability",
+      "zeroclaw-plugins",
+      "zeroclaw-providers",
+      "zeroclaw-relay-proto",
+      "zeroclaw-rpc-client",
+      "zeroclaw-rpc-proto",
+      "zeroclaw-runtime",
+      "zeroclaw-security",
+      "zeroclaw-service",
+      "zeroclaw-sop-graph",
+      "zeroclaw-spawn",
+      "zeroclaw-tls",
+      "zeroclaw-tool-call-parser",
+      "zeroclaw-tool-dispatch-plugin-fixture",
+      "zeroclaw-tool-plugin-fixture",
+      "zeroclaw-tool-secret-plugin-fixture",
+      "zeroclaw-tool-sequential-fixture",
+      "zeroclaw-tool-socket-plugin-fixture",
+      "zeroclaw-tool-timeout-fixture",
+      "zeroclaw-tool-websocket-plugin-fixture",
+      "zeroclaw-tools",
+      "zeroclaw-tunnel"
+    ],
+    "root_package": "zeroclaw",
+    "root_lib": "zeroclaw",
+    "root_binaries": [
+      "zeroclaw",
+      "zeroclaw-acp-bridge"
+    ],
+    "root_default_run": "zeroclaw"
+  },
+  "binary_targets": [
+    {
+      "package": "zeroclaw",
+      "target": "zeroclaw"
+    },
+    {
+      "package": "zeroclaw",
+      "target": "zeroclaw-acp-bridge"
+    },
+    {
+      "package": "zeroclaw-tools",
+      "target": "zeroclaw-ssh-task"
+    },
+    {
+      "package": "zerorelay",
+      "target": "zerorelay"
+    },
+    {
+      "package": "zeroclaw-log-attribution-macro-consumer",
+      "target": "zeroclaw-log-attribution-macro-consumer"
+    },
+    {
+      "package": "zerocode",
+      "target": "zerocode"
+    },
+    {
+      "package": "zeroclaw-desktop",
+      "target": "zeroclaw-desktop"
+    },
+    {
+      "package": "fill-translations",
+      "target": "fill-translations"
+    },
+    {
+      "package": "xtask",
+      "target": "fluent"
+    },
+    {
+      "package": "xtask",
+      "target": "generate"
+    },
+    {
+      "package": "xtask",
+      "target": "mdbook"
+    },
+    {
+      "package": "xtask",
+      "target": "web"
+    },
+    {
+      "package": "mcp-echo-fixture",
+      "target": "mcp-echo-fixture"
+    },
+    {
+      "package": "runtime-composition-consumer",
+      "target": "contract-docs"
+    }
+  ],
+  "identity_counts": {
+    "rust_files_with_zeroclaw": 1187,
+    "rust_match_lines": 44456,
+    "all_files_with_zeroclaw": 1851,
+    "cargo_bin_exe_refs": 38
+  },
+  "known_failing_tests": []
+}
