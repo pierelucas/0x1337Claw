@@ -32,7 +32,9 @@ tracing = "0.1"
 
 # Utilities
 chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
+chrono-tz = "0.10"
 uuid = { version = "1.22", features = ["v4"] }
+regex = "1.10"
 
 [dev-dependencies]
 tokio = { version = "1.50", features = ["full"] }

@@ -13,15 +13,25 @@
 mod budget;
 mod commands;
 mod coordinator;
+mod deep_window;
 mod error;
+mod evidence;
 mod jobs;
+mod memory_adapter;
 mod scheduler;
+mod skill_adapter;
 mod storage;
+mod validation;
 
 pub use budget::LearningBudget;
 pub use commands::LearningCommandHandler;
 pub use coordinator::LearningCoordinator;
+pub use deep_window::{DeepWindow, DeepWindowStatus};
 pub use error::LearningError;
+pub use evidence::{EvidenceEvent, EvidenceOutcome, EvidencePipeline};
 pub use jobs::{LearningJob, JobKind, JobState};
+pub use memory_adapter::MemoryAdapter;
 pub use scheduler::LearningScheduler;
+pub use skill_adapter::SkillAdapter;
 pub use storage::LearningStore;
+pub use validation::{ValidatedOperation, validate_model_response};

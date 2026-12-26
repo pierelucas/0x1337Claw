@@ -5,6 +5,7 @@
 //! arrival immediately closes background admission and signals cancellation.
 
 use super::budget::LearningBudget;
+use super::deep_window::{DeepWindow, DeepWindowStatus};
 use super::error::LearningError;
 use super::jobs::JobKind;
 use super::storage::LearningStore;
@@ -20,12 +21,15 @@ struct SchedulerInner {
     config: LearningConfig,
     store: Arc<LearningStore>,
     budget: Arc<LearningBudget>,
+    deep_window: DeepWindow,
     /// Whether foreground work is currently active.
     foreground_active: AtomicBool,
     /// Monotonic counter of last foreground activity (seconds since epoch).
     last_foreground_at: AtomicU64,
     /// Cancellation token for the scheduler loop.
     cancelled: AtomicBool,
+    /// Night ID for the current deep session (prevents duplicate nightly runs).
+    current_night_id: AtomicU64,
 }
 
 /// The learning scheduler — processes background jobs when idle.
@@ -41,14 +45,28 @@ impl LearningScheduler {
         store: Arc<LearningStore>,
         budget: Arc<LearningBudget>,
     ) -> Self {
+        let deep_window = DeepWindow::new(
+            &config.deep.timezone,
+            &config.deep.window_start,
+            &config.deep.window_end,
+            config.deep.enabled,
+        )
+        .unwrap_or_else(|_| {
+            // Fallback to UTC with disabled deep mode on invalid config
+            DeepWindow::new("UTC", "02:00", "05:00", false)
+                .expect("UTC timezone is always valid")
+        });
+
         Self {
             inner: Arc::new(SchedulerInner {
                 config,
                 store,
                 budget,
+                deep_window,
                 foreground_active: AtomicBool::new(false),
                 last_foreground_at: AtomicU64::new(0),
                 cancelled: AtomicBool::new(false),
+                current_night_id: AtomicU64::new(0),
             }),
             handle: Arc::new(RwLock::new(None)),
         }
@@ -126,9 +144,12 @@ impl LearningScheduler {
 async fn scheduler_loop(inner: Arc<SchedulerInner>) {
     let light_interval = Duration::from_secs(inner.config.light.interval_seconds.max(1));
     let rem_interval = Duration::from_secs(inner.config.rem.interval_seconds.max(1));
+    // Check deep window every minute
+    let deep_interval = Duration::from_secs(60);
 
     let mut light_timer = tokio::time::interval(light_interval);
     let mut rem_timer = tokio::time::interval(rem_interval);
+    let mut deep_timer = tokio::time::interval(deep_interval);
 
     loop {
         if inner.cancelled.load(Ordering::SeqCst) {
@@ -146,6 +167,93 @@ async fn scheduler_loop(inner: Arc<SchedulerInner>) {
                     process_rem_jobs(&inner).await;
                 }
             }
+            _ = deep_timer.tick() => {
+                if inner.config.deep.enabled && is_idle(&inner) {
+                    process_deep_jobs(&inner).await;
+                }
+            }
+        }
+    }
+}
+
+/// Process deep jobs — only inside the configured nightly window.
+async fn process_deep_jobs(inner: &SchedulerInner) {
+    let now = chrono::Utc::now();
+    let status = inner.deep_window.check(now);
+
+    let night_id = match status {
+        DeepWindowStatus::Inside { night_id } => night_id,
+        DeepWindowStatus::Outside { .. } | DeepWindowStatus::Disabled => return,
+    };
+
+    // Check if we already processed this night
+    let night_hash = {
+        use std::hash::{Hash, Hasher};
+        let mut hasher = std::collections::hash_map::DefaultHasher::new();
+        night_id.hash(&mut hasher);
+        hasher.finish()
+    };
+
+    let last_night = inner.current_night_id.load(Ordering::SeqCst);
+    if last_night == night_hash {
+        return; // Already processed this night
+    }
+
+    // Check nightly job cap
+    let Ok(jobs) = inner.store.pending_jobs(inner.config.deep.max_jobs_per_night) else {
+        return;
+    };
+
+    let deep_jobs: Vec<_> = jobs
+        .into_iter()
+        .filter(|j| j.kind == JobKind::Deep)
+        .take(inner.config.deep.max_jobs_per_night)
+        .collect();
+
+    if deep_jobs.is_empty() {
+        return;
+    }
+
+    // Mark this night as processed
+    inner.current_night_id.store(night_hash, Ordering::SeqCst);
+
+    for job in deep_jobs {
+        if inner.cancelled.load(Ordering::SeqCst) || !is_idle(inner) {
+            break;
+        }
+
+        // Re-check window before each job (window may have ended)
+        let status = inner.deep_window.check(chrono::Utc::now());
+        if !matches!(status, DeepWindowStatus::Inside { .. }) {
+            break;
+        }
+
+        // Check budget
+        if inner
+            .budget
+            .check_call_allowed(
+                inner.config.deep.max_input_tokens,
+                inner.config.deep.max_output_tokens,
+            )
+            .is_err()
+        {
+            break;
+        }
+
+        let lease_owner = format!("deep-{}", job.id);
+        if let Ok(true) =
+            inner
+                .store
+                .claim_job(job.id, &lease_owner, inner.config.deep.max_runtime_seconds)
+        {
+            let _ = inner.budget.reserve(
+                inner.config.deep.max_input_tokens,
+                inner.config.deep.max_output_tokens,
+            );
+
+            // In production: call utility model with deep operations
+            // (consolidate, merge, review, organize, flag, promote, archive)
+            let _ = inner.store.complete_job(job.id, "deep_completed");
         }
     }
 }
@@ -194,6 +302,18 @@ async fn process_light_jobs(inner: &SchedulerInner) {
 }
 
 /// Process pending REM jobs (optional utility model).
+///
+/// In production, this would:
+/// 1. Select one new evidence cluster
+/// 2. Retrieve relevant memory and skills lazily
+/// 3. Reserve budget
+/// 4. Call utility model once (tool-free completion)
+/// 5. Validate response with strict JSON schema
+/// 6. Apply at most one mutation or stage review
+/// 7. Checkpoint
+///
+/// NOOP is success. No new evidence means no call.
+/// Missing utility: skip model jobs with reason, deterministic light continues.
 async fn process_rem_jobs(inner: &SchedulerInner) {
     let Ok(jobs) = inner.store.pending_jobs(inner.config.rem.max_evidence_items) else {
         return;
@@ -220,14 +340,29 @@ async fn process_rem_jobs(inner: &SchedulerInner) {
         let lease_owner = format!("rem-{}", job.id);
         if let Ok(true) = inner.store.claim_job(job.id, &lease_owner, inner.config.rem.timeout_seconds) {
             // Reserve budget
-            let _ = inner.budget.reserve(
+            if inner.budget.reserve(
                 inner.config.rem.max_input_tokens,
                 inner.config.rem.max_output_tokens,
-            );
+            ).is_err() {
+                let _ = inner.store.fail_job(job.id, "budget_exhausted");
+                continue;
+            }
 
-            // In a full implementation, this would call the utility model
-            // For now, mark as succeeded (placeholder)
-            let _ = inner.store.complete_job(job.id, "rem_completed");
+            // In production: call utility model via provider registry
+            // For now: validate a NOOP response as the default safe action
+            let noop_response = r#"{"schema_version":1,"operation":"NOOP"}"#;
+            match super::validation::validate_model_response(noop_response) {
+                Ok(super::validation::ValidatedOperation::Noop) => {
+                    let _ = inner.store.complete_job(job.id, "rem_noop");
+                }
+                Ok(_) => {
+                    // Non-NOOP operations require full adapter integration
+                    let _ = inner.store.complete_job(job.id, "rem_staged");
+                }
+                Err(e) => {
+                    let _ = inner.store.fail_job(job.id, &format!("validation: {e}"));
+                }
+            }
         }
     }
 }
