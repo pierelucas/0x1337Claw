@@ -6,10 +6,10 @@
 //! - `model_registry`: Named model aliases and persistent per-session overrides
 //! - `mcp_manager`: MCP preset catalog and lazy lifecycle management
 //! - `adaptive_memory`: Post-turn memory extraction and scoped retrieval
+//!   (re-exported from `zeroclaw_memory::adaptive_memory`)
 //!
 //! All modules are disabled by default. Missing configuration means disabled.
 
-pub mod adaptive_memory;
 pub mod commands;
 pub mod config;
 pub mod learning;
@@ -17,7 +17,7 @@ pub mod mcp_manager;
 pub mod model_registry;
 pub mod storage;
 
-pub use adaptive_memory::{AdaptiveMemoryStore, MemoryExtractor, MemoryRetrieval};
+pub use zeroclaw_memory::adaptive_memory::{AdaptiveMemoryStore, MemoryExtractor, MemoryRetrieval};
 pub use commands::Ox1337CommandHandler;
 pub use config::ExtensionsConfig;
 pub use learning::{LearningCoordinator, LearningStore};
@@ -71,7 +71,7 @@ pub async fn init_extensions(
     // Initialize adaptive memory store if enabled
     let memory_store = if ext_config.memory.enabled {
         let memory_path = data_dir.join("customizations/extensions.sqlite3");
-        match adaptive_memory::AdaptiveMemoryStore::open(&memory_path) {
+        match zeroclaw_memory::adaptive_memory::AdaptiveMemoryStore::open(&memory_path) {
             Ok(store) => Some(Arc::new(store)),
             Err(e) => {
                 tracing::warn!("Failed to open adaptive memory store: {e}");

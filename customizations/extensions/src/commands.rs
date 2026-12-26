@@ -17,7 +17,7 @@ pub struct Ox1337CommandHandler {
     extensions_config: ExtensionsConfig,
     store: Arc<ExtensionsStore>,
     mcp_manager: Option<Arc<crate::mcp_manager::McpProfileManager>>,
-    memory_store: Option<Arc<crate::adaptive_memory::AdaptiveMemoryStore>>,
+    memory_store: Option<Arc<zeroclaw_memory::adaptive_memory::AdaptiveMemoryStore>>,
 }
 
 impl Ox1337CommandHandler {
@@ -39,7 +39,7 @@ impl Ox1337CommandHandler {
         extensions_config: ExtensionsConfig,
         store: Arc<ExtensionsStore>,
         mcp_manager: Option<Arc<crate::mcp_manager::McpProfileManager>>,
-        memory_store: Option<Arc<crate::adaptive_memory::AdaptiveMemoryStore>>,
+        memory_store: Option<Arc<zeroclaw_memory::adaptive_memory::AdaptiveMemoryStore>>,
     ) -> Self {
         Self {
             extensions_config,

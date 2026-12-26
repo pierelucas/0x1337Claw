@@ -5,7 +5,7 @@
 //! revisions, cross-scope references, unsafe paths/symlinks, and secrets.
 
 use super::error::LearningError;
-use crate::adaptive_memory::MemoryCategory;
+use zeroclaw_memory::adaptive_memory::MemoryCategory;
 use serde::{Deserialize, Serialize};
 
 /// Maximum allowed content size for any single field.

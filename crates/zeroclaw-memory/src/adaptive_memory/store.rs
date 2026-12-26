@@ -167,9 +167,9 @@ impl AdaptiveMemoryStore {
             .optional()
             .map_err(|e| MemoryError::StorageError(e.to_string()))?;
 
-        if existing.is_some() {
+        if let Some(existing_id) = existing {
             // Return existing ID for deduplication
-            return Ok(existing.unwrap());
+            return Ok(existing_id);
         }
 
         conn.execute(

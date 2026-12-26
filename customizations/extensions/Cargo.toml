@@ -10,6 +10,7 @@ publish = false
 # Workspace crates — reuse existing infrastructure
 zeroclaw-api = { path = "../../crates/zeroclaw-api" }
 zeroclaw-config = { path = "../../crates/zeroclaw-config" }
+zeroclaw-memory = { path = "../../crates/zeroclaw-memory" }
 zeroclaw-providers = { path = "../../crates/zeroclaw-providers" }
 
 # Async runtime (reuse workspace version)
