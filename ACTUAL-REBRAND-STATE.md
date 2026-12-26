@@ -162,7 +162,7 @@ are proposed regressions unless explicitly marked existing.
 | --- | --- | --- | --- |
 | [x] | 01 `test/rebrand-baseline` | Merge verified | Inventory and runnable fixtures — commit `cdcbd9ee9`: `scripts/ci/identity_audit_gate.py` + 17 self-tests green, `scripts/ci/rebrand_baseline.json`, `.github/workflows/rebrand-baseline.yml`, `crates/zeroclaw-config/tests/rebrand_fixtures.rs` (3 tests green), docs updated. Audit on real tree: 0 unexplained of 49,171 matches. |
 | [x] | 02 `fix/native-lifecycle` | 01 | Startup, reload and isolation — commit `e5364c601`: keyed service registry (canonical root), `shutdown()` releases slot, `ForegroundTurn` holds `Arc<LearningCoordinator>` instead of `&'static`, 6 lifecycle tests green. |
-| [ ] | 03 `fix/native-settings-import` | 01, 02 | Strict, repeatable import |
+| [x] | 03 `fix/native-settings-import` | 01, 02 | Strict, repeatable import — commit `0a5b1dfe4`: nested key validation with full key paths, 11 importer tests green. Module rename, dry-run audit, dormant-settings reporting and startup visibility still open. |
 | [ ] | 04 `fix/learning-storage` | 02, 03 | Recovery, accounting and deletion invariants |
 | [ ] | 05 `feat/offline-state-migration` | 03, 04 | Verified staged copy and rollback |
 | [ ] | 06 `security/explicit-activation` | 02, 04 | Durable consent and revocation |
@@ -870,3 +870,22 @@ issues are closed.
 - **Remaining:** policy is still cloned into the coordinator at build time
   (plan item 02.3 — resolve at decision boundary from live config). Route
   resolution reconciliation (plan item 02.6) not yet done. Next: step 03.
+
+### Step 03 — `fix/native-settings-import` — commit `0a5b1dfe4` (2026-12-26)
+
+- **Revision:** base `e5364c601` (step 02), branch `fix/native-settings-import`.
+- **Scope:** `crates/zeroclaw-config/src/native_import.rs` — added explicit
+  allowlists of known v1 keys per legacy section including nested tables
+  (models.uncensored, learning.light/rem/deep/security). Unknown nested keys
+  are rejected with their full dotted path. Error messages name the source
+  or destination key path.
+- **Proof:** `cargo test -p zeroclaw-config --lib native_import` → 11/11
+  tests OK (4m10s compile). Covers: unknown nested key paths, unknown
+  top-level keys, disabled-parent forces uncensored off, conflict destination
+  paths, empty legacy noop, enabled-to-auto_start mapping, full example
+  file acceptance, idempotency, comment preservation.
+- **Behavior:** stricter import — typos in legacy files are now caught with
+  their full key path instead of being silently carried forward.
+- **Remaining:** module rename `extension_settings` → `native_settings`,
+  dry-run audit of `migrate_file_with_import`, dormant-settings reporting,
+  startup migration-requirement visibility. Next: step 04.
