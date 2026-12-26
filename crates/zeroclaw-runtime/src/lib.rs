@@ -88,3 +88,5 @@ pub fn install_default_ports() {
         zeroclaw_kernel::ports::skills::register_skill_port(skills::default_skill_runtime_port());
     let _ = zeroclaw_kernel::ports::sop::register_sop_port(sop::default_sop_runtime_port());
 }
+
+pub use zeroclaw_kernel::native;

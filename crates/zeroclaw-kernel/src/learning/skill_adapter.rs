@@ -44,7 +44,10 @@ impl SkillAdapter {
     ///
     /// Supports: CREATE_SKILL, PATCH_SKILL, ARCHIVE_SKILL, NOOP.
     /// MERGE_SKILLS is deep-mode only.
-    pub fn apply(&self, operation: &ValidatedOperation) -> Result<SkillMutationResult, LearningError> {
+    pub fn apply(
+        &self,
+        operation: &ValidatedOperation,
+    ) -> Result<SkillMutationResult, LearningError> {
         match operation {
             ValidatedOperation::Noop => Ok(SkillMutationResult {
                 skill_name: String::new(),
@@ -62,13 +65,9 @@ impl SkillAdapter {
                 expected_version,
                 changes,
                 ..
-            } => {
-                self.patch_skill(name, *expected_version, changes)
-            }
+            } => self.patch_skill(name, *expected_version, changes),
 
-            ValidatedOperation::ArchiveSkill { name, .. } => {
-                self.archive_skill(name)
-            }
+            ValidatedOperation::ArchiveSkill { name, .. } => self.archive_skill(name),
 
             ValidatedOperation::MergeSkills { .. } => {
                 // Deep mode only — reject in REM/light modes
@@ -89,7 +88,11 @@ impl SkillAdapter {
     /// Writes SKILL.md atomically (temp file + rename) and creates the
     /// skill directory structure. The content should already include
     /// proper YAML frontmatter.
-    fn create_skill(&self, name: &str, content: &str) -> Result<SkillMutationResult, LearningError> {
+    fn create_skill(
+        &self,
+        name: &str,
+        content: &str,
+    ) -> Result<SkillMutationResult, LearningError> {
         // Validate skill name (kebab-case, no path traversal)
         if !is_valid_skill_name(name) {
             return Err(LearningError::MutationRejected(format!(
@@ -152,7 +155,11 @@ impl SkillAdapter {
             )));
         }
 
-        let skill_path = self.workspace_dir.join("skills").join(name).join("SKILL.md");
+        let skill_path = self
+            .workspace_dir
+            .join("skills")
+            .join(name)
+            .join("SKILL.md");
         if !skill_path.exists() {
             return Err(LearningError::MutationRejected(format!(
                 "Skill not found: {name}"
@@ -167,9 +174,8 @@ impl SkillAdapter {
         }
 
         // Read current content
-        let current_content = std::fs::read_to_string(&skill_path).map_err(|e| {
-            LearningError::MutationRejected(format!("Failed to read skill: {e}"))
-        })?;
+        let current_content = std::fs::read_to_string(&skill_path)
+            .map_err(|e| LearningError::MutationRejected(format!("Failed to read skill: {e}")))?;
 
         // Check current revision
         let current_revision = extract_revision(&current_content).unwrap_or(1);
@@ -273,7 +279,11 @@ impl SkillAdapter {
 
     /// Get the current revision of a skill.
     pub fn get_revision(&self, name: &str) -> Option<u32> {
-        let skill_path = self.workspace_dir.join("skills").join(name).join("SKILL.md");
+        let skill_path = self
+            .workspace_dir
+            .join("skills")
+            .join(name)
+            .join("SKILL.md");
         let content = std::fs::read_to_string(&skill_path).ok()?;
         extract_revision(&content)
     }
@@ -321,7 +331,12 @@ fn apply_skill_changes(
     for change in changes {
         result = match change.action {
             super::validation::ChangeAction::Append => {
-                format!("{}\n\n## {}\n\n{}", result.trim_end(), change.section, change.content)
+                format!(
+                    "{}\n\n## {}\n\n{}",
+                    result.trim_end(),
+                    change.section,
+                    change.content
+                )
             }
             super::validation::ChangeAction::Prepend => {
                 format!("## {}\n\n{}\n\n{}", change.section, change.content, result)
@@ -330,9 +345,7 @@ fn apply_skill_changes(
                 // Replace the section content
                 replace_section(&result, &change.section, &change.content)
             }
-            super::validation::ChangeAction::Remove => {
-                remove_section(&result, &change.section)
-            }
+            super::validation::ChangeAction::Remove => remove_section(&result, &change.section),
         };
     }
 

@@ -30,7 +30,7 @@ pub use coordinator::LearningCoordinator;
 pub use deep_window::{DeepWindow, DeepWindowStatus};
 pub use error::LearningError;
 pub use evidence::{EvidenceEvent, EvidenceOutcome, EvidencePipeline};
-pub use jobs::{LearningJob, JobKind, JobState};
+pub use jobs::{JobKind, JobState, LearningJob};
 pub use memory_adapter::MemoryAdapter;
 pub use scheduler::LearningScheduler;
 pub use skill_adapter::SkillAdapter;

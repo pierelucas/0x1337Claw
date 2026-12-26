@@ -4,7 +4,7 @@
 //! Handles DST gaps (spring forward) and repeated hours (autumn fall back).
 //! Uses monotonic clock for idle/timeouts and wall clock for eligibility.
 
-use chrono::{DateTime, Datelike, TimeZone, Timelike, Utc};
+use chrono::{DateTime, TimeZone, Timelike, Utc};
 use chrono_tz::Tz;
 
 /// Result of checking deep window eligibility.
@@ -158,7 +158,9 @@ fn parse_time(s: &str) -> Result<(u32, u32), String> {
     }
     // Require zero-padded 2-digit format
     if parts[0].len() != 2 || parts[1].len() != 2 {
-        return Err(format!("Invalid time format: {s} (expected zero-padded HH:MM)"));
+        return Err(format!(
+            "Invalid time format: {s} (expected zero-padded HH:MM)"
+        ));
     }
     let hour: u32 = parts[0]
         .parse()
@@ -231,8 +233,10 @@ mod tests {
         let status1 = window.check(now1);
         let status2 = window.check(now2);
 
-        if let (DeepWindowStatus::Inside { night_id: id1 }, DeepWindowStatus::Inside { night_id: id2 }) =
-            (status1, status2)
+        if let (
+            DeepWindowStatus::Inside { night_id: id1 },
+            DeepWindowStatus::Inside { night_id: id2 },
+        ) = (status1, status2)
         {
             assert_eq!(id1, id2, "Night ID should be stable within the same night");
         }
@@ -280,8 +284,10 @@ mod tests {
         assert!(matches!(status2, DeepWindowStatus::Inside { .. }));
 
         // Both should share the same night ID (same local date)
-        if let (DeepWindowStatus::Inside { night_id: id1 }, DeepWindowStatus::Inside { night_id: id2 }) =
-            (status1, status2)
+        if let (
+            DeepWindowStatus::Inside { night_id: id1 },
+            DeepWindowStatus::Inside { night_id: id2 },
+        ) = (status1, status2)
         {
             assert_eq!(id1, id2, "Repeated hour should share night ID");
         }
@@ -317,8 +323,10 @@ mod tests {
             // But March 29 is DST change day, so 02:00 CET = 01:00 UTC
             let hours_until = (next_start_utc - now).num_hours();
             // Should be roughly 13 hours away (12:00 UTC -> 01:00 UTC next day)
-            assert!(hours_until >= 12 && hours_until <= 14,
-                "Next start should be ~13h away, got {hours_until}h");
+            assert!(
+                hours_until >= 12 && hours_until <= 14,
+                "Next start should be ~13h away, got {hours_until}h"
+            );
         } else {
             panic!("Expected Outside status");
         }
@@ -331,10 +339,16 @@ mod tests {
 
         // Summer
         let summer = Utc.with_ymd_and_hms(2026, 6, 15, 3, 0, 0).unwrap();
-        assert!(matches!(window.check(summer), DeepWindowStatus::Inside { .. }));
+        assert!(matches!(
+            window.check(summer),
+            DeepWindowStatus::Inside { .. }
+        ));
 
         // Winter
         let winter = Utc.with_ymd_and_hms(2026, 12, 15, 3, 0, 0).unwrap();
-        assert!(matches!(window.check(winter), DeepWindowStatus::Inside { .. }));
+        assert!(matches!(
+            window.check(winter),
+            DeepWindowStatus::Inside { .. }
+        ));
     }
 }

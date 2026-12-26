@@ -148,8 +148,14 @@ pub fn redact_secrets(text: &str) -> String {
     // Redact common API key patterns
     let patterns: [(&str, &str); 5] = [
         (r"sk-[a-zA-Z0-9]{20,}", "[REDACTED_API_KEY]"),
-        (r#"api[_-]?key["']?\s*[:=]\s*["'][^"']+["']"#, "api_key=[REDACTED]"),
-        (r#"password["']?\s*[:=]\s*["'][^"']+["']"#, "password=[REDACTED]"),
+        (
+            r#"api[_-]?key["']?\s*[:=]\s*["'][^"']+["']"#,
+            "api_key=[REDACTED]",
+        ),
+        (
+            r#"password["']?\s*[:=]\s*["'][^"']+["']"#,
+            "password=[REDACTED]",
+        ),
         (r#"token["']?\s*[:=]\s*["'][^"']+["']"#, "token=[REDACTED]"),
         (r"Bearer\s+[a-zA-Z0-9_-]+", "Bearer [REDACTED]"),
     ];
@@ -254,7 +260,8 @@ mod tests {
 
     #[test]
     fn learner_generated_excluded() {
-        let dir = std::env::temp_dir().join(format!("ox1337-evidence-test-{}", uuid::Uuid::new_v4()));
+        let dir =
+            std::env::temp_dir().join(format!("ox1337-evidence-test-{}", uuid::Uuid::new_v4()));
         let store = std::sync::Arc::new(
             super::super::storage::LearningStore::open(&dir.join("test.sqlite3")).unwrap(),
         );

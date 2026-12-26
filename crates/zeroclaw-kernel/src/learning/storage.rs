@@ -154,7 +154,8 @@ impl LearningStore {
                     kind: JobKind::from_str(&row.get::<_, String>(1)?).unwrap_or(JobKind::Light),
                     scope: row.get(2)?,
                     evidence_hash: row.get(3)?,
-                    state: JobState::from_str(&row.get::<_, String>(4)?).unwrap_or(JobState::Pending),
+                    state: JobState::from_str(&row.get::<_, String>(4)?)
+                        .unwrap_or(JobState::Pending),
                     priority: row.get(5)?,
                     attempts: row.get(6)?,
                     not_before: row.get(7)?,
@@ -173,7 +174,12 @@ impl LearningStore {
     }
 
     /// Claim a job for processing (atomic state transition).
-    pub fn claim_job(&self, job_id: i64, lease_owner: &str, lease_secs: u64) -> Result<bool, LearningError> {
+    pub fn claim_job(
+        &self,
+        job_id: i64,
+        lease_owner: &str,
+        lease_secs: u64,
+    ) -> Result<bool, LearningError> {
         let conn = self.conn.lock().unwrap_or_else(|e| e.into_inner());
 
         let changed = conn
@@ -194,19 +200,29 @@ impl LearningStore {
 
     /// Mark a job as succeeded.
     pub fn complete_job(&self, job_id: i64, outcome: &str) -> Result<(), LearningError> {
-        let conn = self.conn.lock().unwrap_or_else(|e| e.into_inner());
-
-        conn.execute(
-            "UPDATE learning_jobs
+        // A single transaction avoids re-entering the connection mutex and
+        // prevents a crash between completion and the audit event.
+        let mut conn = self.conn.lock().unwrap_or_else(|e| e.into_inner());
+        let storage_error = |e: rusqlite::Error| LearningError::StorageError(e.to_string());
+        let tx = conn.transaction().map_err(storage_error)?;
+        let changed = tx
+            .execute(
+                "UPDATE learning_jobs
              SET state = 'succeeded', lease_owner = NULL, lease_until = NULL,
                  updated_at = datetime('now')
-             WHERE id = ?1",
-            rusqlite::params![job_id],
+             WHERE id = ?1 AND state = 'running'",
+                [job_id],
+            )
+            .map_err(storage_error)?;
+        if changed != 1 {
+            return Err(LearningError::InvalidOperation("job is not running".into()));
+        }
+        tx.execute(
+            "INSERT INTO learning_events (job_id, outcome) VALUES (?1, ?2)",
+            rusqlite::params![job_id, outcome],
         )
-        .map_err(|e| LearningError::StorageError(e.to_string()))?;
-
-        self.record_event(job_id, outcome, None, None, None, None)?;
-        Ok(())
+        .map_err(storage_error)?;
+        tx.commit().map_err(storage_error)
     }
 
     /// Mark a job as failed.
@@ -274,7 +290,12 @@ impl LearningStore {
     }
 
     /// Advance the cursor for a scope/source pair.
-    pub fn advance_cursor(&self, scope: &str, source: &str, sequence: i64) -> Result<(), LearningError> {
+    pub fn advance_cursor(
+        &self,
+        scope: &str,
+        source: &str,
+        sequence: i64,
+    ) -> Result<(), LearningError> {
         let conn = self.conn.lock().unwrap_or_else(|e| e.into_inner());
 
         conn.execute(
@@ -290,43 +311,37 @@ impl LearningStore {
         Ok(())
     }
 
-    /// Record a learning event.
-    fn record_event(
-        &self,
-        job_id: i64,
-        outcome: &str,
-        mutation_ref: Option<&str>,
-        duration_ms: Option<i64>,
-        input_tokens: Option<i64>,
-        output_tokens: Option<i64>,
-    ) -> Result<(), LearningError> {
-        let conn = self.conn.lock().unwrap_or_else(|e| e.into_inner());
-
-        conn.execute(
-            "INSERT INTO learning_events (job_id, outcome, mutation_ref, duration_ms, input_tokens, output_tokens)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-            rusqlite::params![job_id, outcome, mutation_ref, duration_ms, input_tokens, output_tokens],
-        )
-        .map_err(|e| LearningError::StorageError(e.to_string()))?;
-
-        Ok(())
-    }
-
     /// Get queue statistics.
     pub fn queue_stats(&self) -> Result<QueueStats, LearningError> {
         let conn = self.conn.lock().unwrap_or_else(|e| e.into_inner());
 
         let pending: i64 = conn
-            .query_row("SELECT COUNT(*) FROM learning_jobs WHERE state = 'pending'", [], |row| row.get(0))
+            .query_row(
+                "SELECT COUNT(*) FROM learning_jobs WHERE state = 'pending'",
+                [],
+                |row| row.get(0),
+            )
             .unwrap_or(0);
         let running: i64 = conn
-            .query_row("SELECT COUNT(*) FROM learning_jobs WHERE state = 'running'", [], |row| row.get(0))
+            .query_row(
+                "SELECT COUNT(*) FROM learning_jobs WHERE state = 'running'",
+                [],
+                |row| row.get(0),
+            )
             .unwrap_or(0);
         let succeeded: i64 = conn
-            .query_row("SELECT COUNT(*) FROM learning_jobs WHERE state = 'succeeded'", [], |row| row.get(0))
+            .query_row(
+                "SELECT COUNT(*) FROM learning_jobs WHERE state = 'succeeded'",
+                [],
+                |row| row.get(0),
+            )
             .unwrap_or(0);
         let failed: i64 = conn
-            .query_row("SELECT COUNT(*) FROM learning_jobs WHERE state = 'failed'", [], |row| row.get(0))
+            .query_row(
+                "SELECT COUNT(*) FROM learning_jobs WHERE state = 'failed'",
+                [],
+                |row| row.get(0),
+            )
             .unwrap_or(0);
 
         Ok(QueueStats {
@@ -352,14 +367,17 @@ mod tests {
     use super::*;
 
     fn test_store() -> LearningStore {
-        let dir = std::env::temp_dir().join(format!("ox1337-learning-test-{}", uuid::Uuid::new_v4()));
+        let dir =
+            std::env::temp_dir().join(format!("ox1337-learning-test-{}", uuid::Uuid::new_v4()));
         LearningStore::open(&dir.join("test.sqlite3")).unwrap()
     }
 
     #[test]
     fn enqueue_and_claim_job() {
         let store = test_store();
-        let job_id = store.enqueue_job(JobKind::Light, "scope1", "hash1", 0).unwrap();
+        let job_id = store
+            .enqueue_job(JobKind::Light, "scope1", "hash1", 0)
+            .unwrap();
         assert!(job_id > 0);
 
         let claimed = store.claim_job(job_id, "worker-1", 60).unwrap();
@@ -371,10 +389,52 @@ mod tests {
     }
 
     #[test]
+    fn completion_and_audit_commit_together() {
+        let store = test_store();
+        let id = store.enqueue_job(JobKind::Light, "a", "b", 1).unwrap();
+        assert!(store.claim_job(id, "worker", 30).unwrap());
+        store
+            .conn
+            .lock()
+            .unwrap()
+            .execute_batch(
+                "CREATE TRIGGER reject_event BEFORE INSERT ON learning_events
+             BEGIN SELECT RAISE(ABORT, 'test'); END;",
+            )
+            .unwrap();
+        assert!(store.complete_job(id, "done").is_err());
+        assert_eq!(store.queue_stats().unwrap().running, 1);
+        store
+            .conn
+            .lock()
+            .unwrap()
+            .execute_batch("DROP TRIGGER reject_event")
+            .unwrap();
+        store.complete_job(id, "done").unwrap();
+        assert!(store.complete_job(id, "again").is_err());
+        assert_eq!(store.queue_stats().unwrap().succeeded, 1);
+        let count: i64 = store
+            .conn
+            .lock()
+            .unwrap()
+            .query_row(
+                "SELECT count(*) FROM learning_events WHERE job_id = ?1",
+                [id],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(count, 1);
+    }
+
+    #[test]
     fn deduplicate_jobs() {
         let store = test_store();
-        let id1 = store.enqueue_job(JobKind::Light, "scope1", "hash1", 0).unwrap();
-        let id2 = store.enqueue_job(JobKind::Light, "scope1", "hash1", 0).unwrap();
+        let id1 = store
+            .enqueue_job(JobKind::Light, "scope1", "hash1", 0)
+            .unwrap();
+        let id2 = store
+            .enqueue_job(JobKind::Light, "scope1", "hash1", 0)
+            .unwrap();
         // INSERT OR IGNORE — second insert is ignored, last_insert_rowid returns the first
         assert_eq!(id1, id2);
     }
@@ -390,7 +450,9 @@ mod tests {
     #[test]
     fn recover_expired_leases() {
         let store = test_store();
-        let job_id = store.enqueue_job(JobKind::Rem, "scope1", "hash1", 0).unwrap();
+        let job_id = store
+            .enqueue_job(JobKind::Rem, "scope1", "hash1", 0)
+            .unwrap();
         store.claim_job(job_id, "worker-1", 0).unwrap(); // 0 second lease = immediately expired
 
         // Force the lease to be in the past
@@ -399,7 +461,8 @@ mod tests {
             conn.execute(
                 "UPDATE learning_jobs SET lease_until = datetime('now', '-1 second') WHERE id = ?1",
                 rusqlite::params![job_id],
-            ).unwrap();
+            )
+            .unwrap();
         }
 
         let recovered = store.recover_expired_leases().unwrap();
@@ -409,8 +472,12 @@ mod tests {
     #[test]
     fn queue_stats() {
         let store = test_store();
-        store.enqueue_job(JobKind::Light, "scope1", "hash1", 0).unwrap();
-        store.enqueue_job(JobKind::Light, "scope1", "hash2", 0).unwrap();
+        store
+            .enqueue_job(JobKind::Light, "scope1", "hash1", 0)
+            .unwrap();
+        store
+            .enqueue_job(JobKind::Light, "scope1", "hash2", 0)
+            .unwrap();
 
         let stats = store.queue_stats().unwrap();
         assert_eq!(stats.pending, 2);

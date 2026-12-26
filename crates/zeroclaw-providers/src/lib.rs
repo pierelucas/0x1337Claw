@@ -7935,3 +7935,5 @@ mod context_window_discovery_tests {
         refresh_qwen_from_the_runtime_thread();
     }
 }
+
+pub mod model_registry;

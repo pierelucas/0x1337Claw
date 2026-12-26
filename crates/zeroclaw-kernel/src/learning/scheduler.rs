@@ -10,12 +10,12 @@ use super::error::LearningError;
 use super::jobs::JobKind;
 use super::storage::LearningStore;
 use super::utility_client::UtilityClient;
-use crate::config::schema::LearningConfig;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use tokio::sync::RwLock;
 use tokio::task::JoinHandle;
+use zeroclaw_config::extension_settings::LearningConfig;
 
 /// Foreground admission latency tracker.
 ///
@@ -85,7 +85,7 @@ struct SchedulerInner {
     /// None means model-dependent work is skipped (deterministic only).
     utility_client: Option<Arc<UtilityClient>>,
     /// Whether foreground work is currently active.
-    foreground_active: AtomicBool,
+    foreground_active: AtomicU64,
     /// Monotonic counter of last foreground activity (seconds since epoch).
     last_foreground_at: AtomicU64,
     /// Cancellation token for the scheduler loop.
@@ -127,8 +127,7 @@ impl LearningScheduler {
         )
         .unwrap_or_else(|_| {
             // Fallback to UTC with disabled deep mode on invalid config
-            DeepWindow::new("UTC", "02:00", "05:00", false)
-                .expect("UTC timezone is always valid")
+            DeepWindow::new("UTC", "02:00", "05:00", false).expect("UTC timezone is always valid")
         });
 
         Self {
@@ -138,7 +137,7 @@ impl LearningScheduler {
                 budget,
                 deep_window,
                 utility_client,
-                foreground_active: AtomicBool::new(false),
+                foreground_active: AtomicU64::new(0),
                 last_foreground_at: AtomicU64::new(0),
                 cancelled: AtomicBool::new(false),
                 current_night_id: AtomicU64::new(0),
@@ -171,6 +170,11 @@ impl LearningScheduler {
 
         if let Some(handle) = self.handle.write().await.take() {
             handle.abort();
+            if let Err(error) = handle.await
+                && !error.is_cancelled()
+            {
+                return Err(LearningError::InvalidOperation(error.to_string()));
+            }
         }
         Ok(())
     }
@@ -178,9 +182,9 @@ impl LearningScheduler {
     /// Notify that foreground work has started.
     /// Immediately closes background admission.
     /// Measures admission latency for p95 tracking.
-    pub fn notify_foreground_start(&self) {
+    pub(crate) fn notify_foreground_start(&self) {
         let start = Instant::now();
-        self.inner.foreground_active.store(true, Ordering::SeqCst);
+        self.inner.foreground_active.fetch_add(1, Ordering::SeqCst);
         let now = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map(|d| d.as_secs())
@@ -203,18 +207,18 @@ impl LearningScheduler {
     }
 
     /// Notify that foreground work has ended.
-    pub fn notify_foreground_end(&self) {
-        self.inner.foreground_active.store(false, Ordering::SeqCst);
+    pub(crate) fn notify_foreground_end(&self) {
         let now = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map(|d| d.as_secs())
             .unwrap_or(0);
         self.inner.last_foreground_at.store(now, Ordering::SeqCst);
+        self.inner.foreground_active.fetch_sub(1, Ordering::SeqCst);
     }
 
     /// Check if the system is idle (no foreground work for configured interval).
     pub fn is_idle(&self) -> bool {
-        if self.inner.foreground_active.load(Ordering::SeqCst) {
+        if self.inner.foreground_active.load(Ordering::SeqCst) != 0 {
             return false;
         }
 
@@ -255,12 +259,12 @@ async fn scheduler_loop(inner: Arc<SchedulerInner>) {
                 }
             }
             _ = rem_timer.tick() => {
-                if inner.config.rem.enabled && is_idle(&inner) {
+                if inner.utility_client.is_some() && inner.config.rem.enabled && is_idle(&inner) {
                     process_rem_jobs(&inner).await;
                 }
             }
             _ = deep_timer.tick() => {
-                if inner.config.deep.enabled && is_idle(&inner) {
+                if inner.utility_client.is_some() && inner.config.deep.enabled && is_idle(&inner) {
                     process_deep_jobs(&inner).await;
                 }
             }
@@ -292,7 +296,10 @@ async fn process_deep_jobs(inner: &SchedulerInner) {
     }
 
     // Check nightly job cap
-    let Ok(jobs) = inner.store.pending_jobs(inner.config.deep.max_jobs_per_night) else {
+    let Ok(jobs) = inner
+        .store
+        .pending_jobs(inner.config.deep.max_jobs_per_night)
+    else {
         return;
     };
 
@@ -338,10 +345,14 @@ async fn process_deep_jobs(inner: &SchedulerInner) {
                 .store
                 .claim_job(job.id, &lease_owner, inner.config.deep.max_runtime_seconds)
         {
-            if inner.budget.reserve(
-                inner.config.deep.max_input_tokens,
-                inner.config.deep.max_output_tokens,
-            ).is_err() {
+            if inner
+                .budget
+                .reserve(
+                    inner.config.deep.max_input_tokens,
+                    inner.config.deep.max_output_tokens,
+                )
+                .is_err()
+            {
                 let _ = inner.store.fail_job(job.id, "budget_exhausted");
                 continue;
             }
@@ -369,9 +380,7 @@ async fn process_deep_jobs(inner: &SchedulerInner) {
                         }
                     }
                 }
-                None => {
-                    r#"{"schema_version":1,"operation":"NOOP"}"#.to_string()
-                }
+                None => r#"{"schema_version":1,"operation":"NOOP"}"#.to_string(),
             };
 
             match super::validation::validate_model_response(&response_text) {
@@ -391,7 +400,7 @@ async fn process_deep_jobs(inner: &SchedulerInner) {
 
 /// Check if the system is idle based on scheduler inner state.
 fn is_idle(inner: &SchedulerInner) -> bool {
-    if inner.foreground_active.load(Ordering::SeqCst) {
+    if inner.foreground_active.load(Ordering::SeqCst) != 0 {
         return false;
     }
 
@@ -446,7 +455,10 @@ async fn process_light_jobs(inner: &SchedulerInner) {
 /// NOOP is success. No new evidence means no call.
 /// Missing utility: skip model jobs with reason, deterministic light continues.
 async fn process_rem_jobs(inner: &SchedulerInner) {
-    let Ok(jobs) = inner.store.pending_jobs(inner.config.rem.max_evidence_items) else {
+    let Ok(jobs) = inner
+        .store
+        .pending_jobs(inner.config.rem.max_evidence_items)
+    else {
         return;
     };
 
@@ -462,19 +474,30 @@ async fn process_rem_jobs(inner: &SchedulerInner) {
         // Check budget before processing
         if inner
             .budget
-            .check_call_allowed(inner.config.rem.max_input_tokens, inner.config.rem.max_output_tokens)
+            .check_call_allowed(
+                inner.config.rem.max_input_tokens,
+                inner.config.rem.max_output_tokens,
+            )
             .is_err()
         {
             break;
         }
 
         let lease_owner = format!("rem-{}", job.id);
-        if let Ok(true) = inner.store.claim_job(job.id, &lease_owner, inner.config.rem.timeout_seconds) {
+        if let Ok(true) =
+            inner
+                .store
+                .claim_job(job.id, &lease_owner, inner.config.rem.timeout_seconds)
+        {
             // Reserve budget
-            if inner.budget.reserve(
-                inner.config.rem.max_input_tokens,
-                inner.config.rem.max_output_tokens,
-            ).is_err() {
+            if inner
+                .budget
+                .reserve(
+                    inner.config.rem.max_input_tokens,
+                    inner.config.rem.max_output_tokens,
+                )
+                .is_err()
+            {
                 let _ = inner.store.fail_job(job.id, "budget_exhausted");
                 continue;
             }
@@ -538,8 +561,7 @@ fn build_deep_prompt(job: &super::jobs::LearningJob) -> String {
          Look for: duplicate memories to merge, overlapping skills, contradictions \
          to flag, outdated content to archive.\n\n\
          Respond with a single JSON operation. If no action is needed, respond with NOOP.",
-        job.scope,
-        job.evidence_hash,
+        job.scope, job.evidence_hash,
     )
 }
 
@@ -568,7 +590,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("ox1337-sched-test-{}", uuid::Uuid::new_v4()));
         let store = Arc::new(LearningStore::open(&dir.join("test.sqlite3")).unwrap());
         let config = LearningConfig {
-            enabled: true,
+            auto_start: true,
             idle_after_seconds: 0, // Always idle for testing
             ..Default::default()
         };
@@ -587,6 +609,9 @@ mod tests {
     fn foreground_blocks_idle() {
         let scheduler = test_scheduler();
         scheduler.notify_foreground_start();
+        assert!(!scheduler.is_idle());
+        scheduler.notify_foreground_start();
+        scheduler.notify_foreground_end();
         assert!(!scheduler.is_idle());
         scheduler.notify_foreground_end();
         // With idle_after_seconds=0, should be idle immediately after

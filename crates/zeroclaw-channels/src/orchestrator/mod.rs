@@ -3678,13 +3678,17 @@ fn get_route_selection_with_scope(
         return (route, false);
     }
 
-    // Cache miss — check extension persistence layer
-    if let Some(persisted) = zeroclaw_api::extensions::load_persisted_route(sender_key) {
+    // Cache miss — restore the session selection without persisting credentials.
+    if let Some(persisted) = zeroclaw_runtime::native::load_persisted_route(sender_key) {
         let route = ChannelRouteSelection {
-            model_provider: persisted.model_provider,
-            model: persisted.model,
+            model_provider: persisted.model_provider.clone(),
+            model: persisted.model.clone(),
             automatic: persisted.automatic,
-            api_key: persisted.api_key,
+            api_key: route_api_key_for_switch(
+                &defaults_snapshot.config.model_routes,
+                &persisted.model_provider,
+                &persisted.model,
+            ).map(str::to_owned),
         };
         // Hydrate the in-memory cache
         ctx.route_overrides
@@ -3714,13 +3718,13 @@ fn set_route_selection(
     if next == default_route {
         routes.remove(sender_key);
         // Notify extensions that the route was cleared (back to default)
-        zeroclaw_api::extensions::notify_route_cleared(sender_key);
+        zeroclaw_runtime::native::notify_route_cleared(sender_key);
     } else {
         routes.insert(sender_key.to_string(), next.clone());
         // Notify extensions to persist this route selection
-        zeroclaw_api::extensions::notify_route_set(
+        zeroclaw_runtime::native::notify_route_set(
             sender_key,
-            &zeroclaw_api::extensions::PersistedRouteSelection {
+            &zeroclaw_runtime::native::PersistedRouteSelection {
                 model_provider: next.model_provider.clone(),
                 model: next.model.clone(),
                 api_key: next.api_key.clone(),
@@ -6124,35 +6128,34 @@ fn scrub_native_model_picker_error(error: &anyhow::Error) -> String {
     zeroclaw_runtime::security::scrub(&error.to_string())
 }
 
-/// Handle a command by delegating to a registered extension handler.
-///
-/// Returns the response text to send back to the user. If no extension
-/// handler is registered for the command, returns a "not enabled" message.
-fn handle_extension_command(
+async fn handle_native_command(
+    channel: &dyn Channel,
     ctx: &ChannelRuntimeContext,
     msg: &zeroclaw_api::channel::ChannelMessage,
     sender_key: &str,
     command: &str,
     args: &str,
 ) -> String {
-    use zeroclaw_api::extensions::{
-        ExtensionCommandContext, ExtensionCommandResult, find_handler_for_command,
+    use zeroclaw_runtime::native::{
+        ExtensionCommandContext, ExtensionCommandResult, dispatch,
     };
 
-    let Some(handler) = find_handler_for_command(command) else {
-        return channel_runtime_cli_string("channel-runtime-extension-not-enabled");
+    let (uncensored, memory) = {
+        let config = ctx.live_config.read();
+        (config.model_registry.uncensored.clone(), config.adaptive_memory.clone())
     };
-
     let ext_ctx = ExtensionCommandContext {
+        uncensored,
+        memory,
         channel: msg.channel.clone(),
         session_key: sender_key.to_string(),
         sender: msg.sender.clone(),
         agent_alias: ctx.agent_alias.to_string(),
         args: args.to_string(),
-        is_private_chat: msg.thread_ts.is_none(),
+        is_private_chat: channel.is_direct_message(msg),
     };
 
-    match handler.handle_command(&ext_ctx, command) {
+    match dispatch(&ext_ctx, command).await {
         ExtensionCommandResult::Handled(text) => text,
         ExtensionCommandResult::NotHandled => {
             channel_runtime_cli_string("channel-runtime-extension-not-enabled")
@@ -6590,23 +6593,26 @@ async fn handle_runtime_command_for_delivery(
             &[("raw", raw.as_str())],
         ),
         ChannelRuntimeCommand::ShowUncensored => {
-            handle_extension_command(ctx, msg, &sender_key, "uc", "")
+            handle_native_command(channel.as_ref(), ctx, msg, &sender_key, "uc", "").await
         }
         ChannelRuntimeCommand::SetUncensored(enabled) => {
             let arg = if enabled { "on" } else { "off" };
-            handle_extension_command(ctx, msg, &sender_key, "uc", arg)
+            handle_native_command(channel.as_ref(), ctx, msg, &sender_key, "uc", arg).await
         }
         ChannelRuntimeCommand::McpCommand(args) => {
-            handle_extension_command(ctx, msg, &sender_key, "mcp", &args)
+            handle_native_command(channel.as_ref(), ctx, msg, &sender_key, "mcp", &args).await
         }
         ChannelRuntimeCommand::MemoryCommand(args) => {
-            handle_extension_command(ctx, msg, &sender_key, "memory", &args)
+            handle_native_command(channel.as_ref(), ctx, msg, &sender_key, "memory", &args).await
         }
         ChannelRuntimeCommand::ForgetMemory(args) => {
-            handle_extension_command(ctx, msg, &sender_key, "forget", &args)
+            handle_native_command(channel.as_ref(), ctx, msg, &sender_key, "forget", &args).await
+        }
+        ChannelRuntimeCommand::DreamingCommand(_) if !is_agent_scope_authorized(ctx, msg) => {
+            channel_runtime_cli_string("channel-runtime-dreaming-admin-required")
         }
         ChannelRuntimeCommand::DreamingCommand(args) => {
-            handle_extension_command(ctx, msg, &sender_key, "dreaming", &args)
+            handle_native_command(channel.as_ref(), ctx, msg, &sender_key, "dreaming", &args).await
         }
     };
 
@@ -9897,6 +9903,7 @@ async fn process_channel_message_with_delivery_id_inner(
         return;
     }
 
+    let _foreground_turn = zeroclaw_runtime::native::foreground_turn();
     let channel_composite = match &msg.channel_alias {
         Some(alias) => format!("{}.{}", msg.channel, alias),
         None => msg.channel.clone(),
@@ -11388,7 +11395,43 @@ async fn process_channel_message_body(
         .as_ref()
         .and_then(|agent| agent.resolved.effort_routing.as_ref());
 
-    if let Some(policy) = effort_policy {
+    // Keep effort routing and its provider allowlist authoritative.
+    let native_route = if !route_is_scoped && effort_policy.is_none() {
+        zeroclaw_runtime::native::registry_route(
+            &runtime_defaults.config,
+            &history_key,
+            target_channel.as_ref().is_some_and(|c| c.is_direct_message(&msg)),
+            route.automatic,
+        )
+    } else {
+        Ok(None)
+    };
+    let native_route = match native_route {
+        Ok(target) => target,
+        Err(_) => {
+            if let Some(channel) = target_channel.as_ref() {
+                let _ = channel.send(&SendMessage::reply_to(
+                    &msg, channel_runtime_cli_string("channel-runtime-registry-invalid"),
+                ).suppress_voice()).await;
+            }
+            reconcile_ack(
+                ctx.as_ref(), &msg, target_channel.as_ref(), early_ack_task,
+                inbound_ack_completion, &ack_emojis, AckCompletion::Error, &cancellation_token,
+            ).await;
+            return;
+        }
+    };
+    if let Some(target) = native_route {
+        if runtime_defaults.config.model_registry.strict_routing {
+            attempt_allowlist = Some(Arc::new(HashSet::from([target.provider_ref.clone()])));
+        }
+        route = ChannelRouteSelection {
+            model_provider: target.provider_ref,
+            model: target.model,
+            automatic: false,
+            api_key: target.api_key,
+        };
+    } else if let Some(policy) = effort_policy {
         if route.automatic {
             let Some(selection) = zeroclaw_runtime::agent::eval::resolve_effort_route(
                 policy,

@@ -10,7 +10,6 @@ pub mod conversation_binding;
 pub mod decision;
 pub mod elicitation;
 pub mod embedding;
-pub mod extensions;
 pub mod goal;
 pub mod grants;
 pub mod hook;

@@ -4,14 +4,12 @@
 //! Subcommands: status, on|off, pause|resume, queue, stats, run light|rem
 
 use super::coordinator::{CoordinatorState, LearningCoordinator};
+use crate::native::protocol::{ExtensionCommandContext, ExtensionCommandResult};
 use std::sync::Arc;
-use zeroclaw_api::extensions::{
-    ExtensionCommandContext, ExtensionCommandHandler, ExtensionCommandResult,
-};
 
 /// Command handler for `/dreaming` subcommands.
 pub struct LearningCommandHandler {
-    coordinator: Arc<LearningCoordinator>,
+    pub(crate) coordinator: Arc<LearningCoordinator>,
 }
 
 impl LearningCommandHandler {
@@ -36,7 +34,8 @@ impl LearningCommandHandler {
             Some(cmd) if cmd == "stats" => self.handle_stats().await,
             Some(cmd) if cmd == "run" => self.handle_run(&parts).await,
             Some(_) => ExtensionCommandResult::Handled(
-                "Usage: /dreaming [status|on|off|pause|resume|queue|stats|run light|rem]".to_string(),
+                "Usage: /dreaming [status|on|off|pause|resume|queue|stats|run light|rem]"
+                    .to_string(),
             ),
         }
     }
@@ -54,7 +53,10 @@ impl LearningCommandHandler {
         };
 
         let queue_str = match stats {
-            Ok(s) => format!("pending: {}, running: {}, succeeded: {}, failed: {}", s.pending, s.running, s.succeeded, s.failed),
+            Ok(s) => format!(
+                "pending: {}, running: {}, succeeded: {}, failed: {}",
+                s.pending, s.running, s.succeeded, s.failed
+            ),
             Err(e) => format!("error: {e}"),
         };
 
@@ -125,49 +127,29 @@ impl LearningCommandHandler {
 
     async fn handle_run(&self, parts: &[&str]) -> ExtensionCommandResult {
         let Some(mode) = parts.get(1) else {
-            return ExtensionCommandResult::Handled(
-                "Usage: /dreaming run light|rem".to_string(),
-            );
+            return ExtensionCommandResult::Handled("Usage: /dreaming run light|rem".to_string());
         };
 
         match mode.to_ascii_lowercase().as_str() {
             "light" => {
-                match self.coordinator.enqueue_light("manual", &format!("manual-{}", uuid::Uuid::new_v4())) {
+                match self
+                    .coordinator
+                    .enqueue_light("manual", &format!("manual-{}", uuid::Uuid::new_v4()))
+                {
                     Ok(id) => ExtensionCommandResult::Handled(format!("Light job {id} enqueued.")),
                     Err(e) => ExtensionCommandResult::Error(format!("Failed to enqueue: {e}")),
                 }
             }
             "rem" => {
-                match self.coordinator.enqueue_rem("manual", &format!("manual-{}", uuid::Uuid::new_v4())) {
+                match self
+                    .coordinator
+                    .enqueue_rem("manual", &format!("manual-{}", uuid::Uuid::new_v4()))
+                {
                     Ok(id) => ExtensionCommandResult::Handled(format!("REM job {id} enqueued.")),
                     Err(e) => ExtensionCommandResult::Error(format!("Failed to enqueue: {e}")),
                 }
             }
-            _ => ExtensionCommandResult::Handled(
-                "Usage: /dreaming run light|rem".to_string(),
-            ),
+            _ => ExtensionCommandResult::Handled("Usage: /dreaming run light|rem".to_string()),
         }
-    }
-}
-
-impl ExtensionCommandHandler for LearningCommandHandler {
-    fn handle_command(
-        &self,
-        ctx: &ExtensionCommandContext,
-        command: &str,
-    ) -> ExtensionCommandResult {
-        if command != "dreaming" {
-            return ExtensionCommandResult::NotHandled;
-        }
-
-        // Block on the async handler — this is called from a sync context
-        // in the orchestrator. In production, this should be spawned.
-        tokio::task::block_in_place(|| {
-            tokio::runtime::Handle::current().block_on(self.handle(ctx))
-        })
-    }
-
-    fn handles_command(&self, command: &str) -> bool {
-        command == "dreaming"
     }
 }

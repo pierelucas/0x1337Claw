@@ -1,6 +1,6 @@
 //! Learning Coordinator — central orchestrator for all learning modes.
 //!
-//! One shared coordinator inside the extension crate. Reuses Phase 3
+//! One shared coordinator in the execution kernel. Reuses Phase 3
 //! storage, session identity, model registry, and memory mutation API.
 
 use super::budget::LearningBudget;
@@ -9,9 +9,9 @@ use super::jobs::JobKind;
 use super::scheduler::LearningScheduler;
 use super::storage::LearningStore;
 use super::utility_client::UtilityClient;
-use crate::config::schema::LearningConfig;
 use std::sync::Arc;
 use tokio::sync::RwLock;
+use zeroclaw_config::extension_settings::LearningConfig;
 
 /// Coordinator state.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -26,8 +26,7 @@ pub struct LearningCoordinator {
     config: LearningConfig,
     store: Arc<LearningStore>,
     budget: Arc<LearningBudget>,
-    utility_client: Option<Arc<UtilityClient>>,
-    scheduler: Arc<RwLock<Option<LearningScheduler>>>,
+    pub(crate) scheduler: LearningScheduler,
     state: Arc<RwLock<CoordinatorState>>,
 }
 
@@ -44,40 +43,32 @@ impl LearningCoordinator {
         utility_client: Option<Arc<UtilityClient>>,
     ) -> Self {
         let budget = Arc::new(LearningBudget::new(config.clone()));
+        let scheduler = LearningScheduler::with_utility_client(
+            config.clone(),
+            store.clone(),
+            budget.clone(),
+            utility_client,
+        );
         Self {
             config,
             store,
             budget,
-            utility_client,
-            scheduler: Arc::new(RwLock::new(None)),
+            scheduler,
             state: Arc::new(RwLock::new(CoordinatorState::Stopped)),
         }
     }
 
     /// Start the learning coordinator and scheduler.
     pub async fn start(&self) -> Result<(), LearningError> {
-        if !self.config.enabled {
-            return Err(LearningError::NotEnabled);
-        }
-
         let mut state = self.state.write().await;
-        if *state == CoordinatorState::Running {
+        if *state != CoordinatorState::Stopped {
             return Err(LearningError::AlreadyRunning);
         }
 
         // Recover any expired leases from previous runs
         self.store.recover_expired_leases()?;
 
-        // Create and start the scheduler
-        let scheduler = LearningScheduler::with_utility_client(
-            self.config.clone(),
-            Arc::clone(&self.store),
-            Arc::clone(&self.budget),
-            self.utility_client.clone(),
-        );
-        scheduler.start().await?;
-
-        *self.scheduler.write().await = Some(scheduler);
+        self.scheduler.start().await?;
         *state = CoordinatorState::Running;
         Ok(())
     }
@@ -89,9 +80,7 @@ impl LearningCoordinator {
             return Ok(());
         }
 
-        if let Some(scheduler) = self.scheduler.write().await.take() {
-            scheduler.stop().await?;
-        }
+        self.scheduler.stop().await?;
 
         *state = CoordinatorState::Stopped;
         Ok(())
@@ -103,6 +92,7 @@ impl LearningCoordinator {
         if *state != CoordinatorState::Running {
             return Err(LearningError::InvalidOperation("not running".to_string()));
         }
+        self.scheduler.stop().await?;
         *state = CoordinatorState::Paused;
         Ok(())
     }
@@ -113,6 +103,7 @@ impl LearningCoordinator {
         if *state != CoordinatorState::Paused {
             return Err(LearningError::InvalidOperation("not paused".to_string()));
         }
+        self.scheduler.start().await?;
         *state = CoordinatorState::Running;
         Ok(())
     }
@@ -123,27 +114,31 @@ impl LearningCoordinator {
     }
 
     /// Enqueue a post-turn evidence job.
-    pub fn enqueue_post_turn(&self, scope: &str, evidence_hash: &str) -> Result<i64, LearningError> {
-        if !self.config.enabled {
-            return Err(LearningError::NotEnabled);
-        }
-        self.store.enqueue_job(JobKind::PostTurn, scope, evidence_hash, 10)
+    pub fn enqueue_post_turn(
+        &self,
+        scope: &str,
+        evidence_hash: &str,
+    ) -> Result<i64, LearningError> {
+        self.store
+            .enqueue_job(JobKind::PostTurn, scope, evidence_hash, 10)
     }
 
     /// Enqueue a light (deterministic) job.
     pub fn enqueue_light(&self, scope: &str, evidence_hash: &str) -> Result<i64, LearningError> {
-        if !self.config.enabled || !self.config.light.enabled {
+        if !self.config.light.enabled {
             return Err(LearningError::NotEnabled);
         }
-        self.store.enqueue_job(JobKind::Light, scope, evidence_hash, 5)
+        self.store
+            .enqueue_job(JobKind::Light, scope, evidence_hash, 5)
     }
 
     /// Enqueue a REM (free-time) job.
     pub fn enqueue_rem(&self, scope: &str, evidence_hash: &str) -> Result<i64, LearningError> {
-        if !self.config.enabled || !self.config.rem.enabled {
+        if !self.config.rem.enabled {
             return Err(LearningError::NotEnabled);
         }
-        self.store.enqueue_job(JobKind::Rem, scope, evidence_hash, 3)
+        self.store
+            .enqueue_job(JobKind::Rem, scope, evidence_hash, 3)
     }
 
     /// Get queue statistics.
@@ -170,7 +165,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("ox1337-coord-test-{}", uuid::Uuid::new_v4()));
         let store = Arc::new(LearningStore::open(&dir.join("test.sqlite3")).unwrap());
         let config = LearningConfig {
-            enabled: true,
+            auto_start: true,
             ..Default::default()
         };
         LearningCoordinator::new(config, store)

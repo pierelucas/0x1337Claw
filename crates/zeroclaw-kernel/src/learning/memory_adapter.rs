@@ -6,9 +6,9 @@
 
 use super::error::LearningError;
 use super::validation::ValidatedOperation;
-use zeroclaw_memory::adaptive_memory::{AdaptiveMemoryStore, MemoryCategory};
-use zeroclaw_api::session_scope::SessionScope;
 use std::sync::Arc;
+use zeroclaw_api::session_scope::SessionScope;
+use zeroclaw_memory::adaptive_memory::{AdaptiveMemoryStore, MemoryCategory};
 
 /// Result of a memory mutation operation.
 #[derive(Debug, Clone)]
@@ -76,9 +76,7 @@ impl MemoryAdapter {
             }
 
             ValidatedOperation::FlagConflict {
-                entry_ids,
-                reason,
-                ..
+                entry_ids, reason, ..
             } => self.flag_conflict(scope, entry_ids, reason),
 
             _ => Err(LearningError::MutationRejected(format!(
@@ -159,7 +157,13 @@ impl MemoryAdapter {
         let provenance = format!("merged from: {}", source_ids.join(", "));
         let id = self
             .store
-            .store_entry(scope, MemoryCategory::Fact, target_content, 0.9, &provenance)
+            .store_entry(
+                scope,
+                MemoryCategory::Fact,
+                target_content,
+                0.9,
+                &provenance,
+            )
             .map_err(|e| LearningError::StorageError(e.to_string()))?;
 
         // Archive (not delete) the source entries — reversible
@@ -190,14 +194,20 @@ impl MemoryAdapter {
             .list_entries(scope, 64, 0.0)
             .map_err(|e| LearningError::StorageError(e.to_string()))?;
 
-        let entry = entries
-            .iter()
-            .find(|e| e.id == entry_id)
-            .ok_or_else(|| LearningError::MutationRejected(format!("Entry not found: {entry_id}")))?;
+        let entry = entries.iter().find(|e| e.id == entry_id).ok_or_else(|| {
+            LearningError::MutationRejected(format!("Entry not found: {entry_id}"))
+        })?;
 
         // Update with new category (content unchanged)
         self.store
-            .update_entry(scope, entry_id, &entry.content, entry.revision, None, Some(new_category))
+            .update_entry(
+                scope,
+                entry_id,
+                &entry.content,
+                entry.revision,
+                None,
+                Some(new_category),
+            )
             .map_err(|e| LearningError::MutationRejected(e.to_string()))?;
 
         Ok(MemoryMutationResult {
@@ -257,7 +267,10 @@ impl MemoryAdapter {
         Ok(MemoryMutationResult {
             entry_id: entry_ids.first().cloned().unwrap_or_default(),
             operation: "flag_conflict".to_string(),
-            message: format!("Conflict flagged between {} entries: {reason}", entry_ids.len()),
+            message: format!(
+                "Conflict flagged between {} entries: {reason}",
+                entry_ids.len()
+            ),
         })
     }
 }
@@ -267,7 +280,8 @@ mod tests {
     use super::*;
 
     fn test_adapter() -> MemoryAdapter {
-        let dir = std::env::temp_dir().join(format!("ox1337-mem-adapter-test-{}", uuid::Uuid::new_v4()));
+        let dir =
+            std::env::temp_dir().join(format!("ox1337-mem-adapter-test-{}", uuid::Uuid::new_v4()));
         let store = Arc::new(AdaptiveMemoryStore::open(&dir.join("test.sqlite3")).unwrap());
         MemoryAdapter::new(store)
     }
@@ -279,7 +293,9 @@ mod tests {
     #[test]
     fn noop_succeeds() {
         let adapter = test_adapter();
-        let result = adapter.apply(&test_scope(), &ValidatedOperation::Noop).unwrap();
+        let result = adapter
+            .apply(&test_scope(), &ValidatedOperation::Noop)
+            .unwrap();
         assert_eq!(result.operation, "noop");
     }
 

@@ -1,33 +1,25 @@
-//! Extension command handler — implements `ExtensionCommandHandler` from
-//! `zeroclaw-api` and registers with the global registry at startup.
-//!
 //! Handles `/uc`, `/mcp`, `/memory`, and `/forget` commands.
 
-use crate::config::schema::ExtensionsConfig;
-use zeroclaw_api::session_scope::SessionScope;
-use zeroclaw_infra::extensions_store::ExtensionsStore;
-use std::sync::Arc;
-use zeroclaw_api::extensions::{
+use crate::native::protocol::{
     ExtensionCommandContext, ExtensionCommandHandler, ExtensionCommandResult,
     ExtensionRoutePersistence, PersistedRouteSelection,
 };
+use std::sync::Arc;
+use zeroclaw_api::session_scope::SessionScope;
+use zeroclaw_infra::extensions_store::ExtensionsStore;
 
 /// Command handler for 0x1337Claw extensions.
 pub struct Ox1337CommandHandler {
-    extensions_config: ExtensionsConfig,
-    store: Arc<ExtensionsStore>,
+    pub(super) store: Arc<ExtensionsStore>,
     mcp_manager: Option<Arc<zeroclaw_tools::mcp_manager::McpProfileManager>>,
     memory_store: Option<Arc<zeroclaw_memory::adaptive_memory::AdaptiveMemoryStore>>,
 }
 
 impl Ox1337CommandHandler {
     /// Create a new command handler.
-    pub fn new(
-        extensions_config: ExtensionsConfig,
-        store: Arc<ExtensionsStore>,
-    ) -> Self {
+    #[cfg(test)]
+    pub fn new(store: Arc<ExtensionsStore>) -> Self {
         Self {
-            extensions_config,
             store,
             mcp_manager: None,
             memory_store: None,
@@ -36,41 +28,27 @@ impl Ox1337CommandHandler {
 
     /// Create a new command handler with MCP and memory support.
     pub fn with_managers(
-        extensions_config: ExtensionsConfig,
         store: Arc<ExtensionsStore>,
         mcp_manager: Option<Arc<zeroclaw_tools::mcp_manager::McpProfileManager>>,
         memory_store: Option<Arc<zeroclaw_memory::adaptive_memory::AdaptiveMemoryStore>>,
     ) -> Self {
         Self {
-            extensions_config,
             store,
             mcp_manager,
             memory_store,
         }
     }
 
-    /// Register this handler with the global extension registry.
-    pub fn register(self: Arc<Self>) {
-        zeroclaw_api::extensions::register_extension_handler("ox1337", self.clone());
-        zeroclaw_api::extensions::register_route_persistence(self);
-    }
-
     /// Handle the `/uc` command.
     fn handle_uc(&self, ctx: &ExtensionCommandContext) -> ExtensionCommandResult {
-        if !self.extensions_config.models.enabled {
-            return ExtensionCommandResult::Error(
-                "Model extensions are not enabled".to_string(),
-            );
-        }
-
-        if !self.extensions_config.models.uncensored.enabled {
+        if !ctx.uncensored.enabled {
             return ExtensionCommandResult::Error(
                 "Uncensored mode is not enabled in configuration".to_string(),
             );
         }
 
         // Private chats only check
-        if self.extensions_config.models.uncensored.private_chats_only && !ctx.is_private_chat {
+        if ctx.uncensored.private_chats_only && !ctx.is_private_chat {
             return ExtensionCommandResult::Error(
                 "Uncensored mode is restricted to private chats".to_string(),
             );
@@ -80,26 +58,26 @@ impl Ox1337CommandHandler {
         let args = ctx.args.trim().to_ascii_lowercase();
 
         match args.as_str() {
-            "" => {
-                match self.store.get_override(&scope) {
-                    Ok(Some(override_)) => {
-                        let status = if override_.uncensored_enabled { "on" } else { "off" };
-                        let model = override_.selected_model_ref.as_deref().unwrap_or("default");
-                        ExtensionCommandResult::Handled(format!(
-                            "Uncensored mode: {status}\nCurrent model: {model}"
-                        ))
-                    }
-                    Ok(None) => ExtensionCommandResult::Handled(
-                        "Uncensored mode: off\nCurrent model: default".to_string(),
-                    ),
-                    Err(e) => ExtensionCommandResult::Error(format!("Storage error: {e}")),
+            "" => match self.store.get_override(&scope) {
+                Ok(Some(override_)) => {
+                    let status = if override_.uncensored_enabled {
+                        "on"
+                    } else {
+                        "off"
+                    };
+                    let model = override_.selected_model_ref.as_deref().unwrap_or("default");
+                    ExtensionCommandResult::Handled(format!(
+                        "Uncensored mode: {status}\nCurrent model: {model}"
+                    ))
                 }
-            }
+                Ok(None) => ExtensionCommandResult::Handled(
+                    "Uncensored mode: off\nCurrent model: default".to_string(),
+                ),
+                Err(e) => ExtensionCommandResult::Error(format!("Storage error: {e}")),
+            },
             "on" => self.set_uncensored(ctx, &scope, true),
             "off" => self.set_uncensored(ctx, &scope, false),
-            _ => ExtensionCommandResult::Handled(
-                "Usage: /uc [on|off]".to_string(),
-            ),
+            _ => ExtensionCommandResult::Handled("Usage: /uc [on|off]".to_string()),
         }
     }
 
@@ -121,16 +99,8 @@ impl Ox1337CommandHandler {
 
     /// Handle the `/mcp` command.
     fn handle_mcp(&self, ctx: &ExtensionCommandContext) -> ExtensionCommandResult {
-        if !self.extensions_config.mcp.enabled {
-            return ExtensionCommandResult::Error(
-                "MCP extensions are not enabled".to_string(),
-            );
-        }
-
         let Some(ref manager) = self.mcp_manager else {
-            return ExtensionCommandResult::Error(
-                "MCP manager not initialized".to_string(),
-            );
+            return ExtensionCommandResult::Error("MCP manager not initialized".to_string());
         };
 
         let args = ctx.args.trim();
@@ -146,7 +116,11 @@ impl Ox1337CommandHandler {
                 }
                 let mut text = String::from("MCP Presets:\n");
                 for preset in presets {
-                    let status = if preset.approved { "approved" } else { "pending approval" };
+                    let status = if preset.approved {
+                        "approved"
+                    } else {
+                        "pending approval"
+                    };
                     text.push_str(&format!(
                         "  {} [{}] - {} ({})\n",
                         preset.name, preset.transport, preset.description, status
@@ -158,36 +132,41 @@ impl Ox1337CommandHandler {
                 let presets = manager.list_presets();
                 let mut text = String::from("MCP Presets:\n");
                 for preset in presets {
-                    let status = if preset.approved { "approved" } else { "pending" };
-                    text.push_str(&format!("  {} - {} ({})\n", preset.name, preset.description, status));
+                    let status = if preset.approved {
+                        "approved"
+                    } else {
+                        "pending"
+                    };
+                    text.push_str(&format!(
+                        "  {} - {} ({})\n",
+                        preset.name, preset.description, status
+                    ));
                 }
                 ExtensionCommandResult::Handled(text)
             }
             Some(cmd) if cmd == "on" => {
                 let Some(preset_name) = parts.get(1) else {
-                    return ExtensionCommandResult::Handled(
-                        "Usage: /mcp on <preset>".to_string(),
-                    );
+                    return ExtensionCommandResult::Handled("Usage: /mcp on <preset>".to_string());
                 };
                 let scope = SessionScope::from_canonical_key(&ctx.session_key);
                 match manager.activate_preset(&scope, preset_name) {
-                    Ok(()) => ExtensionCommandResult::Handled(
-                        format!("MCP preset '{}' activated.", preset_name),
-                    ),
+                    Ok(()) => ExtensionCommandResult::Handled(format!(
+                        "MCP preset '{}' activated.",
+                        preset_name
+                    )),
                     Err(e) => ExtensionCommandResult::Error(format!("Activation failed: {e}")),
                 }
             }
             Some(cmd) if cmd == "off" => {
                 let Some(preset_name) = parts.get(1) else {
-                    return ExtensionCommandResult::Handled(
-                        "Usage: /mcp off <preset>".to_string(),
-                    );
+                    return ExtensionCommandResult::Handled("Usage: /mcp off <preset>".to_string());
                 };
                 let scope = SessionScope::from_canonical_key(&ctx.session_key);
                 match manager.deactivate_preset(&scope, preset_name) {
-                    Ok(()) => ExtensionCommandResult::Handled(
-                        format!("MCP preset '{}' deactivated.", preset_name),
-                    ),
+                    Ok(()) => ExtensionCommandResult::Handled(format!(
+                        "MCP preset '{}' deactivated.",
+                        preset_name
+                    )),
                     Err(e) => ExtensionCommandResult::Error(format!("Deactivation failed: {e}")),
                 }
             }
@@ -199,10 +178,14 @@ impl Ox1337CommandHandler {
                 };
                 let scope = SessionScope::from_canonical_key(&ctx.session_key);
                 match manager.activate_profile(&scope, profile_name) {
-                    Ok(activated) => ExtensionCommandResult::Handled(
-                        format!("Profile '{}' activated: {}", profile_name, activated.join(", ")),
-                    ),
-                    Err(e) => ExtensionCommandResult::Error(format!("Profile activation failed: {e}")),
+                    Ok(activated) => ExtensionCommandResult::Handled(format!(
+                        "Profile '{}' activated: {}",
+                        profile_name,
+                        activated.join(", ")
+                    )),
+                    Err(e) => {
+                        ExtensionCommandResult::Error(format!("Profile activation failed: {e}"))
+                    }
                 }
             }
             Some(_) => ExtensionCommandResult::Handled(
@@ -213,21 +196,13 @@ impl Ox1337CommandHandler {
 
     /// Handle the `/memory` command.
     fn handle_memory(&self, ctx: &ExtensionCommandContext) -> ExtensionCommandResult {
-        if !self.extensions_config.memory.enabled {
-            return ExtensionCommandResult::Error(
-                "Memory extensions are not enabled".to_string(),
-            );
-        }
-
         let Some(ref memory_store) = self.memory_store else {
-            return ExtensionCommandResult::Error(
-                "Memory store not initialized".to_string(),
-            );
+            return ExtensionCommandResult::Error("Memory store not initialized".to_string());
         };
 
         let scope = SessionScope::from_canonical_key(&ctx.session_key);
-        let min_confidence = self.extensions_config.memory.min_confidence;
-        let max_entries = self.extensions_config.memory.max_injected_entries;
+        let min_confidence = ctx.memory.min_confidence;
+        let max_entries = ctx.memory.max_injected_entries;
 
         match memory_store.list_entries(&scope, max_entries, min_confidence) {
             Ok(entries) => {
@@ -255,60 +230,41 @@ impl Ox1337CommandHandler {
 
     /// Handle the `/forget` command.
     fn handle_forget(&self, ctx: &ExtensionCommandContext) -> ExtensionCommandResult {
-        if !self.extensions_config.memory.enabled {
-            return ExtensionCommandResult::Error(
-                "Memory extensions are not enabled".to_string(),
-            );
-        }
-
         let Some(ref memory_store) = self.memory_store else {
-            return ExtensionCommandResult::Error(
-                "Memory store not initialized".to_string(),
-            );
+            return ExtensionCommandResult::Error("Memory store not initialized".to_string());
         };
 
         let entry_id = ctx.args.trim();
         if entry_id.is_empty() {
-            return ExtensionCommandResult::Handled(
-                "Usage: /forget <id>".to_string(),
-            );
+            return ExtensionCommandResult::Handled("Usage: /forget <id>".to_string());
         }
 
         let scope = SessionScope::from_canonical_key(&ctx.session_key);
         match memory_store.forget_entry(&scope, entry_id) {
-            Ok(true) => ExtensionCommandResult::Handled(
-                format!("Memory entry '{}' deleted.", entry_id),
-            ),
-            Ok(false) => ExtensionCommandResult::Handled(
-                format!("Memory entry '{}' not found.", entry_id),
-            ),
+            Ok(true) => {
+                ExtensionCommandResult::Handled(format!("Memory entry '{}' deleted.", entry_id))
+            }
+            Ok(false) => {
+                ExtensionCommandResult::Handled(format!("Memory entry '{}' not found.", entry_id))
+            }
             Err(e) => ExtensionCommandResult::Error(format!("Failed to delete: {e}")),
         }
     }
 }
 
 impl ExtensionRoutePersistence for Ox1337CommandHandler {
-    fn on_route_set(
-        &self,
-        session_key: &str,
-        selection: &PersistedRouteSelection,
-    ) {
-        if !self.extensions_config.models.enabled {
-            return;
-        }
-
+    fn on_route_set(&self, session_key: &str, selection: &PersistedRouteSelection) {
         let scope = SessionScope::from_canonical_key(session_key);
         let model_ref = format!("{}:{}", selection.model_provider, selection.model);
-        if let Err(e) = self.store.set_override(&scope, Some(&model_ref), false, None) {
+        if let Err(e) = self
+            .store
+            .set_override(&scope, Some(&model_ref), false, None)
+        {
             tracing::warn!("Failed to persist route selection: {e}");
         }
     }
 
     fn on_route_cleared(&self, session_key: &str) {
-        if !self.extensions_config.models.enabled {
-            return;
-        }
-
         let scope = SessionScope::from_canonical_key(session_key);
         if let Err(e) = self.store.clear_override(&scope) {
             tracing::warn!("Failed to clear route selection: {e}");
@@ -316,10 +272,6 @@ impl ExtensionRoutePersistence for Ox1337CommandHandler {
     }
 
     fn load_route(&self, session_key: &str) -> Option<PersistedRouteSelection> {
-        if !self.extensions_config.models.enabled {
-            return None;
-        }
-
         let scope = SessionScope::from_canonical_key(session_key);
         let override_ = self.store.get_override(&scope).ok()??;
 
@@ -358,30 +310,11 @@ impl ExtensionCommandHandler for Ox1337CommandHandler {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::config::schema::{ExtensionsConfig, ModelsConfig, UncensoredConfig};
 
     fn test_handler() -> Ox1337CommandHandler {
         let dir = std::env::temp_dir().join(format!("ox1337-cmd-test-{}", uuid::Uuid::new_v4()));
         let store = Arc::new(ExtensionsStore::open(&dir.join("test.sqlite3")).unwrap());
-        let config = ExtensionsConfig {
-            schema_version: 1,
-            models: ModelsConfig {
-                enabled: true,
-                default_model: Some("daily".to_string()),
-                uncensored_default: Some("uncensored".to_string()),
-                strict_routing: true,
-                allow_direct_model_ref: true,
-                uncensored: UncensoredConfig {
-                    enabled: true,
-                    prompt_profile: "standard".to_string(),
-                    private_chats_only: true,
-                },
-            },
-            mcp: Default::default(),
-            memory: Default::default(),
-            learning: Default::default(),
-        };
-        Ox1337CommandHandler::new(config, store)
+        Ox1337CommandHandler::new(store)
     }
 
     fn test_ctx(session_key: &str, args: &str, is_private: bool) -> ExtensionCommandContext {
@@ -392,6 +325,12 @@ mod tests {
             agent_alias: "assistant".to_string(),
             args: args.to_string(),
             is_private_chat: is_private,
+            uncensored: zeroclaw_config::extension_settings::UncensoredConfig {
+                enabled: true,
+                private_chats_only: true,
+                ..Default::default()
+            },
+            memory: Default::default(),
         }
     }
 

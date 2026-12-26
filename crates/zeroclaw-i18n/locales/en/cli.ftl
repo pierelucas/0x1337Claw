@@ -1,4 +1,4 @@
-cli-about = The fastest, smallest AI assistant.
+cli-about = 0x1337Claw agent framework for local and connected AI workflows.
 cli-no-command-provided = No command provided.
 cli-try-quickstart = Try `zeroclaw quickstart` to create your first agent.
 
@@ -390,7 +390,7 @@ cli-config-long-about =
       zeroclaw config schema                                # print JSON Schema to stdout
       zeroclaw config schema > schema.json
 
-    Property path tab completion is included automatically in `zeroclaw completions <shell>`.
+    Property path tab completion is included automatically in `0x1337claw completions <shell>`.
 
 cli-update-long-about =
     Check for and apply ZeroClaw updates.
@@ -431,14 +431,14 @@ cli-plugin-install-suggestion =
     Next: Run `{$install_command}` to install it.
 
 cli-completions-long-about =
-    Generate shell completion scripts for `zeroclaw`.
+    Generate shell completion scripts for `0x1337claw`.
 
     The script is printed to stdout so it can be sourced directly:
 
     Examples:
-      source <(zeroclaw completions bash)
-      zeroclaw completions zsh > ~/.zfunc/_zeroclaw
-      zeroclaw completions fish > ~/.config/fish/completions/zeroclaw.fish
+      source <(0x1337claw completions bash)
+      0x1337claw completions zsh > ~/.zfunc/_0x1337claw
+      0x1337claw completions fish > ~/.config/fish/completions/0x1337claw.fish
 
 cli-desktop-long-about =
     Launch the ZeroClaw companion desktop app.
@@ -1725,7 +1725,10 @@ channel-runtime-thinking-default =
     Thinking is already using agent default `{ $default }` for this sender session.
     Use `/thinking high`, `/thinking max`, or `/thinking off` to override it.
 channel-runtime-thinking-invalid = Unknown thinking level `{ $raw }`. Use `/thinking off|minimal|low|medium|high|max`, `/thinking on`, or `/thinking reset`.
-channel-runtime-extension-not-enabled = This command requires an extension that is not enabled. See `customizations/extensions.toml`.
+channel-runtime-extension-not-enabled = Native command unavailable.
+channel-runtime-dreaming-admin-required = Dreaming controls require agent administrator access.
+channel-runtime-registry-invalid = Cannot resolve the selected model. Check the model registry settings.
+cli-native-import-valid = Native settings import validated.
 channel-runtime-extension-error = Extension command failed: { $error }
 channel-runtime-provider-turn-init-failed =
     ⚠️ Failed to initialize model_provider `{ $provider }`. Please run `/models` to choose another model_provider.

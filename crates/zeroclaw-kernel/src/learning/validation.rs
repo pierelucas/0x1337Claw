@@ -5,8 +5,8 @@
 //! revisions, cross-scope references, unsafe paths/symlinks, and secrets.
 
 use super::error::LearningError;
-use zeroclaw_memory::adaptive_memory::MemoryCategory;
 use serde::{Deserialize, Serialize};
+use zeroclaw_memory::adaptive_memory::MemoryCategory;
 
 /// Maximum allowed content size for any single field.
 pub const MAX_CONTENT_BYTES: usize = 8192;
@@ -200,9 +200,7 @@ pub fn validate_model_response(json: &str) -> Result<ValidatedOperation, Learnin
             })?;
             validate_skill_name(&name)?;
             let expected_version = raw.expected_version.ok_or_else(|| {
-                LearningError::InvalidOperation(
-                    "PATCH_SKILL requires expected_version".to_string(),
-                )
+                LearningError::InvalidOperation("PATCH_SKILL requires expected_version".to_string())
             })?;
             if raw.changes.is_empty() {
                 return Err(LearningError::InvalidOperation(
@@ -308,9 +306,7 @@ pub fn validate_model_response(json: &str) -> Result<ValidatedOperation, Learnin
                 ));
             }
             let target_content = raw.target_content.ok_or_else(|| {
-                LearningError::InvalidOperation(
-                    "MERGE_MEMORY requires target_content".to_string(),
-                )
+                LearningError::InvalidOperation("MERGE_MEMORY requires target_content".to_string())
             })?;
             validate_content_size(&target_content)?;
             Ok(ValidatedOperation::MergeMemory {
@@ -446,7 +442,7 @@ fn validate_skill_change(raw: RawSkillChange) -> Result<SkillChange, LearningErr
         other => {
             return Err(LearningError::InvalidOperation(format!(
                 "Unknown change action: {other}"
-            )))
+            )));
         }
     };
     Ok(SkillChange {
@@ -493,7 +489,12 @@ mod tests {
         let json = r#"{"schema_version":1,"operation":"PATCH_SKILL","target_id":"docker-deployment","expected_version":3,"confidence":0.91,"evidence_ids":["evt_001"],"reason":"Verified improvement","changes":[{"section":"Verification","action":"append","content":"Verify service health."}]}"#;
         let op = validate_model_response(json).unwrap();
         match op {
-            ValidatedOperation::PatchSkill { name, expected_version, changes, .. } => {
+            ValidatedOperation::PatchSkill {
+                name,
+                expected_version,
+                changes,
+                ..
+            } => {
                 assert_eq!(name, "docker-deployment");
                 assert_eq!(expected_version, 3);
                 assert_eq!(changes.len(), 1);
@@ -546,7 +547,11 @@ mod tests {
         let json = r#"{"schema_version":1,"operation":"ADD_MEMORY","content":"User prefers dark mode","category":"preference","confidence":0.85}"#;
         let op = validate_model_response(json).unwrap();
         match op {
-            ValidatedOperation::AddMemory { category, confidence, .. } => {
+            ValidatedOperation::AddMemory {
+                category,
+                confidence,
+                ..
+            } => {
                 assert_eq!(category, MemoryCategory::Preference);
                 assert!((confidence - 0.85).abs() < 0.001);
             }

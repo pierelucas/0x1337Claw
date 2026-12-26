@@ -24,6 +24,12 @@ pub struct McpCatalog {
     pub profiles: HashMap<String, McpProfile>,
 }
 
+impl Default for McpCatalog {
+    fn default() -> Self {
+        Self { version: CATALOG_SCHEMA_VERSION, presets: HashMap::new(), profiles: HashMap::new() }
+    }
+}
+
 /// A single MCP preset entry in the catalog.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct McpCatalogEntry {

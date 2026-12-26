@@ -825,6 +825,37 @@ pub struct Config {
     #[serde(default)]
     #[nested]
     pub escalation: EscalationConfig,
+
+    /// Autonomous skill learning and dreaming configuration (`[learning]`).
+    /// Consolidated from the former separate extensions.toml (R2).
+    #[serde(default)]
+    #[nested]
+    #[group = "Agent"]
+    pub learning: crate::extension_settings::LearningConfig,
+
+    /// Model registry alias defaults and uncensored mode (`[model_registry]`).
+    /// Consolidated from the former separate extensions.toml (R2). Distinct
+    /// from `[providers.models.*]` provider profiles.
+    #[serde(default)]
+    #[nested]
+    #[group = "Foundation"]
+    pub model_registry: crate::extension_settings::ModelsConfig,
+
+    /// MCP preset catalog settings (`[mcp_presets]`). Consolidated from the
+    /// former separate extensions.toml (R2). Distinct from the native `[mcp]`
+    /// section (external MCP server connections).
+    #[serde(default)]
+    #[nested]
+    #[group = "Integrations"]
+    pub mcp_presets: crate::extension_settings::McpConfig,
+
+    /// Adaptive-memory extraction settings (`[adaptive_memory]`). Consolidated
+    /// from the former separate extensions.toml (R2). Distinct from the native
+    /// `[memory]` section (memory backend, retrieval and caching).
+    #[serde(default)]
+    #[nested]
+    #[group = "Agent"]
+    pub adaptive_memory: crate::extension_settings::MemoryConfig,
 }
 
 /// Multi-client workspace isolation configuration.
@@ -25866,6 +25897,10 @@ impl Default for Config {
             sop: SopConfig::default(),
             shell_tool: ShellToolConfig::default(),
             escalation: EscalationConfig::default(),
+            learning: crate::extension_settings::LearningConfig::default(),
+            model_registry: crate::extension_settings::ModelsConfig::default(),
+            mcp_presets: crate::extension_settings::McpConfig::default(),
+            adaptive_memory: crate::extension_settings::MemoryConfig::default(),
         }
     }
 }
@@ -29575,6 +29610,7 @@ impl Config {
     /// Called after TOML deserialization and env-override application to catch
     /// obviously invalid values early instead of failing at arbitrary runtime points.
     pub fn validate(&self) -> Result<()> {
+        self.validate_native_settings()?;
         validate_memory_rerank_config(&self.memory, &self.security.nat64_prefixes)?;
         self.cost.rates.validate()?;
 
@@ -43868,6 +43904,10 @@ auto_save = true
             sop: SopConfig::default(),
             shell_tool: ShellToolConfig::default(),
             escalation: EscalationConfig::default(),
+            learning: crate::extension_settings::LearningConfig::default(),
+            model_registry: crate::extension_settings::ModelsConfig::default(),
+            mcp_presets: crate::extension_settings::McpConfig::default(),
+            adaptive_memory: crate::extension_settings::MemoryConfig::default(),
             env_overridden_paths: std::collections::HashSet::new(),
             pre_override_snapshots: std::collections::HashMap::new(),
             onepassword_reference_snapshots: std::collections::HashMap::new(),
@@ -45948,6 +45988,10 @@ default_temperature = 0.7
             sop: SopConfig::default(),
             shell_tool: ShellToolConfig::default(),
             escalation: EscalationConfig::default(),
+            learning: crate::extension_settings::LearningConfig::default(),
+            model_registry: crate::extension_settings::ModelsConfig::default(),
+            mcp_presets: crate::extension_settings::McpConfig::default(),
+            adaptive_memory: crate::extension_settings::MemoryConfig::default(),
             env_overridden_paths: std::collections::HashSet::new(),
             pre_override_snapshots: std::collections::HashMap::new(),
             onepassword_reference_snapshots: std::collections::HashMap::new(),
@@ -57199,7 +57243,12 @@ channel = "notion"
     /// what `control` does, on every path: strict and resilient load
     /// (nothing dropped), `config migrate`, and a full and an incremental
     /// save, each reloaded strictly.
-    async fn reads_like(raw: &str, control: &str, paths: &[&str], rejected_field: Option<&str>) {
+    fn check_migration(
+        raw: &str,
+        control: &str,
+        paths: &[&str],
+        rejected_field: Option<&str>,
+    ) -> Vec<Option<toml::Value>> {
         let control = crate::migration::migrate_to_current(control)
             .unwrap_or_else(|err| panic!("control: {err:#}"));
         let expected = subtrees(&control, paths);
@@ -57244,6 +57293,12 @@ channel = "notion"
             assert_eq!(subtrees(&migrated, paths), expected, "{raw}: migrate");
         }
 
+        expected
+    }
+
+    async fn reads_like(raw: &str, control: &str, paths: &[&str], rejected_field: Option<&str>) {
+        // Keep the large synchronous migration results out of the save future.
+        let expected = check_migration(raw, control, paths, rejected_field);
         for full in [false, true] {
             let tmp = tempfile::TempDir::new().unwrap();
             let config_path = tmp.path().join("config.toml");
@@ -64362,6 +64417,14 @@ allowed_users = []
             ("max_context_tokens", "a token count"),
             ("chunk_max_tokens", "a token count"),
             ("budget_tokens", "a token count"),
+            ("max_input_tokens", "a token count"),
+            ("max_output_tokens", "a token count"),
+            ("max_input_tokens_per_day", "a daily token budget"),
+            ("max_output_tokens_per_day", "a daily token budget"),
+            (
+                "private_chats_only",
+                "a chat-privacy scope toggle, not a credential",
+            ),
             (
                 "providers.models.*.*.reasoning_key",
                 "the JSON field name for reasoning content in chat requests",

@@ -1,7 +1,4 @@
-# 0x1337Claw Extensions Configuration
-# Copy to: ~/.zeroclaw/customizations/extensions.toml
-# Missing file means all extensions are disabled.
-
+# Legacy import fixture for schema version 1. Do not install on new systems.
 schema_version = 1
 
 # ── Phase 1: Model Registry ──────────────────────────────────────────────

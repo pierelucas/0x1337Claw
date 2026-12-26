@@ -63,7 +63,6 @@ pub struct ModelResolution {
 /// Returns the fully resolved model with its source and routing policy.
 pub fn resolve_session_model(
     config: &Config,
-    extensions_enabled: bool,
     default_model: Option<&str>,
     uncensored_default: Option<&str>,
     strict_routing: bool,
@@ -72,11 +71,6 @@ pub fn resolve_session_model(
     session_override: Option<&str>,
     uncensored_enabled: bool,
 ) -> Result<ModelResolution, RegistryError> {
-    // If extensions are disabled, delegate to upstream default
-    if !extensions_enabled {
-        return Ok(upstream_default_resolution(config));
-    }
-
     let registry = ModelRegistry::from_config(config, allow_direct_ref);
 
     // 1. Uncensored mode takes highest precedence
@@ -168,6 +162,9 @@ mod tests {
     #[test]
     fn resolution_source_precedence() {
         assert_eq!(ResolutionSource::Uncensored, ResolutionSource::Uncensored);
-        assert_ne!(ResolutionSource::Uncensored, ResolutionSource::SessionOverride);
+        assert_ne!(
+            ResolutionSource::Uncensored,
+            ResolutionSource::SessionOverride
+        );
     }
 }

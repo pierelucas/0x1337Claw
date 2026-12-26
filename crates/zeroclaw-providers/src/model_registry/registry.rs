@@ -1,8 +1,8 @@
 //! Model registry — maps aliases to configured provider routes.
 
 use super::error::RegistryError;
-use crate::config::schema::is_reserved_name;
 use std::collections::HashMap;
+use zeroclaw_config::extension_settings::is_reserved_name;
 use zeroclaw_config::schema::Config;
 
 /// A resolved model target: provider profile reference + model ID.
@@ -67,11 +67,17 @@ impl ModelRegistry {
     /// Resolve an alias or direct reference to a provider route.
     ///
     /// Returns the resolved target or an error.
-    pub fn resolve(&self, config: &Config, reference: &str) -> Result<ResolvedTarget, RegistryError> {
+    pub fn resolve(
+        &self,
+        config: &Config,
+        reference: &str,
+    ) -> Result<ResolvedTarget, RegistryError> {
         let reference = reference.trim();
 
         if reference.is_empty() {
-            return Err(RegistryError::InvalidModelRef("empty reference".to_string()));
+            return Err(RegistryError::InvalidModelRef(
+                "empty reference".to_string(),
+            ));
         }
 
         if is_reserved_name(reference) {

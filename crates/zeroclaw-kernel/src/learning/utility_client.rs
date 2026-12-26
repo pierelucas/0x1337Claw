@@ -5,10 +5,10 @@
 //! No fallback to main model. Missing utility: skip with reason.
 
 use super::error::LearningError;
-use zeroclaw_api::model_provider::{ChatMessage, ChatRequest, ModelProvider};
-use zeroclaw_config::schema::Config;
 use std::sync::Arc;
 use std::time::Duration;
+use zeroclaw_api::model_provider::{ChatMessage, ChatRequest, ModelProvider};
+use zeroclaw_config::schema::Config;
 
 /// System prompt for learning operations.
 /// Constrains the model to emit strict structured JSON.
@@ -172,18 +172,17 @@ fn resolve_utility_model(
                     route.model_provider
                 ))
             })?;
-            return Ok((
-                family.to_string(),
-                alias.to_string(),
-                route.model.clone(),
-            ));
+            return Ok((family.to_string(), alias.to_string(), route.model.clone()));
         }
     }
 
     // Try to find a provider with this alias
     for (family, alias, profile) in config.providers.models.iter_entries() {
         if alias.eq_ignore_ascii_case(model_alias) {
-            let model = profile.model.clone().unwrap_or_else(|| "default".to_string());
+            let model = profile
+                .model
+                .clone()
+                .unwrap_or_else(|| "default".to_string());
             return Ok((family.to_string(), alias.to_string(), model));
         }
     }

@@ -4,8 +4,8 @@
 //! Budget is reserved before dispatch and reconciled after completion.
 
 use super::error::LearningError;
-use crate::config::schema::LearningConfig;
 use std::sync::{Arc, Mutex};
+use zeroclaw_config::extension_settings::LearningConfig;
 
 /// Budget usage snapshot.
 #[derive(Debug, Clone, Default)]
@@ -32,7 +32,11 @@ impl LearningBudget {
     }
 
     /// Check if a model call is allowed under current budgets.
-    pub fn check_call_allowed(&self, estimated_input_tokens: u64, estimated_output_tokens: u64) -> Result<(), LearningError> {
+    pub fn check_call_allowed(
+        &self,
+        estimated_input_tokens: u64,
+        estimated_output_tokens: u64,
+    ) -> Result<(), LearningError> {
         let usage = self.usage.lock().unwrap_or_else(|e| e.into_inner());
 
         if usage.calls_hour >= self.config.max_model_calls_per_hour {
@@ -52,14 +56,19 @@ impl LearningBudget {
         if usage.input_tokens_day + estimated_input_tokens > self.config.max_input_tokens_per_day {
             return Err(LearningError::BudgetExhausted(format!(
                 "daily input token limit would be exceeded: {}+{} > {}",
-                usage.input_tokens_day, estimated_input_tokens, self.config.max_input_tokens_per_day
+                usage.input_tokens_day,
+                estimated_input_tokens,
+                self.config.max_input_tokens_per_day
             )));
         }
 
-        if usage.output_tokens_day + estimated_output_tokens > self.config.max_output_tokens_per_day {
+        if usage.output_tokens_day + estimated_output_tokens > self.config.max_output_tokens_per_day
+        {
             return Err(LearningError::BudgetExhausted(format!(
                 "daily output token limit would be exceeded: {}+{} > {}",
-                usage.output_tokens_day, estimated_output_tokens, self.config.max_output_tokens_per_day
+                usage.output_tokens_day,
+                estimated_output_tokens,
+                self.config.max_output_tokens_per_day
             )));
         }
 
@@ -78,13 +87,21 @@ impl LearningBudget {
     }
 
     /// Record actual usage after a call (reconciles reserved vs actual).
-    pub fn record_actual(&self, reserved_input: u64, reserved_output: u64, actual_input: u64, actual_output: u64) {
+    pub fn record_actual(
+        &self,
+        reserved_input: u64,
+        reserved_output: u64,
+        actual_input: u64,
+        actual_output: u64,
+    ) {
         let mut usage = self.usage.lock().unwrap_or_else(|e| e.into_inner());
         // Adjust: subtract reserved, add actual
-        usage.input_tokens_day = usage.input_tokens_day
+        usage.input_tokens_day = usage
+            .input_tokens_day
             .saturating_sub(reserved_input)
             .saturating_add(actual_input);
-        usage.output_tokens_day = usage.output_tokens_day
+        usage.output_tokens_day = usage
+            .output_tokens_day
             .saturating_sub(reserved_output)
             .saturating_add(actual_output);
     }
@@ -112,11 +129,11 @@ impl LearningBudget {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::config::schema::LearningConfig;
+    use zeroclaw_config::extension_settings::LearningConfig;
 
     fn test_budget() -> LearningBudget {
         let config = LearningConfig {
-            enabled: true,
+            auto_start: true,
             max_model_calls_per_hour: 2,
             max_model_calls_per_day: 5,
             max_input_tokens_per_day: 1000,
