@@ -14,6 +14,12 @@ terminals and agent clients.
    [branding](branding/README.md), optional features in [customizations](customizations/README.md).
    Only change runtime code when the requested behavior needs it. Preserve
    crate names, CLI compatibility, protocols and configuration paths.
+   **Exception:** the full rename to the `0x1337Claw` / `ox1337claw` identity
+   (tracked in `ACTUAL-REBRAND-STATE.md`) is the explicit, approved exception
+   to upstream naming preservation. Wire formats, credential lookup,
+   serialized keys, session IDs, plugin ABI, license files and upstream
+   attribution remain stable; only owned identifiers change, each incompatible
+   identifier with its own migration.
 3. For non-trivial work, use the [architecture map](docs/book/src/contributing/architecture-map.md)
    to find the owning code and any nested instructions. The book's team
    governance, release and review procedures describe upstream. Follow the

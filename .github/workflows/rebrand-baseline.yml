@@ -1,0 +1,40 @@
+name: rebrand-baseline
+on:
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Identity audit gate
+        run: python3 scripts/ci/identity_audit_gate.py
+      - name: Identity audit gate self-tests
+        run: python3 scripts/ci/identity_audit_gate_test.py
+      - name: Rebrand fixture tests
+        run: |
+          cargo test --locked -j 1 -p zeroclaw-config --test rebrand_fixtures -- --test-threads=1
+
+  metadata:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Verify default dependency graph
+        run: cargo metadata --locked --no-deps --format-version 1 > /dev/null
+      - name: Verify minimal dependency graph
+        run: cargo tree --locked -p zeroclaw --no-default-features -e normal --depth 1 > /dev/null
+      - name: Docs quality gate
+        run: bash scripts/ci/docs_quality_gate.sh
+      - name: Docs links gate
+        run: bash scripts/ci/docs_links_gate.sh
