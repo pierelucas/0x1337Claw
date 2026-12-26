@@ -6,7 +6,7 @@
 
 use super::error::MemoryError;
 use super::store::{AdaptiveMemoryStore, MemoryCategory};
-use crate::session::SessionScope;
+use zeroclaw_api::session_scope::SessionScope;
 use std::sync::Arc;
 
 /// A memory operation extracted from a turn.

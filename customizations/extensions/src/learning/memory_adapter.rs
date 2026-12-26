@@ -7,7 +7,7 @@
 use super::error::LearningError;
 use super::validation::ValidatedOperation;
 use crate::adaptive_memory::{AdaptiveMemoryStore, MemoryCategory};
-use crate::session::SessionScope;
+use zeroclaw_api::session_scope::SessionScope;
 use std::sync::Arc;
 
 /// Result of a memory mutation operation.

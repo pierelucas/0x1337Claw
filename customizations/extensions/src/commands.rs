@@ -4,7 +4,7 @@
 //! Handles `/uc`, `/mcp`, `/memory`, and `/forget` commands.
 
 use crate::config::schema::ExtensionsConfig;
-use crate::session::SessionScope;
+use zeroclaw_api::session_scope::SessionScope;
 use crate::storage::ExtensionsStore;
 use std::sync::Arc;
 use zeroclaw_api::extensions::{

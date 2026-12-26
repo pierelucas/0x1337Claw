@@ -8,7 +8,7 @@
 
 use super::error::RegistryError;
 use super::registry::ModelRegistry;
-use crate::session::SessionScope;
+use zeroclaw_api::session_scope::SessionScope;
 use zeroclaw_config::schema::Config;
 
 /// The source of a model resolution.

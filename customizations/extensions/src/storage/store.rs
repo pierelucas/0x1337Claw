@@ -4,7 +4,7 @@
 //! blocking async workers. Connections are bounded and use WAL mode.
 
 use super::migrations::run_migrations;
-use crate::session::SessionScope;
+use zeroclaw_api::session_scope::SessionScope;
 use rusqlite::{Connection, OptionalExtension};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};

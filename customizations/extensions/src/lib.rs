@@ -15,7 +15,6 @@ pub mod config;
 pub mod learning;
 pub mod mcp_manager;
 pub mod model_registry;
-pub mod session;
 pub mod storage;
 
 pub use adaptive_memory::{AdaptiveMemoryStore, MemoryExtractor, MemoryRetrieval};
@@ -24,7 +23,7 @@ pub use config::ExtensionsConfig;
 pub use learning::{LearningCoordinator, LearningStore};
 pub use mcp_manager::{McpCatalog, McpProfileManager};
 pub use model_registry::{ModelRegistry, ModelResolution, ResolvedModel};
-pub use session::SessionScope;
+pub use zeroclaw_api::session_scope::SessionScope;
 pub use storage::ExtensionsStore;
 
 use std::path::Path;

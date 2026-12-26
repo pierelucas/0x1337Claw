@@ -1,9 +1,9 @@
 //! Session scope identification.
 //!
 //! Uses the same canonical key construction as the existing runtime:
-//! `sanitize_session_key` from `zeroclaw_api::session_keys`.
+//! `sanitize_session_key` from `crate::session_keys`.
 
-use zeroclaw_api::session_keys::sanitize_session_key;
+use crate::session_keys::sanitize_session_key;
 
 /// Identifies a conversation session for override persistence.
 ///

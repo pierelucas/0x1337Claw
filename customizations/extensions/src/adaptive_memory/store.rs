@@ -6,7 +6,7 @@
 //! `zeroclaw-memory` backend.
 
 use super::error::MemoryError;
-use crate::session::SessionScope;
+use zeroclaw_api::session_scope::SessionScope;
 use rusqlite::{Connection, OptionalExtension};
 use std::path::Path;
 use std::sync::{Arc, Mutex};

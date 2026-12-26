@@ -5,7 +5,7 @@
 
 use super::error::MemoryError;
 use super::store::{AdaptiveMemoryEntry, AdaptiveMemoryStore};
-use crate::session::SessionScope;
+use zeroclaw_api::session_scope::SessionScope;
 use std::sync::Arc;
 
 /// Opening delimiter for memory context injection.

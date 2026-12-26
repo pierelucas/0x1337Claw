@@ -6,7 +6,7 @@
 
 use super::catalog::McpCatalog;
 use super::error::McpError;
-use crate::session::SessionScope;
+use zeroclaw_api::session_scope::SessionScope;
 use std::sync::Arc;
 
 /// Manages MCP preset activation state per session.
