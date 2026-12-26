@@ -573,6 +573,8 @@ enum ChannelRuntimeCommand {
     MemoryCommand(String),
     /// `/forget <id>` — delete a memory entry (extension).
     ForgetMemory(String),
+    /// `/dreaming` — learning and dreaming commands (extension).
+    DreamingCommand(String),
 }
 
 // ModelCacheState / ModelCacheEntry are defined in zeroclaw-config::schema
@@ -3257,6 +3259,10 @@ fn parse_runtime_command(channel_name: &str, content: &str) -> Option<ChannelRun
         "/forget" if supports_runtime_model_switch(channel_name) => {
             let args: Vec<&str> = parts.collect();
             Some(ChannelRuntimeCommand::ForgetMemory(args.join(" ")))
+        }
+        "/dreaming" if supports_runtime_model_switch(channel_name) => {
+            let args: Vec<&str> = parts.collect();
+            Some(ChannelRuntimeCommand::DreamingCommand(args.join(" ")))
         }
         _ => None,
     }
@@ -6598,6 +6604,9 @@ async fn handle_runtime_command_for_delivery(
         }
         ChannelRuntimeCommand::ForgetMemory(args) => {
             handle_extension_command(ctx, msg, &sender_key, "forget", &args)
+        }
+        ChannelRuntimeCommand::DreamingCommand(args) => {
+            handle_extension_command(ctx, msg, &sender_key, "dreaming", &args)
         }
     };
 

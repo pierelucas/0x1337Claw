@@ -12,6 +12,7 @@
 pub mod adaptive_memory;
 pub mod commands;
 pub mod config;
+pub mod learning;
 pub mod mcp_manager;
 pub mod model_registry;
 pub mod session;
@@ -20,6 +21,7 @@ pub mod storage;
 pub use adaptive_memory::{AdaptiveMemoryStore, MemoryExtractor, MemoryRetrieval};
 pub use commands::Ox1337CommandHandler;
 pub use config::ExtensionsConfig;
+pub use learning::{LearningCoordinator, LearningStore};
 pub use mcp_manager::{McpCatalog, McpProfileManager};
 pub use model_registry::{ModelRegistry, ModelResolution, ResolvedModel};
 pub use session::SessionScope;
@@ -37,7 +39,11 @@ use std::sync::Arc;
 /// Returns `Ok(false)` if extensions are disabled (no config file or all
 /// extensions disabled). Returns `Ok(true)` if extensions were initialized.
 /// Returns `Err` if the config is malformed.
-pub fn init_extensions(config_dir: &Path, data_dir: &Path) -> anyhow::Result<bool> {
+pub async fn init_extensions(
+    config_dir: &Path,
+    data_dir: &Path,
+    zeroclaw_config: Option<&zeroclaw_config::schema::Config>,
+) -> anyhow::Result<bool> {
     let Some(ext_config) = config::load_extensions_config(config_dir)? else {
         return Ok(false);
     };
@@ -77,14 +83,67 @@ pub fn init_extensions(config_dir: &Path, data_dir: &Path) -> anyhow::Result<boo
         None
     };
 
+    // Create utility model client if learning is enabled and config is available
+    let utility_client = if ext_config.learning.enabled {
+        zeroclaw_config.and_then(|zc| {
+            let timeout = std::time::Duration::from_secs(ext_config.learning.rem.timeout_seconds);
+            match learning::UtilityClient::from_config(
+                zc,
+                &ext_config.learning.model,
+                timeout,
+                ext_config.learning.rem.max_input_tokens,
+                ext_config.learning.rem.max_output_tokens,
+            ) {
+                Ok(client) => Some(Arc::new(client)),
+                Err(e) => {
+                    tracing::warn!("Utility model unavailable, learning will use NOOP: {e}");
+                    None
+                }
+            }
+        })
+    } else {
+        None
+    };
+
+    // Initialize learning coordinator if enabled
+    let learning_coordinator = if ext_config.learning.enabled {
+        let learning_path = data_dir.join("customizations/extensions.sqlite3");
+        match learning::LearningStore::open(&learning_path) {
+            Ok(learning_store) => {
+                let coordinator = Arc::new(learning::LearningCoordinator::with_utility_client(
+                    ext_config.learning.clone(),
+                    Arc::new(learning_store),
+                    utility_client,
+                ));
+                // Start the coordinator
+                if let Err(e) = coordinator.start().await {
+                    tracing::warn!("Failed to start learning coordinator: {e}");
+                }
+                Some(coordinator)
+            }
+            Err(e) => {
+                tracing::warn!("Failed to open learning store: {e}");
+                None
+            }
+        }
+    } else {
+        None
+    };
+
     // Create and register the command handler
     let handler = Arc::new(Ox1337CommandHandler::with_managers(
-        ext_config,
+        ext_config.clone(),
         store,
         mcp_manager,
         memory_store,
     ));
     handler.register();
+
+    // Register learning command handler if coordinator is available
+    if let Some(coordinator) = learning_coordinator {
+        let learning_handler = Arc::new(learning::LearningCommandHandler::new(coordinator));
+        zeroclaw_api::extensions::register_extension_handler("ox1337-learning", learning_handler);
+    }
 
     Ok(true)
 }

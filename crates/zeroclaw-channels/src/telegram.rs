@@ -5918,6 +5918,7 @@ impl TelegramChannel {
             serde_json::json!({ "command": "mcp",    "description": telegram_cli_string("channel-telegram-cmd-mcp-desc") }),
             serde_json::json!({ "command": "memory", "description": telegram_cli_string("channel-telegram-cmd-memory-desc") }),
             serde_json::json!({ "command": "forget", "description": telegram_cli_string("channel-telegram-cmd-forget-desc") }),
+            serde_json::json!({ "command": "dreaming", "description": telegram_cli_string("channel-telegram-cmd-dreaming-desc") }),
         ];
 
         // Track registered names to deduplicate across skills and tools.

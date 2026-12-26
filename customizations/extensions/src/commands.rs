@@ -379,6 +379,7 @@ mod tests {
             },
             mcp: Default::default(),
             memory: Default::default(),
+            learning: Default::default(),
         };
         Ox1337CommandHandler::new(config, store)
     }

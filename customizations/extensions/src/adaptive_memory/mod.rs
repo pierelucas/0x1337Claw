@@ -13,9 +13,9 @@
 mod error;
 mod extractor;
 mod retrieval;
-mod store;
+pub mod store;
 
 pub use error::MemoryError;
 pub use extractor::MemoryExtractor;
 pub use retrieval::MemoryRetrieval;
-pub use store::AdaptiveMemoryStore;
+pub use store::{AdaptiveMemoryStore, MemoryCategory};
