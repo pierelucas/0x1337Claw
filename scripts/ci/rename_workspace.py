@@ -121,7 +121,10 @@ def check_collisions(mapping: dict[str, str], binary_mapping: dict[str, str]) ->
 
 
 def dir_renames(metadata: dict) -> list[tuple[str, str]]:
+    """Only top-level crates/zeroclaw-* directories. Nested fixtures move
+    with their parent."""
     renames: list[tuple[str, str]] = []
+    seen: set[str] = set()
     for pkg in metadata["packages"]:
         name = pkg["name"]
         if name in KEEP_PACKAGES or not name.startswith("zeroclaw-"):
@@ -131,10 +134,13 @@ def dir_renames(metadata: dict) -> list[tuple[str, str]]:
             rel = manifest.parent.relative_to(ROOT)
         except ValueError:
             continue
-        rel_str = str(rel)
-        if rel_str.startswith("crates/zeroclaw-"):
-            new_rel = "crates/ox1337claw-" + rel_str[len("crates/zeroclaw-"):]
-            renames.append((rel_str, new_rel))
+        parts = rel.parts
+        if len(parts) == 2 and parts[0] == "crates" and parts[1].startswith("zeroclaw-"):
+            old_dir = f"crates/{parts[1]}"
+            if old_dir in seen:
+                continue
+            seen.add(old_dir)
+            renames.append((old_dir, f"crates/ox1337claw-{parts[1][len('zeroclaw-'):]}"))
     return sorted(renames)
 
 
@@ -249,29 +255,20 @@ def apply(metadata: dict) -> None:
     candidates = find_candidate_files()
     expressions = build_sed_script(pkg_map, bin_map)
 
-    # Write sed script to a temp file.
-    import tempfile
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".sed", delete=False) as f:
-        for expr in expressions:
-            f.write(f"-e '{expr}'\n")
-        sed_script = f.name
-
     print(f"Applying {len(expressions)} sed expressions to {len(candidates)} files...")
-    # Batch files to avoid ARG_MAX.
+    sed_exprs: list[str] = []
+    for expr in expressions:
+        sed_exprs.extend(["-e", expr])
     batch_size = 200
+    total_batches = (len(candidates) + batch_size - 1) // batch_size
     for i in range(0, len(candidates), batch_size):
         batch = candidates[i:i + batch_size]
-        sed_args = ["sed", "-i"] 
-        with open(sed_script) as f:
-            for line in f:
-                sed_args.append(line.strip())
-        sed_args.extend(batch)
+        sed_args = ["sed", "-i"] + sed_exprs + batch
         r = subprocess.run(sed_args, cwd=ROOT, capture_output=True, text=True)
         if r.returncode != 0:
-            print(f"WARNING: sed batch {i//batch_size} had errors: {r.stderr[:200]}")
-        print(f"  batch {i//batch_size + 1}/{(len(candidates) + batch_size - 1)//batch_size} done")
+            print(f"WARNING: sed batch {i//batch_size} had errors: {r.stderr[:300]}")
+        print(f"  batch {i//batch_size + 1}/{total_batches} done")
 
-    Path(sed_script).unlink(missing_ok=True)
     print(f"\nDone: {len(dirs)} directories renamed, {len(candidates)} files transformed.")
     print("Next: cargo check --workspace --all-targets to find remaining issues.")
 
