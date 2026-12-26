@@ -166,6 +166,7 @@ zeroclaw-buildinfo.workspace = true
 zeroclaw-api.workspace = true
 zeroclaw-spawn.workspace = true
 zeroclaw-infra.workspace = true
+ox1337-extensions.workspace = true
 zeroclaw-i18n = { workspace = true, optional = true }
 zeroclaw-config = { workspace = true, features = ["clap"] }
 zeroclaw-log.workspace = true

@@ -20,3 +20,34 @@ pub use config::ExtensionsConfig;
 pub use model_registry::{ModelRegistry, ModelResolution, ResolvedModel};
 pub use session::SessionScope;
 pub use storage::ExtensionsStore;
+
+use std::path::Path;
+use std::sync::Arc;
+
+/// Initialize the extensions system.
+///
+/// Loads the extensions config from the ZeroClaw config directory, opens
+/// the persistence store, and registers the command handler with the global
+/// extension registry.
+///
+/// Returns `Ok(false)` if extensions are disabled (no config file or all
+/// extensions disabled). Returns `Ok(true)` if extensions were initialized.
+/// Returns `Err` if the config is malformed.
+pub fn init_extensions(config_dir: &Path, data_dir: &Path) -> anyhow::Result<bool> {
+    let Some(ext_config) = config::load_extensions_config(config_dir)? else {
+        return Ok(false);
+    };
+
+    if !ext_config.any_enabled() {
+        return Ok(false);
+    }
+
+    // Open the persistence store
+    let store = Arc::new(ExtensionsStore::open_from_data_dir(data_dir)?);
+
+    // Create and register the command handler
+    let handler = Arc::new(Ox1337CommandHandler::new(ext_config, store));
+    handler.register();
+
+    Ok(true)
+}

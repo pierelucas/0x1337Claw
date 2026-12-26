@@ -14533,6 +14533,7 @@ dependencies = [
  "hex",
  "hmac 0.12.1",
  "libc",
+ "ox1337-extensions",
  "parking_lot",
  "proc-macro2",
  "rcgen",

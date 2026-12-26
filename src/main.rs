@@ -13258,6 +13258,20 @@ Add pricing to the active provider profile or supply a catalog entry."
                 // Standalone channel mode owns the live-pricing refresher.
                 zeroclaw_runtime::daemon::spawn_pricing_refresher(&config);
 
+                // Initialize 0x1337Claw extensions (model registry, MCP presets, adaptive memory).
+                // No-op when extensions are disabled (missing config file).
+                if let Some(config_dir) = config.config_path.parent() {
+                    if let Err(e) = ox1337_extensions::init_extensions(config_dir, &config.data_dir) {
+                        ::zeroclaw_log::record!(
+                            WARN,
+                            ::zeroclaw_log::Event::new(module_path!(), ::zeroclaw_log::Action::Note)
+                                .with_outcome(::zeroclaw_log::EventOutcome::Failure)
+                                .with_attrs(::serde_json::json!({"error": e.to_string()})),
+                            "Failed to initialize extensions"
+                        );
+                    }
+                }
+
                 let channels = Box::pin(channels::start_channels_with_authority(
                     authority,
                     None,
