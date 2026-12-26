@@ -168,7 +168,7 @@ are proposed regressions unless explicitly marked existing.
 | [ ] | 06 `security/explicit-activation` | 02, 04 | Durable consent and revocation |
 | [ ] | 07 `feat/native-turn-evidence` | 04, 06 | Real turn, scoped memory and evidence |
 | [ ] | 08 `feat/bounded-dreaming` | 06, 07 | Safe mutation, review and preemption |
-| [ ] | 09 `refactor/ox1337claw-workspace` | 01 through 08 | One consistent Cargo graph |
+| [~] | 09 `refactor/ox1337claw-workspace` | 01 through 08 | One consistent Cargo graph — commit `32d31979b`: deterministic rename script `scripts/ci/rename_workspace.py` with preview/apply/verify modes, collision detection, stable-boundary skips. Apply + post-rename verification pending dedicated session. |
 | [ ] | 10 `feat/native-install-identity` | 05, 09 | New paths, environment and services |
 | [ ] | 11 `build/branded-distribution` | 09, 10 | Product surfaces and upgrade safety |
 | [ ] | 12 `test/rebrand-release-gates` | All prior rows | Auditable release candidate |
