@@ -14,6 +14,24 @@ pub struct LearningStore {
     conn: Arc<Mutex<Connection>>,
 }
 
+/// Result of an enqueue: whether a new row was inserted or an existing
+/// duplicate was found. The id is always the id of the row matching
+/// (scope, kind, evidence_hash) — never another job's row id.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EnqueueResult {
+    Inserted(i64),
+    Duplicate(i64),
+}
+
+impl EnqueueResult {
+    /// The job id regardless of whether the row was newly inserted.
+    pub fn id(self) -> i64 {
+        match self {
+            Self::Inserted(id) | Self::Duplicate(id) => id,
+        }
+    }
+}
+
 impl LearningStore {
     /// Open or create the learning store at the given path.
     pub fn open(path: &Path) -> anyhow::Result<Self> {
@@ -111,7 +129,10 @@ impl LearningStore {
     }
 
     /// Enqueue a learning job. Returns the job ID.
-    /// Uses INSERT OR IGNORE for idempotent deduplication.
+    ///
+    /// Uses `ON CONFLICT DO NOTHING RETURNING id` so a duplicate never
+    /// surfaces another job's row id (the old `INSERT OR IGNORE` +
+    /// `last_insert_rowid()` pattern could return a prior insert's id).
     pub fn enqueue_job(
         &self,
         kind: JobKind,
@@ -119,16 +140,49 @@ impl LearningStore {
         evidence_hash: &str,
         priority: i32,
     ) -> Result<i64, LearningError> {
+        Ok(self.enqueue_job_typed(kind, scope, evidence_hash, priority)?.id())
+    }
+
+    /// Enqueue a learning job, reporting whether the row was inserted or
+    /// already existed.
+    pub fn enqueue_job_typed(
+        &self,
+        kind: JobKind,
+        scope: &str,
+        evidence_hash: &str,
+        priority: i32,
+    ) -> Result<EnqueueResult, LearningError> {
         let conn = self.conn.lock().unwrap_or_else(|e| e.into_inner());
 
-        conn.execute(
-            "INSERT OR IGNORE INTO learning_jobs (kind, scope, evidence_hash, priority)
-             VALUES (?1, ?2, ?3, ?4)",
-            rusqlite::params![kind.as_str(), scope, evidence_hash, priority],
-        )
-        .map_err(|e| LearningError::StorageError(e.to_string()))?;
+        let inserted: Option<i64> = conn
+            .query_row(
+                "INSERT INTO learning_jobs (kind, scope, evidence_hash, priority)
+                 VALUES (?1, ?2, ?3, ?4)
+                 ON CONFLICT(scope, kind, evidence_hash) DO NOTHING
+                 RETURNING id",
+                rusqlite::params![kind.as_str(), scope, evidence_hash, priority],
+                |row| row.get(0),
+            )
+            .optional()
+            .map_err(|e| LearningError::StorageError(e.to_string()))?;
 
-        Ok(conn.last_insert_rowid())
+        match inserted {
+            Some(id) => Ok(EnqueueResult::Inserted(id)),
+            None => {
+                // Conflict: fetch the existing row's id explicitly. Never
+                // fall back to last_insert_rowid(), which could belong to
+                // an unrelated prior insert on this connection.
+                let existing = conn
+                    .query_row(
+                        "SELECT id FROM learning_jobs
+                         WHERE scope = ?1 AND kind = ?2 AND evidence_hash = ?3",
+                        rusqlite::params![scope, kind.as_str(), evidence_hash],
+                        |row| row.get(0),
+                    )
+                    .map_err(|e| LearningError::StorageError(e.to_string()))?;
+                Ok(EnqueueResult::Duplicate(existing))
+            }
+        }
     }
 
     /// Get pending jobs ordered by priority and age.
@@ -435,8 +489,44 @@ mod tests {
         let id2 = store
             .enqueue_job(JobKind::Light, "scope1", "hash1", 0)
             .unwrap();
-        // INSERT OR IGNORE — second insert is ignored, last_insert_rowid returns the first
+        // ON CONFLICT DO NOTHING RETURNING — second insert conflicts and the
+        // existing row's id is fetched explicitly, so both return the same id.
         assert_eq!(id1, id2);
+    }
+
+    #[test]
+    fn enqueue_typed_reports_inserted_then_duplicate() {
+        let store = test_store();
+        let first = store
+            .enqueue_job_typed(JobKind::Light, "scope1", "hash1", 0)
+            .unwrap();
+        assert!(matches!(first, EnqueueResult::Inserted(_)));
+        let second = store
+            .enqueue_job_typed(JobKind::Light, "scope1", "hash1", 0)
+            .unwrap();
+        assert!(matches!(second, EnqueueResult::Duplicate(_)));
+        assert_eq!(first.id(), second.id());
+    }
+
+    #[test]
+    fn duplicate_enqueue_never_returns_another_jobs_id() {
+        // Regression: the old INSERT OR IGNORE + last_insert_rowid() pattern
+        // returned the *previous* insert's row id when the second insert was
+        // ignored. Enqueue job A, then job B (different hash), then a
+        // duplicate of A. The duplicate must return A's id, not B's.
+        let store = test_store();
+        let id_a = store
+            .enqueue_job(JobKind::Light, "scope1", "hash-a", 0)
+            .unwrap();
+        let id_b = store
+            .enqueue_job(JobKind::Light, "scope1", "hash-b", 0)
+            .unwrap();
+        assert_ne!(id_a, id_b, "distinct jobs must have distinct ids");
+        let id_a_dup = store
+            .enqueue_job(JobKind::Light, "scope1", "hash-a", 0)
+            .unwrap();
+        assert_eq!(id_a_dup, id_a, "duplicate must return the original job's id");
+        assert_ne!(id_a_dup, id_b, "duplicate must not return another job's id");
     }
 
     #[test]
