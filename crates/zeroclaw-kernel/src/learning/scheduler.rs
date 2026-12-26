@@ -340,10 +340,7 @@ async fn process_deep_jobs(inner: &SchedulerInner) {
         }
 
         let lease_owner = format!("deep-{}", job.id);
-        if let Ok(true) =
-            inner
-                .store
-                .claim_job(job.id, &lease_owner, inner.config.deep.max_runtime_seconds)
+        if let Ok(Some(lease_gen)) = inner.store.claim_job(job.id, &lease_owner, inner.config.deep.max_runtime_seconds)
         {
             if inner
                 .budget
@@ -353,7 +350,7 @@ async fn process_deep_jobs(inner: &SchedulerInner) {
                 )
                 .is_err()
             {
-                let _ = inner.store.fail_job(job.id, "budget_exhausted");
+                let _ = inner.store.fail_job(job.id, lease_gen, "budget_exhausted");
                 continue;
             }
 
@@ -375,7 +372,7 @@ async fn process_deep_jobs(inner: &SchedulerInner) {
                         }
                         Err(e) => {
                             tracing::warn!("Deep utility model call failed: {e}");
-                            let _ = inner.store.fail_job(job.id, &format!("utility: {e}"));
+                            let _ = inner.store.fail_job(job.id, lease_gen, &format!("utility: {e}"));
                             continue;
                         }
                     }
@@ -385,13 +382,13 @@ async fn process_deep_jobs(inner: &SchedulerInner) {
 
             match super::validation::validate_model_response(&response_text) {
                 Ok(super::validation::ValidatedOperation::Noop) => {
-                    let _ = inner.store.complete_job(job.id, "deep_noop");
+                    let _ = inner.store.complete_job(job.id, lease_gen, "deep_noop");
                 }
                 Ok(_) => {
-                    let _ = inner.store.complete_job(job.id, "deep_staged_for_review");
+                    let _ = inner.store.complete_job(job.id, lease_gen, "deep_staged_for_review");
                 }
                 Err(e) => {
-                    let _ = inner.store.fail_job(job.id, &format!("validation: {e}"));
+                    let _ = inner.store.fail_job(job.id, lease_gen, &format!("validation: {e}"));
                 }
             }
         }
@@ -433,10 +430,10 @@ async fn process_light_jobs(inner: &SchedulerInner) {
         }
 
         let lease_owner = format!("light-{}", job.id);
-        if let Ok(true) = inner.store.claim_job(job.id, &lease_owner, 30) {
+        if let Ok(Some(lease_gen)) = inner.store.claim_job(job.id, &lease_owner, 30) {
             // Light jobs are deterministic — just mark as succeeded
             // In a full implementation, this would do indexing, dedup, etc.
-            let _ = inner.store.complete_job(job.id, "light_completed");
+            let _ = inner.store.complete_job(job.id, lease_gen, "light_completed");
         }
     }
 }
@@ -484,10 +481,7 @@ async fn process_rem_jobs(inner: &SchedulerInner) {
         }
 
         let lease_owner = format!("rem-{}", job.id);
-        if let Ok(true) =
-            inner
-                .store
-                .claim_job(job.id, &lease_owner, inner.config.rem.timeout_seconds)
+        if let Ok(Some(lease_gen)) = inner.store.claim_job(job.id, &lease_owner, inner.config.rem.timeout_seconds)
         {
             // Reserve budget
             if inner
@@ -498,7 +492,7 @@ async fn process_rem_jobs(inner: &SchedulerInner) {
                 )
                 .is_err()
             {
-                let _ = inner.store.fail_job(job.id, "budget_exhausted");
+                let _ = inner.store.fail_job(job.id, lease_gen, "budget_exhausted");
                 continue;
             }
 
@@ -522,7 +516,7 @@ async fn process_rem_jobs(inner: &SchedulerInner) {
                         }
                         Err(e) => {
                             tracing::warn!("Utility model call failed: {e}");
-                            let _ = inner.store.fail_job(job.id, &format!("utility: {e}"));
+                            let _ = inner.store.fail_job(job.id, lease_gen, &format!("utility: {e}"));
                             continue;
                         }
                     }
@@ -536,16 +530,16 @@ async fn process_rem_jobs(inner: &SchedulerInner) {
             // Validate the response
             match super::validation::validate_model_response(&response_text) {
                 Ok(super::validation::ValidatedOperation::Noop) => {
-                    let _ = inner.store.complete_job(job.id, "rem_noop");
+                    let _ = inner.store.complete_job(job.id, lease_gen, "rem_noop");
                 }
                 Ok(_operation) => {
                     // Non-NOOP operations are validated but require adapter
                     // integration at the coordinator level for actual application.
                     // For now, stage as completed with review flag.
-                    let _ = inner.store.complete_job(job.id, "rem_staged_for_review");
+                    let _ = inner.store.complete_job(job.id, lease_gen, "rem_staged_for_review");
                 }
                 Err(e) => {
-                    let _ = inner.store.fail_job(job.id, &format!("validation: {e}"));
+                    let _ = inner.store.fail_job(job.id, lease_gen, &format!("validation: {e}"));
                 }
             }
         }
