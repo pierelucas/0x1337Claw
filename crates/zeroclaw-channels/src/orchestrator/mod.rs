@@ -563,6 +563,10 @@ enum ChannelRuntimeCommand {
     NewSession,
     SetThinking(Option<ThinkingLevel>),
     InvalidThinking(String),
+    /// `/uc` or `/uncensored` — show uncensored mode status.
+    ShowUncensored,
+    /// `/uc on|off` or `/uncensored on|off` — toggle uncensored mode.
+    SetUncensored(bool),
 }
 
 // ModelCacheState / ModelCacheEntry are defined in zeroclaw-config::schema
@@ -3219,6 +3223,20 @@ fn parse_runtime_command(channel_name: &str, content: &str) -> Option<ChannelRun
         }
         "/config" if supports_runtime_model_switch(channel_name) => {
             Some(ChannelRuntimeCommand::ShowConfig)
+        }
+        // Uncensored mode toggle — extension-gated, only on model-switch channels.
+        "/uc" | "/uncensored" if supports_runtime_model_switch(channel_name) => {
+            match parts.next() {
+                None => Some(ChannelRuntimeCommand::ShowUncensored),
+                Some(arg) => {
+                    let arg_lower = arg.to_ascii_lowercase();
+                    match arg_lower.as_str() {
+                        "on" => Some(ChannelRuntimeCommand::SetUncensored(true)),
+                        "off" => Some(ChannelRuntimeCommand::SetUncensored(false)),
+                        _ => Some(ChannelRuntimeCommand::ShowUncensored),
+                    }
+                }
+            }
         }
         _ => None,
     }
@@ -6044,6 +6062,58 @@ fn scrub_native_model_picker_error(error: &anyhow::Error) -> String {
     zeroclaw_runtime::security::scrub(&error.to_string())
 }
 
+/// Handle a command by delegating to a registered extension handler.
+///
+/// Returns the response text to send back to the user. If no extension
+/// handler is registered for the command, returns a "not enabled" message.
+fn handle_extension_command(
+    ctx: &ChannelRuntimeContext,
+    msg: &zeroclaw_api::channel::ChannelMessage,
+    sender_key: &str,
+    command: &str,
+    args: &str,
+) -> String {
+    use zeroclaw_api::extensions::{
+        ExtensionCommandContext, ExtensionCommandResult, find_handler_for_command,
+    };
+
+    let Some(handler) = find_handler_for_command(command) else {
+        return channel_runtime_cli_string("channel-runtime-extension-not-enabled");
+    };
+
+    let ext_ctx = ExtensionCommandContext {
+        channel: msg.channel.clone(),
+        session_key: sender_key.to_string(),
+        sender: msg.sender.clone(),
+        agent_alias: ctx.agent_alias.to_string(),
+        args: args.to_string(),
+        is_private_chat: msg.thread_ts.is_none(),
+    };
+
+    match handler.handle_command(&ext_ctx, command) {
+        ExtensionCommandResult::Handled(text) => text,
+        ExtensionCommandResult::NotHandled => {
+            channel_runtime_cli_string("channel-runtime-extension-not-enabled")
+        }
+        ExtensionCommandResult::Error(err) => {
+            ::zeroclaw_log::record!(
+                WARN,
+                ::zeroclaw_log::Event::new(module_path!(), ::zeroclaw_log::Action::Note)
+                    .with_outcome(::zeroclaw_log::EventOutcome::Failure)
+                    .with_attrs(::serde_json::json!({
+                        "command": command,
+                        "error": err,
+                    })),
+                "Extension command failed"
+            );
+            channel_runtime_cli_string_with_args(
+                "channel-runtime-extension-error",
+                &[("error", err.as_str())],
+            )
+        }
+    }
+}
+
 #[cfg(test)]
 async fn handle_runtime_command_if_needed(
     ctx: &ChannelRuntimeContext,
@@ -6457,6 +6527,13 @@ async fn handle_runtime_command_for_delivery(
             "channel-runtime-thinking-invalid",
             &[("raw", raw.as_str())],
         ),
+        ChannelRuntimeCommand::ShowUncensored => {
+            handle_extension_command(ctx, msg, &sender_key, "uc", "")
+        }
+        ChannelRuntimeCommand::SetUncensored(enabled) => {
+            let arg = if enabled { "on" } else { "off" };
+            handle_extension_command(ctx, msg, &sender_key, "uc", arg)
+        }
     };
 
     if let Err(err) = channel

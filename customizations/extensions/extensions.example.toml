@@ -1,0 +1,31 @@
+# 0x1337Claw Extensions Configuration
+# Copy to: ~/.zeroclaw/customizations/extensions.toml
+# Missing file means all extensions are disabled.
+
+schema_version = 1
+
+# ── Phase 1: Model Registry ──────────────────────────────────────────────
+[models]
+enabled = false
+default_model = "daily"
+uncensored_default = "uncensored"
+strict_routing = true
+allow_direct_model_ref = true
+
+[models.uncensored]
+enabled = false
+prompt_profile = "standard"  # "standard" or "minimal"
+private_chats_only = true
+
+# ── Phase 2: MCP Preset Manager ──────────────────────────────────────────
+[mcp]
+enabled = false
+lazy_loading = true
+registry = "mcps/registry.json"
+
+# ── Phase 3: Adaptive Memory ─────────────────────────────────────────────
+[memory]
+enabled = false
+extractor_model = "utility"
+max_injected_entries = 8
+min_confidence = 0.75
