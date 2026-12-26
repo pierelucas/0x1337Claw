@@ -3,7 +3,7 @@
 > Starting v0.7.0 · Type: Architecture · Rev. 10
 >
 > **Canonical reference** · Ratified by the team · Rev. 10
-> Original RFC discussion and draft history: [#5574](https://github.com/zeroclaw-labs/zeroclaw/issues/5574)
+> Original RFC discussion and draft history: [#5574](https://github.com/ox1337claw-labs/ox1337claw/issues/5574)
 
 ---
 
@@ -16,7 +16,7 @@
 ## Table of Contents
 
 1. [A Development Philosophy: Vision First](#1-a-development-philosophy-vision-first)
-2. [The Vision: What ZeroClaw Is](#2-the-vision-what-zeroclaw-is)
+2. [The Vision: What ZeroClaw Is](#2-the-vision-what-ox1337claw-is)
 3. [Honest Assessment: Where We Are Today](#3-honest-assessment-where-we-are-today)
 4. [The Target Architecture](#4-the-target-architecture)
    - [4.4.1 Versioning Policy](#441-versioning-policy)
@@ -34,19 +34,19 @@
 |---|---|---|
 | 1 | 2026-04-09 | Initial draft |
 | 2 | 2026-04-09 | Added §4.4.1 Versioning Policy (unified workspace inheritance, stability tiers, product-level breaking change definition); added §4.4.2 Release Artifacts (feature flag fate, canonical release binary profile, release artifact matrix); added Discussion Questions for versioning strategy and observability defaults |
-| 3 | 2026-04-10 | Terminology correction per implementation feedback from PR #5559: "kernel" → "runtime" for the agent orchestration layer throughout; "kernel" now refers specifically to the irreducible foundation (`--no-default-features` build); §4.1 updated to describe the explicit two-layer architecture (foundation + runtime); §4.2–§4.3 dependency diagram and component map updated to show `zeroclaw-runtime`; Phase 2 renamed from "The Kernel" to "The Runtime"; binary size targets reframed as aspirational north stars with measured progress tracking rather than hard gates; §7 updated with actual Phase 1 measurement (6.6 MB foundation build) and explicit note that architectural decomposition enables optimization but optimization is a dedicated second pass |
+| 3 | 2026-04-10 | Terminology correction per implementation feedback from PR #5559: "kernel" → "runtime" for the agent orchestration layer throughout; "kernel" now refers specifically to the irreducible foundation (`--no-default-features` build); §4.1 updated to describe the explicit two-layer architecture (foundation + runtime); §4.2–§4.3 dependency diagram and component map updated to show `ox1337claw-runtime`; Phase 2 renamed from "The Kernel" to "The Runtime"; binary size targets reframed as aspirational north stars with measured progress tracking rather than hard gates; §7 updated with actual Phase 1 measurement (6.6 MB foundation build) and explicit note that architectural decomposition enables optimization but optimization is a dedicated second pass |
 | 4 | 2026-06-02 | Updated §5.2 to target `wasm32-wasip2` to enable WIT files. Updated Phase 2 §D2 to replace Extism with wasmtime to enable ARM32 targets and WIT files |
 | 5 | 2026-06-29 | Amended §4.4.2 to replace the single always-on `plugins-wasm` row with the three-flag execution-backend taxonomy (`plugins-wasm` host plus `plugins-wasm-cranelift` / `plugins-wasm-pulley` backends), completing the RFC #6943 deconfliction |
-| 6 | 2026-06-30 | Removed the desktop installer from the release-artifact matrix, target architecture, roadmap, and success criteria ([#8544](https://github.com/zeroclaw-labs/zeroclaw/pull/8544)) |
-| 7 | 2026-07-04 | Restored the desktop installer and its release, architecture, roadmap, and success-criteria obligations ([#8565](https://github.com/zeroclaw-labs/zeroclaw/pull/8565)) |
-| 8 | 2026-07-20 | Made root `AGENTS.md` the compact project contract, routed maintained detail through the architecture map and coding-agent guidelines, and prevented crate policy from weakening project safety, privacy, or authorization requirements ([#9050](https://github.com/zeroclaw-labs/zeroclaw/pull/9050)) |
-| 9 | 2026-08-11 | Removed WATI from the current-state gateway inventory and v0.9.0 plugin-migration target after the channel was retired in [#9571](https://github.com/zeroclaw-labs/zeroclaw/pull/9571); the generic webhook/plugin boundary remains unchanged |
-| 10 | 2026-08-19 | Removed `aardvark-sys` and `zeroclaw-robot-kit` from the workspace-inheritance and independent-release guidance after both crates were retired in [#9853](https://github.com/zeroclaw-labs/zeroclaw/pull/9853); the published 0.1.0 releases stay on crates.io and are unaffected |
+| 6 | 2026-06-30 | Removed the desktop installer from the release-artifact matrix, target architecture, roadmap, and success criteria ([#8544](https://github.com/ox1337claw-labs/ox1337claw/pull/8544)) |
+| 7 | 2026-07-04 | Restored the desktop installer and its release, architecture, roadmap, and success-criteria obligations ([#8565](https://github.com/ox1337claw-labs/ox1337claw/pull/8565)) |
+| 8 | 2026-07-20 | Made root `AGENTS.md` the compact project contract, routed maintained detail through the architecture map and coding-agent guidelines, and prevented crate policy from weakening project safety, privacy, or authorization requirements ([#9050](https://github.com/ox1337claw-labs/ox1337claw/pull/9050)) |
+| 9 | 2026-08-11 | Removed WATI from the current-state gateway inventory and v0.9.0 plugin-migration target after the channel was retired in [#9571](https://github.com/ox1337claw-labs/ox1337claw/pull/9571); the generic webhook/plugin boundary remains unchanged |
+| 10 | 2026-08-19 | Removed `aardvark-sys` and `ox1337claw-robot-kit` from the workspace-inheritance and independent-release guidance after both crates were retired in [#9853](https://github.com/ox1337claw-labs/ox1337claw/pull/9853); the published 0.1.0 releases stay on crates.io and are unaffected |
 
 Revision numbers in this canonical document follow the ratified repository
 history. The linked RFC issue also labels a configuration-discipline edit as
 draft Rev. 4, but that text was not included when this foundation document was
-ratified in [#5911](https://github.com/zeroclaw-labs/zeroclaw/pull/5911).
+ratified in [#5911](https://github.com/ox1337claw-labs/ox1337claw/pull/5911).
 Current configuration authority and environment-override behavior are documented
 in [Config lifecycle](../architecture/config-lifecycle.md) and [Environment Variables](../reference/env-vars.md).
 
@@ -165,7 +165,7 @@ For an AI agent runtime, the mapping reveals **two distinct internal layers** th
 | OS Microkernel Concept | ZeroClaw Equivalent |
 |---|---|
 | Kernel | **Foundation layer**: API traits, config, providers, memory backends, infra, tool-call parser. The irreducible core: builds with `--no-default-features`. Can exchange messages with an LLM and store memory. Nothing more. |
-| Init / runtime system | **Agent runtime layer**: Orchestration loop, security policy enforcement, plugin host, core tools, IPC API. The `zeroclaw-runtime` crate, gated by the `agent-runtime` feature. This is what makes ZeroClaw an *agent*, not just a library. |
+| Init / runtime system | **Agent runtime layer**: Orchestration loop, security policy enforcement, plugin host, core tools, IPC API. The `ox1337claw-runtime` crate, gated by the `agent-runtime` feature. This is what makes ZeroClaw an *agent*, not just a library. |
 | IPC | Local socket / IPC API between the runtime and external components |
 | Device drivers | Channel plugins (Telegram, Discord, etc.) |
 | Filesystem drivers | Memory backend plugins (SQLite, Markdown) |
@@ -173,7 +173,7 @@ For an AI agent runtime, the mapping reveals **two distinct internal layers** th
 
 The distinction matters: the **foundation** is the minimum that must exist for any ZeroClaw binary to function. The **runtime** is the minimum that must exist for it to function *as an agent*. Everything else is composed in.
 
-This two-layer split was identified during the Phase 1 workspace decomposition (PR #5559) and is reflected in the crate naming: `zeroclaw-runtime` (the crate) is gated by `agent-runtime` (the feature). The earlier revisions of this RFC used "kernel" loosely to refer to what is now correctly named the runtime layer. This revision corrects that terminology throughout.
+This two-layer split was identified during the Phase 1 workspace decomposition (PR #5559) and is reflected in the crate naming: `ox1337claw-runtime` (the crate) is gated by `agent-runtime` (the feature). The earlier revisions of this RFC used "kernel" loosely to refer to what is now correctly named the runtime layer. This revision corrects that terminology throughout.
 
 ### 4.2 The Dependency Rule
 
@@ -182,33 +182,33 @@ The most important architectural rule in this design, the one that, if broken, c
 > **Dependencies flow inward. The runtime knows nothing about the plugins. Plugins know about the API. Nothing knows about everything.**
 
 ```
-    zeroclaw-api          ← defines all traits (Provider, Channel, Tool, ...)
+    ox1337claw-api          ← defines all traits (Provider, Channel, Tool, ...)
          ▲                  no implementations, no heavy dependencies
          │ depends on
-  foundation crates       ← zeroclaw-config, zeroclaw-providers, zeroclaw-memory,
-         ▲                  zeroclaw-infra, zeroclaw-tool-call-parser
-         │ depends on        all depend on zeroclaw-api; no cross-dependencies
-    zeroclaw-runtime      ← implements the agent loop (agent-runtime feature)
-         ▲                  depends on zeroclaw-api + foundation crates
+  foundation crates       ← ox1337claw-config, ox1337claw-providers, ox1337claw-memory,
+         ▲                  ox1337claw-infra, ox1337claw-tool-call-parser
+         │ depends on        all depend on ox1337claw-api; no cross-dependencies
+    ox1337claw-runtime      ← implements the agent loop (agent-runtime feature)
+         ▲                  depends on ox1337claw-api + foundation crates
          │ depends on        knows nothing about specific channels or tools
-  plugin crates           ← zeroclaw-channel-discord, zeroclaw-tools-web, ...
-         ▲                  depend on zeroclaw-api (not the runtime)
+  plugin crates           ← ox1337claw-channel-discord, ox1337claw-tools-web, ...
+         ▲                  depend on ox1337claw-api (not the runtime)
          │ depends on
-  zeroclaw binary         ← thin wiring layer
+  ox1337claw binary         ← thin wiring layer
                              reads config, registers plugins, starts runtime
 ```
 
-If `zeroclaw-runtime` ever imports `TelegramChannel`, the architecture has been violated. The compiler will enforce this once crate boundaries are drawn.
+If `ox1337claw-runtime` ever imports `TelegramChannel`, the architecture has been violated. The compiler will enforce this once crate boundaries are drawn.
 
 ### 4.3 Component Map
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
-│                    zeroclaw (binary crate)                          │
+│                    ox1337claw (binary crate)                          │
 │  Reads config → registers only configured components → starts       │
 │                                                                     │
 │   ┌──────────────────────────────────────────────────────────────┐  │
-│   │              zeroclaw-runtime  (agent-runtime feature)       │  │
+│   │              ox1337claw-runtime  (agent-runtime feature)       │  │
 │   │                                                              │  │
 │   │  Agent Loop · CLI Channel · Security Policy                  │  │
 │   │  Plugin Host · Local IPC API                                 │  │
@@ -217,18 +217,18 @@ If `zeroclaw-runtime` ever imports `TelegramChannel`, the architecture has been 
 │   │  ┌──────────────────────────────────────────────────────┐    │  │
 │   │  │   Foundation  (--no-default-features)                │    │  │
 │   │  │                                                      │    │  │
-│   │  │  zeroclaw-api · zeroclaw-config · zeroclaw-infra     │    │  │
-│   │  │  zeroclaw-providers · zeroclaw-memory                │    │  │
-│   │  │  zeroclaw-tool-call-parser                           │    │  │
+│   │  │  ox1337claw-api · ox1337claw-config · ox1337claw-infra     │    │  │
+│   │  │  ox1337claw-providers · ox1337claw-memory                │    │  │
+│   │  │  ox1337claw-tool-call-parser                           │    │  │
 │   │  │                                                      │    │  │
 │   │  │  Vision target: <5 MB RAM at runtime                 │    │  │
 │   │  └──────────────────────────────────────────────────────┘    │  │
 │   └──────────────────────────────────────────────────────────────┘  │
 │                              ▲                                      │
-│                   zeroclaw-api (traits only)                        │
+│                   ox1337claw-api (traits only)                        │
 │                              ▲                                      │
 │   ┌──────────────┐  ┌────────┴────────┐  ┌─────────────────────┐    │
-│   │  zeroclaw-gw │  │  Channel plugins│  │   Tool plugins      │    │
+│   │  ox1337claw-gw │  │  Channel plugins│  │   Tool plugins      │    │
 │   │  (opt-in     │  │                 │  │                     │    │
 │   │   binary)    │  │  channel-discord│  │  tools-web          │    │
 │   │              │  │  channel-slack  │  │  tools-integrations │    │
@@ -239,8 +239,8 @@ If `zeroclaw-runtime` ever imports `TelegramChannel`, the architecture has been 
 │          │                                                          │
 │          ▼                                                          │
 │   ┌─────────────────┐                                               │
-│   │ zeroclaw-desktop│   ← Tauri app (already exists in apps/tauri)  │
-│   │ System tray app │     bundles zeroclaw-gw as a sidecar          │
+│   │ ox1337claw-desktop│   ← Tauri app (already exists in apps/tauri)  │
+│   │ System tray app │     bundles ox1337claw-gw as a sidecar          │
 │   │ Native GUI      │                                               │
 │   └─────────────────┘                                               │
 └─────────────────────────────────────────────────────────────────────┘
@@ -250,21 +250,21 @@ If `zeroclaw-runtime` ever imports `TelegramChannel`, the architecture has been 
 
 The architecture enables a clean distribution story that requires no Rust toolchain from end users:
 
-| User wants | What they download | What `zeroclaw onboard` does |
+| User wants | What they download | What `ox1337claw onboard` does |
 |---|---|---|
-| CLI only | `zeroclaw` runtime binary | Configure provider, done |
-| CLI + Discord | `zeroclaw` runtime binary | Download + install `channel-discord.wasm` |
-| Local web UI | `zeroclaw` + `zeroclaw-gw` | Configure both, open browser |
-| Desktop app | `zeroclaw-desktop` installer | Bundles runtime + gateway + UI |
-| Everything | `zeroclaw-desktop` or `zeroclaw --profile full` | Downloads all plugins |
+| CLI only | `ox1337claw` runtime binary | Configure provider, done |
+| CLI + Discord | `ox1337claw` runtime binary | Download + install `channel-discord.wasm` |
+| Local web UI | `ox1337claw` + `ox1337claw-gw` | Configure both, open browser |
+| Desktop app | `ox1337claw-desktop` installer | Bundles runtime + gateway + UI |
+| Everything | `ox1337claw-desktop` or `ox1337claw --profile full` | Downloads all plugins |
 
-The `zeroclaw plugin install` command (backed by `PluginHost`, which already exists) becomes the package manager. The `zeroclaw onboard` wizard integrates it so non-technical users never see `cargo`.
+The `ox1337claw plugin install` command (backed by `PluginHost`, which already exists) becomes the package manager. The `ox1337claw onboard` wizard integrates it so non-technical users never see `cargo`.
 
 #### 4.4.1 Versioning Policy
 
 As ZeroClaw transitions from a single crate to a multi-crate workspace, two concerns must be kept separate from the start:
 
-- **The product version**: what `zeroclaw --version` reports, what GitHub Releases, changelogs, and package managers (Homebrew, apt, cargo-binstall) track. This is the version operators and users reason about.
+- **The product version**: what `ox1337claw --version` reports, what GitHub Releases, changelogs, and package managers (Homebrew, apt, cargo-binstall) track. This is the version operators and users reason about.
 - **Component stability**: how mature and reliable a given component is. A single version number cannot carry this signal on its own.
 
 These are orthogonal. Conflating them creates misleading semver noise and erodes trust in the version number. This policy defines both.
@@ -284,7 +284,7 @@ Two crate classes are intentionally excluded from workspace inheritance and main
 
 | Crate | Reason for independence |
 |---|---|
-| `zeroclaw-api` | Starts at `0.1.0`; its `1.0.0` release is a formal milestone deliverable of v1.0.0, signalling a stable Rust trait surface for plugin SDK authors |
+| `ox1337claw-api` | Starts at `0.1.0`; its `1.0.0` release is a formal milestone deliverable of v1.0.0, signalling a stable Rust trait surface for plugin SDK authors |
 | WIT interface files (`wit/*.wit`) | Versioned via `@since` and `@unstable` annotations per the WASI component model spec; these are the primary plugin ABI contract and are independent of Cargo semver entirely |
 
 ---
@@ -307,8 +307,8 @@ The product version answers *"what release is this?"* A stability tier answers *
 
 | Tier | Meaning | Implication |
 |---|---|---|
-| **Stable** | Covered by the product's breaking-change policy. No breaking changes without a MAJOR version bump and a published migration guide. | Kernel (target: v0.8.0), `zeroclaw-api` WIT interface (target: v0.9.0), kernel IPC API (target: v1.0.0) |
-| **Beta** | Functional and tested. Breaking changes are permitted in MINOR releases but are announced in the changelog with upgrade notes. | `zeroclaw-gw` (v0.9.0 → v1.0.0), mature channel and tool plugins |
+| **Stable** | Covered by the product's breaking-change policy. No breaking changes without a MAJOR version bump and a published migration guide. | Kernel (target: v0.8.0), `ox1337claw-api` WIT interface (target: v0.9.0), kernel IPC API (target: v1.0.0) |
+| **Beta** | Functional and tested. Breaking changes are permitted in MINOR releases but are announced in the changelog with upgrade notes. | `ox1337claw-gw` (v0.9.0 → v1.0.0), mature channel and tool plugins |
 | **Experimental** | No stability guarantee. May break in PATCH releases. Must be clearly marked as `experimental` in docs and plugin registry manifests. | New tool integrations, new channel implementations, early hardware plugins |
 
 Stability tiers are **promoted, never demoted** through a deliberate team decision. Promotions are recorded in the changelog and, for architectural components, in an ADR. A component must hold its current tier for at least one full release cycle before promotion is considered.
@@ -317,14 +317,14 @@ Stability tiers are **promoted, never demoted** through a deliberate team decisi
 
 ##### Release automation
 
-Releases use [`release-plz`](https://release-plz.eplant.org/), which opens a release PR on push to `master`, bumps the workspace version, and generates a changelog from conventional commit titles. `release-plz` natively understands workspace inheritance and handles the crate publication order automatically. The independently versioned `zeroclaw-api` crate is managed separately using the same tool's per-crate configuration.
+Releases use [`release-plz`](https://release-plz.eplant.org/), which opens a release PR on push to `master`, bumps the workspace version, and generates a changelog from conventional commit titles. `release-plz` natively understands workspace inheritance and handles the crate publication order automatically. The independently versioned `ox1337claw-api` crate is managed separately using the same tool's per-crate configuration.
 
 #### 4.4.2 Release Artifacts
 
 The microkernel transition changes the fundamental nature of the question "which features are compiled in?" Today that question has one answer: whatever feature flags you passed to `cargo build`. After the transition it splits into two separate concerns:
 
 - **What is in the kernel binary**: fixed at compile time, determined per platform, published to GitHub Releases
-- **What capabilities are available**: determined at runtime by which plugins are installed via `zeroclaw plugin install`
+- **What capabilities are available**: determined at runtime by which plugins are installed via `ox1337claw plugin install`
 
 These are no longer the same question, and the current `[features]` section of `Cargo.toml` must be interpreted through that lens.
 
@@ -371,10 +371,10 @@ The binary published to GitHub Releases for each platform target is built with t
 | Plugin host (`plugins-wasm`, always-on) | `observability-otel` (operator opt-in) |
 | `observability-prometheus` | `voice-wake` (libasound2 dependency) |
 | `skill-creation` (zero-overhead) | `probe` (niche hardware debugging) |
-| IPC server | Web assets (moved to `zeroclaw-gw`) |
+| IPC server | Web assets (moved to `ox1337claw-gw`) |
 | Platform sandbox where supported | `peripheral-rpi` (separate hardware build) |
 
-There is no longer a "build with everything" binary. That mental model is replaced by `zeroclaw plugin install --profile full`, which downloads the full plugin catalog after installing the lean kernel binary.
+There is no longer a "build with everything" binary. That mental model is replaced by `ox1337claw plugin install --profile full`, which downloads the full plugin catalog after installing the lean kernel binary.
 
 ---
 
@@ -384,11 +384,11 @@ Each GitHub Release publishes the following artifacts:
 
 | Artifact | Targets | Notes |
 |---|---|---|
-| `zeroclaw` kernel binary | `x86_64-unknown-linux-musl`, `aarch64-unknown-linux-gnu`, `armv7-unknown-linux-gnueabihf`, `x86_64-apple-darwin`, `aarch64-apple-darwin`, `x86_64-pc-windows-msvc` | Static musl build for Linux x86_64; GNU for ARM targets |
-| `zeroclaw` kernel binary (hardware) | `aarch64-unknown-linux-gnu`, `armv7-unknown-linux-gnueabihf` | Same targets, compiled with `peripheral-rpi` and `hardware` flags for Raspberry Pi deployments |
-| `zeroclaw-gw` gateway binary | Same platform matrix as kernel | Published alongside the kernel; users install separately |
-| WASM plugin files | `wasm32-wasip2` | Published to the plugin registry (not GitHub Releases); installable via `zeroclaw plugin install` |
-| `zeroclaw-desktop` installer | `x86_64` and `aarch64` for macOS, Windows, Linux (AppImage/deb) | Bundles kernel + gateway + full plugin set; built by the Tauri workflow |
+| `ox1337claw` kernel binary | `x86_64-unknown-linux-musl`, `aarch64-unknown-linux-gnu`, `armv7-unknown-linux-gnueabihf`, `x86_64-apple-darwin`, `aarch64-apple-darwin`, `x86_64-pc-windows-msvc` | Static musl build for Linux x86_64; GNU for ARM targets |
+| `ox1337claw` kernel binary (hardware) | `aarch64-unknown-linux-gnu`, `armv7-unknown-linux-gnueabihf` | Same targets, compiled with `peripheral-rpi` and `hardware` flags for Raspberry Pi deployments |
+| `ox1337claw-gw` gateway binary | Same platform matrix as kernel | Published alongside the kernel; users install separately |
+| WASM plugin files | `wasm32-wasip2` | Published to the plugin registry (not GitHub Releases); installable via `ox1337claw plugin install` |
+| `ox1337claw-desktop` installer | `x86_64` and `aarch64` for macOS, Windows, Linux (AppImage/deb) | Bundles kernel + gateway + full plugin set; built by the Tauri workflow |
 
 The `wasm32-wasip2` plugin builds run in a separate CI job and are published to the plugin registry on their own cadence. A plugin release does not require a kernel release.
 
@@ -400,7 +400,7 @@ The current gateway conflates two things that must be separated:
 
 ```
 Current (wrong):
-  zeroclaw binary
+  ox1337claw binary
     └── gateway
           ├── Web UI server (serves React app)
           ├── REST/WS/SSE API
@@ -410,10 +410,10 @@ Current (wrong):
           └── Gmail push handler        ← this is a channel, not a web server
 
 Target (correct):
-  zeroclaw-kernel
+  ox1337claw-kernel
     └── Local IPC API (Unix socket / 127.x HTTP)
 
-  zeroclaw-gw (separate binary, optional)
+  ox1337claw-gw (separate binary, optional)
     └── Connects to kernel IPC API
     └── Web UI server
     └── REST/WS/SSE API
@@ -456,7 +456,7 @@ Standards are agreements that have been made by many smart people over many year
 - Define WIT interface files for `Tool`, `Channel`, and `Memory` plugin types (a `wit/` directory at the root of the workspace)
 - Use `wit-bindgen` to generate the Rust host-side bindings from those WIT files
 - Document the WIT interfaces as the official plugin SDK
-- A plugin author writes Rust (or Go, or C, or Python) against the WIT interface and `cargo build --target wasm32-wasip2`: the result drops into `~/.zeroclaw/plugins/`
+- A plugin author writes Rust (or Go, or C, or Python) against the WIT interface and `cargo build --target wasm32-wasip2`: the result drops into `~/.ox1337claw/plugins/`
 
 **Standards:** WASI 0.2 · W3C WebAssembly Component Model · WIT IDL
 
@@ -532,9 +532,9 @@ The overall migration strategy is the **Strangler Fig Pattern**: we grow the new
 
 #### Phase 1 Deliverables
 
-##### D1: Extract `zeroclaw-api` crate
+##### D1: Extract `ox1337claw-api` crate
 
-Create a new crate `crates/zeroclaw-api` containing only trait definitions and their supporting types. No implementations. No heavy dependencies. This crate should compile in under two seconds.
+Create a new crate `crates/ox1337claw-api` containing only trait definitions and their supporting types. No implementations. No heavy dependencies. This crate should compile in under two seconds.
 
 Move into this crate:
 - `src/providers/traits.rs` → `Provider`, `ChatMessage`, `ChatResponse`, `ToolCall`, `StreamChunk`, `ProviderCapabilities`
@@ -545,9 +545,9 @@ Move into this crate:
 - `src/runtime/traits.rs` → `RuntimeAdapter`
 - `src/peripherals/traits.rs` → `Peripheral`
 
-Every other crate in the workspace that needs these types adds `zeroclaw-api` as a dependency. The compiler now enforces that no implementation crate can import another implementation crate without going through the API layer.
+Every other crate in the workspace that needs these types adds `ox1337claw-api` as a dependency. The compiler now enforces that no implementation crate can import another implementation crate without going through the API layer.
 
-##### D2: Extract `zeroclaw-tool-call-parser` crate
+##### D2: Extract `ox1337claw-tool-call-parser` crate
 
 The tool call parsing logic in `src/agent/loop_.rs` is approximately 1,400 lines of pure text transformation: it takes a string from the LLM and returns a list of structured tool calls. It has no dependency on agent state, memory, providers, or channels. It handles a dozen different LLM output formats (JSON, XML, GLM-style, MiniMax, Perl-style, markdown fences, and more).
 
@@ -556,7 +556,7 @@ This logic is:
 2. The most fuzz-testable code in the project: property-based tests belong here
 3. A genuine contribution to the Rust ecosystem: no other crate does this comprehensively
 
-Create `crates/zeroclaw-tool-call-parser` with a public API of approximately:
+Create `crates/ox1337claw-tool-call-parser` with a public API of approximately:
 
 ```rust
 pub fn parse(text: &str, specs: &[ToolSpec]) -> ParseResult
@@ -582,15 +582,15 @@ Formalize what is already implemented: document that `ObserverEvent` and `Observ
 ##### D4: Write WIT interface files
 
 Before we implement WASM plugin execution, define the contracts. Create a `wit/` directory at the workspace root with interface definitions for:
-- `zeroclaw:tool/tool.wit`: the Tool plugin interface
-- `zeroclaw:channel/channel.wit`: the Channel plugin interface
+- `ox1337claw:tool/tool.wit`: the Tool plugin interface
+- `ox1337claw:channel/channel.wit`: the Channel plugin interface
 
 These become the official plugin SDK. The implementation in v0.8.0 will be generated from these files.
 
 #### Success Metrics for v0.7.0
 
-- `zeroclaw-api` compiles in < 2 seconds with zero implementation dependencies
-- `zeroclaw-tool-call-parser` has ≥ 95% test coverage (the logic is fully testable in isolation)
+- `ox1337claw-api` compiles in < 2 seconds with zero implementation dependencies
+- `ox1337claw-tool-call-parser` has ≥ 95% test coverage (the logic is fully testable in isolation)
 - `loop_.rs` is under 8,000 lines
 - Zero user-facing behavior changes
 - Zero performance regressions (benchmark suite passes)
@@ -601,15 +601,15 @@ These become the official plugin SDK. The implementation in v0.8.0 will be gener
 
 **Theme:** Formalize the agent runtime as a clean, independently deployable unit. Everything that is not the runtime becomes a guest.
 
-**Why this phase:** Once the seams exist (v0.7.0), we can draw the runtime boundary explicitly. This phase extracts `zeroclaw-runtime` as a standalone crate, completes the WASM plugin execution bridge, and wires the plugin registry client: the mechanism by which everything outside the runtime connects to it.
+**Why this phase:** Once the seams exist (v0.7.0), we can draw the runtime boundary explicitly. This phase extracts `ox1337claw-runtime` as a standalone crate, completes the WASM plugin execution bridge, and wires the plugin registry client: the mechanism by which everything outside the runtime connects to it.
 
-**Vision alignment:** This is where the composition model becomes real for users. A user who wants only a CLI agent downloads one binary, runs `zeroclaw onboard`, and is done: no Rust toolchain, no compilation. The `zeroclaw onboard` wizard gains the ability to download plugin components on demand.
+**Vision alignment:** This is where the composition model becomes real for users. A user who wants only a CLI agent downloads one binary, runs `ox1337claw onboard`, and is done: no Rust toolchain, no compilation. The `ox1337claw onboard` wizard gains the ability to download plugin components on demand.
 
 #### Phase 2 Deliverables
 
-##### D1: Formalize `zeroclaw-runtime` crate
+##### D1: Formalize `ox1337claw-runtime` crate
 
-Extract the agent orchestration loop, CLI channel, security policy, plugin host, and IPC API into `crates/zeroclaw-runtime`, gated by the `agent-runtime` feature. This crate depends on `zeroclaw-api` and the foundation crates. It has no knowledge of Telegram, Discord, Anthropic, or any specific tool implementation.
+Extract the agent orchestration loop, CLI channel, security policy, plugin host, and IPC API into `crates/ox1337claw-runtime`, gated by the `agent-runtime` feature. This crate depends on `ox1337claw-api` and the foundation crates. It has no knowledge of Telegram, Discord, Anthropic, or any specific tool implementation.
 
 The runtime exports a clean public API:
 
@@ -633,27 +633,27 @@ The binary crate becomes a thin wiring layer that reads config and calls `run`.
 
 The `extism` dependency is incompatible with WASM Component Model (`.wit` files) and requires the `cranelift` feature of `wasmtime`, which blocks ARM32 targets from compiling. Remove Extism and replace it with direct usage of `wasmtime`. During the transition, Extism should be left as an option until the final deprecation PR.
 
-Wire `wasmtime` into `zeroclaw-plugins` with optional dependencies on `cranelift` (for most build targets) or `pulley` (for ARM32). With WIT interfaces defined in v0.7.0, use `wit-bindgen` to generate the host-side bindings.
+Wire `wasmtime` into `ox1337claw-plugins` with optional dependencies on `cranelift` (for most build targets) or `pulley` (for ARM32). With WIT interfaces defined in v0.7.0, use `wit-bindgen` to generate the host-side bindings.
 
 A complete WASM execution bridge implementation defines the WASI host functions that WASM plugins can call (HTTP requests, memory access, logging) within the permission model already defined in `PluginPermission`. Where possible, the WASI Preview 2 APIs should be used (`wasi:io`, `wasi:http`, `wasi:filesystem`, etc) to provide a consistent standards-based API for plugins.
 
 ##### D3: Component registry client
 
-Add a `zeroclaw plugin` subcommand backed by a simple registry client:
+Add a `ox1337claw plugin` subcommand backed by a simple registry client:
 
 ```
-zeroclaw plugin list              # list installed plugins
-zeroclaw plugin search <query>    # search the component registry
-zeroclaw plugin install <name>    # download, verify, and install a plugin
-zeroclaw plugin remove <name>     # remove an installed plugin
-zeroclaw plugin update            # update all installed plugins
+ox1337claw plugin list              # list installed plugins
+ox1337claw plugin search <query>    # search the component registry
+ox1337claw plugin install <name>    # download, verify, and install a plugin
+ox1337claw plugin remove <name>     # remove an installed plugin
+ox1337claw plugin update            # update all installed plugins
 ```
 
-The registry is a JSON index file served from a known URL (e.g., `https://plugins.zeroclaw.com/index.json`). Each entry includes name, version, download URL, SHA-256 checksum, and the publisher's Ed25519 public key. The `PluginHost` signature verification already handles the security model.
+The registry is a JSON index file served from a known URL (e.g., `https://plugins.ox1337claw.com/index.json`). Each entry includes name, version, download URL, SHA-256 checksum, and the publisher's Ed25519 public key. The `PluginHost` signature verification already handles the security model.
 
-##### D4: Integrate `zeroclaw onboard` with the plugin system
+##### D4: Integrate `ox1337claw onboard` with the plugin system
 
-The onboarding wizard should ask the user which channels and integrations they want, then call `PluginRegistry::install` for each. No compilation required. The user downloads a binary, runs `zeroclaw onboard`, and has a working configured agent in under two minutes.
+The onboarding wizard should ask the user which channels and integrations they want, then call `PluginRegistry::install` for each. No compilation required. The user downloads a binary, runs `ox1337claw onboard`, and has a working configured agent in under two minutes.
 
 ##### D5: Reduce `all_tools_with_runtime` to core tools only
 
@@ -661,9 +661,9 @@ The kernel includes exactly the tools a user needs for a useful agent with no pl
 
 #### Success Metrics for v0.8.0
 
-- `zeroclaw-runtime` compiles independently with no channel or tool implementation code
-- `zeroclaw plugin install channel-discord` works end-to-end
-- `zeroclaw onboard` installs plugins without requiring a Rust toolchain
+- `ox1337claw-runtime` compiles independently with no channel or tool implementation code
+- `ox1337claw plugin install channel-discord` works end-to-end
+- `ox1337claw onboard` installs plugins without requiring a Rust toolchain
 - Runtime binary size is **tracked and reported** in the release notes; the aspiration is downward progress toward the vision target (see §7)
 - A WASM tool plugin written in Rust using the WIT interface executes correctly
 
@@ -675,7 +675,7 @@ The kernel includes exactly the tools a user needs for a useful agent with no pl
 
 **Why this phase:** The gateway is currently the largest structural coupling in the codebase. It embeds a compiled React application, handles channel-specific webhook logic, and is compiled into every binary, including binaries intended for $10 edge hardware that will never serve a web page.
 
-**Vision alignment:** This phase delivers the "zero external requirements" promise fully. A user on a Raspberry Pi gets a kernel binary with no web server, no React app, and no HTTP listener. A user who wants the web dashboard installs `zeroclaw-gw` separately.
+**Vision alignment:** This phase delivers the "zero external requirements" promise fully. A user on a Raspberry Pi gets a kernel binary with no web server, no React app, and no HTTP listener. A user who wants the web dashboard installs `ox1337claw-gw` separately.
 
 #### Phase 3 Deliverables
 
@@ -687,11 +687,11 @@ Endpoints include: send a message, receive a streaming response, list active ses
 
 ##### D2: Implement the kernel IPC server
 
-Add the IPC server to `zeroclaw-kernel` behind a feature flag (`--features ipc`). On platforms that support it, the kernel listens on a Unix socket at `~/.zeroclaw/kernel.sock`. On Windows, use a named pipe. The `zeroclaw gateway` command (the current entrypoint for the web server) becomes `zeroclaw-gw` connecting to this socket.
+Add the IPC server to `ox1337claw-kernel` behind a feature flag (`--features ipc`). On platforms that support it, the kernel listens on a Unix socket at `~/.ox1337claw/kernel.sock`. On Windows, use a named pipe. The `ox1337claw gateway` command (the current entrypoint for the web server) becomes `ox1337claw-gw` connecting to this socket.
 
-##### D3: Extract `zeroclaw-gw` as a separate binary
+##### D3: Extract `ox1337claw-gw` as a separate binary
 
-Move `src/gateway/` to a new `crates/zeroclaw-gw/` crate with its own binary. It depends on `zeroclaw-api` and connects to the kernel via the IPC API. The embedded React application via `rust-embed` moves entirely into this crate: the kernel binary no longer contains any web assets.
+Move `src/gateway/` to a new `crates/ox1337claw-gw/` crate with its own binary. It depends on `ox1337claw-api` and connects to the kernel via the IPC API. The embedded React application via `rust-embed` moves entirely into this crate: the kernel binary no longer contains any web assets.
 
 ##### D4: Migrate channel webhook handlers out of the gateway
 
@@ -699,13 +699,13 @@ The WhatsApp, Linq, Nextcloud Talk, and Gmail webhook handlers currently in `gat
 
 ##### D5: Formalize the Tauri sidecar relationship
 
-Update `apps/tauri/` to bundle `zeroclaw-gw` as a Tauri sidecar binary. The Tauri app becomes the "full experience" distribution: it starts the kernel and gateway automatically and opens the web UI. Users who download the Tauri app get everything working without touching a terminal.
+Update `apps/tauri/` to bundle `ox1337claw-gw` as a Tauri sidecar binary. The Tauri app becomes the "full experience" distribution: it starts the kernel and gateway automatically and opens the web UI. Users who download the Tauri app get everything working without touching a terminal.
 
 #### Success Metrics for v0.9.0
 
 - Kernel binary (release) does not contain any web assets or HTTP server code
-- `zeroclaw-gw` starts, connects to the kernel via IPC, and serves the web dashboard
-- Removing `zeroclaw-gw` does not break the kernel or any channel plugins
+- `ox1337claw-gw` starts, connects to the kernel via IPC, and serves the web dashboard
+- Removing `ox1337claw-gw` does not break the kernel or any channel plugins
 - WhatsApp, Linq, Nextcloud Talk, and Gmail channel code has moved to plugin crates
 - Tauri desktop app bundles and starts both binaries correctly
 
@@ -725,15 +725,15 @@ Each of the 27+ channel implementations becomes a standalone WASM plugin crate. 
 
 ##### D2: Migrate long-tail tools to plugins
 
-Approximately 60 of the 70+ tools move to plugin crates, grouped by domain: `zeroclaw-tools-web` (browser, search, screenshot, PDF), `zeroclaw-tools-integrations` (Jira, Notion, Google Workspace, MS365, LinkedIn), `zeroclaw-tools-hardware` (board info, GPIO), `zeroclaw-tools-cloud` (cloud ops, security ops). The kernel retains only the 10–12 core tools identified in v0.8.0.
+Approximately 60 of the 70+ tools move to plugin crates, grouped by domain: `ox1337claw-tools-web` (browser, search, screenshot, PDF), `ox1337claw-tools-integrations` (Jira, Notion, Google Workspace, MS365, LinkedIn), `ox1337claw-tools-hardware` (board info, GPIO), `ox1337claw-tools-cloud` (cloud ops, security ops). The kernel retains only the 10–12 core tools identified in v0.8.0.
 
 ##### D3: Plugin SDK and developer documentation
 
 Publish a plugin development guide. A developer should be able to write a new tool plugin in an afternoon:
-1. Add `zeroclaw-plugin-sdk` as a dependency
+1. Add `ox1337claw-plugin-sdk` as a dependency
 2. Implement the WIT-generated trait
 3. `cargo build --target wasm32-wasip2`
-4. `zeroclaw plugin install ./my-plugin/`
+4. `ox1337claw plugin install ./my-plugin/`
 
 The SDK handles the host function bindings, the manifest format, and the permissions model.
 
@@ -750,8 +750,8 @@ The versioning policy and stability tier table defined in §4.4.1 of this RFC be
 - Runtime binary size is **tracked against the vision target** (see §7); a dedicated optimization pass through each crate is expected as a v1.0.0 workstream
 - A third-party developer can publish a working plugin using only public documentation
 - All 27+ channel implementations are available as downloadable plugins in the registry
-- `zeroclaw onboard` completes a full setup in under 2 minutes on a Raspberry Pi Zero 2W with no Rust toolchain installed
-- The full plugin catalog is installable with `zeroclaw plugin install --profile full`
+- `ox1337claw onboard` completes a full setup in under 2 minutes on a Raspberry Pi Zero 2W with no Rust toolchain installed
+- The full plugin catalog is installable with `ox1337claw plugin install --profile full`
 
 ---
 
@@ -763,11 +763,11 @@ These are estimates based on direct code analysis of the current codebase. They 
 
 | What moves | Approximate lines | Destination |
 |---|---|---|
-| Tool call parser (from `loop_.rs`) | ~1,400 | `zeroclaw-tool-call-parser` crate |
+| Tool call parser (from `loop_.rs`) | ~1,400 | `ox1337claw-tool-call-parser` crate |
 | 60+ non-core tool implementations | ~30,000 | Plugin crates |
 | 24+ non-core channel implementations | ~7,200 | Plugin crates |
-| Gateway HTTP server | ~2,260 | `zeroclaw-gw` crate |
-| Embedded React app (binary weight) | N/A | `zeroclaw-gw` crate |
+| Gateway HTTP server | ~2,260 | `ox1337claw-gw` crate |
+| Embedded React app (binary weight) | N/A | `ox1337claw-gw` crate |
 | Channel webhook handlers from gateway | ~500 | Channel plugin crates |
 | **Estimated total removed from runtime** | **~41,000 lines** | N/A |
 
@@ -776,7 +776,7 @@ These are estimates based on direct code analysis of the current codebase. They 
 | File | Current lines | Target after migration | Reduction |
 |---|---|---|---|
 | `src/agent/loop_.rs` | ~9,500 | ~5,000 | ~47% |
-| `src/gateway/mod.rs` | ~2,260 | Moves to `zeroclaw-gw` | 100% |
+| `src/gateway/mod.rs` | ~2,260 | Moves to `ox1337claw-gw` | 100% |
 | `src/tools/mod.rs` | `all_tools_with_runtime` is ~680 lines | ~80 lines (core tools only) | ~88% |
 | `src/providers/mod.rs` | ~3,750 | ~1,200 (providers self-register) | ~68% |
 | `src/channels/mod.rs` | ~200 + 44 channel files | CLI channel only | ~90% |
@@ -819,13 +819,13 @@ Estimated wall-clock time improvement for incremental builds: 60–75% reduction
 
 The most common complaint from new contributors to large codebases is: "I don't know where to start." With the current architecture, the answer to "where does a Discord message go?" requires tracing through `channels/discord.rs` → `channels/mod.rs` → `gateway/mod.rs` → `agent/loop_.rs` → dozens of other files.
 
-With the microkernel architecture, the answer is: "it goes to the kernel's `Channel` receiver, via the `channel-discord` plugin." A new contributor can understand the Discord channel completely by reading one plugin crate. They can understand the full agent loop by reading `zeroclaw-kernel` without any channel or tool code in scope.
+With the microkernel architecture, the answer is: "it goes to the kernel's `Channel` receiver, via the `channel-discord` plugin." A new contributor can understand the Discord channel completely by reading one plugin crate. They can understand the full agent loop by reading `ox1337claw-kernel` without any channel or tool code in scope.
 
 **A good rule of thumb for new contributors:** if you can describe your change in one sentence without mentioning more than one component, you are working at the right level. "Fix a bug in how the Discord channel handles thread replies" is one component. "Refactor the agent loop and update the Discord channel and also fix the memory backend" is three components: it should be three PRs.
 
 ### For maintainers
 
-Every bug report will have a clear home. "The agent is calling tools incorrectly" → `zeroclaw-tool-call-parser` or `zeroclaw-runtime`. "The Discord integration is broken" → `channel-discord` plugin. "The web dashboard is not loading" → `zeroclaw-gw`. Right now, any of those bugs could be anywhere in 50,000+ lines.
+Every bug report will have a clear home. "The agent is calling tools incorrectly" → `ox1337claw-tool-call-parser` or `ox1337claw-runtime`. "The Discord integration is broken" → `channel-discord` plugin. "The web dashboard is not loading" → `ox1337claw-gw`. Right now, any of those bugs could be anywhere in 50,000+ lines.
 
 ### For the release process
 
@@ -845,7 +845,7 @@ Terms used in this document that may be unfamiliar:
 
 **Conway's Law**: "Any organization that designs a system will produce a design whose structure is a mirror image of the organization's communication structure." (Mel Conway, 1968) If contributors work in isolated silos without talking to each other, the code will reflect that. If contributors collaborate with clear interfaces between their work, the code will reflect that too.
 
-**Dependency Inversion Principle**: High-level modules should not depend on low-level modules. Both should depend on abstractions. This is why `zeroclaw-runtime` depends on `zeroclaw-api` (abstractions) and not on `channel-discord` (a specific implementation).
+**Dependency Inversion Principle**: High-level modules should not depend on low-level modules. Both should depend on abstractions. This is why `ox1337claw-runtime` depends on `ox1337claw-api` (abstractions) and not on `channel-discord` (a specific implementation).
 
 **Microkernel**: An architecture in which the core system contains only the minimum necessary functionality, and all other capabilities are provided by separate components that communicate with the core through well-defined interfaces.
 

@@ -48,7 +48,7 @@ const EVENT = {
   severity_number: 9,
   severity_text: "INFO",
   event: { category: "system", action: "probe" },
-  zeroclaw: {},
+  ox1337claw: {},
   message: ROW,
 };
 

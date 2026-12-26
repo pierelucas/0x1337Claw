@@ -54,7 +54,7 @@ class GateTest(unittest.TestCase):
             bench.authorize(self.env, after_review=True, get=self.get)
 
     def test_rejects_wrong_event_rerun_and_bad_inputs_before_api(self):
-        for k, v in [("GITHUB_REPOSITORY","fork/zeroclaw"), ("GITHUB_REF","refs/tags/master"),
+        for k, v in [("GITHUB_REPOSITORY","fork/ox1337claw"), ("GITHUB_REF","refs/tags/master"),
                      ("GITHUB_EVENT_NAME","push"), ("GITHUB_RUN_ATTEMPT","2"),
                      ("GITHUB_TRIGGERING_ACTOR","other"), ("BENCH_CANDIDATE","master"),
                      ("BENCH_BASELINE","b"*40), ("BENCH_CANDIDATE","a"*40+"\n"),

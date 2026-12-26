@@ -2,7 +2,7 @@
 use std::fs;
 use std::time::Duration;
 use tokio::process::Command;
-use zeroclaw_config::policy::IDENTITY_HISTORY_DIR;
+use ox1337claw_config::policy::IDENTITY_HISTORY_DIR;
 
 #[tokio::test]
 async fn standalone_channels_expire_disabled_history_without_tool_activity() {
@@ -36,7 +36,7 @@ async fn standalone_channels_expire_disabled_history_without_tool_activity() {
     });
     fs::write(&journal, state.to_string()).unwrap();
     let channel = |action: &str| {
-        let mut cmd = Command::new(env!("CARGO_BIN_EXE_zeroclaw"));
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_0x1337claw"));
         cmd.env("ZEROCLAW_CONFIG_DIR", root)
             .env_remove("ZEROCLAW_DATA_DIR")
             .env_remove("ZEROCLAW_WORKSPACE")

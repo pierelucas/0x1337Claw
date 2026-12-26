@@ -7,8 +7,8 @@ use std::process::{Command, Output};
 
 const NO_DASHBOARD: &str = "This ZeroClaw build has no dashboard or web gateway";
 
-fn zeroclaw(config_dir: &Path, args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_zeroclaw"))
+fn ox1337claw(config_dir: &Path, args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_0x1337claw"))
         .arg("--config-dir")
         .arg(config_dir)
         .args(args)
@@ -37,7 +37,7 @@ fn gateway_and_desktop_commands_point_to_the_standard_build() {
         &["gateway", "get-paircode"],
         &["desktop"],
     ] {
-        let output = zeroclaw(config_dir.path(), args);
+        let output = ox1337claw(config_dir.path(), args);
         let text = combined(&output);
         assert!(
             !output.status.success(),
@@ -53,7 +53,7 @@ fn gateway_and_desktop_commands_point_to_the_standard_build() {
 #[test]
 fn status_says_the_dashboard_is_not_in_this_build() {
     let config_dir = tempfile::tempdir().unwrap();
-    let output = zeroclaw(config_dir.path(), &["status"]);
+    let output = ox1337claw(config_dir.path(), &["status"]);
     let text = combined(&output);
     assert!(output.status.success(), "status failed: {text}");
     assert!(text.contains("not included in this build"), "{text}");
@@ -78,7 +78,7 @@ fn sop_admin_and_exit_code_status_do_not_contact_the_gateway_port() {
         &["sop", "approve", "run"],
         &["sop", "deny", "run"],
     ] {
-        let output = zeroclaw(config_dir.path(), args);
+        let output = ox1337claw(config_dir.path(), args);
         assert!(!output.status.success(), "{args:?} should be unavailable");
         let text = combined(&output);
         assert!(
@@ -87,7 +87,7 @@ fn sop_admin_and_exit_code_status_do_not_contact_the_gateway_port() {
         );
     }
 
-    let status = zeroclaw(config_dir.path(), &["status", "--format", "exit-code"]);
+    let status = ox1337claw(config_dir.path(), &["status", "--format", "exit-code"]);
     assert_eq!(status.status.code(), Some(1), "{}", combined(&status));
     assert_eq!(
         gateway.accept().unwrap_err().kind(),
@@ -108,7 +108,7 @@ async fn status_exit_code_reads_the_local_daemons_health() {
         let listener = UnixListener::bind(dir.path().join("daemon.sock")).unwrap();
         let config_dir = dir.path().to_owned();
         let command = tokio::task::spawn_blocking(move || {
-            zeroclaw(&config_dir, &["status", "--format", "exit-code"])
+            ox1337claw(&config_dir, &["status", "--format", "exit-code"])
         });
 
         timeout(Duration::from_secs(10), async {

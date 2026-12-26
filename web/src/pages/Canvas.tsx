@@ -84,7 +84,7 @@ export default function Canvas() {
     previous?.close();
 
     const token = getToken();
-    const protocols = token ? ['zeroclaw.v1', `bearer.${token}`] : ['zeroclaw.v1'];
+    const protocols = token ? ['ox1337claw.v1', `bearer.${token}`] : ['ox1337claw.v1'];
     const ws = new WebSocket(getWsUrl(id), protocols);
 
     let opened = false;

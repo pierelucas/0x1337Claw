@@ -1,16 +1,16 @@
 {
-  "skill_name": "zeroclaw",
+  "skill_name": "ox1337claw",
   "evals": [
     {
       "id": 0,
       "prompt": "how do i make my bot remember my name",
-      "expected_output": "Executes a zeroclaw command to store a memory, explains what happened in beginner-friendly language",
+      "expected_output": "Executes a ox1337claw command to store a memory, explains what happened in beginner-friendly language",
       "files": []
     },
     {
       "id": 1,
       "prompt": "I want to schedule a daily health check on my ZeroClaw instance every morning at 9am ET",
-      "expected_output": "Executes zeroclaw cron add with correct cron expression and timezone flag",
+      "expected_output": "Executes ox1337claw cron add with correct cron expression and timezone flag",
       "files": []
     },
     {

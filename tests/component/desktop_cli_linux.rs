@@ -1,10 +1,10 @@
-//! Linux process-boundary proof for `zeroclaw desktop`.
+//! Linux process-boundary proof for `ox1337claw desktop`.
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 use std::time::{Duration, Instant};
 
-const DOWNLOAD_URL: &str = "https://github.com/zeroclaw-labs/zeroclaw/releases/latest";
+const DOWNLOAD_URL: &str = "https://github.com/ox1337claw-labs/ox1337claw/releases/latest";
 
 fn make_executable(path: &Path, contents: &str) {
     use std::os::unix::fs::PermissionsExt;
@@ -16,7 +16,7 @@ fn make_executable(path: &Path, contents: &str) {
 }
 
 fn desktop_command(config: &Path, home: &Path, xdg_data: &Path, path: &Path) -> Command {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_zeroclaw"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_0x1337claw"));
     command
         .env_clear()
         .env("HOME", home)
@@ -74,7 +74,7 @@ fn desktop_launch_and_install_reach_the_linux_process_boundary() {
 
     let output = desktop_command(&config, &home, &xdg_data, &path_dir)
         .output()
-        .expect("failed to run `zeroclaw desktop`");
+        .expect("failed to run `ox1337claw desktop`");
     assert_success(&output, "desktop launch");
     wait_for_file(&launch_sentinel);
 
@@ -84,7 +84,7 @@ fn desktop_launch_and_install_reach_the_linux_process_boundary() {
     let output = desktop_command(&config, &home, &xdg_data, &path_dir)
         .arg("--install")
         .output()
-        .expect("failed to run `zeroclaw desktop --install`");
+        .expect("failed to run `ox1337claw desktop --install`");
     assert_success(&output, "desktop install-page open");
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
@@ -100,7 +100,7 @@ fn desktop_launch_and_install_reach_the_linux_process_boundary() {
     let output = desktop_command(&config, &home, &xdg_data, &path_dir)
         .arg("--help")
         .output()
-        .expect("failed to run `zeroclaw desktop --help`");
+        .expect("failed to run `ox1337claw desktop --help`");
     assert_success(&output, "desktop help");
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(

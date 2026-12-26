@@ -1,4 +1,4 @@
-//! `zeroclaw config set` and `config patch` against a running daemon, over
+//! `ox1337claw config set` and `config patch` against a running daemon, over
 //! its Windows named pipe.
 //!
 //! A pipe carries no peer uid, so the CLI identifies the daemon the other
@@ -13,7 +13,7 @@
 //! pipe client that presents no token is refused at the handshake, so the CLI
 //! takes the same pending path. With no daemon, nothing is contacted.
 //!
-//! Every test drives real processes: a `zeroclaw daemon` on a private config
+//! Every test drives real processes: a `ox1337claw daemon` on a private config
 //! dir, port and pipe, the CLI in a separate process, and a raw JSON-RPC
 //! client on the pipe. The pipe name is pinned with `ZEROCLAW_SOCKET` for the
 //! daemon and the CLI alike, so no test depends on how the default name is
@@ -30,8 +30,8 @@ use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader, ReadHalf, WriteHalf};
 use tokio::net::windows::named_pipe::{
     ClientOptions, NamedPipeClient, NamedPipeServer, ServerOptions,
 };
-use zeroclaw_api::jsonrpc::error_codes::AUTH_REQUIRED;
-use zeroclaw_runtime::rpc::dispatch::RPC_PROTOCOL_VERSION;
+use ox1337claw_api::jsonrpc::error_codes::AUTH_REQUIRED;
+use ox1337claw_runtime::rpc::dispatch::RPC_PROTOCOL_VERSION;
 
 /// Bound on daemon startup, including gateway readiness when built.
 const STARTUP_TIMEOUT: Duration = Duration::from_secs(30);
@@ -84,10 +84,10 @@ permission_profiles = ["reader"]
             .expect("create a temp config dir");
         let port = free_port();
         let pipe = PathBuf::from(format!(
-            r"\\.\pipe\zeroclaw-component-{}-{port}",
+            r"\\.\pipe\ox1337claw-component-{}-{port}",
             std::process::id()
         ));
-        let version = zeroclaw_config::migration::CURRENT_SCHEMA_VERSION;
+        let version = ox1337claw_config::migration::CURRENT_SCHEMA_VERSION;
         std::fs::write(
             dir.path().join("config.toml"),
             format!(
@@ -173,11 +173,11 @@ fn runtime() -> tokio::runtime::Runtime {
         .expect("build a runtime for the test's pipe server")
 }
 
-/// A `zeroclaw` command bound to the fixture's config dir and pipe that
+/// A `ox1337claw` command bound to the fixture's config dir and pipe that
 /// inherits no `ZEROCLAW_*` variable from the invoking shell: env overrides
 /// would rewrite fixture values.
 fn zeroclaw_command(fixture: &Fixture) -> Command {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_zeroclaw"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_0x1337claw"));
     for (key, _) in std::env::vars_os() {
         if key.to_string_lossy().starts_with("ZEROCLAW_") {
             command.env_remove(key);
@@ -191,7 +191,7 @@ fn zeroclaw_command(fixture: &Fixture) -> Command {
     command
 }
 
-/// A `zeroclaw daemon` serving one fixture. Dropping it kills and reaps the
+/// A `ox1337claw daemon` serving one fixture. Dropping it kills and reaps the
 /// process, so a failed assertion never leaks a daemon.
 struct Daemon {
     child: Child,
@@ -232,7 +232,7 @@ impl Daemon {
             .stdout(stdout)
             .stderr(stderr)
             .spawn()
-            .expect("spawn zeroclaw daemon");
+            .expect("spawn ox1337claw daemon");
         let mut daemon = Self {
             child,
             pipe: fixture.pipe.clone(),
@@ -493,7 +493,7 @@ fn run(mut command: Command, args: &[&str], input: Option<&[u8]>) -> Output {
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .unwrap_or_else(|error| panic!("spawn `zeroclaw {command_line}`: {error}"));
+        .unwrap_or_else(|error| panic!("spawn `ox1337claw {command_line}`: {error}"));
     if let Some(input) = input {
         // The handle drops at the end of this statement, which closes the
         // pipe so the CLI sees end of input.
@@ -502,7 +502,7 @@ fn run(mut command: Command, args: &[&str], input: Option<&[u8]>) -> Output {
             .take()
             .expect("piped stdin")
             .write_all(input)
-            .unwrap_or_else(|error| panic!("write stdin of `zeroclaw {command_line}`: {error}"));
+            .unwrap_or_else(|error| panic!("write stdin of `ox1337claw {command_line}`: {error}"));
     }
     let deadline = Instant::now() + CLI_TIMEOUT;
     while child.try_wait().expect("poll the CLI").is_none() {
@@ -510,7 +510,7 @@ fn run(mut command: Command, args: &[&str], input: Option<&[u8]>) -> Output {
             let _ = child.kill();
             let output = child.wait_with_output().expect("reap the timed-out CLI");
             panic!(
-                "`zeroclaw {command_line}` did not exit within {CLI_TIMEOUT:?}\n{}",
+                "`ox1337claw {command_line}` did not exit within {CLI_TIMEOUT:?}\n{}",
                 describe(&output)
             );
         }
@@ -518,7 +518,7 @@ fn run(mut command: Command, args: &[&str], input: Option<&[u8]>) -> Output {
     }
     child
         .wait_with_output()
-        .unwrap_or_else(|error| panic!("collect `zeroclaw {command_line}` output: {error}"))
+        .unwrap_or_else(|error| panic!("collect `ox1337claw {command_line}` output: {error}"))
 }
 
 fn config_set_json(fixture: &Fixture, path: &str, value: &str) -> Output {

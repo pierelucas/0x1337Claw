@@ -1,3 +1,3 @@
-//! Configuration schema — re-exported from `zeroclaw-config`.
+//! Configuration schema — re-exported from `ox1337claw-config`.
 
-pub use zeroclaw_config::schema::*;
+pub use ox1337claw_config::schema::*;

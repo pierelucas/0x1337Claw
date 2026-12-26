@@ -1,6 +1,6 @@
 # ZeroClaw v0.9.1
 
-ZeroClaw v0.9.1 brings turn steering in ZeroCode, Telegram group trust and eight new model and web search providers across **533 commits** from **77 contributors**. It fixes a [shell path check](https://github.com/zeroclaw-labs/zeroclaw/security/advisories/GHSA-c465-588p-7gpc) and tightens checks for tools, webhooks and unattended runs. Before upgrading, read [Breaking Changes](#breaking-changes) for the removal of the Gemini CLI provider and tool, the move of IRC and Twitch to plugins, and the certificate ledger upgrade from version 2 to 4.
+ZeroClaw v0.9.1 brings turn steering in ZeroCode, Telegram group trust and eight new model and web search providers across **533 commits** from **77 contributors**. It fixes a [shell path check](https://github.com/ox1337claw-labs/ox1337claw/security/advisories/GHSA-c465-588p-7gpc) and tightens checks for tools, webhooks and unattended runs. Before upgrading, read [Breaking Changes](#breaking-changes) for the removal of the Gemini CLI provider and tool, the move of IRC and Twitch to plugins, and the certificate ledger upgrade from version 2 to 4.
 
 ## In brief
 
@@ -27,7 +27,7 @@ Plus trusted Telegram groups and topics, Antigravity CLI, eight new model and se
   - `/agent/<alias>?q=<text>` fills the message box and waits for Enter, and `/agent/<alias>/new` opens a fresh conversation, so a browser search keyword can open a question for an agent (#12898, closes #12897, #12908, #13221, closes #12899).
   - Paired browsers get microphone and speaker controls, with local speech recognition by default (#12269).
 - **Tighter checks on tools and unattended work.**
-  - Shell commands now apply the workspace path check to arguments containing `://` ([GHSA-c465-588p-7gpc](https://github.com/zeroclaw-labs/zeroclaw/security/advisories/GHSA-c465-588p-7gpc)).
+  - Shell commands now apply the workspace path check to arguments containing `://` ([GHSA-c465-588p-7gpc](https://github.com/ox1337claw-labs/ox1337claw/security/advisories/GHSA-c465-588p-7gpc)).
   - Cron jobs, heartbeats and sub-agents follow the risk profile's approvals (#12809, closes #10968), MCP tool arguments go through the file policy (#12800, closes #12799), and `/webhook/gmail` refuses requests without its secret (#12792).
   - WebAssembly plugins run on Wasmtime 48.0.11, which addresses 17 advisories, two of them critical (#13066).
 - **More sign-in options for OIDC deployments.**
@@ -44,8 +44,8 @@ Plus trusted Telegram groups and topics, Antigravity CLI, eight new model and se
 - **Anthropic**
   - `cache_ttl = "off"` places no automatic cache markers, for workloads that never reuse a prompt prefix (#10960).
   - Rust callers can set `output_config.effort` with the provider builder's `.effort()` (#12379).
-- **Codex** — `zeroclaw auth usage --model-provider openai.<alias>` shows the subscription's five-hour and weekly usage and reset times (#12641).
-- **Gemini** — `zeroclaw auth login --model-provider gemini` warns that personal Google accounts don't work with that login and risk suspension, and names the supported alternatives (#12676).
+- **Codex** — `ox1337claw auth usage --model-provider openai.<alias>` shows the subscription's five-hour and weekly usage and reset times (#12641).
+- **Gemini** — `ox1337claw auth login --model-provider gemini` warns that personal Google accounts don't work with that login and risk suspension, and names the supported alternatives (#12676).
 
 ### Web search and fetch
 
@@ -106,7 +106,7 @@ Plus trusted Telegram groups and topics, Antigravity CLI, eight new model and se
 - **Read only matching files** — `file_read_allowed_patterns` on a risk profile limits `file_read` to glob patterns such as `**/SKILL.md` (#11592).
 - **Query prefix for embedding models** — `[memory] embedding_query_prefix` is added to recall queries only, for instruction-tuned embedding models (#11893, closes #11892).
 - **Tool hints** — `runtime_profiles.<alias>.tool_elicitation = true` tells the model when a channel message matches a tool's registered phrases. Off by default (#10325).
-- **Built-in skills per profile** — `runtime_profiles.<alias>.builtin_skills` decides whether agents get the built-in `zeroclaw` docs skill, and it's now off unless set (#13151, #13203).
+- **Built-in skills per profile** — `runtime_profiles.<alias>.builtin_skills` decides whether agents get the built-in `ox1337claw` docs skill, and it's now off unless set (#13151, #13203).
 
 ### Plugins
 
@@ -118,7 +118,7 @@ Plus trusted Telegram groups and topics, Antigravity CLI, eight new model and se
 ### Security
 
 - Ratify and implement the canonical `sandbox_policy` filesystem contract (RFC #6996, #7821): one resolver feeding application-layer path guards, legacy-field compatibility mapping, always-on default write guardrails with per-entry exceptions, subagent/bounded-delegation narrowing over effective capability sets, and removal of inert network fields. Legacy `allowed_roots` now derives a real write allowlist under unrestricted profiles, with a one-time upgrade warning naming the affected profile and the restoring edit.
-- **Shell path checks now cover arguments containing `://`.** The shell tool applies workspace and forbidden-path checks to those arguments. See [GHSA-c465-588p-7gpc](https://github.com/zeroclaw-labs/zeroclaw/security/advisories/GHSA-c465-588p-7gpc).
+- **Shell path checks now cover arguments containing `://`.** The shell tool applies workspace and forbidden-path checks to those arguments. See [GHSA-c465-588p-7gpc](https://github.com/ox1337claw-labs/ox1337claw/security/advisories/GHSA-c465-588p-7gpc).
 - **Dependency advisories**
   - Wasmtime 48.0.11 addresses 17 advisories, including two critical ones (#13066). The earlier 48.0.9 and 48.0.10 updates covered RUSTSEC-2026-0566 through -0573 and RUSTSEC-2026-0587 (#12577, #12610). Rebuild precompiled `.cwasm` components for 48.0.11. The `.wasm` format is unchanged.
   - `serde_json` 1.0.157 for RUSTSEC-2026-0649 and RUSTSEC-2026-0650. The second let crafted JSON overflow the stack while parsing (#13126).
@@ -162,7 +162,7 @@ Plus trusted Telegram groups and topics, Antigravity CLI, eight new model and se
   - On Unix, config, migration, OTP, audit and auth-profile files are created with owner-only permissions. A validator rejects reuse of a TOTP code within its window. Signed audit logs stay signed and environment overrides cannot force plaintext secret storage (#12794, #12790).
   - KiloCLI no longer inherits the daemon's whole environment (#12790).
   - ZeroCode runs `$EDITOR` without a shell and uses private temporary files, Canvas frames get their CSP before any supplied HTML, and the upgrade dialog opens only `http(s)` links (#12798).
-  - Container images require pairing by default (#12788), and `zeroclaw estop` refuses to run while nothing enforces it (#12491).
+  - Container images require pairing by default (#12788), and `ox1337claw estop` refuses to run while nothing enforces it (#12491).
 - **Plugins** — A runtime-only build deserializes a precompiled `.cwasm` only when a trusted native-builder key signed it (#12789), and a component's memories and tables share its store budget (#12223, closes #12145).
 - **Release builds** install the dashboard's npm packages without install scripts and build with a read-only token (#13202).
 
@@ -179,27 +179,27 @@ Plus trusted Telegram groups and topics, Antigravity CLI, eight new model and se
   - `--without-tui` skips ZeroCode on prebuilt installs (#12870).
   - `--dry-run` checks feature names (#13257, closes #13244), and source and uninstall previews change nothing (#12850).
   - A prebuilt release that can't be installed fails the run (#12847), and a fallback to a source build no longer ends with an error (#12863).
-  - The installer warns when another `zeroclaw` earlier in `PATH` would still start (#12855).
+  - The installer warns when another `ox1337claw` earlier in `PATH` would still start (#12855).
   - `--without-gateway` is honoured after presets resolve (#12858), and 32-bit ARM source builds work without Prometheus (#12857).
   - The Windows installers verify the release checksum before extracting (#12166, closes #12122).
-- **Update** — `zeroclaw update` follows semantic-version precedence, so a stable release no longer sees its own prereleases as newer (#13033), and musl installs fetch musl archives (#12163, closes #12156).
+- **Update** — `ox1337claw update` follows semantic-version precedence, so a stable release no longer sees its own prereleases as newer (#13033), and musl installs fetch musl archives (#12163, closes #12156).
 - **Service** — Systemd and OpenRC give the daemon time to finish in-flight work on restart (#11386).
 
 ### Documentation
 
-- [Switching from Hermes Agent](https://docs.zeroclaw.com/v0.9.1/en/getting-started/switch-from-hermes.html) explains which files to copy and how to set up model keys, channels, MCP servers and scheduled jobs in ZeroClaw (#13200).
+- [Switching from Hermes Agent](https://docs.ox1337claw.com/v0.9.1/en/getting-started/switch-from-hermes.html) explains which files to copy and how to set up model keys, channels, MCP servers and scheduled jobs in ZeroClaw (#13200).
 - **Providers** — Native tool calling for the `custom` slot (#11740), the Anthropic thinking profile example (#12739), a Rapid-MLX example (#12827), KiloCLI sign-in after its environment change (#12829), and the ZeroRouter sign-up link (#13148).
 - **Configuration docs** — `workspace.access` goes on the agent that receives access and names whose folder it may enter (#12670). The Docker guide explains pairing defaults (#12801).
 - **Guides** — Patching FreeBSD jails (#12871, #13018), SOP fan-in approvals (#12584), a local Sem repository lookup over MCP (#11915), the eval harness defaults (#12734) and trace-log migration at start-up (#12730).
-- The docs and README link to zeroclaw.com (#13193).
+- The docs and README link to ox1337claw.com (#13193).
 
 ### For Rust library users and contributors
 
-- The RFC form asks authors to describe alternatives (#11078). The [RFC guide](https://docs.zeroclaw.com/v0.9.1/en/contributing/rfcs.html) explains when to start with an issue and when to open a PR directly (#11079).
-- **Parts of `zeroclaw-runtime` move into dedicated crates.** These include `zeroclaw-i18n` (#13079), `zeroclaw-observability` (#13096), `zeroclaw-security` (#13190), `zeroclaw-service` (#13208) and `zeroclaw-tunnel` (#13219). Other modules move to existing crates (#13205, #13210, #13213, #13014, #13015, #13017, #13035, #13031). Most paths are re-exported. See [Breaking Changes](#breaking-changes) for `trust`, `routines` and `migration`.
+- The RFC form asks authors to describe alternatives (#11078). The [RFC guide](https://docs.ox1337claw.com/v0.9.1/en/contributing/rfcs.html) explains when to start with an issue and when to open a PR directly (#11079).
+- **Parts of `ox1337claw-runtime` move into dedicated crates.** These include `ox1337claw-i18n` (#13079), `ox1337claw-observability` (#13096), `ox1337claw-security` (#13190), `ox1337claw-service` (#13208) and `ox1337claw-tunnel` (#13219). Other modules move to existing crates (#13205, #13210, #13213, #13014, #13015, #13017, #13035, #13031). Most paths are re-exported. See [Breaking Changes](#breaking-changes) for `trust`, `routines` and `migration`.
 - **More code is shared across crates.** This covers provider capabilities (#12444), incremental response parsing (#12445), per-turn accounting (#12650), `ProviderDispatch` (#13162), `strip_tool_call_tags` (#13163), ChaCha20-Poly1305 (#12015), the ACP CLI client (#12673) and the coding CLI working directory check (#13165). Two dependency cycles are gone (#13022).
 - **Routine dependency updates** for the Rust workspace, the dashboard and the build image (#11842, #12682, #12711, #12723, #12806).
-- **Groundwork in `zeroclaw-api`** — Chat request builders and explicit sampling inputs (#12446), literal text versus file references (#12821), and stream-scoped replay cursors (#12820).
+- **Groundwork in `ox1337claw-api`** — Chat request builders and explicit sampling inputs (#12446), literal text versus file references (#12821), and stream-scoped replay cursors (#12820).
 - **Unused code and artifacts were removed.** Changes cover root modules (#12615, #12616), hardware tools, registry, setup prompt and datasheet tool (#12663, closes #12662, #12687, closes #12686, #12880, closes #12879), the uncompiled `glm.rs` provider (#12945), an unlinked desktop mobile entrypoint (#12589), unused helpers (#12732, closes #12722, #12760, closes #12740, #12587), dashboard strings (#12617) and old files and scripts (#12618), including the Raspberry Pi deploy script (#12622, closes #12621).
 
 ## Bug Fixes
@@ -208,7 +208,7 @@ Plus trusted Telegram groups and topics, Antigravity CLI, eight new model and se
 |---|---|
 | Source builds | The version stamp refreshes after a commit on a branch with packed refs (#12471) |
 | Release builds | Repeat packaging runs use separate staging directories (#12468). The web bundle hash handles filenames that need escaping (#12470) |
-| Observability | Remove `zeroclaw.turn_id` and `duration_s` from OTel LLM metric attributes to prevent cardinality overflow. Both remain available on tracing spans; affected metric queries need updating (#13320). |
+| Observability | Remove `ox1337claw.turn_id` and `duration_s` from OTel LLM metric attributes to prevent cardinality overflow. Both remain available on tracing spans; affected metric queries need updating (#13320). |
 | Installation | The generated Windows guide reads the current prebuilt installer (#12571) |
 | macOS | The release workflow retries notarization and stapling of the desktop installer (#12575) |
 | Providers | Gemini honours `timeout_secs` (#13229) and `max_tokens` (#12851) |
@@ -280,7 +280,7 @@ Plus trusted Telegram groups and topics, Antigravity CLI, eight new model and se
 | Dashboard | The page recovers from a failed poll (#12864), and a failed Quickstart create can be retried (#12862) |
 | Dashboard | Quickstart lists models from the provider URL entered (#12819) |
 | Dashboard | Split view shows the selected chat (#12867) |
-| Dashboard | Memory backend shown matches what the daemon uses, also in `/api/status` and `zeroclaw status` (#12803, closes #12802, #12530, closes #9896) |
+| Dashboard | Memory backend shown matches what the daemon uses, also in `/api/status` and `ox1337claw status` (#12803, closes #12802, #12530, closes #9896) |
 | Dashboard | Cost bars measure against the configured limits (#12637, closes #12568), and agent cards show this month's spend (#12830, closes #12660) |
 | Dashboard | Sign-in and sign-out stay consistent across tabs (#12533, closes #12106, #12535, closes #12108) |
 | Dashboard | Saving one voice setting keeps settings changed elsewhere (#12635, closes #12633) |
@@ -330,23 +330,23 @@ Plus trusted Telegram groups and topics, Antigravity CLI, eight new model and se
 
 ## Breaking Changes
 
-The config file still uses `schema_version = 4`. Review retired settings before saving the file or running `zeroclaw config migrate`. The [certificate ledger](#downgrading-to-v090) has its own version and needs a separate step if you downgrade.
+The config file still uses `schema_version = 4`. Review retired settings before saving the file or running `ox1337claw config migrate`. The [certificate ledger](#downgrading-to-v090) has its own version and needs a separate step if you downgrade.
 
 ### Removed and retired
 
-- **IRC and Twitch move to plugins** (#12443). This removes the built-in channels and the `channel-irc` and `channel-twitch` Cargo features. Loading the config drops `[channels.irc.<alias>]` and `[channels.twitch.<alias>]` with a notice. The next save or `zeroclaw config migrate` removes those sections from disk.
+- **IRC and Twitch move to plugins** (#12443). This removes the built-in channels and the `channel-irc` and `channel-twitch` Cargo features. Loading the config drops `[channels.irc.<alias>]` and `[channels.twitch.<alias>]` with a notice. The next save or `ox1337claw config migrate` removes those sections from disk.
   1. Before saving, note your channel settings. Use a build with the WebAssembly plugin host. The 32-bit ARM and experimental Android archives omit it.
-  2. Run `zeroclaw plugin install irc` and `zeroclaw plugin bind irc --channel-alias <alias>`. For Twitch, use `twitch` in both commands and add `--egress declared` when binding.
-  3. Configure the keys shown by `zeroclaw plugin info` and enter your password or OAuth token again. For IRC, include the server in the instance's `egress_hosts`. In channel assignments and peer groups, replace `irc.<alias>` or `twitch.<alias>` with `plugin.<alias>`.
-  4. **Protect any config backups.** The `config.toml.backup` created by `config migrate` can contain the old credentials. Once the plugin delivers messages and you no longer need to roll back, remove obsolete copies. See the [channel migration guide](https://docs.zeroclaw.com/v0.9.1/en/channels/overview.html#moving-from-the-built-in-irc-or-twitch-channel).
-- **The `gemini_cli` model provider is retired** (#12676). A `[providers.models.gemini_cli.<alias>]` entry fails validation and prevents startup for agents that use it. The dashboard and `zeroclaw doctor` show the migration message.
-  - Move the alias to `[providers.models.antigravity_cli.<alias>]` with `working_directory` and either an `api_key` or `auth_method = "agent_platform"`. Alternatively, use `[providers.models.gemini.<alias>]` with an API key. Update `model_provider` references, remove the old provider section and run `zeroclaw doctor`.
+  2. Run `ox1337claw plugin install irc` and `ox1337claw plugin bind irc --channel-alias <alias>`. For Twitch, use `twitch` in both commands and add `--egress declared` when binding.
+  3. Configure the keys shown by `ox1337claw plugin info` and enter your password or OAuth token again. For IRC, include the server in the instance's `egress_hosts`. In channel assignments and peer groups, replace `irc.<alias>` or `twitch.<alias>` with `plugin.<alias>`.
+  4. **Protect any config backups.** The `config.toml.backup` created by `config migrate` can contain the old credentials. Once the plugin delivers messages and you no longer need to roll back, remove obsolete copies. See the [channel migration guide](https://docs.ox1337claw.com/v0.9.1/en/channels/overview.html#moving-from-the-built-in-irc-or-twitch-channel).
+- **The `gemini_cli` model provider is retired** (#12676). A `[providers.models.gemini_cli.<alias>]` entry fails validation and prevents startup for agents that use it. The dashboard and `ox1337claw doctor` show the migration message.
+  - Move the alias to `[providers.models.antigravity_cli.<alias>]` with `working_directory` and either an `api_key` or `auth_method = "agent_platform"`. Alternatively, use `[providers.models.gemini.<alias>]` with an API key. Update `model_provider` references, remove the old provider section and run `ox1337claw doctor`.
 - **The `gemini_cli` coding tool is removed** (#12678). Enabling it fails validation. The empty `tool-gemini-cli` Cargo feature produces a build warning.
   - Set `enabled = false` under `[gemini_cli]` or delete that section. Choose `claude_code`, `codex_cli` or `opencode_cli` and drop `tool-gemini-cli` from build feature lists.
 - **Unknown `runtime.kind` values now stop config loading** (#13108, closes #13107). The `cloudflare` option has been removed. Previously a typo such as a misspelled `docker` could silently select `native` and run commands on the host.
   - Set `runtime.kind = "docker"` for a container or `"native"` to run on the host. Omitting the key selects `native`.
 - **The gateway's voice duplex protocol and `[channels.voice_duplex]` are removed** (#12940, closes #12939). ZeroClaw warns when it drops that section or ignores `ZEROCLAW_channels__voice_duplex__*` overrides. Voice calls, wake words and dashboard voice input still work as before.
-  - Remove those overrides and any `voice_duplex.<alias>` channel assignments. Remove or retarget peer groups that name `voice_duplex` or `voice_duplex.<alias>`. Run `zeroclaw config migrate`.
+  - Remove those overrides and any `voice_duplex.<alias>` channel assignments. Remove or retarget peer groups that name `voice_duplex` or `voice_duplex.<alias>`. Run `ox1337claw config migrate`.
 
 ### Checks that can stop a working setup
 
@@ -358,7 +358,7 @@ The config file still uses `schema_version = 4`. Review retired settings before 
   - Rollback for a blocked write: add the specific path to `guardrail_exceptions`, or revert the deployment — no persisted-data migration is involved.
 - **Unattended runs follow the risk profile's approvals** (#12809). On a supervised profile, cron jobs, heartbeats and `spawn_subagent` children cannot call tools outside `auto_approve`. An `always_ask` tool requires a person to approve it.
   - Review the tools required for each job and add only those intended for unattended use to `risk_profiles.<alias>.auto_approve`.
-- **The built-in `zeroclaw` documentation skill is off by default** (#13203, closes #13197).
+- **The built-in `ox1337claw` documentation skill is off by default** (#13203, closes #13197).
   - To keep it, set `builtin_skills = true` in the relevant `[runtime_profiles.<profile>]`.
 - **MCP tool arguments now follow the file policy** (#12800). The default policy can reject local paths and `file:` URIs outside `workspace_dir`. For `stdio` servers, relative paths start at the server's `working_dir`, or ZeroClaw's process working directory if unset.
   - For a server that works on workspace files, set `working_dir` to an absolute directory inside the workspace.
@@ -379,17 +379,17 @@ The config file still uses `schema_version = 4`. Review retired settings before 
 - **Remote image fetches and LinkedIn media uploads require a direct connection** (#12791). The relevant operation fails when a runtime proxy is set for `tool.http_request` or `tool.linkedin`.
   - Review routing for those service keys. Use direct connections only where network policy permits.
 - **Higher detection sensitivity now means stricter filtering** (#12794). This affects leak detection and prompt guard. The `proxy_config` tool no longer changes the running process's environment, and a validator rejects reuse of a TOTP code within its validity window.
-  - Recheck any sensitivity values tuned against the previous behavior. For live proxy routing, use `scope = "zeroclaw"` or `"services"`. To change proxy environment variables, update the service manager and restart.
+  - Recheck any sensitivity values tuned against the previous behavior. For live proxy routing, use `scope = "ox1337claw"` or `"services"`. To change proxy environment variables, update the service manager and restart.
 - **KiloCLI receives a limited environment** (#12790). ZeroClaw forwards `KILO_*` and standard process settings but excludes provider keys such as `OPENAI_API_KEY`.
   - Run `kilo auth login` as the account that runs ZeroClaw and configure the provider in Kilo (#12829).
 - **Config validation catches three more problems.**
   - When web search is enabled, an unknown `[web_search] search_provider` fails validation (#13137). Use a listed name or remove the key to select DuckDuckGo.
   - `runtime_profiles.<alias>.eval.enabled = true` is refused because scoring was never active in normal turns (#13113). Remove the override or set it to `false`.
   - A decimal `ZEROCLAW_…` override set to `inf`, `NaN` or an out-of-range number stops config loading (#12560, closes #12559). Remove it or set a finite value in range. Existing values in `config.toml` still load and can be replaced.
-- **`zeroclaw estop` now exits with an error** (#12491). The command's state never stopped the running process. Existing `[security.estop]` keys still parse.
+- **`ox1337claw estop` now exits with an error** (#12491). The command's state never stopped the running process. Existing `[security.estop]` keys still parse.
   - Update scripts to stop ZeroClaw through the service manager or `SIGTERM`.
 - **New containers using the image's built-in config require pairing** (#12788). Mounted `config.toml` files are unaffected.
-  - Run `docker compose exec zeroclaw zeroclaw gateway get-paircode` and exchange the code at `/pair`.
+  - Run `docker compose exec ox1337claw ox1337claw gateway get-paircode` and exchange the code at `/pair`.
 - **The Windows `setup.bat` verifies the release checksum and no longer falls back to a source build automatically** (#12166).
   - Keep `setup.bat` and `scripts/install_windows_prebuilt.ps1` together from the same checkout. Choose `--dist` explicitly to build from source.
 - **Runtime-only builds have stricter requirements for precompiled `.cwasm` plugins** (#12789, #13066). Components must match Wasmtime 48.0.11 and carry a signature from a trusted native builder. The config file cannot set those trust keys yet.
@@ -400,24 +400,24 @@ The config file still uses `schema_version = 4`. Review retired settings before 
 ### Downgrading to v0.9.0
 
 - **The issued-certificate ledger moves from schema version 2 to 4** (#12717, #12805). On first open, the daemon upgrades `<data_dir>/tls/ledger.db` in place, keeping certificates and revocations. A v0.9.0 daemon refuses to open the newer ledger.
-  - Before downgrading, stop the daemon and back up the ledger. To restore version 2, replace `<data_dir>` with the data directory and run `sqlite3 "<data_dir>/tls/ledger.db" "DROP TABLE refresh_grants; PRAGMA user_version = 2;"` as described in the [ledger migration guide](https://docs.zeroclaw.com/v0.9.1/en/zerocode/secure-transport.html#upgrading-an-existing-issued-cert-ledger). This discards stored device refresh grants. Enrolled devices retain their certificates and sign in again when their access tokens expire.
+  - Before downgrading, stop the daemon and back up the ledger. To restore version 2, replace `<data_dir>` with the data directory and run `sqlite3 "<data_dir>/tls/ledger.db" "DROP TABLE refresh_grants; PRAGMA user_version = 2;"` as described in the [ledger migration guide](https://docs.ox1337claw.com/v0.9.1/en/zerocode/secure-transport.html#upgrading-an-existing-issued-cert-ledger). This discards stored device refresh grants. Enrolled devices retain their certificates and sign in again when their access tokens expire.
 - **SOP stores keep finished runs closed** (#12532). Opening `runs.db` installs the guard automatically. Older processes can still read the database but get a SQLite constraint error if they attempt to reopen a finished run. Update any such writers sharing the file.
 
 ### Rust library users
 
-- **Six module paths leave the `zeroclaw` library** (#12616). The CLI keeps the corresponding commands.
-  - Import `auth` from `zeroclaw_providers`, `peripherals` from `zeroclaw_hardware` and `platform`, `sop` and `verifiable_intent` from `zeroclaw_runtime`. Add the owning crates as direct dependencies.
-  - For the removed `zeroclaw::commands` module, replace `zeroclaw::commands::eval::run` with `zeroclaw_eval::run_suite`. Use `zeroclaw self-test`, `zeroclaw update`, `zeroclaw sop` or `zeroclaw peripheral` for commands with no library equivalent.
-- **Three paths leave `zeroclaw_runtime`** (#13205). With `agent-runtime` enabled, import `trust` and `routines` from `zeroclaw`. OpenClaw migration now lives in the CLI. Use `zeroclaw migrate openclaw`.
-- **Drop retired variants and imports.** These include `RuntimeKind::Cloudflare` (#13108), `ModelProviderKind::GeminiCli` and `OptInTool::GeminiCli` (#12676, #12678), `ChannelsConfig::voice_duplex`, `VoiceDuplexConfig`, `zeroclaw_api::vad` and the `gateway-voice-duplex` feature (#12940).
-  - For the retired hardware tools, registry and setup helpers (#12663, #12687, #12880), remove imports of `zeroclaw_hardware::rpi` and matches on `TransportKind::Uf2`. Import `HardwareConfig` and `HardwareTransport` from `zeroclaw_config::schema`. Board tools come from `zeroclaw_hardware::peripherals::create_peripheral_tools`.
+- **Six module paths leave the `ox1337claw` library** (#12616). The CLI keeps the corresponding commands.
+  - Import `auth` from `ox1337claw_providers`, `peripherals` from `ox1337claw_hardware` and `platform`, `sop` and `verifiable_intent` from `ox1337claw_runtime`. Add the owning crates as direct dependencies.
+  - For the removed `ox1337claw::commands` module, replace `ox1337claw::commands::eval::run` with `ox1337claw_eval::run_suite`. Use `ox1337claw self-test`, `ox1337claw update`, `ox1337claw sop` or `ox1337claw peripheral` for commands with no library equivalent.
+- **Three paths leave `ox1337claw_runtime`** (#13205). With `agent-runtime` enabled, import `trust` and `routines` from `ox1337claw`. OpenClaw migration now lives in the CLI. Use `ox1337claw migrate openclaw`.
+- **Drop retired variants and imports.** These include `RuntimeKind::Cloudflare` (#13108), `ModelProviderKind::GeminiCli` and `OptInTool::GeminiCli` (#12676, #12678), `ChannelsConfig::voice_duplex`, `VoiceDuplexConfig`, `ox1337claw_api::vad` and the `gateway-voice-duplex` feature (#12940).
+  - For the retired hardware tools, registry and setup helpers (#12663, #12687, #12880), remove imports of `ox1337claw_hardware::rpi` and matches on `TransportKind::Uf2`. Import `HardwareConfig` and `HardwareTransport` from `ox1337claw_config::schema`. Board tools come from `ox1337claw_hardware::peripherals::create_peripheral_tools`.
   - In place of `ResolvedThinking` and `resolve_thinking_from_message` (#12732), use `parse_thinking_directive`, `resolve_thinking_level`, `apply_thinking_level_with_config` and `clamp_temperature`. For the removed skills directory initializer (#12760), get the path with `skills_dir` and create the directory yourself.
 - **Proxy methods and approval requests change.** `ProxyConfig::{apply_to_process_env, clear_process_env}` are now `unsafe fn` (#12794). Call them only during single-threaded startup. When constructing `TurnEvent::ApprovalRequest`, supply the new `arguments` field. When matching, include it or use `..` (#12883).
 
 ## Known issues
 
 **Sign-in and accounts**
-- **The documented dashboard sign-in tests covered Keycloak, self-hosted Zitadel and Authelia on v0.9.0 pre-release builds.** Okta and Microsoft Entra ID have new configuration options (#12497, #12498) but are outside that tested set. Logto sign-in for people requires an RFC 8707 `resource` parameter that ZeroClaw does not send. See [Identity providers](https://docs.zeroclaw.com/v0.9.1/en/security/identity-providers.html).
+- **The documented dashboard sign-in tests covered Keycloak, self-hosted Zitadel and Authelia on v0.9.0 pre-release builds.** Okta and Microsoft Entra ID have new configuration options (#12497, #12498) but are outside that tested set. Logto sign-in for people requires an RFC 8707 `resource` parameter that ZeroClaw does not send. See [Identity providers](https://docs.ox1337claw.com/v0.9.1/en/security/identity-providers.html).
 - **No per-provider certificate authority yet.** An issuer's certificate must chain to a CA the daemon already trusts.
 - **A provider outage when a session is verified again signs dashboard users out** (#12096).
 - **The CLI's gateway admin commands don't work when the gateway serves TLS itself** (#12091).
@@ -432,7 +432,7 @@ The config file still uses `schema_version = 4`. Review retired settings before 
 - **Plugins aren't confirmed to run in the notarized macOS desktop app** (#11829).
 
 **Dependencies**
-- **Dashboard development** — The [npm audit](https://github.com/zeroclaw-labs/zeroclaw/actions/runs/48957814218) still flags `ws` 8.21.3 through the test dependency `happy-dom` and `postcss-selector-parser` 6.0.10 through the Tailwind typography plugin used to build CSS (#12548).
+- **Dashboard development** — The [npm audit](https://github.com/ox1337claw-labs/ox1337claw/actions/runs/48957814218) still flags `ws` 8.21.3 through the test dependency `happy-dom` and `postcss-selector-parser` 6.0.10 through the Tailwind typography plugin used to build CSS (#12548).
 - **Accepted advisories** include RUSTSEC-2026-0459 for bundled SQLite (#12320), RUSTSEC-2026-0594 for `cookie` 0.16.2 in optional browser automation (#12693) and the maintenance advisories for `chrono` and `chrono-tz` (RUSTSEC-2026-0543 and RUSTSEC-2026-0555).
 
 **Plugins** (carried from v0.8.7)
@@ -543,4 +543,4 @@ standard-distribution      77960680      82363272            -         -  not co
 
 ## Full Changelog
 
-https://github.com/zeroclaw-labs/zeroclaw/compare/v0.9.0...v0.9.1
+https://github.com/ox1337claw-labs/ox1337claw/compare/v0.9.0...v0.9.1

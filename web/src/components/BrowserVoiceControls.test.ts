@@ -859,7 +859,7 @@ test('OIDC voice settings enable chat controls without pairing and isolate accou
     Uint8Array.from(createHash('sha256').update(input).digest()).buffer);
   const { setOidcSession } = await import('../lib/auth.ts');
   const { default: Settings } = await import('./BrowserVoiceSettings.tsx');
-  const aliceKey = 'zeroclaw-oidc-voice:v2:' + createHash('sha256').update('alice').digest('hex');
+  const aliceKey = 'ox1337claw-oidc-voice:v2:' + createHash('sha256').update('alice').digest('hex');
   const principal = (id: string, config = true) => ({
     kind: 'oidc' as const, provider: 'oidc.test', principal_id: id,
     display_name: id, admin: true, expires_at: 2_000_000_000,
@@ -951,7 +951,7 @@ test('OIDC voice settings enable chat controls without pairing and isolate accou
 test('held OIDC account stops audio and pending saves until same-account sign-in', async (context) => {
   const { setOidcSession, getOidcSession, markReauthPending } = await import('../lib/auth.ts');
   const { default: Settings } = await import('./BrowserVoiceSettings.tsx');
-  const key = 'zeroclaw-oidc-voice:v2:' + createHash('sha256').update('voice-lifecycle-fixture').digest('hex');
+  const key = 'ox1337claw-oidc-voice:v2:' + createHash('sha256').update('voice-lifecycle-fixture').digest('hex');
   const session = {
     kind: 'oidc' as const, provider: 'oidc.test', principal_id: 'voice-lifecycle-fixture',
     display_name: 'Voice fixture', admin: true, expires_at: 2_000_000_000,

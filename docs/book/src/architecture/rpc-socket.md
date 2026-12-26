@@ -15,7 +15,7 @@ same machine do not collide. The data dir is derived from the config dir
 |---|---|
 | Linux | `<data_dir>/daemon.sock` (Unix domain socket) |
 | macOS | `<data_dir>/daemon.sock` (Unix domain socket) |
-| Windows | `\\.\pipe\zeroclaw-<hash>` where `<hash>` is derived from `data_dir` |
+| Windows | `\\.\pipe\ox1337claw-<hash>` where `<hash>` is derived from `data_dir` |
 
 Override with the `ZEROCLAW_SOCKET` environment variable on either platform:
 
@@ -24,15 +24,15 @@ Override with the `ZEROCLAW_SOCKET` environment variable on either platform:
 #### sh
 
 ```sh
-export ZEROCLAW_SOCKET=/tmp/my-zeroclaw.sock
-zeroclaw daemon
+export ZEROCLAW_SOCKET=/tmp/my-ox1337claw.sock
+ox1337claw daemon
 ```
 
 #### PowerShell
 
 ```powershell
-$env:ZEROCLAW_SOCKET = '\\.\pipe\my-zeroclaw'
-zeroclaw daemon
+$env:ZEROCLAW_SOCKET = '\\.\pipe\my-ox1337claw'
+ox1337claw daemon
 ```
 
 </div>
@@ -358,7 +358,7 @@ bytes are written back at the indexed path before it is returned.
 
 ## Ephemeral mode
 
-`zeroclaw daemon --ephemeral` tracks connected clients and self-terminates
+`ox1337claw daemon --ephemeral` tracks connected clients and self-terminates
 when the last one disconnects (after a 1-second grace period). A reconnect
 during the grace period cancels the shutdown. The daemon will not exit until
 at least one client has connected.
@@ -371,7 +371,7 @@ explicitly stopped.
 - Unix socket directory: `0o700` (owner only)
 - Unix socket file: `0o600` (owner only)
 - Windows named pipe: default ACL grants the creating user and `SYSTEM`
-- A `zeroclaw config` authorization edit is written over a pipe only after
+- A `ox1337claw config` authorization edit is written over a pipe only after
   the CLI has checked, with the kernel, that the server process is the one
   the daemon heartbeat names and runs as this account or `SYSTEM`
 - `SO_PEERCRED` on Linux provides the connecting process PID and UID for
@@ -386,7 +386,7 @@ Start the daemon in one terminal:
 #### sh
 
 ```sh
-zeroclaw daemon
+ox1337claw daemon
 ```
 
 </div>
@@ -398,7 +398,7 @@ In a second terminal on Unix, connect with `socat`:
 #### sh
 
 ```sh
-socat READLINE UNIX-CONNECT:~/.zeroclaw/data/daemon.sock
+socat READLINE UNIX-CONNECT:~/.ox1337claw/data/daemon.sock
 ```
 
 </div>
@@ -417,23 +417,23 @@ On Windows, use any named-pipe client (PowerShell `[System.IO.Pipes.NamedPipeCli
 
 The method table, every wire type's JSON Schema, the notification names and
 the error codes are rendered into
-[`zeroclaw-rpc.openrpc.json`](zeroclaw-rpc.openrpc.json) by
+[`ox1337claw-rpc.openrpc.json`](ox1337claw-rpc.openrpc.json) by
 `cargo generate openrpc`. CI fails when that file drifts from
-`zeroclaw-rpc-proto`. OpenRPC describes what travels inside the JSON-RPC
+`ox1337claw-rpc-proto`. OpenRPC describes what travels inside the JSON-RPC
 envelope; the NDJSON framing, handshake and transport rules on this page are
 the prose half of the contract.
 
 ## Internals
 
-The wire contract lives in `crates/zeroclaw-rpc-proto/` and the dispatch
-layer in `crates/zeroclaw-runtime/src/rpc/`:
+The wire contract lives in `crates/ox1337claw-rpc-proto/` and the dispatch
+layer in `crates/ox1337claw-runtime/src/rpc/`:
 
 | File | Role |
 |---|---|
-| `zeroclaw-rpc-proto/src/method.rs` | `Method` enum, the single wire-name table, per-method params/result contract |
-| `zeroclaw-rpc-proto/src/types.rs` | wire-stable request, response and notification payload types |
-| `zeroclaw-rpc-proto/src/notification.rs` | server-to-client notification names |
-| `zeroclaw-rpc-client/src/client.rs` | `RpcClient`: dial, handshake, request/notification mux, reconnect backoff |
+| `ox1337claw-rpc-proto/src/method.rs` | `Method` enum, the single wire-name table, per-method params/result contract |
+| `ox1337claw-rpc-proto/src/types.rs` | wire-stable request, response and notification payload types |
+| `ox1337claw-rpc-proto/src/notification.rs` | server-to-client notification names |
+| `ox1337claw-rpc-client/src/client.rs` | `RpcClient`: dial, handshake, request/notification mux, reconnect backoff |
 | `transport.rs` | `RpcTransport` trait |
 | `turn.rs` | `execute_turn()` shared turn executor |
 | `session.rs` | `RpcSession`, `SessionStore` |

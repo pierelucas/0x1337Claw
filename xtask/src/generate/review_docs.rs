@@ -38,7 +38,7 @@ impl ReviewCiPolicy {
 
     fn decision_link(self) -> String {
         format!(
-            "[RFC #{issue}](https://github.com/zeroclaw-labs/zeroclaw/issues/{issue})",
+            "[RFC #{issue}](https://github.com/ox1337claw-labs/ox1337claw/issues/{issue})",
             issue = self.decision_issue
         )
     }
@@ -175,21 +175,21 @@ fn render_protocol_fetch(policy: &ReviewCiPolicy) -> String {
      exit 1
    fi
 
-   PR_STATE=$(gh pr view <number> --repo zeroclaw-labs/zeroclaw \
+   PR_STATE=$(gh pr view <number> --repo ox1337claw-labs/ox1337claw \
      --json headRefOid,mergeable,mergeStateStatus)
    printf '%s\n' "$PR_STATE"
    HEAD_SHA=$(printf '%s' "$PR_STATE" | jq -r .headRefOid)
    COMPARE_STATUS=0
-   COMPARE_JSON=$(gh api "repos/zeroclaw-labs/zeroclaw/compare/{base_branch}...${{HEAD_SHA}}" \
+   COMPARE_JSON=$(gh api "repos/ox1337claw-labs/ox1337claw/compare/{base_branch}...${{HEAD_SHA}}" \
      --jq '{{status,behind_by,ahead_by}}') || COMPARE_STATUS=$?
    printf 'compare_status=%s\n' "$COMPARE_STATUS"
    printf '%s\n' "$COMPARE_JSON"
    CHECKS_STATUS=0
-   CHECKS_JSON=$(gh pr checks <number> --repo zeroclaw-labs/zeroclaw \
+   CHECKS_JSON=$(gh pr checks <number> --repo ox1337claw-labs/ox1337claw \
      --required --json name,state,bucket) || CHECKS_STATUS=$?
    printf 'checks_status=%s\n' "$CHECKS_STATUS"
    printf '%s\n' "$CHECKS_JSON"
-   HEAD_AFTER=$(gh pr view <number> --repo zeroclaw-labs/zeroclaw \
+   HEAD_AFTER=$(gh pr view <number> --repo ox1337claw-labs/ox1337claw \
      --json headRefOid --jq .headRefOid)
    if [ "$HEAD_AFTER" != "$HEAD_SHA" ]; then
      echo "head moved from $HEAD_SHA to $HEAD_AFTER during capture; repeat this step" >&2

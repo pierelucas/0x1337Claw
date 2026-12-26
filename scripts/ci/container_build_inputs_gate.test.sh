@@ -36,24 +36,24 @@ FROM rust:1 AS builder
 WORKDIR /app
 COPY Cargo.toml .
 COPY src/ src/
-RUN cargo build --release --locked -p zeroclaw
+RUN cargo build --release --locked -p ox1337claw
 EOF
 expect_fail "missing root build script" "$build_only" "never copies root build.rs"
 
-for selector in '--package zeroclaw' '--package=zeroclaw' '-p=zeroclaw' \
-    '-pzeroclaw' '--bin=zeroclaw' '--package "zeroclaw"' '--package    zeroclaw' \
-    '-p zeroclaw@0.9.0' '--package=zeroclaw@0.9.0' \
-    '--package "zeroclaw@0.9.0"' '--package zeroclaw:0.9.0'; do
+for selector in '--package ox1337claw' '--package=ox1337claw' '-p=ox1337claw' \
+    '-pzeroclaw' '--bin=ox1337claw' '--package "ox1337claw"' '--package    ox1337claw' \
+    '-p ox1337claw@0.9.0' '--package=ox1337claw@0.9.0' \
+    '--package "ox1337claw@0.9.0"' '--package ox1337claw:0.9.0'; do
     selected="${fixture_dir}/package-selector.Dockerfile"
-    sed "s/-p zeroclaw/$selector/" "$build_only" > "$selected"
+    sed "s/-p ox1337claw/$selector/" "$build_only" > "$selected"
     expect_fail "missing build script with $selector" "$selected" "never copies root build.rs"
     printf '\nCOPY build.rs .\n' >> "$selected"
     expect_pass "explicit build script with $selector" "$selected"
 done
 
-for selector in '--package zeroclaw-tools' '-p zeroclaw-buildinfo' \
-    '--bin zeroclaw-acp-bridge' '-p zeroclaw-tools@0.9.0'; do
-    sed "s/-p zeroclaw/$selector/" "$build_only" > "$selected"
+for selector in '--package ox1337claw-tools' '-p ox1337claw-buildinfo' \
+    '--bin 0x1337claw-acp-bridge' '-p ox1337claw-tools@0.9.0'; do
+    sed "s/-p ox1337claw/$selector/" "$build_only" > "$selected"
     expect_pass "unrelated target with $selector" "$selected"
 done
 
@@ -73,7 +73,7 @@ RUN npm ci
 
 FROM rust:1 AS builder
 COPY src/ src/
-RUN cargo build --release -p zeroclaw
+RUN cargo build --release -p ox1337claw
 EOF
 expect_fail "copy in another stage" "$build_stage" "stage 2: builds the root package"
 
@@ -88,7 +88,7 @@ commented="${fixture_dir}/commented.Dockerfile"
 cat >"$commented" <<'EOF'
 FROM rust:1
 COPY src/ src/
-# RUN cargo build --release -p zeroclaw
+# RUN cargo build --release -p ox1337claw
 EOF
 expect_pass "commented-out build" "$commented"
 

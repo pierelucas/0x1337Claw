@@ -30,7 +30,7 @@ enum Cmd {
         #[arg(long)]
         model_provider: Option<String>,
         /// Config directory holding config.toml and .secret-key (default:
-        /// ~/.zeroclaw). Mirrors `zeroclaw --config-dir`.
+        /// ~/.ox1337claw). Mirrors `ox1337claw --config-dir`.
         #[arg(long)]
         config_dir: Option<String>,
         /// Restrict to one catalogue family (`runtime` or `zerocode`).

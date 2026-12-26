@@ -3,5 +3,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    zeroclaw_desktop::run();
+    ox1337claw_desktop::run();
 }

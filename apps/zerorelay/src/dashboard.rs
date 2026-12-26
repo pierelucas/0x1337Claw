@@ -17,7 +17,7 @@
 //! connection for another dashboard host.
 //!
 //! The label comes from the daemon's registration key
-//! ([`zeroclaw_relay_proto::dashboard_label_from_digest`]), which this relay
+//! ([`ox1337claw_relay_proto::dashboard_label_from_digest`]), which this relay
 //! verified at `Register`, so only that key's holder is ever served under it,
 //! and it does not change when the node-id rotates. A rotation's grace window
 //! briefly registers two node-ids for one key; the newest registration wins.
@@ -30,7 +30,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 use tokio::time::{Duration, Instant};
-use zeroclaw_relay_proto::{PEER_HINT_GATEWAY, is_dashboard_label};
+use ox1337claw_relay_proto::{PEER_HINT_GATEWAY, is_dashboard_label};
 
 /// How long the relay waits for a browser's request head before answering a
 /// connection it will not route. Only refusals read anything: a routed
@@ -441,9 +441,9 @@ pub(crate) async fn tls_over_duplex(
     tokio_rustls::client::TlsStream<tokio::io::DuplexStream>,
     tokio_rustls::server::TlsStream<tokio::io::DuplexStream>,
 ) {
-    let (ca_cert, ca_key) = zeroclaw_tls::testing::gen_ca();
+    let (ca_cert, ca_key) = ox1337claw_tls::testing::gen_ca();
     let (cert, key) =
-        zeroclaw_tls::testing::gen_server_cert(&ca_cert, &ca_key, &["abc.relay.test".to_string()]);
+        ox1337claw_tls::testing::gen_server_cert(&ca_cert, &ca_key, &["abc.relay.test".to_string()]);
     let pem_certs = |pem: &str| {
         rustls_pemfile::certs(&mut pem.as_bytes())
             .collect::<Result<Vec<_>, _>>()

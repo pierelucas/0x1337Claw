@@ -10,7 +10,7 @@ import subprocess
 import sys
 import time
 
-REPO = "zeroclaw-labs/zeroclaw"
+REPO = "ox1337claw-labs/ox1337claw"
 WORKFLOW = ".github/workflows/release-stable-manual.yml"
 GATES = {
     "github-releases": "Create the public tag and GitHub release",

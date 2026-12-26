@@ -2,41 +2,41 @@
 #
 # Provision a thick FreeBSD jail for ZeroClaw end to end: create the dataset,
 # extract a matching base system, register the jail, start it, and install the
-# launcher + hardened rc.d script inside it. Installing the zeroclaw binary
+# launcher + hardened rc.d script inside it. Installing the ox1337claw binary
 # itself is left to you (pkg, or a build copied in) — see the printed next steps.
 #
 # Run on the HOST as root (or via doas/sudo). It validates its inputs and
 # refuses to clobber an existing jail path or an existing jail.conf entry. If a
 # run fails partway, it tells you what to remove before retrying.
 #
-#   doas sh dist/freebsd/zeroclaw-jail-setup.sh
+#   doas sh dist/freebsd/ox1337claw-jail-setup.sh
 #
 # Override the defaults with environment variables, e.g.:
 #   JAIL_NAME=zc JAIL_PATH=/jails/zc ZPOOL=tank ZEROCLAW_USER=agent \
-#       doas sh dist/freebsd/zeroclaw-jail-setup.sh
+#       doas sh dist/freebsd/ox1337claw-jail-setup.sh
 #
 # See docs/book/src/setup/freebsd.md ("Running in a jail") for the manual steps.
 
 set -eu
 
-JAIL_NAME="${JAIL_NAME:-zeroclaw}"
+JAIL_NAME="${JAIL_NAME:-ox1337claw}"
 JAIL_PATH="${JAIL_PATH:-/jails/${JAIL_NAME}}"
-ZEROCLAW_USER="${ZEROCLAW_USER:-zeroclaw}"
+ZEROCLAW_USER="${ZEROCLAW_USER:-ox1337claw}"
 # ZPOOL: if set, a ZFS dataset is created at <ZPOOL>/jails/<JAIL_NAME>.
 # Leave empty to use a plain directory (UFS, or a pre-existing dataset).
 ZPOOL="${ZPOOL:-}"
 
 script_dir=$(cd "$(dirname "$0")" && pwd)
-launcher_src="${script_dir}/zeroclaw-run.sh"
-rcd_src="${script_dir}/zeroclaw-hardened.rc"
+launcher_src="${script_dir}/ox1337claw-run.sh"
+rcd_src="${script_dir}/ox1337claw-hardened.rc"
 
 base_tmp=""
 completed=0
-err() { echo "zeroclaw-jail-setup: $*" >&2; exit 1; }
+err() { echo "ox1337claw-jail-setup: $*" >&2; exit 1; }
 cleanup() {
     [ -n "${base_tmp}" ] && rm -f "${base_tmp}" 2>/dev/null || :
     if [ "${completed}" -ne 1 ]; then
-        echo "zeroclaw-jail-setup: did not complete. If a partial jail was" \
+        echo "ox1337claw-jail-setup: did not complete. If a partial jail was" \
              "created at ${JAIL_PATH}, remove it (and any '${JAIL_NAME}'" \
              "jail.conf entry) before retrying." >&2
     fi
@@ -99,7 +99,7 @@ fi
 arch=$(uname -m)
 release=$(freebsd-version -u | sed 's/-p[0-9]*$//')
 base_url="https://download.freebsd.org/releases/${arch}/${release}/base.txz"
-base_tmp=$(mktemp -t zeroclaw-jail-base) || err "mktemp failed"
+base_tmp=$(mktemp -t ox1337claw-jail-base) || err "mktemp failed"
 echo "==> Fetching base.txz for ${arch} ${release}"
 fetch -o "${base_tmp}" "${base_url}"
 echo "==> Extracting base into ${JAIL_PATH}"
@@ -149,12 +149,12 @@ fi
 echo "==> Installing launcher + hardened rc.d into the jail"
 install -d "${JAIL_PATH}/usr/local/libexec"
 install -d "${JAIL_PATH}/usr/local/etc/rc.d"
-install -m 755 "${launcher_src}" "${JAIL_PATH}/usr/local/libexec/zeroclaw-run.sh"
+install -m 755 "${launcher_src}" "${JAIL_PATH}/usr/local/libexec/ox1337claw-run.sh"
 # ZEROCLAW_USER is allowlisted above (no /, &, backslash, or newline), so it is
 # a safe sed replacement.
 sed "s/@@ZEROCLAW_USER@@/${ZEROCLAW_USER}/g" "${rcd_src}" \
-    >"${JAIL_PATH}/usr/local/etc/rc.d/zeroclaw"
-chmod 755 "${JAIL_PATH}/usr/local/etc/rc.d/zeroclaw"
+    >"${JAIL_PATH}/usr/local/etc/rc.d/ox1337claw"
+chmod 755 "${JAIL_PATH}/usr/local/etc/rc.d/ox1337claw"
 jexec "${JAIL_NAME}" sysrc zeroclaw_enable=YES >/dev/null
 
 completed=1
@@ -164,17 +164,17 @@ Jail '${JAIL_NAME}' is up at ${JAIL_PATH} with the ZeroClaw service files in pla
 
 Next steps (run inside the jail):
 
-  # 1. Install the zeroclaw binary — either from a package mirror that carries
+  # 1. Install the ox1337claw binary — either from a package mirror that carries
   #    it, or build it on the host and copy it in. To build inside the jail:
   doas jexec ${JAIL_NAME} pkg install -y rust git
   doas jexec ${JAIL_NAME} /bin/sh -c 'cd /root && git clone \\
-      https://github.com/zeroclaw-labs/zeroclaw && cd zeroclaw && \\
-      cargo build --release && install -m 755 target/release/zeroclaw \\
-      /usr/local/bin/zeroclaw'
+      https://github.com/ox1337claw-labs/ox1337claw && cd ox1337claw && \\
+      cargo build --release && install -m 755 target/release/ox1337claw \\
+      /usr/local/bin/ox1337claw'
 
   # 2. Set up provider auth for the '${ZEROCLAW_USER}' account, then start it:
-  doas jexec ${JAIL_NAME} service zeroclaw start
-  doas jexec ${JAIL_NAME} service zeroclaw status
+  doas jexec ${JAIL_NAME} service ox1337claw start
+  doas jexec ${JAIL_NAME} service ox1337claw status
 
 See docs/book/src/setup/freebsd.md for auth, logs, and the gateway bind note.
 EOF

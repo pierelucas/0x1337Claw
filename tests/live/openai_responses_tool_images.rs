@@ -5,14 +5,14 @@ use async_trait::async_trait;
 use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use zeroclaw::agent::agent::Agent;
-use zeroclaw::agent::dispatcher::NativeToolDispatcher;
-use zeroclaw::providers::ModelProviderRuntimeOptions;
-use zeroclaw::providers::auth::{AuthService, openai_oauth};
-use zeroclaw::providers::openai_codex::OpenAiCodexModelProvider;
-use zeroclaw::tools::scoped::ScopedToolRegistry;
-use zeroclaw_api::media::{MarkerKind, RenderedMarker};
-use zeroclaw_api::tool::{Tool, ToolOutput, ToolResult};
+use ox1337claw::agent::agent::Agent;
+use ox1337claw::agent::dispatcher::NativeToolDispatcher;
+use ox1337claw::providers::ModelProviderRuntimeOptions;
+use ox1337claw::providers::auth::{AuthService, openai_oauth};
+use ox1337claw::providers::openai_codex::OpenAiCodexModelProvider;
+use ox1337claw::tools::scoped::ScopedToolRegistry;
+use ox1337claw_api::media::{MarkerKind, RenderedMarker};
+use ox1337claw_api::tool::{Tool, ToolOutput, ToolResult};
 
 // Synthetic 64x64 solid-color PNGs. Labels stay in the test oracle; the tool
 // returns only image bytes and a neutral caption, with no answer in its text.
@@ -48,7 +48,7 @@ struct SyntheticImages {
     calls: Arc<AtomicUsize>,
 }
 
-zeroclaw_api::mock_tool_attribution!(SyntheticImages);
+ox1337claw_api::mock_tool_attribution!(SyntheticImages);
 
 #[async_trait]
 impl Tool for SyntheticImages {

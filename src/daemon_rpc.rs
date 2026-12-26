@@ -31,10 +31,10 @@ use std::time::Duration;
 
 use serde_json::Value;
 use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, BufReader};
-use zeroclaw_api::jsonrpc::error_codes::{AUTH_REQUIRED, FORBIDDEN};
-use zeroclaw_api::jsonrpc::{JsonRpcError, JsonRpcFrame, JsonRpcRequest};
-use zeroclaw_runtime::rpc::dispatch::RPC_PROTOCOL_VERSION;
-use zeroclaw_runtime::rpc::types::InitializeResult;
+use ox1337claw_api::jsonrpc::error_codes::{AUTH_REQUIRED, FORBIDDEN};
+use ox1337claw_api::jsonrpc::{JsonRpcError, JsonRpcFrame, JsonRpcRequest};
+use ox1337claw_runtime::rpc::dispatch::RPC_PROTOCOL_VERSION;
+use ox1337claw_runtime::rpc::types::InitializeResult;
 
 #[cfg(unix)]
 pub(crate) use unix::call;
@@ -364,7 +364,7 @@ fn other_daemon(endpoint: &Path, mismatch: String) -> DaemonCallError {
 /// queries that feed it so it can be checked on every platform.
 #[cfg(any(windows, test))]
 mod pipe {
-    use zeroclaw_config::platform::pipe_server::ProcessAccount;
+    use ox1337claw_config::platform::pipe_server::ProcessAccount;
 
     /// Why a pipe's server was sent nothing.
     #[derive(Debug, PartialEq, Eq)]
@@ -537,7 +537,7 @@ mod unix {
         method: &str,
         params: Value,
     ) -> Result<Value, DaemonCallError> {
-        let path = zeroclaw_runtime::rpc::local::socket_path(config);
+        let path = ox1337claw_runtime::rpc::local::socket_path(config);
         let stream = match tokio::net::UnixStream::connect(&path).await {
             Ok(stream) => stream,
             Err(source) => return Err(DaemonCallError::Unavailable { path, source }),
@@ -591,7 +591,7 @@ mod unix {
         use super::*;
         use serde_json::json;
         use tokio::io::{AsyncBufReadExt, BufReader};
-        use zeroclaw_api::jsonrpc::error_codes::{AUTH_REQUIRED, INVALID_PARAMS};
+        use ox1337claw_api::jsonrpc::error_codes::{AUTH_REQUIRED, INVALID_PARAMS};
 
         /// This process's account, which may serve this configuration's
         /// daemon.
@@ -794,7 +794,7 @@ mod unix {
 #[cfg(windows)]
 mod windows {
     use serde_json::Value;
-    use zeroclaw_config::platform::pipe_server::{process_account, server_process_id};
+    use ox1337claw_config::platform::pipe_server::{process_account, server_process_id};
 
     use super::{DaemonCallError, ServerPeer, exchange, other_daemon, pipe};
     use crate::config::Config;
@@ -810,8 +810,8 @@ mod windows {
         method: &str,
         params: Value,
     ) -> Result<Value, DaemonCallError> {
-        let path = zeroclaw_runtime::rpc::local::socket_path(config);
-        let client = match zeroclaw_runtime::rpc::local::connect_client(&path).await {
+        let path = ox1337claw_runtime::rpc::local::socket_path(config);
+        let client = match ox1337claw_runtime::rpc::local::connect_client(&path).await {
             Ok(client) => client,
             Err(source) => return Err(DaemonCallError::Unavailable { path, source }),
         };
@@ -841,9 +841,9 @@ mod windows {
         use super::super::support::{scratch_config, serve};
         use super::*;
         use serde_json::json;
-        use zeroclaw_api::jsonrpc::error_codes::{AUTH_REQUIRED, INVALID_PARAMS};
-        use zeroclaw_config::schema::{PermissionProfileConfig, UserConfig};
-        use zeroclaw_runtime::rpc::local::socket_path;
+        use ox1337claw_api::jsonrpc::error_codes::{AUTH_REQUIRED, INVALID_PARAMS};
+        use ox1337claw_config::schema::{PermissionProfileConfig, UserConfig};
+        use ox1337claw_runtime::rpc::local::socket_path;
 
         #[tokio::test]
         async fn call_returns_the_result_of_the_request() {
@@ -1030,20 +1030,20 @@ pub(crate) mod support {
         use std::sync::Arc;
         use std::sync::atomic::AtomicUsize;
 
-        let queue = Arc::new(zeroclaw_infra::session_queue::SessionActorQueue::new(
+        let queue = Arc::new(ox1337claw_infra::session_queue::SessionActorQueue::new(
             4, 10, 60,
         ));
-        let sessions = Arc::new(zeroclaw_runtime::rpc::session::SessionStore::new(16, queue));
+        let sessions = Arc::new(ox1337claw_runtime::rpc::session::SessionStore::new(16, queue));
         let ctx =
-            zeroclaw_runtime::rpc::context::RpcContext::for_live_test(config.clone(), sessions);
+            ox1337claw_runtime::rpc::context::RpcContext::for_live_test(config.clone(), sessions);
         let cancel = tokio_util::sync::CancellationToken::new();
         let (ready_tx, mut ready_rx) = tokio::sync::watch::channel(false);
-        let readiness = zeroclaw_runtime::daemon::SocketReadinessReporter::new(move || {
+        let readiness = ox1337claw_runtime::daemon::SocketReadinessReporter::new(move || {
             let _ = ready_tx.send(true);
         });
         let listener_cancel = cancel.clone();
-        zeroclaw_spawn::spawn!(async move {
-            zeroclaw_runtime::rpc::local::run_local_listener(
+        ox1337claw_spawn::spawn!(async move {
+            ox1337claw_runtime::rpc::local::run_local_listener(
                 ctx,
                 listener_cancel,
                 Arc::new(AtomicUsize::new(0)),
@@ -1094,7 +1094,7 @@ mod tests {
     use super::support::*;
     use super::*;
     use serde_json::json;
-    use zeroclaw_api::jsonrpc::error_codes::VERSION_MISMATCH;
+    use ox1337claw_api::jsonrpc::error_codes::VERSION_MISMATCH;
 
     /// `exchange` with a scripted daemon that may serve this configuration,
     /// for which the platform records no pid, and whose own pid is the one

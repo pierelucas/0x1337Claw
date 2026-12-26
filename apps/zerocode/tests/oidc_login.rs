@@ -326,7 +326,7 @@ async fn login_validates_remote_principal_then_persists_without_printing_token()
 #[tokio::test]
 async fn refused_initialize_preserves_previous_file() {
     let f = Fixture::new(true).await;
-    let before = "[theme]\nname = 'zeroclaw'\n[future]\nkeep = 'unchanged'\n";
+    let before = "[theme]\nname = 'ox1337claw'\n[future]\nkeep = 'unchanged'\n";
     std::fs::write(f.config(), before).unwrap();
     let out = f.run().await;
     assert!(!out.status.success());

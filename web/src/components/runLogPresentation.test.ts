@@ -11,7 +11,7 @@ function event(overrides: Partial<LogEvent>): LogEvent {
     severity_number: 9,
     severity_text: 'INFO',
     event: { category: 'internal', action: 'note' },
-    zeroclaw: {},
+    ox1337claw: {},
     attributes: {},
     ...overrides,
   };
@@ -21,7 +21,7 @@ test('model response surfaces provider, model, tokens, and requested tools', () 
   const presentation = presentRunLogEvent(event({
     event: { category: 'provider', action: 'receive', outcome: 'success' },
     message: 'llm_response',
-    zeroclaw: { model_provider: 'openai.mock' },
+    ox1337claw: { model_provider: 'openai.mock' },
     attributes: {
       model: 'demo-model',
       iteration: 1,
@@ -57,7 +57,7 @@ test('tool result surfaces the tool, duration, and useful output', () => {
   const presentation = presentRunLogEvent(event({
     event: { category: 'tool', action: 'complete', outcome: 'success' },
     message: 'tool_call_result',
-    zeroclaw: { duration_ms: 19 },
+    ox1337claw: { duration_ms: 19 },
     attributes: {
       tool: 'shell',
       model: 'demo-model',

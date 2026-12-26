@@ -207,9 +207,9 @@ test("localhost pairing recovery shows the CLI command directly, never a generat
     assert.equal(rendered.includes("Generate pairing code"), false);
     assert.ok(rendered.includes("Enter the pairing code from the gateway host"));
     assert.ok(rendered.includes("Before this browser can pair, generate a code on the machine running the gateway"));
-    assert.ok(rendered.includes("zeroclaw gateway get-paircode --new --port 42617"));
+    assert.ok(rendered.includes("ox1337claw gateway get-paircode --new --port 42617"));
     assert.ok(
-      rendered.indexOf("Run:") < rendered.indexOf("zeroclaw gateway get-paircode --new"),
+      rendered.indexOf("Run:") < rendered.indexOf("ox1337claw gateway get-paircode --new"),
       "localized recovery text interpolates the command in template order",
     );
     assert.equal(renderer!.root.findAllByType("button").length, 1);

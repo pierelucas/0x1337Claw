@@ -4,7 +4,7 @@ A **channel** is a messaging surface the agent talks through. One ZeroClaw insta
 
 An agent lists the channels it answers on; see [Agents](../agents/overview.md) for how channels attach to an agent (and how a [peer group](./peer-groups.md) lets agents on a shared channel address each other).
 
-Channels are implementations of the `Channel` trait in `zeroclaw-api`. Each one is feature-gated at compile time, so a minimal build only includes the channels you want.
+Channels are implementations of the `Channel` trait in `ox1337claw-api`. Each one is feature-gated at compile time, so a minimal build only includes the channels you want.
 
 The default ZeroClaw build includes a lean channel bundle: ACP, webhook, email, Telegram, Discord, and filesystem. These cover local/editor sessions, gateway ingress, and common first-run external messaging without compiling every bundled platform integration. Standard distribution artifacts add Git, Matrix, Lark, and WhatsApp Web; the Android artifact omits WhatsApp Web for target compatibility. For source installs that need the historical broad channel set, run `install.sh --source --preset full`, build with `--features channels-full`, or use individual `channel-*` features for selective builds:
 
@@ -116,15 +116,15 @@ compiled-in features. Installing one needs no rebuild of ZeroClaw:
 
 | Channel | Plugin | Guide |
 |---|---|---|
-| IRC | `irc` | [`irc` plugin](https://github.com/zeroclaw-labs/zeroclaw-plugins/tree/main/plugins/irc) |
-| Twitch | `twitch` | [`twitch` plugin](https://github.com/zeroclaw-labs/zeroclaw-plugins/tree/main/plugins/twitch) |
+| IRC | `irc` | [`irc` plugin](https://github.com/ox1337claw-labs/ox1337claw-plugins/tree/main/plugins/irc) |
+| Twitch | `twitch` | [`twitch` plugin](https://github.com/ox1337claw-labs/ox1337claw-plugins/tree/main/plugins/twitch) |
 
 Install a plugin channel, bind it to an alias, and route `plugin.<alias>` to
 an agent like any other channel:
 
 ```sh
-zeroclaw plugin install twitch
-zeroclaw plugin bind twitch --channel-alias stream --egress declared
+ox1337claw plugin install twitch
+ox1337claw plugin bind twitch --channel-alias stream --egress declared
 ```
 
 See [Activating a channel plugin](../plugins/writing-a-channel-plugin.md#activating-a-channel-plugin)
@@ -138,9 +138,9 @@ Earlier builds compiled IRC and Twitch in. Their `[channels.irc.<alias>]`
 and `[channels.twitch.<alias>]` sections are now retired keys. Each load
 drops them and prints a notice naming the plugin to install. The next save
 removes them from `config.toml`, credentials included, and
-`zeroclaw config migrate` removes them immediately.
+`ox1337claw config migrate` removes them immediately.
 
-That is not the only copy on disk. `zeroclaw config migrate` first copies the
+That is not the only copy on disk. `ox1337claw config migrate` first copies the
 whole original file to `config.toml.backup`, which keeps the old IRC SASL or
 NickServ password and Twitch OAuth token until a later migration replaces it.
 Any `config.toml.v<version>.backup` an earlier upgrade kept, and any copy you
@@ -156,7 +156,7 @@ Modern channel instances are configured under `[channels.<type>.<alias>]`, with 
 
 {{#config-where channels}}
 
-Secrets (bot tokens, API keys, passwords) are stored encrypted; set them through the gateway, zerocode, or `zeroclaw config set` (masked), never in plaintext. A secret field reserves the prefixes `enc2:` and `enc:` for stored ciphertext: a value that begins with either is decrypted at load, so a literal credential that happens to begin that way is not used as written and normally stops the config from loading, with or without encryption at rest. Store such a credential in 1Password and set the field to its `op://vault/item/field` reference instead; the reference resolves to the exact literal. The `channels` entry on an agent binds a channel alias to that agent. Field names differ per channel; `zeroclaw config schema` is the authoritative list. Fields that recur across many channels:
+Secrets (bot tokens, API keys, passwords) are stored encrypted; set them through the gateway, zerocode, or `ox1337claw config set` (masked), never in plaintext. A secret field reserves the prefixes `enc2:` and `enc:` for stored ciphertext: a value that begins with either is decrypted at load, so a literal credential that happens to begin that way is not used as written and normally stops the config from loading, with or without encryption at rest. Store such a credential in 1Password and set the field to its `op://vault/item/field` reference instead; the reference resolves to the exact literal. The `channels` entry on an agent binds a channel alias to that agent. Field names differ per channel; `ox1337claw config schema` is the authoritative list. Fields that recur across many channels:
 
 | Key | What it does |
 |---|---|
@@ -179,7 +179,7 @@ Inbound senders are gated through [peer groups](./peer-groups.md). Some channels
 | `detailed` | Legacy tool-call summary with the tool-call count and elapsed seconds |
 | `off` | No tool-round status line or per-tool start/completion progress lines |
 
-`off` suppresses the tool-round status line and the per-tool `⏳ <tool>` / `✅ <tool> (Xs)` draft progress lines; other draft updates and the final reply are unchanged. Channel draft policies still apply: Telegram drops raw progress status text and renders typed lifecycle/reasoning progress according to its own settings, so `detailed` does not expose the tool-call count there; Slack normalizes legacy status lines to its lifecycle labels, so `detailed` appears as its standard planning status rather than the tool-call count; Lark, Matrix, and ordinary draft surfaces render the emitted status text subject to their own scrubbing and limits. `channels.show_tool_calls` still controls separate observer tool-notification messages, not this draft status. Set the mode with `zeroclaw config set channels.tool_status_mode thinking`.
+`off` suppresses the tool-round status line and the per-tool `⏳ <tool>` / `✅ <tool> (Xs)` draft progress lines; other draft updates and the final reply are unchanged. Channel draft policies still apply: Telegram drops raw progress status text and renders typed lifecycle/reasoning progress according to its own settings, so `detailed` does not expose the tool-call count there; Slack normalizes legacy status lines to its lifecycle labels, so `detailed` appears as its standard planning status rather than the tool-call count; Lark, Matrix, and ordinary draft surfaces render the emitted status text subject to their own scrubbing and limits. `channels.show_tool_calls` still controls separate observer tool-notification messages, not this draft status. Set the mode with `ox1337claw config set channels.tool_status_mode thinking`.
 
 ### Model fallback notices
 
@@ -198,7 +198,7 @@ This setting does not control fallback notices in gateway web chat, ZeroCode, or
 Set the mode through ZeroCode Config or another supported config editor, or use:
 
 ```bash
-zeroclaw config set channels.model_fallback_notice redacted
+ox1337claw config set channels.model_fallback_notice redacted
 ```
 
 The orchestrator reads the current live config when it delivers the reply, so a published mode change can affect a turn already in progress. Saving a file alone does not update a running daemon's live config. Use the existing config publication and reload paths described in [Config lifecycle](../architecture/config-lifecycle.md#saved-vs-applied); standalone CLI writes take effect on the next load or reload.
@@ -244,7 +244,7 @@ When a reply is served by a different provider than the one requested, channel d
 | `separate` | The reply on its own, then the notice as a second message right behind it, in the same thread. The reply can be forwarded or copied without the notice. |
 
 ```bash
-zeroclaw config set channels.provider_fallback_footer separate
+ox1337claw config set channels.provider_fallback_footer separate
 ```
 
 With `separate`, the notice is sent only after the reply was delivered, is never voiced, and is not stored in the conversation history. If sending it fails, the failure is logged and the turn is unaffected. The model-naming line the channel footer adds beside a server-side safeguard notice follows the same setting.
@@ -272,4 +272,4 @@ Channels declare what kind of streaming they support: see [Providers → Streami
 
 ## Adding a channel
 
-Implementing a new channel means adding a file to `crates/zeroclaw-channels/src/` that implements the `Channel` trait. The canonical reference is any existing channel of similar shape: `discord.rs` for push-based, `email_channel.rs` for polling, `webhook.rs` for HTTP-driven.
+Implementing a new channel means adding a file to `crates/ox1337claw-channels/src/` that implements the `Channel` trait. The canonical reference is any existing channel of similar shape: `discord.rs` for push-based, `email_channel.rs` for polling, `webhook.rs` for HTTP-driven.

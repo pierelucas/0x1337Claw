@@ -74,7 +74,7 @@ importantly, what changes for existing remote connections.
 Authorization is **live** for edits the running daemon commits: the daemon's
 RPC config methods, which is what zerocode's config editor uses, the web
 dashboard's config API when the gateway runs under the daemon, and
-`zeroclaw config set` or `zeroclaw config patch` when the daemon accepts the
+`ox1337claw config set` or `ox1337claw config patch` when the daemon accepts the
 edit from the CLI. The RPC methods and the supervised gateway share the
 daemon generation's live configuration, config write lock, and accepted
 authorization authority. Editing `[permission_profiles]`, `[users]`,
@@ -87,7 +87,7 @@ dashboard's pending-reload flag still covers daemon-owned subsystems that
 need rebuilding; it does not delay this authorization publication. Edits
 made directly in `config.toml` apply at the next daemon reload or restart.
 
-For `zeroclaw config`, an authorization edit is one that writes or changes
+For `ox1337claw config`, an authorization edit is one that writes or changes
 `[permission_profiles]`, `[users]`, `[oidc]`, `security.trust_daemon_uid`,
 or `[security.password_auth]`. The CLI counts this configuration's daemon
 as running while its heartbeat file beside `config.toml`
@@ -95,8 +95,8 @@ as running while its heartbeat file beside `config.toml`
 Without such a heartbeat, the CLI checks the configuration's ownership
 lock, which a daemon takes before it loads its configuration and holds
 while it runs. If another process holds the lock, typically a daemon still
-starting, before its first heartbeat, or a standalone `zeroclaw agent` or
-`zeroclaw gateway start`, the CLI sends nothing, saves the edit itself and
+starting, before its first heartbeat, or a standalone `ox1337claw agent` or
+`ox1337claw gateway start`, the CLI sends nothing, saves the edit itself and
 reports it pending reload. Only when the lock is free does the CLI find no
 daemon: it then saves `config.toml` as before, prints nothing new, and
 contacts no endpoint, not even one an exported `ZEROCLAW_SOCKET` names; the
@@ -155,9 +155,9 @@ reported pending. The command fails with the daemon's reason, and nothing
 is saved, when the daemon rejects the edit, or identifies the caller and
 then refuses it because its principal lacks the config-write grant.
 Set fields that are only valid together, such as those of a new roster or
-OIDC entry, in one `zeroclaw config patch`. If the daemon is asked and does
+OIDC entry, in one `ox1337claw config patch`. If the daemon is asked and does
 not answer, the command fails without saving and names the property to
-check with `zeroclaw config get`. A standalone `zeroclaw gateway start`
+check with `ox1337claw config get`. A standalone `ox1337claw gateway start`
 publishes its own config-API edits but picks up CLI and hand edits only at
 its restart.
 
@@ -237,7 +237,7 @@ no trusted local route. An unbound paired gateway token still authenticates
 as the shared operator while the policy compiles, so a client that sends one, over
 WSS or over the pipe, can repair the roster live. zerocode's local pipe
 connection sends no token, so without such a client a lockout is repaired
-by editing `config.toml` and restarting. `zeroclaw config set` and
+by editing `config.toml` and restarting. `ox1337claw config set` and
 `config patch` send no token either: while no roster exists they verify
 the pipe's server and commit through the daemon; once one exists they are
 refused at the handshake and save the edit as pending.
@@ -280,14 +280,14 @@ with `security.trust_daemon_uid = true` (the default) that account is the
 trusted shared operator whatever the roster says. Repair the offending
 entry over that local connection, for example in zerocode's config editor,
 with an RPC `config/set` of `users.alice.uid`, or with
-`zeroclaw config set` run as that account, which commits through the
+`ox1337claw config set` run as that account, which commits through the
 daemon on Unix (on Windows a roster already refuses the CLI at the
 handshake, so its edit is saved and pending); the change is compiled and
 published at save time. Editing
 `config.toml` by hand also repairs it, but only once the daemon reloads or
-restarts, and so does a `zeroclaw config set` that the CLI reports as
+restarts, and so does a `ox1337claw config set` that the CLI reports as
 pending. When a roster principal without the config-write grant runs
-`zeroclaw config set`, the daemon identifies it and refuses the edit, so
+`ox1337claw config set`, the daemon identifies it and refuses the edit, so
 the command fails and saves nothing. The refusal does not guard the file:
 the file's owner can still change `config.toml` directly, and that takes
 effect at the next reload or restart.
@@ -296,7 +296,7 @@ effect at the next reload or restart.
 so the accepted state refuses every principal before resolution runs, the
 daemon's own uid and the shared operator included. No RPC repairs it:
 `config/set` and `config/reload` are refused along with everything else.
-Edit `config.toml` as its owner, by hand or with `zeroclaw config set`:
+Edit `config.toml` as its owner, by hand or with `ox1337claw config set`:
 the daemon refuses that command at the handshake, so the CLI saves the
 edit itself and reports it pending (`refused`). Then restart the daemon so
 the repaired sections are compiled and published. The daemon ignores
@@ -375,7 +375,7 @@ give a remote person their own principal without an identity provider,
 bind the pairing code to their roster entry when you mint it:
 
 ```sh
-zeroclaw gateway get-paircode --new --user alice
+ox1337claw gateway get-paircode --new --user alice
 ```
 
 Run it on the gateway host, as the account that runs the gateway: the
@@ -409,7 +409,7 @@ pairs as the shared operator, and existing tokens are unchanged.
   in plain text, and principals granted `Config:Read` can see it through
   the configuration APIs.
 - **Revocation and rotation.** Revoking the token (the dashboard's device
-  controls, or `zeroclaw gateway get-paircode --rotate-device <id>`) drops
+  controls, or `ox1337claw gateway get-paircode --rotate-device <id>`) drops
   the binding with it. Rotating a bound device mints a replacement code
   bound to the same user. If that user's roster entry is gone, or the
   device's token was already revoked, the rotation revokes and issues no
@@ -451,16 +451,16 @@ browserless flows ship with the CLI:
 # Interactive sign-in via the Device Authorization Grant (RFC 8628):
 # prints a verification code to enter in any browser, waits for
 # approval, then writes the access token to stdout.
-export ZEROCLAW_AUTH_TOKEN="$(zeroclaw oidc login corp)"
+export ZEROCLAW_AUTH_TOKEN="$(ox1337claw oidc login corp)"
 
 # Same, via the system browser: Authorization Code + PKCE (S256 only)
 # with an RFC 8252 one-shot loopback listener. The mechanisms never
 # fall back into each other.
-export ZEROCLAW_AUTH_TOKEN="$(zeroclaw oidc login corp --browser)"
+export ZEROCLAW_AUTH_TOKEN="$(ox1337claw oidc login corp --browser)"
 
 # Headless service principals via client_credentials (requires the
 # entry's client_secret):
-export ZEROCLAW_AUTH_TOKEN="$(zeroclaw oidc token corp)"
+export ZEROCLAW_AUTH_TOKEN="$(ox1337claw oidc token corp)"
 ```
 
 Progress messages go to stderr; stdout carries only the token, so both
@@ -663,7 +663,7 @@ How daemon-held refresh grants work:
   certificate issuance (`POST /api/oidc/{alias}/certificate`), binding it
   atomically to the ledger's `device_id` (which survives `cert/renew`). Clients
   never receive or persist a refresh token. Browser dashboard sign-in and CLI
-  commands (`zeroclaw oidc login`, `zeroclaw oidc token`) never retain or use
+  commands (`ox1337claw oidc login`, `ox1337claw oidc token`) never retain or use
   refresh tokens.
 - **Scopes remain explicit.** ZeroClaw never adds `offline_access` or any other
   scope implicitly. If your identity provider requires a scope to issue refresh
@@ -888,7 +888,7 @@ Migration for existing remote zerocode users:
    ```toml
    [connection.wss]
    uri = "wss://daemon.example.com:9443"
-   auth_token_file = "/etc/zeroclaw/zerocode-bearer"
+   auth_token_file = "/etc/ox1337claw/zerocode-bearer"
    ```
 
    Precedence is `ZEROCLAW_AUTH_TOKEN`, then `auth_token_file`, then
@@ -1243,7 +1243,7 @@ read another agent's history:
 the claim refuses a session owned by a different alias, and it refuses an
 unowned session that already has history rather than silently adopting it.
 Those ownerless histories are adopted deliberately, with an explicit target
-agent, by `zeroclaw migrate session-ownership`. Session ids are also required
+agent, by `ox1337claw migrate session-ownership`. Session ids are also required
 to be canonical before chat ownership admission or transcript restoration, so
 a display id can never collapse onto another session's key. That rule reaches
 existing sessions too: a gateway session whose display id is not canonical, for
@@ -1297,7 +1297,7 @@ authentication path, so enabling it never authenticated anyone; retiring
 it changes no live behavior. `[security.nevis]` is no longer a config key:
 schema V4 retires it. While a config still holds the table, every command
 prints a warning naming it, and none of its values are loaded. The table is
-removed from `config.toml` by `zeroclaw config migrate`, and by the next
+removed from `config.toml` by `ox1337claw config migrate`, and by the next
 save that follows an edit, whether a full save or the incremental save the
 CLI, dashboard and RPC use for a single edit. An incremental save runs only
 when something was edited, so an untouched config keeps the table until one
@@ -1307,7 +1307,7 @@ replacement stack needs values (an audience, profile grants) the old table
 never held.
 
 **ZeroClaw keeps two copies of the original.** The first time anything
-rewrites a V3 file (`zeroclaw config migrate`, or the first save from the
+rewrites a V3 file (`ox1337claw config migrate`, or the first save from the
 CLI, dashboard, RPC or Quickstart), it copies the file to
 `config.toml.v3.backup`. That copy is created readable only by you, is
 never replaced, and is the way back to an older ZeroClaw. `config migrate`
@@ -1348,7 +1348,7 @@ routes do that:
   swapped in, so a dangling `profile_map` target or a missing `audience`
   is refused with the reason and the previous policy stays in force.
 - If you edit `config.toml` by hand, run
-  `ZEROCLAW_AUTH_TOKEN="$(zeroclaw oidc login <alias>)"` from the CLI
+  `ZEROCLAW_AUTH_TOKEN="$(ox1337claw oidc login <alias>)"` from the CLI
   first: it loads the edited file, refuses an `[oidc.<alias>]` entry that
   does not validate (issuer, audience, validation mode, client fields),
   and on success performs a real sign-in against the IdP with the

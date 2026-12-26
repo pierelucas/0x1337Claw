@@ -3,7 +3,7 @@
 A skill bundle is the one plugin kind that ships no WebAssembly at all. It is
 a directory of markdown skills, packaged and distributed through the plugin
 machinery: same manifest, same discovery, same signature policy, same
-`zeroclaw plugin install`. Use it when the capability you are adding is
+`ox1337claw plugin install`. Use it when the capability you are adding is
 instructions, prompts, and workflows rather than code, and you want plugin
 distribution semantics (signing, registry install, versioning) instead of
 loose files in a skills directory.
@@ -11,9 +11,9 @@ loose files in a skills directory.
 > **Check your binary first.** Skill bundles ride the plugin machinery. The
 > release archives for the 64-bit desktop and server targets carry the plugin
 > host; the two 32-bit ARM archives, the experimental Android archive, and
-> source builds with Cargo defaults (`cargo install zeroclaw`,
+> source builds with Cargo defaults (`cargo install ox1337claw`,
 > `install.sh --source`) do not: there
-> `zeroclaw plugin ...` is an unrecognized subcommand and plugin-shipped
+> `ox1337claw plugin ...` is an unrecognized subcommand and plugin-shipped
 > skills do not load. Every release executes a plugin from each archive that
 > carries the host; the
 > [per-artifact table](../developing/plugin-protocol.md#plugin-support-per-release-artifact)
@@ -21,14 +21,14 @@ loose files in a skills directory.
 > plugin execution backend, e.g.
 > `cargo build --release --features plugins-wasm-cranelift`, or use the
 > native bundles described in [Skills](../tools/skills.md) instead:
-> `zeroclaw skills bundle add <alias>` creates one and
-> `zeroclaw skills install <source> --bundle <alias>` installs into it,
+> `ox1337claw skills bundle add <alias>` creates one and
+> `ox1337claw skills install <source> --bundle <alias>` installs into it,
 > giving you the same skills without plugin distribution semantics.
 
 This guide is checked against the validation path in
-`crates/zeroclaw-plugins/src/host.rs` (`validate_skill_bundle`,
+`crates/ox1337claw-plugins/src/host.rs` (`validate_skill_bundle`,
 `validate_skill_md_frontmatter`) and the loader in
-`crates/zeroclaw-runtime/src/skills/mod.rs`.
+`crates/ox1337claw-runtime/src/skills/mod.rs`.
 
 For what a skill itself is and how agents use them, read
 [Skills](../tools/skills.md) first. This page covers only the bundle

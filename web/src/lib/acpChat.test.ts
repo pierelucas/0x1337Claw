@@ -111,7 +111,7 @@ test('ACP terminal metadata maps to context and usage without losing null usage'
     content: 'done',
     stopReason: 'end_turn',
     _meta: {
-      zeroclaw: {
+      ox1337claw: {
         inputTokens: 10,
         outputTokens: 4,
         maxContextTokens: 7000,
@@ -136,8 +136,8 @@ test('ACP terminal metadata maps to context and usage without losing null usage'
 });
 
 test('ACP prompt results carry Codex usage availability only as a boolean', () => {
-  const done = (zeroclaw: Record<string, unknown>) => acpPromptResultToWsMessage({
-    content: 'done', stopReason: 'end_turn', _meta: { zeroclaw },
+  const done = (ox1337claw: Record<string, unknown>) => acpPromptResultToWsMessage({
+    content: 'done', stopReason: 'end_turn', _meta: { ox1337claw },
   });
   assert.equal(done({ codexUsageAvailable: true }).codex_usage_available, true);
   assert.equal(done({ codexUsageAvailable: false }).codex_usage_available, false);
@@ -146,8 +146,8 @@ test('ACP prompt results carry Codex usage availability only as a boolean', () =
 });
 
 test('ACP prompt results carry the active route only when well formed', () => {
-  const done = (zeroclaw: Record<string, unknown>) => acpPromptResultToWsMessage({
-    content: 'done', stopReason: 'end_turn', _meta: { zeroclaw },
+  const done = (ox1337claw: Record<string, unknown>) => acpPromptResultToWsMessage({
+    content: 'done', stopReason: 'end_turn', _meta: { ox1337claw },
   });
   const route = {
     primaryProviderRef: 'openai.codex', primaryModel: 'codex-test', promptRouted: false,
@@ -174,8 +174,8 @@ test('ACP prompt results carry the active route only when well formed', () => {
   }
 });
 
-const promptDone = (zeroclaw: Record<string, unknown>) => acpPromptResultToWsMessage({
-  content: 'done', stopReason: 'end_turn', _meta: { zeroclaw },
+const promptDone = (ox1337claw: Record<string, unknown>) => acpPromptResultToWsMessage({
+  content: 'done', stopReason: 'end_turn', _meta: { ox1337claw },
 });
 
 const usageEntry = {
@@ -265,7 +265,7 @@ test('permission requests count down to the server deadline across replay', () =
     jsonrpc: '2.0' as const,
     id: 'permission-1',
     method: 'session/request_permission',
-    params: { _meta: { zeroclaw: { expiresAtUnixMs: issued + 3_600_000 } } },
+    params: { _meta: { ox1337claw: { expiresAtUnixMs: issued + 3_600_000 } } },
   };
   assert.equal(acpPermissionToWsMessage(request, issued).timeout_secs, 3600);
   assert.equal(acpPermissionToWsMessage(request, issued + 300_000).timeout_secs, 3300);
@@ -399,7 +399,7 @@ test('ACP reconnect requests the turn cursor and keeps a single tool card', asyn
         result: {
           content: 'answer',
           stopReason: 'end_turn',
-          _meta: { zeroclaw: { transcriptPersisted: persisted } },
+          _meta: { ox1337claw: { transcriptPersisted: persisted } },
         },
         _meta: { zeroclawTurn: { sessionId: 'conversation', turnId: 'turn-two', seq } },
       },
@@ -450,7 +450,7 @@ test('ACP reconnect requests the turn cursor and keeps a single tool card', asyn
   });
 
   await t.test('Codex usage availability reaches session_start and replayed completion', async (t) => {
-    async function open(method: 'session/new' | 'session/resume', zeroclaw?: Record<string, unknown>) {
+    async function open(method: 'session/new' | 'session/resume', ox1337claw?: Record<string, unknown>) {
       const usage = new AcpChatSocket({ agentAlias: 'test', sessionId: 'flagged', autoReconnect: false });
       t.after(() => usage.disconnect());
       const events: WsMessage[] = [];
@@ -460,7 +460,7 @@ test('ACP reconnect requests the turn cursor and keeps a single tool card', asyn
       socket.open();
       socket.reply('initialize', { protocolVersion: 1 });
       await Promise.resolve();
-      const meta = zeroclaw ? { _meta: { zeroclaw } } : {};
+      const meta = ox1337claw ? { _meta: { ox1337claw } } : {};
       if (method === 'session/resume') {
         socket.reply('session/resume', { messageCount: 1, ...meta });
         await Promise.resolve();
@@ -493,7 +493,7 @@ test('ACP reconnect requests the turn cursor and keeps a single tool card', asyn
         result: {
           content: 'answer',
           stopReason: 'end_turn',
-          _meta: { zeroclaw: { codexUsageAvailable: true } },
+          _meta: { ox1337claw: { codexUsageAvailable: true } },
         },
       },
     });
@@ -530,14 +530,14 @@ test('ACP reconnect requests the turn cursor and keeps a single tool card', asyn
     ];
 
     for (const { flag, route, expectedRoute } of cases) {
-      const zeroclaw = {
+      const ox1337claw = {
         ...(flag === undefined ? {} : { codexUsageAvailable: flag }),
         ...(route === undefined ? {} : { activeRoute: route }),
       };
       const error = {
         code: -32603,
         message: 'turn failed',
-        ...(Object.keys(zeroclaw).length === 0 ? {} : { data: { _meta: { zeroclaw } } }),
+        ...(Object.keys(ox1337claw).length === 0 ? {} : { data: { _meta: { ox1337claw } } }),
       };
       const expected = typeof flag === 'boolean' ? flag : undefined;
       const check = (message: WsMessage) => {
@@ -578,7 +578,7 @@ test('ACP reconnect requests the turn cursor and keeps a single tool card', asyn
       socket.open();
       socket.reply('initialize', { protocolVersion: 1 });
       await Promise.resolve();
-      const meta = { _meta: { zeroclaw: { activeRoute } } };
+      const meta = { _meta: { ox1337claw: { activeRoute } } };
       if (method === 'session/resume') {
         socket.reply('session/resume', { messageCount: 1, ...meta });
         await Promise.resolve();

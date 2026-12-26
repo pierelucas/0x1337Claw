@@ -18,21 +18,21 @@ On launch:
    `web/src/App.tsx`) sends first-time users — no agents yet, Quickstart never
    completed — to `/quickstart`. Returning users land on the dashboard.
 
-> The app looks for a gateway on `127.0.0.1:42617`: it reuses a running daemon, or starts the discovered kernel with `zeroclaw service run-desktop-daemon --port 42617` (preferring a kernel bundled next to the app executable, then `PATH` and the common install dirs — see `src/daemon.rs::find_zeroclaw_binary`). Before launch, Desktop verifies that the kernel accepts this supervisor command. An externally installed kernel must therefore support the Desktop supervisor command; an older unsupported kernel produces an actionable startup error instead of falling back to an uncaptured daemon. The self-contained installer below bundles the matching kernel as a Tauri sidecar — the "full experience" distribution from architecture RFC fnd-001, D5.
+> The app looks for a gateway on `127.0.0.1:42617`: it reuses a running daemon, or starts the discovered kernel with `ox1337claw service run-desktop-daemon --port 42617` (preferring a kernel bundled next to the app executable, then `PATH` and the common install dirs — see `src/daemon.rs::find_zeroclaw_binary`). Before launch, Desktop verifies that the kernel accepts this supervisor command. An externally installed kernel must therefore support the Desktop supervisor command; an older unsupported kernel produces an actionable startup error instead of falling back to an uncaptured daemon. The self-contained installer below bundles the matching kernel as a Tauri sidecar — the "full experience" distribution from architecture RFC fnd-001, D5.
 >
-> **Run `zeroclaw daemon`, not `zeroclaw gateway start`.** Both serve the
+> **Run `ox1337claw daemon`, not `ox1337claw gateway start`.** Both serve the
 > dashboard on 42617, but only the daemon attaches the supervisor that powers
 > in-place reload. After the Quickstart applies config it calls `/admin/reload`;
 > a standalone `gateway start` has no supervisor and returns
 > `503 "no daemon supervisor — running as standalone gateway"`, so the new agent
 > won't go live until the process is restarted. The daemon hot-reloads instead.
 
-The desktop supervisor writes combined daemon stdout and stderr to `<config-dir>/logs/zeroclaw-desktop-daemon.log`, where `<config-dir>` follows canonical config resolution precedence: `ZEROCLAW_CONFIG_DIR`, then `ZEROCLAW_DATA_DIR`, then deprecated `ZEROCLAW_WORKSPACE`, then Homebrew/default resolution. The capture is capped at 8 MiB and retains the newest tail when the cap is crossed.
+The desktop supervisor writes combined daemon stdout and stderr to `<config-dir>/logs/ox1337claw-desktop-daemon.log`, where `<config-dir>` follows canonical config resolution precedence: `ZEROCLAW_CONFIG_DIR`, then `ZEROCLAW_DATA_DIR`, then deprecated `ZEROCLAW_WORKSPACE`, then Homebrew/default resolution. The capture is capped at 8 MiB and retains the newest tail when the cap is crossed.
 
 ## Self-contained build (bundled kernel)
 
 The plain `cargo tauri build` produces an app that *finds* an installed
-`zeroclaw`. To produce the zero-install artifact — double-click on a machine
+`ox1337claw`. To produce the zero-install artifact — double-click on a machine
 with nothing pre-installed and get a running agent — bundle the kernel as a
 sidecar:
 
@@ -52,16 +52,16 @@ script cannot add embedded assets to an existing executable.
 
 The overlay keeps the default config untouched, so `cargo tauri build`
 without the staged kernel keeps working. Tauri places the sidecar next to the
-app executable as `zeroclaw`, which is the first place
+app executable as `ox1337claw`, which is the first place
 `find_zeroclaw_binary()` looks — so the bundled app starts its own daemon
 from its own kernel.
 
-To verify self-containment, launch on a machine (or shell) where `zeroclaw`
+To verify self-containment, launch on a machine (or shell) where `ox1337claw`
 is not on `PATH` and not in `~/.cargo/bin`, then check the daemon's process
 path points inside the app bundle:
 
 ```sh
-pgrep -fl 'zeroclaw daemon'   # expect .../ZeroClaw.app/Contents/MacOS/zeroclaw
+pgrep -fl 'ox1337claw daemon'   # expect .../ZeroClaw.app/Contents/MacOS/ox1337claw
 ```
 
 > Size note: the kernel dominates the artifact. A stripped release kernel is
@@ -73,7 +73,7 @@ pgrep -fl 'zeroclaw daemon'   # expect .../ZeroClaw.app/Contents/MacOS/zeroclaw
 
 ### Reset to fresh-install state
 ```sh
-pkill -f 'target/debug/zeroclaw-desktop'
+pkill -f 'target/debug/ox1337claw-desktop'
 rm "$HOME/Library/Application Support/ai.zeroclawlabs.desktop/settings.json"
 killall Dock                                   # if dock icon looks stale
 bash dev/run-tauri-dev.sh
@@ -95,7 +95,7 @@ open /Applications/ZeroClaw.app
 - With **no gateway running**: splash shows "Connecting to your ZeroClaw
   gateway…" and, after a few seconds, the "make sure the gateway is running"
   hint. The tray icon shows Disconnected.
-- Start the daemon (`cargo run -p zeroclaw -- daemon`, or `zeroclaw daemon`):
+- Start the daemon (`cargo run -p ox1337claw -- daemon`, or `ox1337claw daemon`):
   within ~1–2s the splash hands off — the dashboard window opens, splash closes.
 - **First run** (fresh gateway config): the dashboard opens straight onto the
   **Quickstart**; completing it configures an agent and the gateway becomes
@@ -109,11 +109,11 @@ open /Applications/ZeroClaw.app
   app again brings the same window back, restored if it was minimized and
   without reloading the page.
 - Close the splash before the dashboard opens: the same routes reopen the
-  splash, which shows any startup error again (such as a missing `zeroclaw`
+  splash, which shows any startup error again (such as a missing `ox1337claw`
   binary) and hands off to the dashboard once the gateway is healthy.
 - **Quit ZeroClaw** in the tray menu ends the app and removes the tray icon. A
   daemon the app started keeps running, and the next launch reuses it.
-- Inspect `<config-dir>/logs/zeroclaw-desktop-daemon.log` after startup to verify combined stdout/stderr capture; the file stays at or below 8 MiB and keeps the newest tail during continuous output.
+- Inspect `<config-dir>/logs/ox1337claw-desktop-daemon.log` after startup to verify combined stdout/stderr capture; the file stays at or below 8 MiB and keeps the newest tail during continuous output.
 
 ### Native command boundary
 
@@ -142,7 +142,7 @@ cargo tauri build          # native build on each platform
 
 ## CI coverage
 
-- `.github/workflows/desktop-check.yml` runs clippy and `cargo test -p zeroclaw-desktop`
+- `.github/workflows/desktop-check.yml` runs clippy and `cargo test -p ox1337claw-desktop`
   on macOS, Linux, and Windows for PRs that touch `apps/tauri/**`.
 - The installers are built only by the desktop jobs in
   `.github/workflows/release-stable-manual.yml`, during a stable release. Before bundling,
@@ -152,5 +152,5 @@ cargo tauri build          # native build on each platform
 To run the dashboard smoke locally against a staged kernel:
 
 ```sh
-scripts/desktop/smoke-dashboard.sh apps/tauri/binaries/zeroclaw-<target-triple>
+scripts/desktop/smoke-dashboard.sh apps/tauri/binaries/ox1337claw-<target-triple>
 ```

@@ -2,7 +2,7 @@
 # Copy one release's container images from GHCR to Docker Hub.
 #
 # The release workflows build and sign every image on GHCR
-# (ghcr.io/zeroclaw-labs). This script copies a release's images from there to
+# (ghcr.io/ox1337claw-labs). This script copies a release's images from there to
 # Docker Hub (docker.io/zeroclawlabs) by digest with `cosign copy`, so Docker Hub
 # serves the same manifests and the same signatures. It never builds anything.
 #
@@ -34,8 +34,8 @@ source_registry="ghcr.io"
 dest_registry="${ZEROCLAW_MIRROR_DEST_REGISTRY:-docker.io}"
 # Each entry: the GHCR repository, then the Docker Hub repository it is copied to.
 images=(
-  "zeroclaw-labs/zeroclaw zeroclawlabs/zeroclaw"
-  "zeroclaw-labs/zeroclaw-zerorelay zeroclawlabs/zeroclaw-zerorelay"
+  "ox1337claw-labs/ox1337claw zeroclawlabs/ox1337claw"
+  "ox1337claw-labs/ox1337claw-zerorelay zeroclawlabs/ox1337claw-zerorelay"
 )
 manifest_types="application/vnd.oci.image.index.v1+json,application/vnd.docker.distribution.manifest.list.v2+json,application/vnd.oci.image.manifest.v1+json,application/vnd.docker.distribution.manifest.v2+json"
 curl_retry=(--retry 5 --retry-delay 3 --retry-all-errors)

@@ -6,9 +6,9 @@ use std::{
     path::PathBuf,
     time::Duration,
 };
-use zeroclaw_config::{policy::SecurityPolicy, schema::Config};
-use zeroclaw_runtime::i18n::get_required_cli_string as text;
-use zeroclaw_tools::identity_history as history;
+use ox1337claw_config::{policy::SecurityPolicy, schema::Config};
+use ox1337claw_runtime::i18n::get_required_cli_string as text;
+use ox1337claw_tools::identity_history as history;
 use zeroize::Zeroizing;
 
 #[derive(clap::Subcommand, Debug)]

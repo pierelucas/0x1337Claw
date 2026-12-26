@@ -182,7 +182,7 @@ pub mod method {
 
 /// Resolve the daemon's local IPC endpoint path.
 /// CLI flag > `$ZEROCLAW_SOCKET` > `<config_dir>/data/daemon.sock` on Unix
-/// or a `\\.\pipe\zeroclaw-<hash>` derived name on Windows.
+/// or a `\\.\pipe\ox1337claw-<hash>` derived name on Windows.
 pub fn resolve_socket_path(config_dir: &Path) -> Result<PathBuf> {
     if let Ok(p) = std::env::var("ZEROCLAW_SOCKET") {
         let p = p.trim();
@@ -202,7 +202,7 @@ pub fn resolve_socket_path(config_dir: &Path) -> Result<PathBuf> {
         let mut hasher = DefaultHasher::new();
         data_dir.hash(&mut hasher);
         Ok(PathBuf::from(format!(
-            r"\\.\pipe\zeroclaw-{:x}",
+            r"\\.\pipe\ox1337claw-{:x}",
             hasher.finish()
         )))
     }
@@ -222,12 +222,12 @@ pub fn resolve_config_dir(cli_override: Option<&Path>) -> Result<PathBuf> {
     #[cfg(unix)]
     {
         let home = std::env::var("HOME").context("HOME not set")?;
-        Ok(PathBuf::from(home).join(".zeroclaw"))
+        Ok(PathBuf::from(home).join(".ox1337claw"))
     }
     #[cfg(windows)]
     {
         let profile = std::env::var("USERPROFILE").context("USERPROFILE not set")?;
-        Ok(PathBuf::from(profile).join(".zeroclaw"))
+        Ok(PathBuf::from(profile).join(".ox1337claw"))
     }
 }
 
@@ -295,7 +295,7 @@ pub enum SessionUpdate {
     LocalFileDiff {
         session_id: String,
         tool_call_id: String,
-        diff: zeroclaw_api::local_file_diff::LocalFileDiff,
+        diff: ox1337claw_api::local_file_diff::LocalFileDiff,
         expires: Instant,
     },
     ApprovalRequest {
@@ -377,7 +377,7 @@ pub enum SessionUpdate {
     /// `delegate` call. Live only; restored history has none.
     DelegateActivity {
         session_id: String,
-        activity: zeroclaw_api::agent::DelegateActivity,
+        activity: ox1337claw_api::agent::DelegateActivity,
     },
     /// TodoWrite plan durability is best-effort, but storage failures are
     /// explicit so the UI can distinguish them from a legitimately empty plan.
@@ -475,7 +475,7 @@ pub fn parse_session_update(params: &serde_json::Value) -> Option<SessionUpdate>
         "local_file_diff" => Some(SessionUpdate::LocalFileDiff {
             session_id: sid,
             tool_call_id: params.get("tool_call_id")?.as_str()?.to_string(),
-            diff: zeroclaw_api::local_file_diff::LocalFileDiff::new(
+            diff: ox1337claw_api::local_file_diff::LocalFileDiff::new(
                 params.get("previous")?.as_str()?.to_string(),
                 params.get("written")?.as_str()?.to_string(),
             )?,
@@ -949,7 +949,7 @@ async fn request_initialize(
 ) -> Result<Value> {
     match tokio::time::timeout(timeout, rpc.request(method::INITIALIZE, init_params)).await {
         Ok(Ok(resp)) => Ok(resp),
-        Ok(Err(e)) if e.code == zeroclaw_api::jsonrpc::error_codes::AUTH_REQUIRED => {
+        Ok(Err(e)) if e.code == ox1337claw_api::jsonrpc::error_codes::AUTH_REQUIRED => {
             Err(AuthenticationRequired.into())
         }
         Ok(Err(e)) => Err(anyhow::Error::msg(format!(
@@ -1035,7 +1035,7 @@ async fn request_oidc_refresh(
             auth.record_refreshed_token(parsed.access_token, parsed.expires_in);
             Ok(())
         }
-        Ok(Err(e)) if e.code == zeroclaw_api::jsonrpc::error_codes::AUTH_REQUIRED => {
+        Ok(Err(e)) if e.code == ox1337claw_api::jsonrpc::error_codes::AUTH_REQUIRED => {
             Err(RefreshRpcError::Refused)
         }
         Ok(Err(e)) if e.code == jsonrpc::error_codes::METHOD_NOT_FOUND => {
@@ -3032,7 +3032,7 @@ impl RpcClient {
             Err(err) => err,
         };
 
-        if err.code != zeroclaw_api::jsonrpc::error_codes::AUTH_REQUIRED
+        if err.code != ox1337claw_api::jsonrpc::error_codes::AUTH_REQUIRED
             || !method_allows_auth_recovery(method)
         {
             return Err(RpcCallError::Rpc(err));
@@ -3516,8 +3516,8 @@ impl RpcClient {
     //
     // Thin RPC mirror of the gateway's `/api/quickstart/*` HTTP routes.
     // Same shapes both ways; the daemon-side handlers live in
-    // `zeroclaw_runtime::rpc::dispatch` and call into
-    // `zeroclaw_runtime::quickstart::{validate_only,apply}_with_surface`.
+    // `ox1337claw_runtime::rpc::dispatch` and call into
+    // `ox1337claw_runtime::quickstart::{validate_only,apply}_with_surface`.
 
     pub async fn quickstart_state(&self) -> Result<QuickstartStateResult> {
         self.call(method::QUICKSTART_STATE, serde_json::json!({}))
@@ -4506,7 +4506,7 @@ pub struct ConfigSectionEntry {
     pub help: String,
     pub completed: bool,
     /// Display group label (`"Foundation"`, `"Tools"`, …) from
-    /// `zeroclaw_config::sections::SectionGroup::label()`. Empty when
+    /// `ox1337claw_config::sections::SectionGroup::label()`. Empty when
     /// the daemon predates group plumbing — the sections pane falls
     /// back to the flat ungrouped list.
     #[serde(default)]
@@ -4541,7 +4541,7 @@ pub struct CatalogModelsResult {
 }
 
 /// Per-token USD pricing strings as emitted by the catalog RPC. Field names
-/// match `zeroclaw_api::model_provider::ModelPricing`; only the rates the
+/// match `ox1337claw_api::model_provider::ModelPricing`; only the rates the
 /// cost-rate sheet consumes are kept.
 #[derive(Debug, Clone, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -4671,15 +4671,15 @@ mod skill_frontmatter_tests {
 // ── Quickstart types ─────────────────────────────────────────────
 //
 // **Mirror** of the wire shapes defined in
-// `zeroclaw_runtime::rpc::types` (the daemon-side single source of
+// `ox1337claw_runtime::rpc::types` (the daemon-side single source of
 // truth, which itself mirrors the gateway's HTTP route shapes). The
-// types live in `zeroclaw-runtime`, but that crate is not on the
+// types live in `ox1337claw-runtime`, but that crate is not on the
 // `apps/zerocode` dependency tree — pulling it in would compile the
 // entire runtime into the TUI binary. Instead we duplicate the wire
 // shape here; the integration drift test enforces equality across
 // surfaces, so divergence is a CI failure rather than a silent bug.
 
-/// Mirror of `zeroclaw_runtime::quickstart::Surface` (`snake_case` on the wire).
+/// Mirror of `ox1337claw_runtime::quickstart::Surface` (`snake_case` on the wire).
 #[derive(Debug, Clone, Copy, serde::Serialize, serde::Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum QuickstartSurface {
@@ -4689,7 +4689,7 @@ pub enum QuickstartSurface {
     Test,
 }
 
-/// Mirror of `zeroclaw_runtime::quickstart::QuickstartStep`.
+/// Mirror of `ox1337claw_runtime::quickstart::QuickstartStep`.
 #[derive(Debug, Clone, Copy, serde::Serialize, serde::Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum QuickstartStep {
@@ -4702,7 +4702,7 @@ pub enum QuickstartStep {
     Agent,
 }
 
-/// Mirror of `zeroclaw_runtime::quickstart::QuickstartError`.
+/// Mirror of `ox1337claw_runtime::quickstart::QuickstartError`.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub struct QuickstartError {
@@ -4711,7 +4711,7 @@ pub struct QuickstartError {
     pub message: String,
 }
 
-/// Mirror of `zeroclaw_runtime::quickstart::AppliedAgent`.
+/// Mirror of `ox1337claw_runtime::quickstart::AppliedAgent`.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub struct AppliedAgent {
@@ -4723,7 +4723,7 @@ pub struct AppliedAgent {
     pub memory_backend: String,
 }
 
-/// Mirror of `zeroclaw_runtime::quickstart::FieldSection`.
+/// Mirror of `ox1337claw_runtime::quickstart::FieldSection`.
 #[derive(Debug, Clone, Copy, serde::Serialize, serde::Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum QuickstartFieldSection {
@@ -4731,7 +4731,7 @@ pub enum QuickstartFieldSection {
     Channel,
 }
 
-/// Mirror of `zeroclaw_config::traits::PropKind` (wire form).
+/// Mirror of `ox1337claw_config::traits::PropKind` (wire form).
 #[derive(Debug, Clone, Copy, serde::Serialize, serde::Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum QuickstartFieldKind {
@@ -4745,7 +4745,7 @@ pub enum QuickstartFieldKind {
     Object,
 }
 
-/// Mirror of `zeroclaw_runtime::quickstart::FieldDescriptor`.
+/// Mirror of `ox1337claw_runtime::quickstart::FieldDescriptor`.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub struct QuickstartFieldDescriptor {
@@ -4765,7 +4765,7 @@ pub struct QuickstartFieldsResult {
     pub fields: Vec<QuickstartFieldDescriptor>,
 }
 
-/// Mirror of `zeroclaw_runtime::quickstart::QuickstartState`.
+/// Mirror of `ox1337claw_runtime::quickstart::QuickstartState`.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub struct QuickstartStateResult {
@@ -4800,7 +4800,7 @@ pub struct QuickstartStateResult {
     pub personality_files: Vec<String>,
 }
 
-/// Mirror of `zeroclaw_config::presets::RiskPreset` / `RuntimePreset`.
+/// Mirror of `ox1337claw_config::presets::RiskPreset` / `RuntimePreset`.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct QuickstartPresetMirror {
     pub preset_name: String,
@@ -4808,7 +4808,7 @@ pub struct QuickstartPresetMirror {
     pub help: String,
 }
 
-/// Mirror of `zeroclaw_runtime::rpc::types::QuickstartTypeOption`.
+/// Mirror of `ox1337claw_runtime::rpc::types::QuickstartTypeOption`.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub struct QuickstartTypeOption {
@@ -4874,7 +4874,7 @@ impl SopStepKind {
 
 // SOP graph wire types. zerocode is an RPC-only surface: it deserializes these
 // off `sops/graph` rather than linking the backend crate that produces them.
-// The shape here MUST match `zeroclaw-sop-graph`'s serde projection byte for
+// The shape here MUST match `ox1337claw-sop-graph`'s serde projection byte for
 // byte (field names, snake_case renames, defaults) or RPC decoding drifts.
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -5505,7 +5505,7 @@ pub struct LogsQueryResult {
     pub incomplete: bool,
 }
 
-/// Mirror of `zeroclaw_runtime::rpc::types::LogsGetResult`. Full log
+/// Mirror of `ox1337claw_runtime::rpc::types::LogsGetResult`. Full log
 /// event payload returned by the lazy-load `logs/get` RPC.
 #[derive(Debug, Clone, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -5578,7 +5578,7 @@ pub struct SessionKillResult {
 }
 
 /// Session-scoped overrides mirror of
-/// `zeroclaw_runtime::rpc::session::SessionOverrides`. Sent on
+/// `ox1337claw_runtime::rpc::session::SessionOverrides`. Sent on
 /// `session/configure`; every field is optional and omitted when `None`.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -5667,10 +5667,10 @@ mod dashboard_status_tests {
             "server_version": "0.8.4",
             "protocol_version": 1,
             "active_sessions": 2,
-            "config_dir": "/tmp/zeroclaw-profile",
-            "config_file": "/tmp/zeroclaw-profile/config.toml",
+            "config_dir": "/tmp/ox1337claw-profile",
+            "config_file": "/tmp/ox1337claw-profile/config.toml",
             "config_kind": "temporary",
-            "local_ipc_endpoint": "/tmp/zeroclaw-profile/data/daemon.sock",
+            "local_ipc_endpoint": "/tmp/ox1337claw-profile/data/daemon.sock",
             "shell_profile": {
                 "name": "pwsh",
                 "family": "powershell"
@@ -5679,15 +5679,15 @@ mod dashboard_status_tests {
 
         let status: StatusResult = serde_json::from_value(value).unwrap();
 
-        assert_eq!(status.config_dir.as_deref(), Some("/tmp/zeroclaw-profile"));
+        assert_eq!(status.config_dir.as_deref(), Some("/tmp/ox1337claw-profile"));
         assert_eq!(
             status.config_file.as_deref(),
-            Some("/tmp/zeroclaw-profile/config.toml")
+            Some("/tmp/ox1337claw-profile/config.toml")
         );
         assert_eq!(status.config_kind.as_deref(), Some("temporary"));
         assert_eq!(
             status.local_ipc_endpoint.as_deref(),
-            Some("/tmp/zeroclaw-profile/data/daemon.sock")
+            Some("/tmp/ox1337claw-profile/data/daemon.sock")
         );
     }
 
@@ -5946,7 +5946,7 @@ pub struct MemorySearchResult {
     pub entries: Vec<MemoryEntryResult>,
 }
 
-/// Mirror of `zeroclaw_runtime::rpc::types::MemoryGetResult`. Full
+/// Mirror of `ox1337claw_runtime::rpc::types::MemoryGetResult`. Full
 /// memory entry payload returned by the lazy-load `memory/get` RPC.
 #[derive(Debug, Clone, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -6079,7 +6079,7 @@ mod sop_method_tests {
     }
 
     /// Wire fixture mirrored by `sop::graph` serialization tests in
-    /// zeroclaw-runtime. If this shape drifts, fix both sides together.
+    /// ox1337claw-runtime. If this shape drifts, fix both sides together.
     fn graph_fixture() -> serde_json::Value {
         json!({
             "nodes": [
@@ -7638,7 +7638,7 @@ mod notification_tests {
         }
         assert_eq!(inbox.pending.len(), 16);
         let mut inbox = LocalFileDiffInbox::default();
-        let text = "x".repeat(zeroclaw_api::local_file_diff::MAX_FILE_DIFF_BYTES);
+        let text = "x".repeat(ox1337claw_api::local_file_diff::MAX_FILE_DIFF_BYTES);
         for _ in 0..3 {
             inbox.route(frame("s", &text)).unwrap();
         }
@@ -7660,7 +7660,7 @@ mod notification_tests {
         assert_eq!(update.session_id(), "s");
         assert!(!format!("{update:?}").contains("private-old"));
         params["previous"] =
-            serde_json::json!("x".repeat(zeroclaw_api::local_file_diff::MAX_FILE_DIFF_BYTES + 1));
+            serde_json::json!("x".repeat(ox1337claw_api::local_file_diff::MAX_FILE_DIFF_BYTES + 1));
         assert!(parse_session_update(&params).is_none());
         params["previous"] = serde_json::json!("bad\0");
         assert!(parse_session_update(&params).is_none());
@@ -7955,7 +7955,7 @@ mod plan_parse_tests {
         assert_eq!(activity.parent_tool_call_id, "parent");
         assert!(matches!(
             activity.phase,
-            zeroclaw_api::agent::DelegateActivityPhase::Started { .. }
+            ox1337claw_api::agent::DelegateActivityPhase::Started { .. }
         ));
     }
 
@@ -8135,7 +8135,7 @@ mod plan_parse_tests {
 }
 
 /// Parser limits for the RELAY-PROTOCOL plane (client <-> relay outer session),
-/// derived from `zeroclaw-relay-proto` so transport and application bounds
+/// derived from `ox1337claw-relay-proto` so transport and application bounds
 /// cannot drift apart.
 fn relay_ws_config() -> tokio_tungstenite::tungstenite::protocol::WebSocketConfig {
     let mut cfg = tokio_tungstenite::tungstenite::protocol::WebSocketConfig::default();
@@ -8145,7 +8145,7 @@ fn relay_ws_config() -> tokio_tungstenite::tungstenite::protocol::WebSocketConfi
 }
 
 /// Parser limits for the INNER RPC plane. This is NOT the relay budget: RPC
-/// carries attachments up to `zeroclaw_runtime::rpc::attachments::MAX_REQUEST_BYTES`
+/// carries attachments up to `ox1337claw_runtime::rpc::attachments::MAX_REQUEST_BYTES`
 /// (20 MiB), so a relay-sized cap would truncate legitimate traffic. 32 MiB
 /// leaves encoding headroom above that limit while still replacing
 /// tungstenite's unbounded-by-default 64 MiB with an explicit ceiling.
@@ -9009,7 +9009,7 @@ mod oidc_refresh_tests {
             send_rpc_error(
                 &mut ws,
                 health1["id"].clone(),
-                zeroclaw_api::jsonrpc::error_codes::AUTH_REQUIRED,
+                ox1337claw_api::jsonrpc::error_codes::AUTH_REQUIRED,
                 "access token expired",
             )
             .await;
@@ -9103,7 +9103,7 @@ mod oidc_refresh_tests {
                 send_rpc_error(
                     &mut ws,
                     id,
-                    zeroclaw_api::jsonrpc::error_codes::AUTH_REQUIRED,
+                    ox1337claw_api::jsonrpc::error_codes::AUTH_REQUIRED,
                     "expired",
                 )
                 .await;
@@ -9203,7 +9203,7 @@ mod oidc_refresh_tests {
                         send_rpc_error(
                             &mut ws,
                             req["id"].clone(),
-                            zeroclaw_api::jsonrpc::error_codes::AUTH_REQUIRED,
+                            ox1337claw_api::jsonrpc::error_codes::AUTH_REQUIRED,
                             "still unauthorized",
                         )
                         .await;
@@ -9245,7 +9245,7 @@ mod oidc_refresh_tests {
             .expect("must preserve structured JsonRpcError");
         assert_eq!(
             rpc_err.code,
-            zeroclaw_api::jsonrpc::error_codes::AUTH_REQUIRED
+            ox1337claw_api::jsonrpc::error_codes::AUTH_REQUIRED
         );
 
         client.shutdown();
@@ -9287,7 +9287,7 @@ mod oidc_refresh_tests {
                         send_rpc_error(
                             &mut ws,
                             req["id"].clone(),
-                            zeroclaw_api::jsonrpc::error_codes::AUTH_REQUIRED,
+                            ox1337claw_api::jsonrpc::error_codes::AUTH_REQUIRED,
                             "token expired",
                         )
                         .await;
@@ -9297,7 +9297,7 @@ mod oidc_refresh_tests {
                         send_rpc_error(
                             &mut ws,
                             req["id"].clone(),
-                            zeroclaw_api::jsonrpc::error_codes::AUTH_REQUIRED,
+                            ox1337claw_api::jsonrpc::error_codes::AUTH_REQUIRED,
                             "device authentication refresh refused",
                         )
                         .await;
@@ -9319,7 +9319,7 @@ mod oidc_refresh_tests {
         let err1 = client.health().await.unwrap_err();
         assert_eq!(
             err1.downcast_ref::<JsonRpcError>().unwrap().code,
-            zeroclaw_api::jsonrpc::error_codes::AUTH_REQUIRED
+            ox1337claw_api::jsonrpc::error_codes::AUTH_REQUIRED
         );
         assert!(auth.is_refresh_refused());
 
@@ -9327,7 +9327,7 @@ mod oidc_refresh_tests {
         let err2 = client.health().await.unwrap_err();
         assert_eq!(
             err2.downcast_ref::<JsonRpcError>().unwrap().code,
-            zeroclaw_api::jsonrpc::error_codes::AUTH_REQUIRED
+            ox1337claw_api::jsonrpc::error_codes::AUTH_REQUIRED
         );
 
         client.shutdown();
@@ -9369,7 +9369,7 @@ mod oidc_refresh_tests {
                 send_rpc_error(
                     &mut ws,
                     health["id"].clone(),
-                    zeroclaw_api::jsonrpc::error_codes::AUTH_REQUIRED,
+                    ox1337claw_api::jsonrpc::error_codes::AUTH_REQUIRED,
                     "expired",
                 )
                 .await;
@@ -9395,7 +9395,7 @@ mod oidc_refresh_tests {
             let err = client.health().await.unwrap_err();
             assert_eq!(
                 err.downcast_ref::<JsonRpcError>().unwrap().code,
-                zeroclaw_api::jsonrpc::error_codes::AUTH_REQUIRED
+                ox1337claw_api::jsonrpc::error_codes::AUTH_REQUIRED
             );
             client.shutdown();
             server.await.unwrap();
@@ -9474,7 +9474,7 @@ mod oidc_refresh_tests {
                 send_rpc_error(
                     &mut ws,
                     refresh["id"].clone(),
-                    zeroclaw_api::jsonrpc::error_codes::AUTH_REQUIRED,
+                    ox1337claw_api::jsonrpc::error_codes::AUTH_REQUIRED,
                     "device authentication refresh refused",
                 )
                 .await;
@@ -9522,7 +9522,7 @@ mod oidc_refresh_tests {
                 send_rpc_error(
                     &mut ws,
                     init1["id"].clone(),
-                    zeroclaw_api::jsonrpc::error_codes::AUTH_REQUIRED,
+                    ox1337claw_api::jsonrpc::error_codes::AUTH_REQUIRED,
                     "revoked",
                 )
                 .await;
@@ -9609,7 +9609,7 @@ mod oidc_refresh_tests {
                 send_rpc_error(
                     &mut ws,
                     id,
-                    zeroclaw_api::jsonrpc::error_codes::AUTH_REQUIRED,
+                    ox1337claw_api::jsonrpc::error_codes::AUTH_REQUIRED,
                     "expired",
                 )
                 .await;
@@ -9638,7 +9638,7 @@ mod oidc_refresh_tests {
             send_rpc_error(
                 &mut ws,
                 health_later["id"].clone(),
-                zeroclaw_api::jsonrpc::error_codes::AUTH_REQUIRED,
+                ox1337claw_api::jsonrpc::error_codes::AUTH_REQUIRED,
                 "expired",
             )
             .await;
@@ -9685,7 +9685,7 @@ mod oidc_refresh_tests {
             let err = res.unwrap_err();
             assert_eq!(
                 err.downcast_ref::<JsonRpcError>().unwrap().code,
-                zeroclaw_api::jsonrpc::error_codes::AUTH_REQUIRED
+                ox1337claw_api::jsonrpc::error_codes::AUTH_REQUIRED
             );
         }
         assert!(auth.in_transient_backoff());
@@ -10085,7 +10085,7 @@ mod oidc_refresh_tests {
             send_rpc_error(
                 &mut ws,
                 init["id"].clone(),
-                zeroclaw_api::jsonrpc::error_codes::AUTH_REQUIRED,
+                ox1337claw_api::jsonrpc::error_codes::AUTH_REQUIRED,
                 "access token expired",
             )
             .await;
@@ -10193,7 +10193,7 @@ mod oidc_refresh_tests {
                 send_rpc_error(
                     &mut ws,
                     init["id"].clone(),
-                    zeroclaw_api::jsonrpc::error_codes::AUTH_REQUIRED,
+                    ox1337claw_api::jsonrpc::error_codes::AUTH_REQUIRED,
                     "token rejected",
                 )
                 .await;
@@ -10250,7 +10250,7 @@ mod oidc_refresh_tests {
                 send_rpc_error(
                     &mut ws,
                     init["id"].clone(),
-                    zeroclaw_api::jsonrpc::error_codes::AUTH_REQUIRED,
+                    ox1337claw_api::jsonrpc::error_codes::AUTH_REQUIRED,
                     "token rejected",
                 )
                 .await;
@@ -10294,7 +10294,7 @@ mod oidc_refresh_tests {
                 send_rpc_error(
                     &mut ws,
                     init["id"].clone(),
-                    zeroclaw_api::jsonrpc::error_codes::AUTH_REQUIRED,
+                    ox1337claw_api::jsonrpc::error_codes::AUTH_REQUIRED,
                     "token rejected",
                 )
                 .await;
@@ -10303,7 +10303,7 @@ mod oidc_refresh_tests {
                 send_rpc_error(
                     &mut ws,
                     refresh["id"].clone(),
-                    zeroclaw_api::jsonrpc::error_codes::AUTH_REQUIRED,
+                    ox1337claw_api::jsonrpc::error_codes::AUTH_REQUIRED,
                     "device authentication refresh refused",
                 )
                 .await;

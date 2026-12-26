@@ -486,7 +486,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     if (!held) return 'blocked';
     const popup = window.open(
       signInUrl(providerAlias(held.provider), { popup: true }),
-      'zeroclaw-sign-in',
+      'ox1337claw-sign-in',
       'popup=yes,width=520,height=720',
     );
     if (!popup) return 'blocked';

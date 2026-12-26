@@ -30,8 +30,8 @@ when you are an administrator.
 [channels.zulip.main]
 enabled = true
 site = "https://zulip.example.com"
-email = "zeroclaw-bot@zulip.example.com"
-# api_key is a secret: set it through `zeroclaw config set` or the gateway
+email = "ox1337claw-bot@zulip.example.com"
+# api_key is a secret: set it through `ox1337claw config set` or the gateway
 stream_ids = ["3", "5"]
 mention_only = true
 
@@ -145,7 +145,7 @@ the SOP has one) and the ✅/❌ reactions. The text-reply form and a marker lin
 are folded in a collapsed **Details** spoiler:
 
 ```
-`zeroclaw-gate:<reference>:<signature>`
+`ox1337claw-gate:<reference>:<signature>`
 ```
 
 The marker binds the message to the run without in-memory state, so reactions
@@ -217,7 +217,7 @@ dm_enabled = false
 6. `site` must be `https://`. Plain `http://` is accepted only for a loopback
    host (a local development server): for any other host the channel refuses to
    send the API key and does not start.
-7. Cron delivery and `zeroclaw channel send` address the instance as
+7. Cron delivery and `ox1337claw channel send` address the instance as
    `zulip.<alias>` and the destination as a `reply_target`
    (`stream:<stream_id>:<topic>` or `dm:<user_id>,…`). When the alias is
    running, its live client sends; otherwise a client is built from the config

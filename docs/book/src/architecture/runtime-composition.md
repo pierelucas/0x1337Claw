@@ -1,8 +1,8 @@
 # Runtime composition contract (proposal)
 
-**Status:** proposed; the capability-taking entry points and the supplied-only tool registry are implemented. This page is the composition-API proposal that [#10993](https://github.com/zeroclaw-labs/zeroclaw/issues/10993) asks for before callers move. The contract lives in `crates/zeroclaw-kernel/src/composition.rs` (re-exported by `zeroclaw-runtime`). The runtime entry points listed under step 2 take it through `*_with_capabilities` forms, and their old signatures remain adapters over an explicitly config-backed set. The concrete provider and memory recipe now lives in the application crate (`src/composition/config_backed.rs`); adapters call the factory the binary registers at startup. The native tool recipe stays in the runtime. Application wiring beyond that, and the rest of [#7432](https://github.com/zeroclaw-labs/zeroclaw/issues/7432) R1, are separate work.
+**Status:** proposed; the capability-taking entry points and the supplied-only tool registry are implemented. This page is the composition-API proposal that [#10993](https://github.com/ox1337claw-labs/ox1337claw/issues/10993) asks for before callers move. The contract lives in `crates/ox1337claw-kernel/src/composition.rs` (re-exported by `ox1337claw-runtime`). The runtime entry points listed under step 2 take it through `*_with_capabilities` forms, and their old signatures remain adapters over an explicitly config-backed set. The concrete provider and memory recipe now lives in the application crate (`src/composition/config_backed.rs`); adapters call the factory the binary registers at startup. The native tool recipe stays in the runtime. Application wiring beyond that, and the rest of [#7432](https://github.com/ox1337claw-labs/ox1337claw/issues/7432) R1, are separate work.
 
-The goal is the one RFC [#5574](https://github.com/zeroclaw-labs/zeroclaw/issues/5574) set for Phase 2 D1: an agent runtime that an embedder can run with capabilities it supplies, where the runtime "has no knowledge of Telegram, Discord, Anthropic, or any specific tool implementation", and where the binary becomes a thin wiring layer.
+The goal is the one RFC [#5574](https://github.com/ox1337claw-labs/ox1337claw/issues/5574) set for Phase 2 D1: an agent runtime that an embedder can run with capabilities it supplies, where the runtime "has no knowledge of Telegram, Discord, Anthropic, or any specific tool implementation", and where the binary becomes a thin wiring layer.
 
 ## Where the runtime stands today
 
@@ -10,15 +10,15 @@ Measured on master `c44909b1ed` with `cargo metadata` and a production-only grep
 
 ### Crate edges
 
-The measurements below predate the kernel extraction in #13464; the composition consumer now exercises `zeroclaw-kernel` directly and ratchets its retained dependencies.
+The measurements below predate the kernel extraction in #13464; the composition consumer now exercises `ox1337claw-kernel` directly and ratchets its retained dependencies.
 
 | Crate | Depends on (workspace crates) |
 | --- | --- |
-| `zeroclaw-runtime` | api, commands, config, infra, log, macros, **memory**, **providers**, relay-proto, sop-graph, spawn, tls, tool-call-parser, **tools**; plugins (optional) |
-| `zeroclaw-channels` | api, config, infra, log, memory, providers, **runtime**, spawn, tool-call-parser; tools (optional) |
-| `zeroclaw-gateway` | api, **channels**, config, hardware, infra, log, memory, providers, **runtime**, spawn, tls, tools; plugins (optional) |
+| `ox1337claw-runtime` | api, commands, config, infra, log, macros, **memory**, **providers**, relay-proto, sop-graph, spawn, tls, tool-call-parser, **tools**; plugins (optional) |
+| `ox1337claw-channels` | api, config, infra, log, memory, providers, **runtime**, spawn, tool-call-parser; tools (optional) |
+| `ox1337claw-gateway` | api, **channels**, config, hardware, infra, log, memory, providers, **runtime**, spawn, tls, tools; plugins (optional) |
 
-The runtime links every concrete provider, memory backend, and optional tool unconditionally. The channels crate sits above the runtime, which is the inversion [#6864](https://github.com/zeroclaw-labs/zeroclaw/issues/6864) describes.
+The runtime links every concrete provider, memory backend, and optional tool unconditionally. The channels crate sits above the runtime, which is the inversion [#6864](https://github.com/ox1337claw-labs/ox1337claw/issues/6864) describes.
 
 ### Where concrete capabilities are constructed
 
@@ -42,18 +42,18 @@ Inside the runtime, all capability construction funnels through a small number o
 | Memory | 14 | 8 |
 | Observer | 8 | 4 |
 | Tool registry assembly | 10 | 6 |
-| `zeroclaw_tools::` uses | 98 (78 in `tools/mod.rs`) | 10 |
+| `ox1337claw_tools::` uses | 98 (78 in `tools/mod.rs`) | 10 |
 
 Construction also happens *outside* the runtime, in parallel with it. That is a second source of truth, not only a dependency problem:
 
-- **Gateway** (`zeroclaw-gateway/src/lib.rs`) builds its own resilient provider, memory backend, observer, and two tool registries, then calls `agent::process_message`.
+- **Gateway** (`ox1337claw-gateway/src/lib.rs`) builds its own resilient provider, memory backend, observer, and two tool registries, then calls `agent::process_message`.
 - **Channels orchestrator** keeps a per-sender provider cache (`get_or_create_provider`) built with `create_resilient_model_provider_from_ref`, and calls `all_tools_with_runtime` directly.
 - **ACP server** builds agents through `Agent::from_config_with_session_cwd_and_mcp_backchannel*`.
 - **`src/main.rs`** constructs providers for several commands and memory for the SOP engine, then calls `agent::run` and `daemon::run`.
 
 ### What `DaemonRegistry` already does
 
-`daemon::DaemonRegistry` (landed in [#7430](https://github.com/zeroclaw-labs/zeroclaw/pull/7430)) registers **subsystem starters**: gateway, channels orchestrator, local socket, WSS, relay, enrollment, and MQTT. It also carries the shared SOP engine and audit logger. It does not register providers, memory, tools, or observers. It solves process composition, not capability composition.
+`daemon::DaemonRegistry` (landed in [#7430](https://github.com/ox1337claw-labs/ox1337claw/pull/7430)) registers **subsystem starters**: gateway, channels orchestrator, local socket, WSS, relay, enrollment, and MQTT. It also carries the shared SOP engine and audit logger. It does not register providers, memory, tools, or observers. It solves process composition, not capability composition.
 
 ## Proposal
 
@@ -82,7 +82,7 @@ So the runtime asks *sources* for what it needs, naming the agent and the genera
 
 ### Public types
 
-These are in `zeroclaw_kernel::composition` (also re-exported through `zeroclaw_runtime::composition`):
+These are in `ox1337claw_kernel::composition` (also re-exported through `ox1337claw_runtime::composition`):
 
 ```rust
 #[derive(Clone)]
@@ -137,7 +137,7 @@ impl Runtime {
 pub async fn run(runtime: Runtime) -> anyhow::Result<DaemonExit>;
 ```
 
-`run_turn` is deliberately minimal. The full inbound command path, with session serialization, admission, cancellation, and approval, belongs to the `RuntimeIngress` contract tracked in [#11012](https://github.com/zeroclaw-labs/zeroclaw/issues/11012). `run_turn` exists so that the independent-consumer acceptance criterion has a stable surface before that contract lands, and it should become a thin client of `RuntimeIngress` once it does.
+`run_turn` is deliberately minimal. The full inbound command path, with session serialization, admission, cancellation, and approval, belongs to the `RuntimeIngress` contract tracked in [#11012](https://github.com/ox1337claw-labs/ox1337claw/issues/11012). `run_turn` exists so that the independent-consumer acceptance criterion has a stable surface before that contract lands, and it should become a thin client of `RuntimeIngress` once it does.
 
 ### Ownership and lifetime rules
 
@@ -206,23 +206,23 @@ Parity tests in the first implementation slice must show that the effective tool
 
 ### Relationship to other work
 
-- **[#6864](https://github.com/zeroclaw-labs/zeroclaw/issues/6864)** was narrowed on 2026-08-23 to mechanical dependency gating. The orchestrator move it originally proposed now belongs to the runtime-owned session work. This proposal does not duplicate either. It supplies the capability contract the moved orchestrator will consume.
-- **[#11012](https://github.com/zeroclaw-labs/zeroclaw/issues/11012) and its RFC [#9487](https://github.com/zeroclaw-labs/zeroclaw/issues/9487)** own the inbound command path (`RuntimeIngress` / `InboundTurn`). This proposal owns what a turn is *built from*. The two meet at the `Runtime` handle, which ingress handlers hold.
-- **[#10998](https://github.com/zeroclaw-labs/zeroclaw/issues/10998)** (core tools only in the default runtime) consumes `ToolSource`: the optional tools move behind the application's `ToolSource`, and the runtime keeps only its core tools.
+- **[#6864](https://github.com/ox1337claw-labs/ox1337claw/issues/6864)** was narrowed on 2026-08-23 to mechanical dependency gating. The orchestrator move it originally proposed now belongs to the runtime-owned session work. This proposal does not duplicate either. It supplies the capability contract the moved orchestrator will consume.
+- **[#11012](https://github.com/ox1337claw-labs/ox1337claw/issues/11012) and its RFC [#9487](https://github.com/ox1337claw-labs/ox1337claw/issues/9487)** own the inbound command path (`RuntimeIngress` / `InboundTurn`). This proposal owns what a turn is *built from*. The two meet at the `Runtime` handle, which ingress handlers hold.
+- **[#10998](https://github.com/ox1337claw-labs/ox1337claw/issues/10998)** (core tools only in the default runtime) consumes `ToolSource`: the optional tools move behind the application's `ToolSource`, and the runtime keeps only its core tools.
 
 ## Where the contract lives
 
-The contract needs `Config` and `SecurityPolicy`, which live in `zeroclaw-config`. That rules out `zeroclaw-api`, which has no workspace dependencies by design. The remaining homes are:
+The contract needs `Config` and `SecurityPolicy`, which live in `ox1337claw-config`. That rules out `ox1337claw-api`, which has no workspace dependencies by design. The remaining homes are:
 
 | Option | For | Against |
 | --- | --- | --- |
-| A. `zeroclaw-runtime` (skeleton's current placement) | It *is* the runtime's public surface; no new crate; callers already depend on it | The crate is the transitional holding crate. Placing new public API there needs a Core Team exception under [ADR-016](./decisions/ADR-016-holding-crate-exceptions.md), which this proposal cannot grant itself |
+| A. `ox1337claw-runtime` (skeleton's current placement) | It *is* the runtime's public surface; no new crate; callers already depend on it | The crate is the transitional holding crate. Placing new public API there needs a Core Team exception under [ADR-016](./decisions/ADR-016-holding-crate-exceptions.md), which this proposal cannot grant itself |
 | B. A new contract crate depending on api and config | Clean boundary; application wiring can depend on it without the runtime | A new crate ahead of the planned kernel extraction; the ADR-016 record already notes the risk of establishing boundaries early |
-| C. The planned `zeroclaw-kernel` | The destination both active runtime exceptions already name | Does not exist; extracting it first would block this work on the agent-loop extraction |
+| C. The planned `ox1337claw-kernel` | The destination both active runtime exceptions already name | Does not exist; extracting it first would block this work on the agent-loop extraction |
 
-**Historical decision: option A.** The contract originally lived in `zeroclaw-runtime`, under the bounded holding-crate exception recorded separately in [#11092](https://github.com/zeroclaw-labs/zeroclaw/pull/11092), which received [Core Team approval](https://github.com/zeroclaw-labs/zeroclaw/pull/11092#pullrequestreview-5311449661) and merged on 2026-09-28. The scope covers `src/composition.rs`, the `*_with_capabilities` entry-point adapters that consume it in `src/agent/{loop_.rs,agent.rs,turn/mod.rs}`, and the capability-carrying `DaemonRegistry` starter signatures in `src/daemon/{registry.rs,mod.rs}`, limited to the #10993 composition API and this page's migration steps. It does not cover moving concrete provider, memory, or tool construction into this crate.
+**Historical decision: option A.** The contract originally lived in `ox1337claw-runtime`, under the bounded holding-crate exception recorded separately in [#11092](https://github.com/ox1337claw-labs/ox1337claw/pull/11092), which received [Core Team approval](https://github.com/ox1337claw-labs/ox1337claw/pull/11092#pullrequestreview-5311449661) and merged on 2026-09-28. The scope covers `src/composition.rs`, the `*_with_capabilities` entry-point adapters that consume it in `src/agent/{loop_.rs,agent.rs,turn/mod.rs}`, and the capability-carrying `DaemonRegistry` starter signatures in `src/daemon/{registry.rs,mod.rs}`, limited to the #10993 composition API and this page's migration steps. It does not cover moving concrete provider, memory, or tool construction into this crate.
 
-The contract has since moved to `zeroclaw-kernel` in #13464; `zeroclaw-runtime` keeps compatibility re-exports. The originally intended destination was the composition owner in that extraction. The exception comes up for review at the agent-loop extraction design review, or before the contract adds a capability kind beyond providers, memory, tools, outbound channels, and the observer. The placement prerequisite is satisfied within that recorded scope; it does not approve broader runtime additions or establish implementation acceptance.
+The contract has since moved to `ox1337claw-kernel` in #13464; `ox1337claw-runtime` keeps compatibility re-exports. The originally intended destination was the composition owner in that extraction. The exception comes up for review at the agent-loop extraction design review, or before the contract adds a capability kind beyond providers, memory, tools, outbound channels, and the observer. The placement prerequisite is satisfied within that recorded scope; it does not approve broader runtime additions or establish implementation acceptance.
 
 ## Migration order for callers
 
@@ -237,25 +237,25 @@ The table records the staged migration plan. Its tier-1/tier-2 rows describe nat
 | 2 | Runtime entry points gain `*_with_capabilities` forms: `agent::loop_::run`, `process_message_shared`, `Agent::from_config*`, `assemble_owned_execution`, the delegate tool's target construction, and cron agent jobs. Old signatures delegate through a config-backed set that reproduces today's construction | Existing agent tests pass unchanged; policy-propagation regression tests; a stub `ProviderSource` receives the principal |
 | 3 | `src/main.rs` builds `DefaultCapabilities` once and calls the new forms for `agent` and `daemon` | Startup, cancellation, and shutdown regression coverage for CLI and daemon |
 | 4 | The channels starter, cron scheduler, SOP drivers, and `RpcContext` receive the generation's `RuntimeCapabilities`. The gateway starter is deleted at the v0.9.0 cut and receives no capabilities; its own construction disappears as its routes move to RPC | Parity for each migrated starter; no `create_*` calls left in the migrated starters. The gateway is not migrated in place: the check that it cannot re-couple is the dependency ratchet in step 7, not a rule |
-| 5 | Channels orchestrator's per-sender provider cache becomes a `ProviderSource` implementation; ACP moves to the new forms. Sequenced with #11012 | No `create_*` calls left in `zeroclaw-channels` |
+| 5 | Channels orchestrator's per-sender provider cache becomes a `ProviderSource` implementation; ACP moves to the new forms. Sequenced with #11012 | No `create_*` calls left in `ox1337claw-channels` |
 | 6 | Internal callers: delegate, cron, heartbeat, subagents, SOP tool specs | No `create_*` calls left in the runtime outside `DefaultCapabilities` |
-| 7 | `DefaultCapabilities` and tier-3 (optional) tool assembly move to the application layer behind its `ToolSource`. Tier-1 (core) and tier-2 (host-coupled) tools stay runtime-constructed, and the runtime keeps `zeroclaw-tools` as an explained dependency through v0.9.0 (see below); dropping it is v1.0.0 work. Tools are grouped under three coarse Cargo features, `tools-core` (always on), `tools-host`, and `tools-extra` (both default on), plus per-integration features for heavy dependencies (with #10998) | A dependency ratchet test over `cargo metadata` with three rules: the runtime (its `zeroclaw-tools` edge explained), the gateway (no runtime, channels, tools, providers, memory, plugins, config, hardware, or sop-graph), and rpc-proto (api, config, and sop-graph only, no tokio I/O). An independent consumer running a real agent turn through `Runtime::run_turn` with a `ToolSource` that returns an empty tier 3 (the existing `tests/fixtures/runtime-composition-consumer` crate already runs supplied-only and native-recipe turns through `run_with_capabilities`). Size evidence comparing `--no-default-features --features agent-runtime,tools-core` against dist per target (#10998 AC5) |
+| 7 | `DefaultCapabilities` and tier-3 (optional) tool assembly move to the application layer behind its `ToolSource`. Tier-1 (core) and tier-2 (host-coupled) tools stay runtime-constructed, and the runtime keeps `ox1337claw-tools` as an explained dependency through v0.9.0 (see below); dropping it is v1.0.0 work. Tools are grouped under three coarse Cargo features, `tools-core` (always on), `tools-host`, and `tools-extra` (both default on), plus per-integration features for heavy dependencies (with #10998) | A dependency ratchet test over `cargo metadata` with three rules: the runtime (its `ox1337claw-tools` edge explained), the gateway (no runtime, channels, tools, providers, memory, plugins, config, hardware, or sop-graph), and rpc-proto (api, config, and sop-graph only, no tokio I/O). An independent consumer running a real agent turn through `Runtime::run_turn` with a `ToolSource` that returns an empty tier 3 (the existing `tests/fixtures/runtime-composition-consumer` crate already runs supplied-only and native-recipe turns through `run_with_capabilities`). Size evidence comparing `--no-default-features --features agent-runtime,tools-core` against dist per target (#10998 AC5) |
 | 8 | Remove the compatibility adapters | Removal is mechanical once no caller remains |
 
 ## Dependencies that remain, and why
 
 The issue asks for any retained dependency to be explained rather than hidden behind an unused feature. The expected end state is:
 
-- **`zeroclaw-tools`: retained through v0.9.0, as an explained edge.** Tier-1 core tools are split across the two crates today (`shell` and `file_read` in the runtime; `file_write`, `file_edit`, `glob_search`, `content_search`, the memory tools, `git_operations`, and `web_fetch` in `zeroclaw-tools`), and tier-2 tools need runtime internals (the scheduler, canvas store, ask-user handle, SOP engine, session backend, and live config) that `ToolRequest` does not carry. Moving either behind an application `ToolSource` would leak those internals into a public contract. So step 7 moves only tier 3, and the ratchet names this edge. Dropping the dependency is v1.0.0 work.
-- **`zeroclaw-providers` and `zeroclaw-memory`: expected to remain for now**, for existing kernel uses: provider routing and the config-snapshot switch recipe, and memory backends and knowledge-graph integration in the native tool registry. Doctor and quickstart also use concrete implementations but remain outside the kernel. The config-backed sources themselves now live in the application crate and are registered with the runtime; they are not constructed inside the composition module. Vision routing is inside turn composition: an image-bearing turn asks its provider source for the configured vision route (`ProviderSource::vision_model_provider`, with the turn's principal), and only the config-backed source builds that route from config. Each is a separate extraction candidate under the holding-crate plan. Step 7's ratchet should allow exactly these edges and name them, so a new use fails the check.
+- **`ox1337claw-tools`: retained through v0.9.0, as an explained edge.** Tier-1 core tools are split across the two crates today (`shell` and `file_read` in the runtime; `file_write`, `file_edit`, `glob_search`, `content_search`, the memory tools, `git_operations`, and `web_fetch` in `ox1337claw-tools`), and tier-2 tools need runtime internals (the scheduler, canvas store, ask-user handle, SOP engine, session backend, and live config) that `ToolRequest` does not carry. Moving either behind an application `ToolSource` would leak those internals into a public contract. So step 7 moves only tier 3, and the ratchet names this edge. Dropping the dependency is v1.0.0 work.
+- **`ox1337claw-providers` and `ox1337claw-memory`: expected to remain for now**, for existing kernel uses: provider routing and the config-snapshot switch recipe, and memory backends and knowledge-graph integration in the native tool registry. Doctor and quickstart also use concrete implementations but remain outside the kernel. The config-backed sources themselves now live in the application crate and are registered with the runtime; they are not constructed inside the composition module. Vision routing is inside turn composition: an image-bearing turn asks its provider source for the configured vision route (`ProviderSource::vision_model_provider`, with the turn's principal), and only the config-backed source builds that route from config. Each is a separate extraction candidate under the holding-crate plan. Step 7's ratchet should allow exactly these edges and name them, so a new use fails the check.
 
 ## Acceptance mapping
 
 | #10993 acceptance item | Delivered by |
 | --- | --- |
 | Document the public composition API, ownership and lifetime rules, `DaemonRegistry`, relevant part of #6864 | This page (step 0) |
-| Independent consumer runs a real agent turn with supplied capabilities, without concrete provider/channel/tool construction inside the runtime | Partly delivered now by `tests/fixtures/runtime-composition-consumer`: a crate that depends only on `zeroclaw-kernel` (without default features), `zeroclaw-api` and `zeroclaw-config` runs real supplied-only and native-recipe turns, with traps that catch native construction. The rest is the proposed step 7: `Runtime::run_turn` would exercise supplied capabilities, but tier-1 core and tier-2 host-coupled tools would remain runtime-constructed. This staged retained-tool design does not fully satisfy the criterion; the remaining construction boundary must be implemented and proved, or the criterion explicitly reconciled in #10993, before acceptance is complete |
-| Dependency checks demonstrate the boundary; retained dependencies explained | Partly delivered by the consumer's dependency ratchet (the kernel's retained `zeroclaw-*` edges, each with an owner and a reason, and no concrete constructors in the capability entry points); the step 7 ratchet and the section above cover the rest |
+| Independent consumer runs a real agent turn with supplied capabilities, without concrete provider/channel/tool construction inside the runtime | Partly delivered now by `tests/fixtures/runtime-composition-consumer`: a crate that depends only on `ox1337claw-kernel` (without default features), `ox1337claw-api` and `ox1337claw-config` runs real supplied-only and native-recipe turns, with traps that catch native construction. The rest is the proposed step 7: `Runtime::run_turn` would exercise supplied capabilities, but tier-1 core and tier-2 host-coupled tools would remain runtime-constructed. This staged retained-tool design does not fully satisfy the criterion; the remaining construction boundary must be implemented and proved, or the criterion explicitly reconciled in #10993, before acceptance is complete |
+| Dependency checks demonstrate the boundary; retained dependencies explained | Partly delivered by the consumer's dependency ratchet (the kernel's retained `ox1337claw-*` edges, each with an owner and a reason, and no concrete constructors in the capability entry points); the step 7 ratchet and the section above cover the rest |
 | CLI and daemon use the shared contract, with policy, startup, cancellation, and shutdown coverage | Steps 2 and 3 |
 | Implementation PRs and evidence linked to #7432 R1 | Each step's PR |
 

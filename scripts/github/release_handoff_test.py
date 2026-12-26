@@ -64,7 +64,7 @@ class HandoffTests(unittest.TestCase):
         responses = (RUN, [GATE], [DECISION], ARTIFACTS, [GATE], RUN)
         def reply(command, **kwargs):
             self.assertEqual(command[:4], ["gh", "api", "--method", "GET"])
-            self.assertTrue(command[4].startswith("repos/zeroclaw-labs/zeroclaw/actions/runs/9"))
+            self.assertTrue(command[4].startswith("repos/ox1337claw-labs/ox1337claw/actions/runs/9"))
             return subprocess.CompletedProcess(command, 0, json.dumps(next(rows)))
         rows = iter(responses)
         with patch.object(handoff.subprocess, "run", side_effect=reply) as gh:

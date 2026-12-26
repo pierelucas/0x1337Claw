@@ -39,7 +39,7 @@ The agent doesn't send audio anywhere; wake detection is local. Only post-wake s
 
 {{#config-fields channels.voice_wake}}
 
-> **Build flag:** Voice Wake is gated by the `voice-wake` cargo feature on `zeroclaw-channels`. Build with `--features voice-wake` to include it.
+> **Build flag:** Voice Wake is gated by the `voice-wake` cargo feature on `ox1337claw-channels`. Build with `--features voice-wake` to include it.
 > On Android, Voice Wake requires Android 8 (API level 26) or newer.
 
 ## Speech-to-Speech Broker (Gemini Live)
@@ -69,7 +69,7 @@ config. `broker_persona_path` is resolved relative to, and confined to, the
 agent's workspace; it never falls back to or reads `AGENTS.md`.
 
 > **Build flag:** Speech-to-Speech is gated by the `channel-speech-to-speech`
-> cargo feature on `zeroclaw-channels` and is **off by default**. Build with
+> cargo feature on `ox1337claw-channels` and is **off by default**. Build with
 > `--features channel-speech-to-speech` to include it. As of this writing the
 > channel ships its broker session engine and config surface; the audio-frame
 > transport (mic in / speaker out) lands in a follow-up release, so the
@@ -110,9 +110,9 @@ operator sees this next to the alias they turned on.
 
 ## TTS (outbound speech synthesis)
 
- TTS is an output service channels call into, not its own inbound channel. Global defaults live under `tts`. TTS provider instances are configured under `providers.tts.<type>.<alias>` (OpenAI, ElevenLabs, Google, Edge, Piper) and selected per agent via the agent's `tts_provider`. See [Model Providers](../providers/overview.md) for the provider entries and per-agent wiring. Provider API keys are secrets; set them through the gateway, zerocode, or `zeroclaw config set`, never in plaintext.
+ TTS is an output service channels call into, not its own inbound channel. Global defaults live under `tts`. TTS provider instances are configured under `providers.tts.<type>.<alias>` (OpenAI, ElevenLabs, Google, Edge, Piper) and selected per agent via the agent's `tts_provider`. See [Model Providers](../providers/overview.md) for the provider entries and per-agent wiring. Provider API keys are secrets; set them through the gateway, zerocode, or `ox1337claw config set`, never in plaintext.
 
-> **OpenAI-compatible TTS requires `model`.** OpenAI retires its legacy Speech API models (`tts-1`, `tts-1-hd`, `gpt-4o-mini-tts`) on **2027-01-06**, and the provider no longer falls back to `tts-1`. Set `providers.tts.openai.<alias>.model` explicitly for an OpenAI-compatible endpoint (for example a self-hosted Kokoro-FastAPI, openedai-speech, or Groq endpoint); entries without it are skipped and reported by `zeroclaw doctor`.
+> **OpenAI-compatible TTS requires `model`.** OpenAI retires its legacy Speech API models (`tts-1`, `tts-1-hd`, `gpt-4o-mini-tts`) on **2027-01-06**, and the provider no longer falls back to `tts-1`. Set `providers.tts.openai.<alias>.model` explicitly for an OpenAI-compatible endpoint (for example a self-hosted Kokoro-FastAPI, openedai-speech, or Groq endpoint); entries without it are skipped and reported by `ox1337claw doctor`.
 
 ---
 

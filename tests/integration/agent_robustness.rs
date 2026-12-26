@@ -4,8 +4,8 @@ use crate::support::helpers::{build_agent, text_response, tool_response};
 use crate::support::{
     CountingTool, EchoTool, FailingTool, MockModelProvider, RecordingModelProvider,
 };
-use zeroclaw::providers::{ChatResponse, ToolCall};
-use zeroclaw::tools::Tool;
+use ox1337claw::providers::{ChatResponse, ToolCall};
+use ox1337claw::tools::Tool;
 
 async fn check_tool_recovery(
     calls: Vec<ToolCall>,
@@ -139,7 +139,7 @@ async fn agent_handles_mixed_tool_success_and_failure() {
 async fn agent_respects_max_tool_iterations() {
     let (counting_tool, count) = CountingTool::new();
 
-    let limit = zeroclaw::config::schema::ResolvedRuntime::default().max_tool_iterations;
+    let limit = ox1337claw::config::schema::ResolvedRuntime::default().max_tool_iterations;
     let responses = (0..=limit)
         .map(|i| {
             tool_response(vec![ToolCall {
@@ -187,7 +187,7 @@ async fn agent_handles_empty_provider_responses() {
             .expect_err("empty model completion should fail");
         assert!(!requests.lock().unwrap().is_empty());
         assert!(
-            err.is::<zeroclaw_api::model_provider::SemanticEmptyTerminalCompletion>(),
+            err.is::<ox1337claw_api::model_provider::SemanticEmptyTerminalCompletion>(),
             "{err:#}"
         );
     }

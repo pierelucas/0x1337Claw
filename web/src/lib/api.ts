@@ -401,7 +401,7 @@ export async function getAdminPairCode(): Promise<{
 }> {
   // /pair/code reports whether pairing is required but never returns the code:
   // no HTTP caller can prove it is on the gateway host. The operator reads the
-  // code from the gateway log or `zeroclaw gateway get-paircode` and types it in.
+  // code from the gateway log or `ox1337claw gateway get-paircode` and types it in.
   // Keep the legacy admin probe under the same path prefix when the public
   // route is unavailable; current gateways still refuse it without the admin token.
   const publicResp = await fetchThroughRestart(`${basePath}/pair/code`);
@@ -475,7 +475,7 @@ export type VersionCheckResponse = components["schemas"]["VersionCheckResponse"]
 /**
  * GET /api/version/check — is a newer release available?
  *
- * Backed by `zeroclaw update --check --json`, cached server-side for 1h.
+ * Backed by `ox1337claw update --check --json`, cached server-side for 1h.
  * Pass `force` to bypass the cache, or `version` to check a specific tag.
  */
 export function checkVersion(opts?: {
@@ -499,7 +499,7 @@ export type UpgradeAcceptedResponse =
   components["schemas"]["UpgradeAcceptedResponse"];
 
 /**
- * POST /api/version/upgrade — apply an upgrade via `zeroclaw update`.
+ * POST /api/version/upgrade — apply an upgrade via `ox1337claw update`.
  *
  * Returns a `handoff_id`; poll {@link getUpgradeStatus} for progress. Requires
  * `gateway.allow_self_upgrade`. `auto_restart` is only honoured under a
@@ -699,7 +699,7 @@ export async function patchConfig(
   // Config structure changed: notify listeners (e.g. the ⌘K search index)
   // so they can invalidate caches. Decoupled via a browser event to avoid a
   // circular import (configSearch.ts imports from this module).
-  window.dispatchEvent(new Event("zeroclaw-config-mutated"));
+  window.dispatchEvent(new Event("ox1337claw-config-mutated"));
   return result;
 }
 
@@ -1414,8 +1414,8 @@ export function changePluginTlsCredential(
 
 // ── Shared workspace browse ────────────────────────────────────────
 // Hard-scoped to `<install>/shared/`. The gateway adapter at
-// `crates/zeroclaw-gateway/src/api_browse.rs` defers all containment
-// checks and walking to `zeroclaw_runtime::browse::list_directory`,
+// `crates/ox1337claw-gateway/src/api_browse.rs` defers all containment
+// checks and walking to `ox1337claw_runtime::browse::list_directory`,
 // so the path is interpreted relative to `shared/` here too.
 
 export interface BrowseEntry {
@@ -1597,7 +1597,7 @@ export function previewCatalogModels(
 }
 
 export interface SectionInfo {
-  /** Stable section key — matches `Section::as_path_prefix` in zeroclaw-runtime. */
+  /** Stable section key — matches `Section::as_path_prefix` in ox1337claw-runtime. */
   key: string;
   /** Human-readable section name. */
   label: string;
@@ -1614,7 +1614,7 @@ export interface SectionInfo {
   /** Display group for the sidebar (`Quickstart`, `Agent`, `Tools`, ...). */
   group: string;
   /** True when this section is part of the canonical Quickstart list (driven
-   *  by `zeroclaw_config::sections::QUICKSTART_SECTIONS`). */
+   *  by `ox1337claw_config::sections::QUICKSTART_SECTIONS`). */
   is_quickstart: boolean;
   /** Editor shape (`direct_form` / `one_tier_alias_map` / `typed_family_map`
    *  / `backend_picker`). Server-emitted from `WizardSection::shape()` so
@@ -1748,7 +1748,7 @@ export async function selectSectionItem(
   // listeners (e.g. the ⌘K search index) to invalidate their caches.
   // Decoupled via a browser event to avoid a circular import
   // (configSearch.ts imports from this module).
-  window.dispatchEvent(new Event("zeroclaw-config-mutated"));
+  window.dispatchEvent(new Event("ox1337claw-config-mutated"));
   return result;
 }
 // ── Quickstart ───────────────────────────────────────────────────────
@@ -1781,7 +1781,7 @@ export interface QuickstartState {
   storage: string[];
   /**
    * Picker rows for "Create new model provider", supplied by the
-   * daemon — sourced from `zeroclaw_providers::list_model_providers()`.
+   * daemon — sourced from `ox1337claw_providers::list_model_providers()`.
    * Surfaces render this list as-is and never keep their own copy.
    */
   model_provider_types: QuickstartTypeOption[];
@@ -1851,7 +1851,7 @@ export function quickstartApply(submission: unknown): Promise<QuickstartApplyRes
   });
 }
 
-/** Schema field-kind tag mirroring `zeroclaw_config::traits::PropKind`. */
+/** Schema field-kind tag mirroring `ox1337claw_config::traits::PropKind`. */
 export type QuickstartFieldKind =
   | "string"
   | "bool"
@@ -1961,7 +1961,7 @@ export async function deleteMapKey(
   // An entity was removed: notify listeners (e.g. the ⌘K search index) to
   // invalidate their caches. Decoupled via a browser event to avoid a
   // circular import (configSearch.ts imports from this module).
-  window.dispatchEvent(new Event("zeroclaw-config-mutated"));
+  window.dispatchEvent(new Event("ox1337claw-config-mutated"));
   return result;
 }
 
@@ -1976,7 +1976,7 @@ export async function renameMapKey(
     body: JSON.stringify({ path, from, to }),
   });
   // The alias changed: invalidate caches (⌘K search index, etc.).
-  window.dispatchEvent(new Event("zeroclaw-config-mutated"));
+  window.dispatchEvent(new Event("ox1337claw-config-mutated"));
   return result;
 }
 
@@ -2461,7 +2461,7 @@ export interface BindChannelResponse {
 
 /**
  * Authorize an inbound identity on a pairing channel (telegram/wechat/line)
- * — the GUI equivalent of `zeroclaw channel bind-<type> <id> --alias <alias>`.
+ * — the GUI equivalent of `ox1337claw channel bind-<type> <id> --alias <alias>`.
  * The bound user can message the bot immediately, with no `/bind` round trip.
  */
 export function bindChannelIdentity(
@@ -2474,10 +2474,10 @@ export function bindChannelIdentity(
 }
 
 // ---------------------------------------------------------------------------
-// Logs (persisted JSONL via zeroclaw-log)
+// Logs (persisted JSONL via ox1337claw-log)
 // ---------------------------------------------------------------------------
 
-/** Mirrors `zeroclaw_log::event::LogEvent` (Rust is the source of truth). */
+/** Mirrors `ox1337claw_log::event::LogEvent` (Rust is the source of truth). */
 export interface LogEvent {
   id: string;
   "@timestamp": string;
@@ -2487,7 +2487,7 @@ export interface LogEvent {
   service?: { name: string; version: string };
   trace_id?: string | null;
   span_id?: string | null;
-  zeroclaw: Record<string, string | number | undefined> & { duration_ms?: number };
+  ox1337claw: Record<string, string | number | undefined> & { duration_ms?: number };
   message?: string;
   attributes?: Record<string, unknown>;
   schema_version?: number;
@@ -2529,13 +2529,13 @@ export interface LogsResponse {
   incomplete?: boolean;
   daemon_started_at: string;
   /** Canonical attribution-field names the daemon currently emits. Sourced
-   *  from `ATTRIBUTION_FIELDS` + `COMPOSITE_PREFIXES` in zeroclaw-log so
+   *  from `ATTRIBUTION_FIELDS` + `COMPOSITE_PREFIXES` in ox1337claw-log so
    *  the UI never enumerates schema fields itself. */
   attribution_keys: string[];
 }
 
 /** Non-attribution top-level filters. Per-attribution exact matches live
- *  in `field_eq` — any `zeroclaw.*` key the daemon emits is valid there. */
+ *  in `field_eq` — any `ox1337claw.*` key the daemon emits is valid there. */
 export interface LogsQueryParams {
   since_ts?: string;
   until_ts?: string;

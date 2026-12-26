@@ -86,7 +86,7 @@ jobs:
           echo "version=${input_version}" >> "$GITHUB_OUTPUT"
 
   web:
-    if: github.repository == 'zeroclaw-labs/zeroclaw'
+    if: github.repository == 'ox1337claw-labs/ox1337claw'
     name: Build Web Dashboard
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -121,7 +121,7 @@ jobs:
           retention-days: 1
 
   release-notes:
-    if: github.repository == 'zeroclaw-labs/zeroclaw'
+    if: github.repository == 'ox1337claw-labs/ox1337claw'
     name: Generate Release Notes
     runs-on: ubuntu-latest
     outputs:
@@ -157,56 +157,56 @@ jobs:
           # ensuring compatibility with Ubuntu 22.04+ (#3573).
           - os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
-            artifact: zeroclaw
+            artifact: ox1337claw
             ext: tar.gz
           - os: ubuntu-22.04
             target: x86_64-unknown-linux-musl
-            artifact: zeroclaw
+            artifact: ox1337claw
             ext: tar.gz
             use_cross: true
           - os: ubuntu-22.04
             target: aarch64-unknown-linux-gnu
-            artifact: zeroclaw
+            artifact: ox1337claw
             ext: tar.gz
             cross_compiler: gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
             linker_env: CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER
             linker: aarch64-linux-gnu-gcc
           - os: ubuntu-22.04
             target: aarch64-unknown-linux-musl
-            artifact: zeroclaw
+            artifact: ox1337claw
             ext: tar.gz
             use_cross: true
           - os: ubuntu-22.04
             target: armv7-unknown-linux-gnueabihf
-            artifact: zeroclaw
+            artifact: ox1337claw
             ext: tar.gz
             cross_compiler: gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf
             linker_env: CARGO_TARGET_ARMV7_UNKNOWN_LINUX_GNUEABIHF_LINKER
             linker: arm-linux-gnueabihf-gcc
           - os: ubuntu-22.04
             target: arm-unknown-linux-gnueabihf
-            artifact: zeroclaw
+            artifact: ox1337claw
             ext: tar.gz
             cross_compiler: gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf
             linker_env: CARGO_TARGET_ARM_UNKNOWN_LINUX_GNUEABIHF_LINKER
             linker: arm-linux-gnueabihf-gcc
           - os: macos-15
             target: aarch64-apple-darwin
-            artifact: zeroclaw
+            artifact: ox1337claw
             ext: tar.gz
           - os: macos-15-intel
             target: x86_64-apple-darwin
-            artifact: zeroclaw
+            artifact: ox1337claw
             ext: tar.gz
           - os: ubuntu-latest
             target: aarch64-linux-android
-            artifact: zeroclaw
+            artifact: ox1337claw
             ext: tar.gz
             ndk: true
             experimental: true
           - os: windows-latest
             target: x86_64-pc-windows-msvc
-            artifact: zeroclaw.exe
+            artifact: ox1337claw.exe
             ext: zip
     continue-on-error: ${{ matrix.experimental || false }}
     steps:
@@ -273,14 +273,14 @@ jobs:
           BINARY_SIZE_HARD_LIMIT: "83886080"
 
       # Signing runs on a fresh runner. Only final archives may match the
-      # zeroclaw-* download pattern used by publish.
+      # ox1337claw-* download pattern used by publish.
       - name: Stage macOS CLI binaries for signing
         if: runner.os == 'macOS'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: macos-input-${{ matrix.target }}
           path: |
-            target/${{ matrix.target }}/release/zeroclaw
+            target/${{ matrix.target }}/release/ox1337claw
             target/${{ matrix.target }}/release/zerocode
             target/${{ matrix.target }}/release/zerorelay
           if-no-files-found: error
@@ -298,8 +298,8 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: runner.os != 'macOS'
         with:
-          name: zeroclaw-${{ matrix.target }}
-          path: zeroclaw-${{ matrix.target }}.${{ matrix.ext }}
+          name: ox1337claw-${{ matrix.target }}
+          path: ox1337claw-${{ matrix.target }}.${{ matrix.ext }}
           retention-days: 14
 
       - name: Report and release owned Linux ARM64 build memory
@@ -383,8 +383,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          kernel="$GITHUB_WORKSPACE/apps/tauri/binaries/zeroclaw-universal-apple-darwin"
-          smoke_root="$RUNNER_TEMP/zeroclaw-desktop-smoke"
+          kernel="$GITHUB_WORKSPACE/apps/tauri/binaries/ox1337claw-universal-apple-darwin"
+          smoke_root="$RUNNER_TEMP/ox1337claw-desktop-smoke"
           smoke_cwd="$smoke_root/cwd"
           smoke_home="$smoke_root/home"
           xdg_data_home="$smoke_root/xdg-data"
@@ -600,7 +600,7 @@ jobs:
 
       # Guards the embedded desktop dashboard; see the bespoke gate registry in README.md.
       - name: Smoke test embedded dashboard from an empty directory
-        run: scripts/desktop/smoke-dashboard.sh apps/tauri/binaries/zeroclaw-x86_64-unknown-linux-gnu
+        run: scripts/desktop/smoke-dashboard.sh apps/tauri/binaries/ox1337claw-x86_64-unknown-linux-gnu
 
       - name: Build Tauri app (bundled kernel)
         working-directory: apps/tauri
@@ -663,7 +663,7 @@ jobs:
       # Guards the embedded desktop dashboard; see the bespoke gate registry in README.md.
       - name: Smoke test embedded dashboard from an empty directory
         shell: bash
-        run: scripts/desktop/smoke-dashboard.sh apps/tauri/binaries/zeroclaw-x86_64-pc-windows-msvc.exe
+        run: scripts/desktop/smoke-dashboard.sh apps/tauri/binaries/ox1337claw-x86_64-pc-windows-msvc.exe
 
       - name: Build Tauri app (bundled kernel)
         working-directory: apps/tauri
@@ -698,7 +698,7 @@ jobs:
         with:
           path: .
           format: spdx-json
-          output-file: zeroclaw-${{ needs.validate.outputs.tag }}-sbom.spdx.json
+          output-file: ox1337claw-${{ needs.validate.outputs.tag }}-sbom.spdx.json
           upload-artifact: false
 
       - name: Generate SBOM — CycloneDX
@@ -706,15 +706,15 @@ jobs:
         with:
           path: .
           format: cyclonedx-json
-          output-file: zeroclaw-${{ needs.validate.outputs.tag }}-sbom.cdx.json
+          output-file: ox1337claw-${{ needs.validate.outputs.tag }}-sbom.cdx.json
           upload-artifact: false
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-sboms
           path: |
-            zeroclaw-${{ needs.validate.outputs.tag }}-sbom.spdx.json
-            zeroclaw-${{ needs.validate.outputs.tag }}-sbom.cdx.json
+            ox1337claw-${{ needs.validate.outputs.tag }}-sbom.spdx.json
+            ox1337claw-${{ needs.validate.outputs.tag }}-sbom.cdx.json
           retention-days: 14
 
   # The release's own proof of plugin support. Every 64-bit archive except the
@@ -785,11 +785,11 @@ jobs:
           name: web-dist
           path: web/dist/
       - name: Package signed CLI
-        run: bash scripts/ci/package_release_archive.sh "${{ matrix.target }}" zeroclaw tar.gz "$RUNNER_OS"
+        run: bash scripts/ci/package_release_archive.sh "${{ matrix.target }}" ox1337claw tar.gz "$RUNNER_OS"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: zeroclaw-${{ matrix.target }}
-          path: zeroclaw-${{ matrix.target }}.tar.gz
+          name: ox1337claw-${{ matrix.target }}
+          path: ox1337claw-${{ matrix.target }}.tar.gz
           if-no-files-found: error
           retention-days: 14
 
@@ -828,7 +828,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: zeroclaw-${{ matrix.target }}
+          name: ox1337claw-${{ matrix.target }}
           path: archive
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -848,9 +848,9 @@ jobs:
             *.zip) 7z x -oextracted "$archive" >/dev/null ;;
             *) tar -xzf "$archive" -C extracted ;;
           esac
-          binary="extracted/zeroclaw"
+          binary="extracted/ox1337claw"
           if [ "$RUNNER_OS" = "Windows" ]; then
-            binary="extracted/zeroclaw.exe"
+            binary="extracted/ox1337claw.exe"
           fi
           chmod +x "$binary"
           bash scripts/ci/plugin_artifact_smoke.sh \
@@ -900,7 +900,7 @@ jobs:
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: zeroclaw-*
+          pattern: ox1337claw-*
           path: artifacts
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -933,24 +933,24 @@ jobs:
           TAG: ${{ needs.validate.outputs.tag }}
         run: |
           required_assets=(
-            "zeroclaw-x86_64-unknown-linux-gnu.tar.gz"
-            "zeroclaw-x86_64-unknown-linux-musl.tar.gz"
-            "zeroclaw-aarch64-unknown-linux-gnu.tar.gz"
-            "zeroclaw-aarch64-unknown-linux-musl.tar.gz"
-            "zeroclaw-armv7-unknown-linux-gnueabihf.tar.gz"
-            "zeroclaw-arm-unknown-linux-gnueabihf.tar.gz"
-            "zeroclaw-aarch64-apple-darwin.tar.gz"
-            "zeroclaw-x86_64-apple-darwin.tar.gz"
+            "ox1337claw-x86_64-unknown-linux-gnu.tar.gz"
+            "ox1337claw-x86_64-unknown-linux-musl.tar.gz"
+            "ox1337claw-aarch64-unknown-linux-gnu.tar.gz"
+            "ox1337claw-aarch64-unknown-linux-musl.tar.gz"
+            "ox1337claw-armv7-unknown-linux-gnueabihf.tar.gz"
+            "ox1337claw-arm-unknown-linux-gnueabihf.tar.gz"
+            "ox1337claw-aarch64-apple-darwin.tar.gz"
+            "ox1337claw-x86_64-apple-darwin.tar.gz"
             # aarch64-linux-android is experimental (continue-on-error): it is
-            # attached to the release when it builds (matched by the zeroclaw-*
+            # attached to the release when it builds (matched by the ox1337claw-*
             # artifact download above) but must not block publish when the
             # allowed-to-fail leg fails. Treated like the desktop-linux/windows
             # bundles. Promote it back into required_assets only when the
             # Android build leg drops `experimental: true`.
-            "zeroclaw-x86_64-pc-windows-msvc.zip"
+            "ox1337claw-x86_64-pc-windows-msvc.zip"
             "ZeroClaw.dmg"
-            "zeroclaw-${TAG}-sbom.spdx.json"
-            "zeroclaw-${TAG}-sbom.cdx.json"
+            "ox1337claw-${TAG}-sbom.spdx.json"
+            "ox1337claw-${TAG}-sbom.cdx.json"
           )
           missing=0
           for asset in "${required_assets[@]}"; do
@@ -996,8 +996,8 @@ jobs:
           set -euo pipefail
 
           assets_dir="$PWD/release-assets"
-          tmp_dir="$(mktemp -d "$RUNNER_TEMP/zeroclaw-verification.XXXXXX")"
-          staged_archive="$RUNNER_TEMP/zeroclaw-${TAG}-verification.tar.gz"
+          tmp_dir="$(mktemp -d "$RUNNER_TEMP/ox1337claw-verification.XXXXXX")"
+          staged_archive="$RUNNER_TEMP/ox1337claw-${TAG}-verification.tar.gz"
           trap 'rm -rf "$tmp_dir" "$staged_archive"' EXIT
 
           gh attestation trusted-root > "$tmp_dir/trusted_root.jsonl"
@@ -1057,7 +1057,7 @@ jobs:
           # corrupt archive therefore never reaches the consolidated asset
           # directory that the checksum and release-upload steps later glob, and
           # the EXIT trap clears the staged copy on every failure path.
-          final_archive="$assets_dir/zeroclaw-${TAG}-verification.tar.gz"
+          final_archive="$assets_dir/ox1337claw-${TAG}-verification.tar.gz"
           rm -f "$staged_archive"
           tar -C "$tmp_dir" -czf "$staged_archive" .
           tar -tzf "$staged_archive"
@@ -1096,7 +1096,7 @@ jobs:
         continue-on-error: true
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
-          subject-path: release-assets/zeroclaw-${{ needs.validate.outputs.tag }}-verification.tar.gz
+          subject-path: release-assets/ox1337claw-${{ needs.validate.outputs.tag }}-verification.tar.gz
 
       - name: Append verification instructions to release notes
         env:
@@ -1121,8 +1121,8 @@ jobs:
           **Online**
           \`\`\`bash
           gh attestation verify <artifact> \\
-            --repo zeroclaw-labs/zeroclaw \\
-            --signer-workflow zeroclaw-labs/zeroclaw/.github/workflows/release-stable-manual.yml \\
+            --repo ox1337claw-labs/ox1337claw \\
+            --signer-workflow ox1337claw-labs/ox1337claw/.github/workflows/release-stable-manual.yml \\
             --source-digest ${SOURCE_DIGEST}
           \`\`\`
           VERIFY_EOF
@@ -1132,25 +1132,25 @@ jobs:
 
           **Offline**
           In a connected staging environment, download \`<artifact>\`, \`SHA256SUMS\`, and
-          \`zeroclaw-${TAG}-verification.tar.gz\`. Verify the archive and checksums online:
+          \`ox1337claw-${TAG}-verification.tar.gz\`. Verify the archive and checksums online:
           \`\`\`bash
-          gh attestation verify zeroclaw-${TAG}-verification.tar.gz \\
-            --repo zeroclaw-labs/zeroclaw \\
-            --signer-workflow zeroclaw-labs/zeroclaw/.github/workflows/release-stable-manual.yml \\
+          gh attestation verify ox1337claw-${TAG}-verification.tar.gz \\
+            --repo ox1337claw-labs/ox1337claw \\
+            --signer-workflow ox1337claw-labs/ox1337claw/.github/workflows/release-stable-manual.yml \\
             --source-digest ${SOURCE_DIGEST}
           gh attestation verify SHA256SUMS \\
-            --repo zeroclaw-labs/zeroclaw \\
-            --signer-workflow zeroclaw-labs/zeroclaw/.github/workflows/release-stable-manual.yml \\
+            --repo ox1337claw-labs/ox1337claw \\
+            --signer-workflow ox1337claw-labs/ox1337claw/.github/workflows/release-stable-manual.yml \\
             --source-digest ${SOURCE_DIGEST}
-          awk -v file="zeroclaw-${TAG}-verification.tar.gz" '\$2 == file { print }' SHA256SUMS | sha256sum -c -
+          awk -v file="ox1337claw-${TAG}-verification.tar.gz" '\$2 == file { print }' SHA256SUMS | sha256sum -c -
           mkdir verification
-          tar -xzf zeroclaw-${TAG}-verification.tar.gz -C verification
+          tar -xzf ox1337claw-${TAG}-verification.tar.gz -C verification
           \`\`\`
           Move those files into the offline environment, then run:
           \`\`\`bash
           gh attestation verify <artifact> \\
-            --repo zeroclaw-labs/zeroclaw \\
-            --signer-workflow zeroclaw-labs/zeroclaw/.github/workflows/release-stable-manual.yml \\
+            --repo ox1337claw-labs/ox1337claw \\
+            --signer-workflow ox1337claw-labs/ox1337claw/.github/workflows/release-stable-manual.yml \\
             --source-digest ${SOURCE_DIGEST} \\
             --bundle verification/<artifact>.attestation.jsonl \\
             --custom-trusted-root verification/trusted_root.jsonl
@@ -1245,8 +1245,8 @@ jobs:
           curl -fsSL --retry 3 --retry-max-time 60 -X POST \
             -H "Authorization: token $PAT" \
             -H "Accept: application/vnd.github+json" \
-            https://api.github.com/repos/zeroclaw-labs/zeroclaw-website/dispatches \
-            -d '{"event_type":"new-release","client_payload":{"install_script_url":"https://raw.githubusercontent.com/zeroclaw-labs/zeroclaw/master/install.sh"}}'
+            https://api.github.com/repos/ox1337claw-labs/ox1337claw-website/dispatches \
+            -d '{"event_type":"new-release","client_payload":{"install_script_url":"https://raw.githubusercontent.com/ox1337claw-labs/ox1337claw/master/install.sh"}}'
 
   deploy-docs:
     name: Deploy Versioned Docs
@@ -1316,18 +1316,18 @@ jobs:
       id-token: write   # required for keyless cosign OIDC signing of container images
     environment:
       name: docker
-      url: https://github.com/${{ github.repository }}/pkgs/container/zeroclaw
+      url: https://github.com/${{ github.repository }}/pkgs/container/ox1337claw
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: zeroclaw-x86_64-unknown-linux-gnu
+          name: ox1337claw-x86_64-unknown-linux-gnu
           path: artifacts/
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: zeroclaw-aarch64-unknown-linux-gnu
+          name: ox1337claw-aarch64-unknown-linux-gnu
           path: artifacts/
 
       - name: Prepare Docker context with pre-built binaries
@@ -1359,8 +1359,8 @@ jobs:
         # Signs by digest so the signature is immutable regardless of tag mutations.
         # Consumers verify with:
         #   cosign verify --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-        #     --certificate-identity-regexp "^https://github.com/zeroclaw-labs/zeroclaw/" \
-        #     ghcr.io/zeroclaw-labs/zeroclaw@<digest>
+        #     --certificate-identity-regexp "^https://github.com/ox1337claw-labs/ox1337claw/" \
+        #     ghcr.io/ox1337claw-labs/ox1337claw@<digest>
         env:
           DIGEST: ${{ steps.build-push.outputs.digest }}
         run: |
@@ -1465,7 +1465,7 @@ jobs:
     with:
       reviewed_changelog: true
       release_tag: ${{ needs.validate.outputs.tag }}
-      release_url: https://github.com/zeroclaw-labs/zeroclaw/releases/tag/${{ needs.validate.outputs.tag }}
+      release_url: https://github.com/ox1337claw-labs/ox1337claw/releases/tag/${{ needs.validate.outputs.tag }}
     secrets: inherit
 
   discord:
@@ -1476,7 +1476,7 @@ jobs:
     with:
       reviewed_changelog: true
       release_tag: ${{ needs.validate.outputs.tag }}
-      release_url: https://github.com/zeroclaw-labs/zeroclaw/releases/tag/${{ needs.validate.outputs.tag }}
+      release_url: https://github.com/ox1337claw-labs/ox1337claw/releases/tag/${{ needs.validate.outputs.tag }}
     secrets: inherit
 
   reddit:
@@ -1485,12 +1485,12 @@ jobs:
     if: >-
       !cancelled() && needs.publish.result == 'success' &&
       needs.verify-public-notes.result == 'success' &&
-      github.repository == 'zeroclaw-labs/zeroclaw' &&
+      github.repository == 'ox1337claw-labs/ox1337claw' &&
       (vars.REDDIT_ZEROCLAW_ENABLED == 'true' || vars.REDDIT_ZEROCLAWLABS_ENABLED == 'true')
     strategy:
       fail-fast: false
       matrix:
-        community: [zeroclaw, zeroclawlabs]
+        community: [ox1337claw, zeroclawlabs]
     permissions:
       contents: read
     uses: ./.github/workflows/reddit-release.yml

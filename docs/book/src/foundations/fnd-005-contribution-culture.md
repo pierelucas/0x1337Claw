@@ -3,7 +3,7 @@
 > Starting v0.7.0 · Type: Culture · Rev. 2
 >
 > **Canonical reference** · Ratified by the team · Rev. 2
-> Original RFC discussion: [#5615](https://github.com/zeroclaw-labs/zeroclaw/issues/5615)
+> Original RFC discussion: [#5615](https://github.com/ox1337claw-labs/ox1337claw/issues/5615)
 
 ---
 
@@ -78,7 +78,7 @@ build, the examples we set, and the intentionality we bring to it.
 | Rev | Date | Summary |
 |---|---|---|
 | 1 | 2026-04-11 | Initial draft |
-| 2 | 2026-05-09 | Aligned the review-weight contract with the maintained PR review protocol, including resolved findings ([#6473](https://github.com/zeroclaw-labs/zeroclaw/pull/6473)) |
+| 2 | 2026-05-09 | Aligned the review-weight contract with the maintained PR review protocol, including resolved findings ([#6473](https://github.com/ox1337claw-labs/ox1337claw/pull/6473)) |
 
 ---
 

@@ -28,7 +28,7 @@ enabled = true
     )
     .unwrap();
 
-    let output = Command::new(env!("CARGO_BIN_EXE_zeroclaw"))
+    let output = Command::new(env!("CARGO_BIN_EXE_0x1337claw"))
         .env("ZEROCLAW_CONFIG_DIR", dir.path())
         .env_remove("RUST_LOG")
         .args([
@@ -39,7 +39,7 @@ enabled = true
             "--json",
         ])
         .output()
-        .expect("run zeroclaw auth usage");
+        .expect("run ox1337claw auth usage");
 
     assert!(!output.status.success());
     assert!(output.stdout.is_empty(), "usage error polluted stdout");

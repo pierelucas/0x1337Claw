@@ -15,7 +15,7 @@ ZeroClaw can read chip info from the Nucleo over USB **without flashing any firm
 
 The agent uses the `hardware_board_info` tool to return chip name, architecture, and memory map. With the `probe` feature, it reads live data via USB/SWD; otherwise it returns static datasheet info.
 
-**Config:** Use `zeroclaw config set peripherals.boards.0.board nucleo-f401re`, `transport serial`, and `path <your-serial-port>`. See the [Config reference](../reference/config.md) for all fields.
+**Config:** Use `ox1337claw config set peripherals.boards.0.board nucleo-f401re`, `transport serial`, and `path <your-serial-port>`. See the [Config reference](../reference/config.md) for all fields.
 
 **CLI alternative:**
 
@@ -25,8 +25,8 @@ The agent uses the `hardware_board_info` tool to return chip name, architecture,
 
 ```sh
 cargo build --features hardware,probe
-zeroclaw hardware info
-zeroclaw hardware discover
+ox1337claw hardware info
+ox1337claw hardware discover
 ```
 
 </div>
@@ -40,8 +40,8 @@ ZeroClaw includes everything for Nucleo-F401RE:
 | Component | Location | Purpose |
 |-----------|----------|---------|
 | Firmware | `firmware/nucleo/` | Embassy Rust: USART2 (115200), gpio_read, gpio_write |
-| Serial peripheral | `crates/zeroclaw-hardware/src/peripherals/serial.rs` | JSON-over-serial protocol (same as Arduino/ESP32) |
-| Flash command | `zeroclaw peripheral flash-nucleo` | Builds firmware, flashes via probe-rs |
+| Serial peripheral | `crates/ox1337claw-hardware/src/peripherals/serial.rs` | JSON-over-serial protocol (same as Arduino/ESP32) |
+| Flash command | `ox1337claw peripheral flash-nucleo` | Builds firmware, flashes via probe-rs |
 
 Protocol: newline-delimited JSON. Request: `{"id":"1","cmd":"gpio_write","args":{"pin":13,"value":1}}`. Response: `{"id":"1","ok":true,"result":"done"}`.
 
@@ -64,14 +64,14 @@ Protocol: newline-delimited JSON. Request: `{"id":"1","cmd":"gpio_write","args":
 
 ### 1.2 Flash via ZeroClaw
 
-From the zeroclaw repo root:
+From the ox1337claw repo root:
 
 <div class="os-tabs-src">
 
 #### sh
 
 ```sh
-zeroclaw peripheral flash-nucleo
+ox1337claw peripheral flash-nucleo
 ```
 
 </div>
@@ -116,7 +116,7 @@ Enable `[peripherals]` and add a `[[peripherals.boards]]` entry for the Nucleo (
 #### sh
 
 ```sh
-zeroclaw daemon --host 127.0.0.1 --port 42617
+ox1337claw daemon --host 127.0.0.1 --port 42617
 ```
 
 </div>
@@ -128,7 +128,7 @@ Or use the agent directly:
 #### sh
 
 ```sh
-zeroclaw agent -a assistant --message "Turn on the LED on pin 13"
+ox1337claw agent -a assistant --message "Turn on the LED on pin 13"
 ```
 
 </div>
@@ -143,9 +143,9 @@ Pin 13 = PA5 = User LED (LD2) on Nucleo-F401RE.
 |------|---------|
 | 1 | Connect Nucleo via USB |
 | 2 | `cargo install probe-rs-tools --locked` |
-| 3 | `zeroclaw peripheral flash-nucleo` |
-| 4 | `zeroclaw config set peripherals.boards.0.path <serial-port>` (and `board`, `transport` if not yet set) |
-| 5 | `zeroclaw daemon` or `zeroclaw agent -a assistant -m "Turn on LED"` |
+| 3 | `ox1337claw peripheral flash-nucleo` |
+| 4 | `ox1337claw config set peripherals.boards.0.path <serial-port>` (and `board`, `transport` if not yet set) |
+| 5 | `ox1337claw daemon` or `ox1337claw agent -a assistant -m "Turn on LED"` |
 
 ---
 
@@ -155,4 +155,4 @@ Pin 13 = PA5 = User LED (LD2) on Nucleo-F401RE.
 - **probe-rs not found**: `cargo install probe-rs-tools --locked` (the `probe-rs` crate is a library; the CLI is in `probe-rs-tools`)
 - **No probe detected**: Ensure Nucleo is connected. Try another USB cable/port.
 - **Serial port not found**: On Linux, add user to `dialout`: `sudo usermod -a -G dialout $USER`, then log out/in.
-- **GPIO commands ignored**: Check `path` in config matches your serial port. Run `zeroclaw peripheral list` to verify.
+- **GPIO commands ignored**: Check `path` in config matches your serial port. Run `ox1337claw peripheral list` to verify.

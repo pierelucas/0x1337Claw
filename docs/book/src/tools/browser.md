@@ -54,7 +54,7 @@ Automation drives a browser that may already be logged into your accounts, so it
 When upgrading, an existing risk profile may retain `"browser"` in `auto_approve` from the previous forced merge into that list. Automation remains disabled until you set `automation_enabled = true`, but once enabled, that retained entry can suppress approval prompts. Remove `"browser"` from the profile's `auto_approve` list when prompting is required.
 
 Both tools share `allowed_domains`, which defaults to `["*"]`. Enable automation, restrict
-domains, or turn `browser_open` off via `zeroclaw config set`:
+domains, or turn `browser_open` off via `ox1337claw config set`:
 
 <div class="os-tabs-src">
 
@@ -62,11 +62,11 @@ domains, or turn `browser_open` off via `zeroclaw config set`:
 
 ```sh
 # Opt into the full `browser` automation tool
-zeroclaw config set browser.automation_enabled true
+ox1337claw config set browser.automation_enabled true
 # Narrow the shared allowlist from the default ["*"]
-zeroclaw config set browser.allowed_domains '["example.com", "docs.example.com"]'
+ox1337claw config set browser.allowed_domains '["example.com", "docs.example.com"]'
 # Drop `browser_open` if the agent should not open URLs in the system browser
-zeroclaw config set browser.enabled false
+ox1337claw config set browser.enabled false
 ```
 
 </div>
@@ -95,7 +95,7 @@ See the [Config reference](../reference/config.md) for all browser fields and de
 #### sh
 
 ```sh
-echo "Open https://example.com and tell me what it says" | zeroclaw agent -a assistant
+echo "Open https://example.com and tell me what it says" | ox1337claw agent -a assistant
 ```
 
 </div>
@@ -239,13 +239,13 @@ agent-browser close
 
 ```sh
 # Content extraction
-echo "Open https://example.com and summarize it" | zeroclaw agent -a assistant
+echo "Open https://example.com and summarize it" | ox1337claw agent -a assistant
 
 # Navigation
-echo "Go to https://github.com/trending and list the top 3 repos" | zeroclaw agent -a assistant
+echo "Go to https://github.com/trending and list the top 3 repos" | ox1337claw agent -a assistant
 
 # Form interaction
-echo "Go to Wikipedia, search for 'Rust programming language', and summarize" | zeroclaw agent -a assistant
+echo "Go to Wikipedia, search for 'Rust programming language', and summarize" | ox1337claw agent -a assistant
 ```
 
 </div>

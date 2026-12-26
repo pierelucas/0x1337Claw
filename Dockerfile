@@ -38,9 +38,9 @@ COPY . .
 RUN mkdir -p apps/tauri/src \
     && echo "fn main() {}" > apps/tauri/src/main.rs \
     && echo "fn main() {}" > apps/tauri/build.rs
-RUN --mount=type=cache,id=zeroclaw-cargo-registry,target=/usr/local/cargo/registry,sharing=locked \
-    --mount=type=cache,id=zeroclaw-cargo-git,target=/usr/local/cargo/git,sharing=locked \
-    --mount=type=cache,id=zeroclaw-web-target,target=/app/target,sharing=locked \
+RUN --mount=type=cache,id=ox1337claw-cargo-registry,target=/usr/local/cargo/registry,sharing=locked \
+    --mount=type=cache,id=ox1337claw-cargo-git,target=/usr/local/cargo/git,sharing=locked \
+    --mount=type=cache,id=ox1337claw-web-target,target=/app/target,sharing=locked \
     cargo web build
 
 # ── Stage 1: Build ────────────────────────────────────────────
@@ -93,12 +93,12 @@ COPY wit/ wit/
 # no longer requires editing this file.  --parents preserves the
 # crates/<name>/Cargo.toml directory structure.
 COPY --parents crates/*/Cargo.toml ./
-# zeroclaw-macros is a proc-macro crate, compiled for the host even on a cross
+# ox1337claw-macros is a proc-macro crate, compiled for the host even on a cross
 # build. If only a stub lib.rs is present during the pre-fetch, its host-cached
 # artifact is reused in the real build under the target-triple dir, leaving
-# `zeroclaw_macros::Configurable` unresolved. Copy its real source now so the
+# `ox1337claw_macros::Configurable` unresolved. Copy its real source now so the
 # proc-macro is built from the genuine implementation during the pre-fetch.
-COPY --parents crates/zeroclaw-macros/src/ ./
+COPY --parents crates/ox1337claw-macros/src/ ./
 # Test fixture crates are workspace members too, and the single-level
 # crates/*/Cargo.toml glob above does not match them, so match them with their
 # own globs to keep workspace manifest parsing intact during the pre-fetch.
@@ -125,13 +125,13 @@ COPY tools/fill-translations/Cargo.toml tools/fill-translations/Cargo.toml
 COPY xtask/Cargo.toml xtask/Cargo.toml
 COPY xtask/mcp-echo-fixture/Cargo.toml xtask/mcp-echo-fixture/Cargo.toml
 # Create dummy targets for all workspace members so manifest parsing succeeds.
-# `src/bin/zeroclaw-acp-bridge.rs` is required because the `acp-bridge` feature
+# `src/bin/0x1337claw-acp-bridge.rs` is required because the `acp-bridge` feature
 # is in the root crate's default set; cargo selects the bin target during the
 # pre-fetch build even with only the workspace lib stubbed.
 RUN mkdir -p src src/bin benches apps/tauri/src apps/zerocode/src apps/zerorelay/src tools/fill-translations/src xtask/src/bin \
     && echo "fn main() {}" > src/main.rs \
     && echo "" > src/lib.rs \
-    && echo "fn main() {}" > src/bin/zeroclaw-acp-bridge.rs \
+    && echo "fn main() {}" > src/bin/0x1337claw-acp-bridge.rs \
     && echo "fn main() {}" > benches/agent_benchmarks.rs \
     && echo "fn main() {}" > apps/tauri/src/main.rs \
     && echo "fn main() {}" > apps/tauri/build.rs \
@@ -146,19 +146,19 @@ RUN mkdir -p src src/bin benches apps/tauri/src apps/zerocode/src apps/zerorelay
     && echo "fn main() {}" > xtask/src/bin/mdbook.rs \
     && echo "fn main() {}" > xtask/src/bin/fluent.rs \
     && echo "fn main() {}" > xtask/src/bin/web.rs \
-    && mkdir -p crates/zeroclaw-hardware/examples \
-    && echo "fn main() {}" > crates/zeroclaw-hardware/examples/esp32_sim.rs \
-    && mkdir -p crates/zeroclaw-plugins/examples \
-    && echo "fn main() {}" > crates/zeroclaw-plugins/examples/sign_manifest.rs \
-    && for d in crates/*/; do [ "$d" = "crates/zeroclaw-macros/" ] && continue; mkdir -p "${d}src" && printf '' > "${d}src/lib.rs"; done \
+    && mkdir -p crates/ox1337claw-hardware/examples \
+    && echo "fn main() {}" > crates/ox1337claw-hardware/examples/esp32_sim.rs \
+    && mkdir -p crates/ox1337claw-plugins/examples \
+    && echo "fn main() {}" > crates/ox1337claw-plugins/examples/sign_manifest.rs \
+    && for d in crates/*/; do [ "$d" = "crates/ox1337claw-macros/" ] && continue; mkdir -p "${d}src" && printf '' > "${d}src/lib.rs"; done \
     && for d in crates/*/tests/fixtures/*/; do [ -f "${d}Cargo.toml" ] || continue; mkdir -p "${d}src" && printf '' > "${d}src/lib.rs"; done \
     && for d in tests/fixtures/*/; do [ -f "${d}Cargo.toml" ] || continue; mkdir -p "${d}src" && printf '' > "${d}src/lib.rs"; done \
-    && printf 'fn main() {}' > crates/zeroclaw-log/tests/fixtures/attribution-macro-consumer/src/main.rs \
-    && mkdir -p crates/zeroclaw-infra/benches \
-    && printf 'fn main() {}' > crates/zeroclaw-infra/benches/session_sqlite.rs
-RUN --mount=type=cache,id=zeroclaw-cargo-registry,target=/usr/local/cargo/registry,sharing=locked \
-    --mount=type=cache,id=zeroclaw-cargo-git,target=/usr/local/cargo/git,sharing=locked \
-    --mount=type=cache,id=zeroclaw-target,target=/app/target,sharing=locked \
+    && printf 'fn main() {}' > crates/ox1337claw-log/tests/fixtures/attribution-macro-consumer/src/main.rs \
+    && mkdir -p crates/ox1337claw-infra/benches \
+    && printf 'fn main() {}' > crates/ox1337claw-infra/benches/session_sqlite.rs
+RUN --mount=type=cache,id=ox1337claw-cargo-registry,target=/usr/local/cargo/registry,sharing=locked \
+    --mount=type=cache,id=ox1337claw-cargo-git,target=/usr/local/cargo/git,sharing=locked \
+    --mount=type=cache,id=ox1337claw-target,target=/app/target,sharing=locked \
     if [ "$TARGETARCH" = "arm64" ]; then \
       export RUST_TARGET=aarch64-unknown-linux-gnu \
              CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
@@ -170,9 +170,9 @@ RUN --mount=type=cache,id=zeroclaw-cargo-registry,target=/usr/local/cargo/regist
       export RUST_TARGET=x86_64-unknown-linux-gnu; \
     fi && \
     if [ -n "$ZEROCLAW_CARGO_FLAGS" ]; then \
-      cargo build --release --locked --target "$RUST_TARGET" -p zeroclaw -p zerocode $ZEROCLAW_CARGO_FLAGS; \
+      cargo build --release --locked --target "$RUST_TARGET" -p ox1337claw -p zerocode $ZEROCLAW_CARGO_FLAGS; \
     else \
-      cargo build --release --locked --target "$RUST_TARGET" -p zeroclaw -p zerocode; \
+      cargo build --release --locked --target "$RUST_TARGET" -p ox1337claw -p zerocode; \
     fi
 RUN rm -rf src benches crates xtask tools/fill-translations
 
@@ -186,7 +186,7 @@ COPY tools/fill-translations/ tools/fill-translations/
 # dashboard theme registry under web/src/contexts, so that path must be present.
 COPY apps/zerocode/ apps/zerocode/
 COPY web/src/ web/src/
-# locales.toml lives at repo root and is embedded by zeroclaw-runtime via
+# locales.toml lives at repo root and is embedded by ox1337claw-runtime via
 # include_str!("../../../locales.toml"); the real build needs it present.
 COPY locales.toml .
 COPY *.rs .
@@ -194,9 +194,9 @@ RUN touch src/main.rs apps/zerocode/src/main.rs
 # Let Cargo invalidate workspace stubs in both the host and target layouts.
 # Resolve every workspace package from metadata so new members are covered;
 # package-scoped cleanup preserves third-party dependency artifacts.
-RUN --mount=type=cache,id=zeroclaw-cargo-registry,target=/usr/local/cargo/registry,sharing=locked \
-    --mount=type=cache,id=zeroclaw-cargo-git,target=/usr/local/cargo/git,sharing=locked \
-    --mount=type=cache,id=zeroclaw-target,target=/app/target,sharing=locked \
+RUN --mount=type=cache,id=ox1337claw-cargo-registry,target=/usr/local/cargo/registry,sharing=locked \
+    --mount=type=cache,id=ox1337claw-cargo-git,target=/usr/local/cargo/git,sharing=locked \
+    --mount=type=cache,id=ox1337claw-target,target=/app/target,sharing=locked \
     if [ "$TARGETARCH" = "arm64" ]; then \
       export RUST_TARGET=aarch64-unknown-linux-gnu STRIP=aarch64-linux-gnu-strip \
              CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
@@ -214,22 +214,22 @@ RUN --mount=type=cache,id=zeroclaw-cargo-registry,target=/usr/local/cargo/regist
     test "$#" -gt 0 && \
     cargo clean --release --target "$RUST_TARGET" "$@" && \
     if [ -n "$ZEROCLAW_CARGO_FLAGS" ]; then \
-      cargo build --release --locked --target "$RUST_TARGET" -p zeroclaw -p zerocode $ZEROCLAW_CARGO_FLAGS; \
+      cargo build --release --locked --target "$RUST_TARGET" -p ox1337claw -p zerocode $ZEROCLAW_CARGO_FLAGS; \
     else \
-      cargo build --release --locked --target "$RUST_TARGET" -p zeroclaw -p zerocode; \
+      cargo build --release --locked --target "$RUST_TARGET" -p ox1337claw -p zerocode; \
     fi && \
-    cp target/"$RUST_TARGET"/release/zeroclaw /app/zeroclaw && \
+    cp target/"$RUST_TARGET"/release/ox1337claw /app/ox1337claw && \
     cp target/"$RUST_TARGET"/release/zerocode /app/zerocode && \
-    "$STRIP" /app/zeroclaw /app/zerocode
-RUN for b in zeroclaw zerocode; do \
+    "$STRIP" /app/ox1337claw /app/zerocode
+RUN for b in ox1337claw zerocode; do \
       size=$(stat -c%s "/app/$b") && \
       if [ "$size" -lt 1000000 ]; then echo "ERROR: $b too small (${size} bytes), likely dummy build artifact" && exit 1; fi; \
     done
 
 # Prepare runtime directory structure and default config inline (no extra stage).
 # Dashboard assets live at /usr/share/zeroclawlabs/web/dist (outside the documented
-# /zeroclaw-data mount point) so a bind mount on /zeroclaw-data cannot shadow them.
-RUN mkdir -p /zeroclaw-data/.zeroclaw /zeroclaw-data/data && \
+# /ox1337claw-data mount point) so a bind mount on /ox1337claw-data cannot shadow them.
+RUN mkdir -p /ox1337claw-data/.ox1337claw /ox1337claw-data/data && \
     printf '%s\n' \
         'schema_version = 4' \
         '' \
@@ -255,8 +255,8 @@ RUN mkdir -p /zeroclaw-data/.zeroclaw /zeroclaw-data/data && \
         '[risk_profiles.default]' \
         'level = "supervised"' \
         'auto_approve = ["file_read", "file_write", "file_edit", "memory_recall", "memory_store", "web_search_tool", "web_fetch", "calculator", "glob_search", "content_search", "image_info", "read_image", "weather", "git_operations"]' \
-        > /zeroclaw-data/.zeroclaw/config.toml && \
-    chown -R 65534:65534 /zeroclaw-data
+        > /ox1337claw-data/.ox1337claw/config.toml && \
+    chown -R 65534:65534 /ox1337claw-data
 
 # ── Stage 2: Development Runtime (Debian) ────────────────────
 FROM ${ZEROCLAW_BASE_DEBIAN} AS dev
@@ -269,23 +269,23 @@ RUN apt-get update && apt-get install -y \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' ca-certificates)" ge '20250419+deb13u1' \
     && rm -rf /var/lib/apt/lists/*
 
-COPY --from=builder /zeroclaw-data /zeroclaw-data
-COPY --from=builder /app/zeroclaw /usr/local/bin/zeroclaw
+COPY --from=builder /ox1337claw-data /ox1337claw-data
+COPY --from=builder /app/ox1337claw /usr/local/bin/ox1337claw
 COPY --from=builder /app/zerocode /usr/local/bin/zerocode
 # Install the dashboard at /usr/share/zeroclawlabs/web/dist (outside the
-# documented /zeroclaw-data mount) so user volumes do not shadow it (#6400).
+# documented /ox1337claw-data mount) so user volumes do not shadow it (#6400).
 COPY --from=web-builder /app/web/dist /usr/share/zeroclawlabs/web/dist
 
 # Overwrite minimal config with DEV template (Ollama defaults)
-COPY dev/config.template.toml /zeroclaw-data/.zeroclaw/config.toml
-RUN chown 65534:65534 /zeroclaw-data/.zeroclaw/config.toml
+COPY dev/config.template.toml /ox1337claw-data/.ox1337claw/config.toml
+RUN chown 65534:65534 /ox1337claw-data/.ox1337claw/config.toml
 
 # Environment setup
 # Ensure UTF-8 locale so CJK / multibyte input is handled correctly
 ENV LANG=C.UTF-8
 # Bootstrap (uppercase tail) — pre-load: decides where the config file lives.
-ENV ZEROCLAW_DATA_DIR=/zeroclaw-data/data
-ENV HOME=/zeroclaw-data
+ENV ZEROCLAW_DATA_DIR=/ox1337claw-data/data
+ENV HOME=/ox1337claw-data
 # V0.8.0 env-var grammar: `ZEROCLAW_<dotted_path_with_double_underscores>=<value>`
 # mirrors the TOML config 1:1; `__` is the path separator. Operators inject
 # credentials and runtime knobs at `docker run -e ...` (or via docker-compose
@@ -294,29 +294,29 @@ ENV HOME=/zeroclaw-data
 #   docker run -e ZEROCLAW_providers__models__anthropic__default__api_key=sk-ant-... ...
 ENV ZEROCLAW_gateway__port=42617
 
-WORKDIR /zeroclaw-data
+WORKDIR /ox1337claw-data
 USER 65534:65534
 EXPOSE 42617
 HEALTHCHECK --interval=60s --timeout=10s --retries=3 --start-period=10s \
-    CMD ["zeroclaw", "status", "--format=exit-code"]
-ENTRYPOINT ["zeroclaw"]
+    CMD ["ox1337claw", "status", "--format=exit-code"]
+ENTRYPOINT ["ox1337claw"]
 CMD ["daemon"]
 
 # ── Stage 3: Production Runtime (Distroless) ─────────────────
 FROM ${ZEROCLAW_BASE_DISTROLESS} AS release
 
-COPY --from=builder /app/zeroclaw /usr/local/bin/zeroclaw
+COPY --from=builder /app/ox1337claw /usr/local/bin/ox1337claw
 COPY --from=builder /app/zerocode /usr/local/bin/zerocode
-COPY --from=builder /zeroclaw-data /zeroclaw-data
+COPY --from=builder /ox1337claw-data /ox1337claw-data
 # Install the dashboard at /usr/share/zeroclawlabs/web/dist (outside the
-# documented /zeroclaw-data mount) so user volumes do not shadow it (#6400).
+# documented /ox1337claw-data mount) so user volumes do not shadow it (#6400).
 COPY --from=web-builder /app/web/dist /usr/share/zeroclawlabs/web/dist
 
 # Environment setup
 # Ensure UTF-8 locale so CJK / multibyte input is handled correctly
 ENV LANG=C.UTF-8
-ENV ZEROCLAW_DATA_DIR=/zeroclaw-data/data
-ENV HOME=/zeroclaw-data
+ENV ZEROCLAW_DATA_DIR=/ox1337claw-data/data
+ENV HOME=/ox1337claw-data
 # Default provider and model are set in config.toml, not here,
 # so config file edits are not silently overridden
 #ENV PROVIDER=
@@ -324,10 +324,10 @@ ENV ZEROCLAW_GATEWAY_PORT=42617
 
 # API_KEY must be provided at runtime!
 
-WORKDIR /zeroclaw-data
+WORKDIR /ox1337claw-data
 USER 65534:65534
 EXPOSE 42617
 HEALTHCHECK --interval=60s --timeout=10s --retries=3 --start-period=10s \
-    CMD ["zeroclaw", "status", "--format=exit-code"]
-ENTRYPOINT ["zeroclaw"]
+    CMD ["ox1337claw", "status", "--format=exit-code"]
+ENTRYPOINT ["ox1337claw"]
 CMD ["daemon"]

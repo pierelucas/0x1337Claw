@@ -4,12 +4,12 @@ title: Anchor goal mode in the durable task control plane
 date: 2026-06-25
 status: accepted
 relates-to:
-  - https://github.com/zeroclaw-labs/zeroclaw/issues/8303
-  - https://github.com/zeroclaw-labs/zeroclaw/issues/7929
-  - https://github.com/zeroclaw-labs/zeroclaw/pull/8217
-  - crates/zeroclaw-runtime
-  - crates/zeroclaw-config
-  - crates/zeroclaw-tools
+  - https://github.com/ox1337claw-labs/ox1337claw/issues/8303
+  - https://github.com/ox1337claw-labs/ox1337claw/issues/7929
+  - https://github.com/ox1337claw-labs/ox1337claw/pull/8217
+  - crates/ox1337claw-runtime
+  - crates/ox1337claw-config
+  - crates/ox1337claw-tools
 ---
 
 # ADR-008: Anchor goal mode in the durable task control plane
@@ -97,10 +97,10 @@ ADR's source-of-truth boundaries.
 
 ## References
 
-- RFC #8303: <https://github.com/zeroclaw-labs/zeroclaw/issues/8303>
-- Shared command-catalogue RFC #7929: <https://github.com/zeroclaw-labs/zeroclaw/issues/7929>
-- Durable task control plane PR #8217: <https://github.com/zeroclaw-labs/zeroclaw/pull/8217>
-- Control-plane commit: <https://github.com/zeroclaw-labs/zeroclaw/commit/607d69ef44dca07e2605e822db13fb437b462f4a>
-- Gateway ask-user/free-form gap #7776: <https://github.com/zeroclaw-labs/zeroclaw/issues/7776>
-- Cached token and cost accounting #7248: <https://github.com/zeroclaw-labs/zeroclaw/issues/7248>
-- Command localization gap #6548: <https://github.com/zeroclaw-labs/zeroclaw/issues/6548>
+- RFC #8303: <https://github.com/ox1337claw-labs/ox1337claw/issues/8303>
+- Shared command-catalogue RFC #7929: <https://github.com/ox1337claw-labs/ox1337claw/issues/7929>
+- Durable task control plane PR #8217: <https://github.com/ox1337claw-labs/ox1337claw/pull/8217>
+- Control-plane commit: <https://github.com/ox1337claw-labs/ox1337claw/commit/607d69ef44dca07e2605e822db13fb437b462f4a>
+- Gateway ask-user/free-form gap #7776: <https://github.com/ox1337claw-labs/ox1337claw/issues/7776>
+- Cached token and cost accounting #7248: <https://github.com/ox1337claw-labs/ox1337claw/issues/7248>
+- Command localization gap #6548: <https://github.com/ox1337claw-labs/ox1337claw/issues/6548>

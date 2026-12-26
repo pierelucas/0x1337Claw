@@ -14,12 +14,12 @@ export FETCH_LOG="$tmp/fetch.log" SLEEP_LOG="$tmp/sleep.log"
 mkdir "$tmp/bin"
 git init -q "$tmp/source"
 cd "$tmp/source"
-mkdir -p crates/zeroclaw-runtime
-echo base > crates/zeroclaw-runtime/fixture
+mkdir -p crates/ox1337claw-runtime
+echo base > crates/ox1337claw-runtime/fixture
 git add .
 git commit -qm base
 base="$(git rev-parse HEAD)"
-echo head >> crates/zeroclaw-runtime/fixture
+echo head >> crates/ox1337claw-runtime/fixture
 git commit -qam head
 head="$(git rev-parse HEAD)"
 git checkout -q -b merge "$base"

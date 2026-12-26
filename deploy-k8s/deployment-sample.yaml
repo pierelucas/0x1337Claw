@@ -1,26 +1,26 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: zeroclaw
-  namespace: zeroclaw
+  name: ox1337claw
+  namespace: ox1337claw
   labels:
-    app.kubernetes.io/name: zeroclaw
-    app.kubernetes.io/part-of: zeroclaw
+    app.kubernetes.io/name: ox1337claw
+    app.kubernetes.io/part-of: ox1337claw
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: zeroclaw
+      app.kubernetes.io/name: ox1337claw
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: zeroclaw
-        app.kubernetes.io/part-of: zeroclaw
+        app.kubernetes.io/name: ox1337claw
+        app.kubernetes.io/part-of: ox1337claw
     spec:
       containers:
-        - name: zeroclaw
-          # For production, pin to a version tag (e.g. ghcr.io/zeroclaw-labs/zeroclaw:v0.7.1)
-          image: ghcr.io/zeroclaw-labs/zeroclaw:latest
+        - name: ox1337claw
+          # For production, pin to a version tag (e.g. ghcr.io/ox1337claw-labs/ox1337claw:v0.7.1)
+          image: ghcr.io/ox1337claw-labs/ox1337claw:latest
           args: ["daemon"]
           ports:
             - name: gateway
@@ -30,25 +30,25 @@ spec:
             - name: API_KEY
               valueFrom:
                 secretKeyRef:
-                  name: zeroclaw-api-key
+                  name: ox1337claw-api-key
                   key: api-key
             - name: LANG
               value: "C.UTF-8"
             - name: HOME
-              value: "/zeroclaw-data"
+              value: "/ox1337claw-data"
             - name: ZEROCLAW_WORKSPACE
-              value: "/zeroclaw-data/workspace"
+              value: "/ox1337claw-data/workspace"
             - name: ZEROCLAW_GATEWAY_PORT
               value: "42617"
           volumeMounts:
             - name: state
-              mountPath: /zeroclaw-data/.zeroclaw
+              mountPath: /ox1337claw-data/.ox1337claw
             - name: config
-              mountPath: /zeroclaw-data/.zeroclaw/config.toml
+              mountPath: /ox1337claw-data/.ox1337claw/config.toml
               subPath: config.toml
               readOnly: true
             - name: workspace
-              mountPath: /zeroclaw-data/workspace
+              mountPath: /ox1337claw-data/workspace
           resources:
             requests:
               memory: "64Mi"
@@ -82,7 +82,7 @@ spec:
       volumes:
         - name: config
           configMap:
-            name: zeroclaw-config
+            name: ox1337claw-config
         - name: state
           emptyDir: {}
         - name: workspace

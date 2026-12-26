@@ -8,7 +8,7 @@ By submitting a contribution (pull request, patch, issue with code, or any other
 
 - **Contribution**: any original work of authorship, including modifications or additions to existing work, submitted to ZeroClaw Labs for inclusion in the ZeroClaw project.
 - **You**: the individual or legal entity submitting a Contribution.
-- **ZeroClaw Labs**: the maintainers and organization responsible for the ZeroClaw project at <https://github.com/zeroclaw-labs/zeroclaw>.
+- **ZeroClaw Labs**: the maintainers and organization responsible for the ZeroClaw project at <https://github.com/ox1337claw-labs/ox1337claw>.
 
 ## Grant of copyright license
 
@@ -57,7 +57,7 @@ For contributions on behalf of a company or organization, open an issue titled "
 
 ## Questions
 
-Open an issue at <https://github.com/zeroclaw-labs/zeroclaw/issues>.
+Open an issue at <https://github.com/ox1337claw-labs/ox1337claw/issues>.
 
 ---
 

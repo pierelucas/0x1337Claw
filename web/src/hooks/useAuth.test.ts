@@ -245,7 +245,7 @@ async function fire(name: keyof typeof auth.AUTH_EVENTS): Promise<void> {
 
 /** Post on the auth channel as another tab (or the re-auth window) would. */
 async function broadcast(message: { type: string }): Promise<void> {
-  const other = new BroadcastChannel("zeroclaw-auth");
+  const other = new BroadcastChannel("ox1337claw-auth");
   other.postMessage(message);
   other.close();
   await act(settle);
@@ -487,7 +487,7 @@ test("a refused session while not expired signs out with a notice", async () => 
 test("sign-out ends the session, tells other tabs, and names the provider", async () => {
   await mountSignedIn();
   const heard: unknown[] = [];
-  const otherTab = new BroadcastChannel("zeroclaw-auth");
+  const otherTab = new BroadcastChannel("ox1337claw-auth");
   otherTab.onmessage = (event: MessageEvent) => heard.push(event.data);
 
   await act(async () => {
@@ -788,7 +788,7 @@ test("a full-page sign-in tells other tabs once and restores the exact return UR
   await mountScreen();
 
   const heard: unknown[] = [];
-  const otherTab = new BroadcastChannel("zeroclaw-auth");
+  const otherTab = new BroadcastChannel("ox1337claw-auth");
   otherTab.onmessage = (event: MessageEvent) => heard.push(event.data);
   try {
     await act(async () => { state().signIn("corp"); });
@@ -799,7 +799,7 @@ test("a full-page sign-in tells other tabs once and restores the exact return UR
     await unmount();
 
     // The successful gateway callback redirects to this location with its session cookie.
-    const completed = `#turn#zeroclaw-signed-in=${notice}`;
+    const completed = `#turn#ox1337claw-signed-in=${notice}`;
     fakeWindow.location.hash = completed;
     sessionResponse = () => json(200, session());
     await mount();
@@ -828,13 +828,13 @@ async function returnFromFullPageSignIn(): Promise<void> {
   const notice = new URL(assigned[0]!, "https://zc.example").searchParams.get("notice");
   assert.ok(notice);
   await unmount();
-  fakeWindow.location.hash += `#zeroclaw-signed-in=${notice}`;
+  fakeWindow.location.hash += `#ox1337claw-signed-in=${notice}`;
 }
 
 test("a completed sign-in announces once when a reload recovers the cookie session", async () => {
   await returnFromFullPageSignIn();
   const heard: unknown[] = [];
-  const otherTab = new BroadcastChannel("zeroclaw-auth");
+  const otherTab = new BroadcastChannel("ox1337claw-auth");
   otherTab.onmessage = (event: MessageEvent) => heard.push(event.data);
   try {
     sessionResponse = () => json(503, { error: "unavailable" });
@@ -866,7 +866,7 @@ test("a sign-out cancels a completion notice waiting for the gateway", async () 
   await unmount();
 
   const heard: unknown[] = [];
-  const otherTab = new BroadcastChannel("zeroclaw-auth");
+  const otherTab = new BroadcastChannel("ox1337claw-auth");
   otherTab.onmessage = (event: MessageEvent) => heard.push(event.data);
   try {
     sessionResponse = () => json(200, session({ display_name: "Later session" }));
@@ -890,7 +890,7 @@ test("starting sign-in again after a failed check returns to the original fragme
   // An unrelated session event during navigation must not discard the new attempt.
   await broadcast({ type: "signed-out" });
   await unmount();
-  fakeWindow.location.hash = `#turn#zeroclaw-signed-in=${next.searchParams.get("notice")}`;
+  fakeWindow.location.hash = `#turn#ox1337claw-signed-in=${next.searchParams.get("notice")}`;
   sessionResponse = () => json(200, session());
   await mountScreen();
   assert.equal(fakeWindow.location.hash, "#turn");
@@ -899,21 +899,21 @@ test("starting sign-in again after a failed check returns to the original fragme
 test("returning from an abandoned sign-in ignores a lookalike fragment", async () => {
   await mountSignedIn();
   const heard: unknown[] = [];
-  const otherTab = new BroadcastChannel("zeroclaw-auth");
+  const otherTab = new BroadcastChannel("ox1337claw-auth");
   otherTab.onmessage = (event: MessageEvent) => heard.push(event.data);
   try {
     await act(async () => { state().continueReauthHere(); });
     const notice = new URL(assigned[0]!, "https://zc.example").searchParams.get("notice");
     assert.ok(notice);
     await unmount();
-    fakeWindow.location.hash = "#zeroclaw-signed-in=some-other-attempt";
+    fakeWindow.location.hash = "#ox1337claw-signed-in=some-other-attempt";
     await mount();
     assert.equal(state().isAuthenticated, true);
     assert.deepEqual(heard, []);
     assert.deepEqual(replacedUrls, []);
 
     await unmount();
-    fakeWindow.location.hash = `#zeroclaw-signed-in=${notice}`;
+    fakeWindow.location.hash = `#ox1337claw-signed-in=${notice}`;
     await mount();
     assert.deepEqual(heard, []);
   } finally {

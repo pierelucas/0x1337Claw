@@ -5,8 +5,8 @@ date: 2026-03-15
 status: superseded-by-ADR-009
 relates-to:
   - ADR-009
-  - crates/zeroclaw-plugins
-  - crates/zeroclaw-api
+  - crates/ox1337claw-plugins
+  - crates/ox1337claw-api
 ---
 
 # ADR-003: WASM Plugins Use Extism As The Initial Execution Bridge
@@ -121,10 +121,10 @@ authors.
 - Historical source path:
   `docs/architecture/decisions/adr-003-wasm-extism-plugin-model.md`
 - Historical implementation paths:
-  `crates/zeroclaw-plugins/src/runtime.rs`,
-  `crates/zeroclaw-plugins/src/wasm_tool.rs`,
-  `crates/zeroclaw-plugins/src/host.rs`, and
-  `crates/zeroclaw-plugins/src/signature.rs`
+  `crates/ox1337claw-plugins/src/runtime.rs`,
+  `crates/ox1337claw-plugins/src/wasm_tool.rs`,
+  `crates/ox1337claw-plugins/src/host.rs`, and
+  `crates/ox1337claw-plugins/src/signature.rs`
 - Tracking issues from the original ADR:
-  [#5918](https://github.com/zeroclaw-labs/zeroclaw/issues/5918) and
-  [#5919](https://github.com/zeroclaw-labs/zeroclaw/issues/5919)
+  [#5918](https://github.com/ox1337claw-labs/ox1337claw/issues/5918) and
+  [#5919](https://github.com/ox1337claw-labs/ox1337claw/issues/5919)

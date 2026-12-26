@@ -14,11 +14,11 @@ fi
 cd "$build/source"
 export CARGO_TARGET_DIR="$build/target"
 cargo web build
-cargo build --locked --release --features embedded-web -p zeroclaw --bin zeroclaw
+cargo build --locked --release --features embedded-web -p ox1337claw --bin ox1337claw
 cargo build --locked --release -p zerocode --bin zerocode
 mkdir -p -- "$(dirname "$prefix")"
 mkdir -- "$prefix"
-install -m 755 "$CARGO_TARGET_DIR"/release/{zeroclaw,zerocode} "$prefix/"
+install -m 755 "$CARGO_TARGET_DIR"/release/{ox1337claw,zerocode} "$prefix/"
 install -m 644 LICENSE-MIT LICENSE-APACHE NOTICE "$prefix/"
 install -m 644 branding/{banner.txt,IDENTITY.md} "$prefix/"
 install -m 755 branding/launcher.sh "$prefix/$command_name"

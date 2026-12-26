@@ -4,7 +4,7 @@
 
 use async_trait::async_trait;
 use std::sync::{Arc, Mutex};
-use zeroclaw::channels::{Channel, ChannelMessage, SendMessage};
+use ox1337claw::channels::{Channel, ChannelMessage, SendMessage};
 
 /// A test channel that captures sent messages and supports message injection.
 pub struct TestChannel {
@@ -45,10 +45,10 @@ impl TestChannel {
     }
 }
 
-impl ::zeroclaw_api::attribution::Attributable for TestChannel {
-    fn role(&self) -> ::zeroclaw_api::attribution::Role {
-        ::zeroclaw_api::attribution::Role::Channel(
-            ::zeroclaw_api::attribution::ChannelKind::Webhook,
+impl ::ox1337claw_api::attribution::Attributable for TestChannel {
+    fn role(&self) -> ::ox1337claw_api::attribution::Role {
+        ::ox1337claw_api::attribution::Role::Channel(
+            ::ox1337claw_api::attribution::ChannelKind::Webhook,
         )
     }
     fn alias(&self) -> &str {

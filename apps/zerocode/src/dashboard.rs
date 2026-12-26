@@ -4061,7 +4061,7 @@ fn session_state_lines(
     sessions: &[(TurnStatus, String)],
     label_width: usize,
 ) -> Vec<Line<'static>> {
-    use zeroclaw_api::lifecycle::LifecycleState;
+    use ox1337claw_api::lifecycle::LifecycleState;
     const ORDER: [LifecycleState; 4] = [
         LifecycleState::Blocked,
         LifecycleState::Working,
@@ -4116,12 +4116,12 @@ fn session_state_lines(
         .collect()
 }
 
-fn runtime_context_lifecycle_label(state: zeroclaw_api::lifecycle::LifecycleState) -> String {
+fn runtime_context_lifecycle_label(state: ox1337claw_api::lifecycle::LifecycleState) -> String {
     let key = match state {
-        zeroclaw_api::lifecycle::LifecycleState::Idle => "zc-dashboard-context-idle",
-        zeroclaw_api::lifecycle::LifecycleState::Working => "zc-dashboard-context-working",
-        zeroclaw_api::lifecycle::LifecycleState::Blocked => "zc-dashboard-context-blocked",
-        zeroclaw_api::lifecycle::LifecycleState::Done => "zc-dashboard-context-done",
+        ox1337claw_api::lifecycle::LifecycleState::Idle => "zc-dashboard-context-idle",
+        ox1337claw_api::lifecycle::LifecycleState::Working => "zc-dashboard-context-working",
+        ox1337claw_api::lifecycle::LifecycleState::Blocked => "zc-dashboard-context-blocked",
+        ox1337claw_api::lifecycle::LifecycleState::Done => "zc-dashboard-context-done",
     };
     crate::i18n::t(key)
 }

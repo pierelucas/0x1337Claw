@@ -93,14 +93,14 @@ class PromotionTest(unittest.TestCase):
         self.write("versions.json", json.dumps(self.metadata))
 
     def github(self, repo, endpoint):
-        self.assertEqual(repo, "zeroclaw-labs/zeroclaw")
+        self.assertEqual(repo, "ox1337claw-labs/ox1337claw")
         return copy.deepcopy(self.responses[endpoint])
 
     def snapshot(self):
         return {str(p.relative_to(self.pages)): p.read_bytes() for p in self.pages.rglob("*") if p.is_file()}
 
     def promote(self, **overrides):
-        args = dict(pages=self.pages, repo="zeroclaw-labs/zeroclaw", master_sha=MASTER_SHA,
+        args = dict(pages=self.pages, repo="ox1337claw-labs/ox1337claw", master_sha=MASTER_SHA,
                     tag=TAG, workflow_ref="refs/heads/master", minimum="v0.7.5", check_only=False)
         args.update(overrides)
         self.helper.promote(**args)
@@ -460,7 +460,7 @@ class PromotionTest(unittest.TestCase):
         gh = executable_dir / "gh"
         gh.write_text('#!/usr/bin/env python3\nimport json, os, sys\n'
                       'with open(os.environ["DOCS_TEST_API"]) as f: data = json.load(f)\n'
-                      'endpoint = sys.argv[-1].removeprefix("repos/zeroclaw-labs/zeroclaw/")\n'
+                      'endpoint = sys.argv[-1].removeprefix("repos/ox1337claw-labs/ox1337claw/")\n'
                       'print(json.dumps(data[endpoint]))\n')
         gh.chmod(0o755)
         workflow = (REPO / ".github/workflows/docs-deploy.yml").read_text()
@@ -468,7 +468,7 @@ class PromotionTest(unittest.TestCase):
         script = "\n".join(line[10:] for line in body.splitlines())
         env = {**git_env, "PATH": str(executable_dir) + os.pathsep + os.environ["PATH"],
                "DOCS_TEST_API": str(fixtures), "TMPDIR": str(root),
-               "GITHUB_REPOSITORY": "zeroclaw-labs/zeroclaw", "GITHUB_SHA": master_sha,
+               "GITHUB_REPOSITORY": "ox1337claw-labs/ox1337claw", "GITHUB_SHA": master_sha,
                "GITHUB_REF": "refs/heads/master", "TAG": TAG, "DOCS_MIN_VERSION": "v0.7.5"}
         result = subprocess.run(["bash", "-c", script], cwd=source, env=env,
                                 capture_output=True, text=True)
@@ -512,12 +512,12 @@ class TransportTest(unittest.TestCase):
         helper = importlib.import_module("promote_stable")
         with mock.patch.object(helper.subprocess, "run", side_effect=subprocess.CalledProcessError(1, ["gh"])):
             with self.assertRaises(subprocess.CalledProcessError):
-                helper.gh_json("zeroclaw-labs/zeroclaw", "releases/latest")
+                helper.gh_json("ox1337claw-labs/ox1337claw", "releases/latest")
 
     def test_cli_errors_return_failure(self):
         helper_path = REPO / "scripts/docs/promote_stable.py"
         result = subprocess.run(["python3", str(helper_path), "--pages", "/nonexistent",
-                                 "--repo", "zeroclaw-labs/zeroclaw", "--master-sha", MASTER_SHA,
+                                 "--repo", "ox1337claw-labs/ox1337claw", "--master-sha", MASTER_SHA,
                                  "--tag", "v0.10.0-rc.1"], capture_output=True, text=True,
                                 env={**os.environ, "GITHUB_REF": "refs/heads/master"})
         self.assertEqual(result.returncode, 1)

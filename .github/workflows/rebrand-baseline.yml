@@ -21,7 +21,7 @@ jobs:
         run: python3 scripts/ci/identity_audit_gate_test.py
       - name: Rebrand fixture tests
         run: |
-          cargo test --locked -j 1 -p zeroclaw-config --test rebrand_fixtures -- --test-threads=1
+          cargo test --locked -j 1 -p ox1337claw-config --test rebrand_fixtures -- --test-threads=1
 
   metadata:
     runs-on: ubuntu-24.04
@@ -33,7 +33,7 @@ jobs:
       - name: Verify default dependency graph
         run: cargo metadata --locked --no-deps --format-version 1 > /dev/null
       - name: Verify minimal dependency graph
-        run: cargo tree --locked -p zeroclaw --no-default-features -e normal --depth 1 > /dev/null
+        run: cargo tree --locked -p ox1337claw --no-default-features -e normal --depth 1 > /dev/null
       - name: Docs quality gate
         run: bash scripts/ci/docs_quality_gate.sh
       - name: Docs links gate

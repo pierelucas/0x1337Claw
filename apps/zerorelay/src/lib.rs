@@ -11,7 +11,7 @@
 //! enrollment, which stay blind in every mode.
 //!
 //! Each party reaches the relay over an **outer** TLS + WebSocket session
-//! (`zeroclaw.relay.v1`). A daemon opens one persistent WS and registers a
+//! (`ox1337claw.relay.v1`). A daemon opens one persistent WS and registers a
 //! `node_id` through a signed Ed25519 handshake; many client connections are then
 //! multiplexed over that single WS by `conn_id`. A client opens its own WS, names
 //! a target `node_id`, and once paired the relay shuttles binary `DATA` messages
@@ -27,7 +27,7 @@
 //! client at the daemon).
 //!
 //! `zerorelay` is a standalone networking app (not daemon-path code), so bare
-//! `tokio::spawn` is the right primitive here; the `zeroclaw_spawn::spawn!` rule
+//! `tokio::spawn` is the right primitive here; the `ox1337claw_spawn::spawn!` rule
 //! is for in-daemon tasks. Mirrors the `apps/zerocode` exemption.
 #![expect(
     clippy::disallowed_methods,
@@ -61,7 +61,7 @@ use tokio::sync::{Mutex, mpsc};
 use tokio_rustls::TlsAcceptor;
 use tokio_tungstenite::WebSocketStream;
 use tokio_tungstenite::tungstenite::Message;
-use zeroclaw_relay_proto::{
+use ox1337claw_relay_proto::{
     ConnWindow, Control, INITIAL_WINDOW, MAX_CONTROL_FRAME, MAX_DATA_PAYLOAD, PEER_HINT_ENROLL,
     TokenBucket, decode_data, encode_data,
 };
@@ -419,13 +419,13 @@ enum ClientRoute {
 }
 
 /// The dashboard host label for a daemon's registration public key: the one
-/// rule both ends use ([`zeroclaw_relay_proto::dashboard_label_from_digest`]).
+/// rule both ends use ([`ox1337claw_relay_proto::dashboard_label_from_digest`]).
 fn dashboard_label_for_pubkey(pubkey: &[u8]) -> String {
     let mut hasher = Sha256::new();
-    hasher.update(zeroclaw_relay_proto::DASHBOARD_LABEL_CONTEXT);
+    hasher.update(ox1337claw_relay_proto::DASHBOARD_LABEL_CONTEXT);
     hasher.update(pubkey);
     let digest: [u8; 32] = hasher.finalize().into();
-    zeroclaw_relay_proto::dashboard_label_from_digest(&digest)
+    ox1337claw_relay_proto::dashboard_label_from_digest(&digest)
 }
 
 /// The dashboard host a registering daemon gets: only when this relay serves
@@ -538,13 +538,13 @@ const MAX_TRACKED_IPS: usize = 4096;
 /// ([`MAX_CONTROL_FRAME`], 64 KiB) is the only bound a `Register` frame would
 /// otherwise hit, which is far too loose for a registry key that is retained
 /// per live daemon and echoed into status output and logs.
-pub use zeroclaw_relay_proto::MAX_NODE_ID_LEN;
+pub use ox1337claw_relay_proto::MAX_NODE_ID_LEN;
 
 /// A node-id is a routing label, not free-form text: bounded, non-empty, and
 /// printable ASCII so it cannot smuggle control characters into operator
 /// surfaces or bloat the registry.
 fn valid_node_id(node_id: &str) -> bool {
-    zeroclaw_relay_proto::is_valid_node_id(node_id)
+    ox1337claw_relay_proto::is_valid_node_id(node_id)
 }
 
 struct Inner {
@@ -756,7 +756,7 @@ impl RelayServer {
                             .1
                             .peer_certificates()
                             .and_then(|c| c.first())
-                            .and_then(|c| zeroclaw_tls::client_cert_node_id(c.as_ref()))
+                            .and_then(|c| ox1337claw_tls::client_cert_node_id(c.as_ref()))
                     } else {
                         None
                     };
@@ -1253,7 +1253,7 @@ where
     // The length is pinned by the protocol (see `REGISTRATION_NONCE_LEN`): the
     // daemon refuses to sign a challenge of any other size, because that key
     // also signs its claim ownership proof.
-    let mut nonce = [0u8; zeroclaw_relay_proto::REGISTRATION_NONCE_LEN];
+    let mut nonce = [0u8; ox1337claw_relay_proto::REGISTRATION_NONCE_LEN];
     if SystemRandom::new().fill(&mut nonce).is_err() {
         let _ = send_setup_control(&mut ws, &Control::error("internal", "rng"), deadline).await;
         return Ok(());
@@ -3768,7 +3768,7 @@ mod dashboard_route_tests {
     use crate::dashboard::{DashboardHost, serve};
     use std::net::SocketAddr;
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
-    use zeroclaw_relay_proto::PEER_HINT_GATEWAY;
+    use ox1337claw_relay_proto::PEER_HINT_GATEWAY;
 
     const BROWSER: &str = "203.0.113.7:51000";
 
@@ -3834,7 +3834,7 @@ mod dashboard_route_tests {
     }
 
     fn label(fill: char) -> String {
-        std::iter::repeat_n(fill, zeroclaw_relay_proto::DASHBOARD_LABEL_LEN).collect()
+        std::iter::repeat_n(fill, ox1337claw_relay_proto::DASHBOARD_LABEL_LEN).collect()
     }
 
     /// The next `Open` the daemon is sent.
@@ -3867,7 +3867,7 @@ mod dashboard_route_tests {
         let tier = dashboard::DashboardTier::new(tier_config(&["listed"]));
         let pubkey = [7u8; 32];
         let expected = dashboard_label_for_pubkey(&pubkey);
-        assert!(zeroclaw_relay_proto::is_dashboard_label(&expected));
+        assert!(ox1337claw_relay_proto::is_dashboard_label(&expected));
         assert_eq!(
             dashboard_label_for(Some(&tier), true, "listed", &pubkey),
             Some(expected)
@@ -3974,7 +3974,7 @@ mod dashboard_route_tests {
             }
         };
         assert_eq!(
-            zeroclaw_relay_proto::decode_data(&data),
+            ox1337claw_relay_proto::decode_data(&data),
             Some((conn_id, &b"GET / HTTP/1.1\r\n"[..]))
         );
         // Daemon -> browser.

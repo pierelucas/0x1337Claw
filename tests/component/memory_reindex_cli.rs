@@ -2,7 +2,7 @@ use std::process::Command;
 use tempfile::TempDir;
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
-use zeroclaw_memory::{Memory, MemoryCategory, SqliteMemory};
+use ox1337claw_memory::{Memory, MemoryCategory, SqliteMemory};
 
 fn reindex(dir: &TempDir, backend: &str, provider: &str) -> anyhow::Result<String> {
     std::fs::write(
@@ -19,7 +19,7 @@ embedding_dimensions = 2
 "#
         ),
     )?;
-    let output = Command::new(env!("CARGO_BIN_EXE_zeroclaw"))
+    let output = Command::new(env!("CARGO_BIN_EXE_0x1337claw"))
         .arg("--config-dir")
         .arg(dir.path())
         .args(["memory", "reindex"])

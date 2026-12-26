@@ -45,9 +45,9 @@ expect_skip() {
 }
 
 expect_run "kernel source" "all" \
-    "crates/zeroclaw-kernel/src/agent/loop_.rs"
+    "crates/ox1337claw-kernel/src/agent/loop_.rs"
 expect_run "channel source" "channels" \
-    "crates/zeroclaw-channels/src/orchestrator/mod.rs"
+    "crates/ox1337claw-channels/src/orchestrator/mod.rs"
 expect_run "workspace manifest" "all" "Cargo.toml"
 expect_run "workspace lockfile" "all" "Cargo.lock"
 expect_run "quality workflow" "all" ".github/workflows/ci.yml"
@@ -58,16 +58,16 @@ expect_run "scope classifier" "all" \
 expect_run "scope fixture" "all" \
     "scripts/ci/parallel_runtime_test_scope.test.sh"
 expect_run "channel then runtime" "all" \
-    "crates/zeroclaw-channels/src/orchestrator/mod.rs" \
-    "crates/zeroclaw-runtime/src/lib.rs"
+    "crates/ox1337claw-channels/src/orchestrator/mod.rs" \
+    "crates/ox1337claw-runtime/src/lib.rs"
 expect_run "runtime then channel" "all" \
-    "crates/zeroclaw-runtime/src/lib.rs" \
-    "crates/zeroclaw-channels/src/orchestrator/mod.rs"
+    "crates/ox1337claw-runtime/src/lib.rs" \
+    "crates/ox1337claw-channels/src/orchestrator/mod.rs"
 
 expect_skip "ZeroCode-only changes" "apps/zerocode/src/app.rs"
 expect_skip "web-only changes" "web/src/pages/AgentChat.tsx"
 expect_skip "docs-only changes" "docs/book/src/contributing/testing.md"
-expect_skip "unrelated crate changes" "crates/zeroclaw-providers/src/openai.rs"
+expect_skip "unrelated crate changes" "crates/ox1337claw-providers/src/openai.rs"
 expect_skip "empty input"
 
 mock_dir="$(mktemp -d)"
@@ -102,8 +102,8 @@ PATH="${mock_dir}:$PATH" \
     bash "$gate" >/dev/null
 
 expect_cargo_log "channels scope" \
-    'test --locked --quiet -p zeroclaw-channels --lib --no-run' \
-    'test --locked --quiet -p zeroclaw-channels --lib -- --test-threads=16'
+    'test --locked --quiet -p ox1337claw-channels --lib --no-run' \
+    'test --locked --quiet -p ox1337claw-channels --lib -- --test-threads=16'
 
 : > "$cargo_log"
 PATH="${mock_dir}:$PATH" \
@@ -112,12 +112,12 @@ PATH="${mock_dir}:$PATH" \
     bash "$gate" >/dev/null
 
 expect_cargo_log "default scope" \
-    'test --locked --quiet -p zeroclaw-kernel --lib --no-run' \
-    'test --locked --quiet -p zeroclaw-kernel --lib -- --test-threads=16' \
-    'test --locked --quiet -p zeroclaw-runtime --lib --no-run' \
-    'test --locked --quiet -p zeroclaw-runtime --lib -- --test-threads=16' \
-    'test --locked --quiet -p zeroclaw-channels --lib --no-run' \
-    'test --locked --quiet -p zeroclaw-channels --lib -- --test-threads=16'
+    'test --locked --quiet -p ox1337claw-kernel --lib --no-run' \
+    'test --locked --quiet -p ox1337claw-kernel --lib -- --test-threads=16' \
+    'test --locked --quiet -p ox1337claw-runtime --lib --no-run' \
+    'test --locked --quiet -p ox1337claw-runtime --lib -- --test-threads=16' \
+    'test --locked --quiet -p ox1337claw-channels --lib --no-run' \
+    'test --locked --quiet -p ox1337claw-channels --lib -- --test-threads=16'
 
 : > "$cargo_log"
 PATH="${mock_dir}:$PATH" \
@@ -127,12 +127,12 @@ PATH="${mock_dir}:$PATH" \
     bash "$gate" >/dev/null
 
 expect_cargo_log "empty scope" \
-    'test --locked --quiet -p zeroclaw-kernel --lib --no-run' \
-    'test --locked --quiet -p zeroclaw-kernel --lib -- --test-threads=16' \
-    'test --locked --quiet -p zeroclaw-runtime --lib --no-run' \
-    'test --locked --quiet -p zeroclaw-runtime --lib -- --test-threads=16' \
-    'test --locked --quiet -p zeroclaw-channels --lib --no-run' \
-    'test --locked --quiet -p zeroclaw-channels --lib -- --test-threads=16'
+    'test --locked --quiet -p ox1337claw-kernel --lib --no-run' \
+    'test --locked --quiet -p ox1337claw-kernel --lib -- --test-threads=16' \
+    'test --locked --quiet -p ox1337claw-runtime --lib --no-run' \
+    'test --locked --quiet -p ox1337claw-runtime --lib -- --test-threads=16' \
+    'test --locked --quiet -p ox1337claw-channels --lib --no-run' \
+    'test --locked --quiet -p ox1337claw-channels --lib -- --test-threads=16'
 
 : > "$cargo_log"
 set +e
@@ -175,7 +175,7 @@ done
 # build call returns at once; only the test run sleeps past the deadline.
 if command -v timeout >/dev/null 2>&1; then
     # Each test pass also starts a helper that ignores TERM, as the TTS
-    # fixtures in zeroclaw-channels do. timeout exits as soon as Cargo does, so
+    # fixtures in ox1337claw-channels do. timeout exits as soon as Cargo does, so
     # the gate has to stop such a helper itself.
     leftover_pid_file="${mock_dir}/leftover.pid"
     expect_no_leftover() {
@@ -219,15 +219,15 @@ EOF
         echo "FAIL: a stopped pass should exit 124, got $status" >&2
         exit 1
     fi
-    if ! grep -Fq "zeroclaw-channels run 1/2 did not finish within 1s" "$hang_output"; then
+    if ! grep -Fq "ox1337claw-channels run 1/2 did not finish within 1s" "$hang_output"; then
         echo "FAIL: a stopped pass should be reported by crate and run" >&2
         cat "$hang_output" >&2
         exit 1
     fi
     expect_no_leftover "a stopped pass"
     expect_cargo_log "stopped pass ends the gate" \
-        'test --locked --quiet -p zeroclaw-channels --lib --no-run' \
-        'test --locked --quiet -p zeroclaw-channels --lib -- --test-threads=16'
+        'test --locked --quiet -p ox1337claw-channels --lib --no-run' \
+        'test --locked --quiet -p ox1337claw-channels --lib -- --test-threads=16'
 
     # Ctrl-C in a terminal, or the terminal closing, signals the gate's process
     # group but not the one timeout makes for the pass. The gate must stop the
@@ -299,8 +299,8 @@ EOF
             exit 1
         fi
         expect_cargo_log "SIG$signal stops the gate" \
-            'test --locked --quiet -p zeroclaw-channels --lib --no-run' \
-            'test --locked --quiet -p zeroclaw-channels --lib -- --test-threads=16'
+            'test --locked --quiet -p ox1337claw-channels --lib --no-run' \
+            'test --locked --quiet -p ox1337claw-channels --lib -- --test-threads=16'
     done
 fi
 

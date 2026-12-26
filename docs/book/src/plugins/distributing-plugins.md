@@ -4,7 +4,7 @@ You built a plugin; now it needs to leave your machine without asking the
 people who install it to trust you blindly. ZeroClaw's distribution story has
 two independent layers: Ed25519 manifest signatures (who published this) and
 registry install (how it gets there). This page covers both, checked against
-`crates/zeroclaw-plugins/src/signature.rs`, `src/plugin_registry.rs`, and the
+`crates/ox1337claw-plugins/src/signature.rs`, `src/plugin_registry.rs`, and the
 install path in `host.rs`.
 
 ## Signing
@@ -47,17 +47,17 @@ produces a PKCS#8 keypair and its hex public key, `sign_manifest` produces
 the base64url signature over the canonical bytes, and `public_key_hex`
 recovers the public key from a stored private key. `sign_manifest_document`
 does both steps and returns the signed manifest with the two root fields
-already in place. There is no `zeroclaw plugin sign` command; publishers call
+already in place. There is no `ox1337claw plugin sign` command; publishers call
 these functions from their release pipeline. The crate ships a ready-made
-helper, `crates/zeroclaw-plugins/examples/sign_manifest.rs`. Run it from a
+helper, `crates/ox1337claw-plugins/examples/sign_manifest.rs`. Run it from a
 ZeroClaw checkout with paths into your plugin's directory, and keep the private
 key outside both trees. Use a new, separate package directory and a new archive
 path for each release;
 the helper creates it when it writes the signed manifest:
 
 ```bash
-cargo run -p zeroclaw-plugins --example sign_manifest -- keygen ~/.keys/my-plugin.pk8
-cargo run -p zeroclaw-plugins --example sign_manifest -- \
+cargo run -p ox1337claw-plugins --example sign_manifest -- keygen ~/.keys/my-plugin.pk8
+cargo run -p ox1337claw-plugins --example sign_manifest -- \
     sign path/to/my-plugin/manifest.toml path/to/my-plugin-package/manifest.toml \
     --key ~/.keys/my-plugin.pk8 --payload path/to/my-plugin/my-plugin.wasm
 cp path/to/my-plugin/my-plugin.wasm path/to/my-plugin-package/my-plugin.wasm
@@ -119,8 +119,8 @@ Operators who want to trust you add that hex key to their
 `plugins.security.trusted_publisher_keys` list:
 
 ```bash
-zeroclaw config set plugins.security.signature_mode strict
-zeroclaw config set plugins.security.trusted_publisher_keys '["<your-key-hex>"]'
+ox1337claw config set plugins.security.signature_mode strict
+ox1337claw config set plugins.security.trusted_publisher_keys '["<your-key-hex>"]'
 ```
 
 ### How verification behaves
@@ -143,7 +143,7 @@ the distribution path, bricks the install. That is the point.
 ## Registry publication
 
 The install path is the local plugin directory; a registry is only a JSON
-index consulted at command time (`zeroclaw plugin search` / `install`).
+index consulted at command time (`ox1337claw plugin search` / `install`).
 Both commands exist only in binaries with the plugin host compiled in (see
 [build features](../developing/plugin-protocol.md#build-features)); the
 release archives for the 64-bit desktop and server targets carry it, and
@@ -152,22 +152,22 @@ every release executes a plugin from each of them before it publishes; the
 builds do not carry it (the
 [per-artifact table](../developing/plugin-protocol.md#plugin-support-per-release-artifact)
 lists every artifact). Fetching an index through either
-command caches it locally. `zeroclaw plugin list` then combines installed
+command caches it locally. `ox1337claw plugin list` then combines installed
 packages with the cache without making a network request; it keeps installed
 and registry versions separate rather than guessing whether an arbitrary
 version string is newer. The
-default index is the `zeroclaw-labs/zeroclaw-plugins` repository's
+default index is the `ox1337claw-labs/ox1337claw-plugins` repository's
 `registry.json`; private registries are a URL away
 (`--registry <url>` per command, or the `ZEROCLAW_PLUGIN_REGISTRY_URL`
 environment variable, resolved in that order per `registry_url` in
 `src/plugin_registry.rs`).
 
 A registry entry (`PluginRegistryEntry` in
-`crates/zeroclaw-plugins/src/registry.rs`) carries: `name`, `version`,
+`crates/ox1337claw-plugins/src/registry.rs`) carries: `name`, `version`,
 optional `description` and `author`, `capabilities`, the archive `url`, and
 an optional `sha256` digest of the zip. The digest is optional only for
-`zeroclaw plugin install`, which verifies it when it is present: the Plugins
-step of `zeroclaw quickstart` refuses an entry without one, so publish a digest
+`ox1337claw plugin install`, which verifies it when it is present: the Plugins
+step of `ox1337claw quickstart` refuses an entry without one, so publish a digest
 for every entry.
 
 ### Multiple registry origins
@@ -178,8 +178,8 @@ JSON array of URLs (not a comma-separated string):
 For example, configure a personal registry alongside the public index:
 
 ```sh
-export ZEROCLAW_PLUGIN_REGISTRY_URL='["https://plugins.example.org/registry.json","https://raw.githubusercontent.com/zeroclaw-labs/zeroclaw-plugins/main/registry.json"]'
-zeroclaw plugin search calendar
+export ZEROCLAW_PLUGIN_REGISTRY_URL='["https://plugins.example.org/registry.json","https://raw.githubusercontent.com/ox1337claw-labs/ox1337claw-plugins/main/registry.json"]'
+ox1337claw plugin search calendar
 ```
 
 A nonblank `--registry <url>` always selects exactly that one registry, even
@@ -237,7 +237,7 @@ IDs instead of exposing custom URLs that might contain credentials.
 Operators install, inspect, and configure a package by its registry `name`.
 That name is not a Cargo feature, even where the two look alike. The official
 Discord channel plugin is the package `discord`, installed with
-`zeroclaw plugin install discord`. `channel-discord` is the Cargo feature that
+`ox1337claw plugin install discord`. `channel-discord` is the Cargo feature that
 compiles the built-in Discord channel into the binary (see the
 [channels overview](../channels/overview.md)); no package has that name.
 [FND-001](../foundations/fnd-001-intentional-architecture.md) and
@@ -252,7 +252,7 @@ already set up.
 
 ### The archive contract
 
-`zeroclaw plugin install <name>` resolves the entry, downloads the zip,
+`ox1337claw plugin install <name>` resolves the entry, downloads the zip,
 verifies the digest when present, safely extracts, and hands the extracted
 directory to the same admission and install path a local install uses: the
 manifest is signature-checked and validated, a name that is already installed
@@ -277,14 +277,14 @@ instead. The extraction is defensive by construction
 Version resolution: when the installer gets a bare name, it picks the **last
 matching entry** in the index; a pinned `name@version` selects exactly that
 version. Order repeated names in your registry intentionally, oldest first.
-`zeroclaw plugin update` selects the same way and compares version strings only
+`ox1337claw plugin update` selects the same way and compares version strings only
 for equality: an operator on the version the rule selects is up to date and
 downloads nothing. Publish every changed package under a new version, because
 an entry republished under the installed version never reaches an update.
 
 ### Search is not a trust boundary
 
-`zeroclaw plugin search` is unauthenticated discovery over the index; it
+`ox1337claw plugin search` is unauthenticated discovery over the index; it
 never installs, enables, or executes anything. Install is where the security
 happens: digest check, safe extraction, manifest validation, and the
 operator's signature policy, identical to a local-path install. Publish

@@ -3,8 +3,8 @@
 use std::sync::Arc;
 use wiremock::matchers::{method, path_regex};
 use wiremock::{Mock, MockServer, ResponseTemplate};
-use zeroclaw::channels::telegram::TelegramChannel;
-use zeroclaw::channels::{Channel, SendMessage};
+use ox1337claw::channels::telegram::TelegramChannel;
+use ox1337claw::channels::{Channel, SendMessage};
 
 fn test_channel(mock_url: &str) -> TelegramChannel {
     let peer_resolver: Arc<dyn Fn() -> Vec<String> + Send + Sync> = Arc::new(|| vec!["*".into()]);

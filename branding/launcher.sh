@@ -19,4 +19,4 @@ for suffix in CONFIG_DIR DATA_DIR WORKSPACE; do
         printf 'Deprecated setting %s. Use %s instead.\n' "$legacy" "$native" >&2
     fi
 done
-exec "$here/zeroclaw" "$@"
+exec "$here/ox1337claw" "$@"

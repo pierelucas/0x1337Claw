@@ -35,7 +35,7 @@ cargo test --test integration               # integration only
 cargo test --test system                    # system only
 cargo test --test live -- --ignored         # live (requires API credentials)
 cargo test --test integration agent         # filter within a level
-cargo nextest run --locked --workspace --exclude zeroclaw-desktop  # what CI runs
+cargo nextest run --locked --workspace --exclude ox1337claw-desktop  # what CI runs
 ./scripts/ci/parallel_runtime_test_gate.sh  # repeated same-process runtime/channel tests
 ./dev/ci.sh all                             # full CI battery (Docker)
 ./dev/ci.sh firmware-protocol               # standalone firmware protocol host gate (Docker)
@@ -45,13 +45,13 @@ cargo nextest run --locked --workspace --exclude zeroclaw-desktop  # what CI run
 </div>
 
 The `firmware-protocol` command checks the standalone
-`firmware/zeroclaw-fw-protocol` crate, which is outside the root Cargo
+`firmware/ox1337claw-fw-protocol` crate, which is outside the root Cargo
 workspace. `scripts/ci/firmware_protocol_gate.sh` is the canonical definition
 of its formatting, strict Clippy, and locked-test checks; required CI and the
 pre-push hook invoke the same helper.
 
-The parallel runtime gate repeats the complete `zeroclaw-runtime` and
-`zeroclaw-channels` library test binaries with 16 harness threads. Running the
+The parallel runtime gate repeats the complete `ox1337claw-runtime` and
+`ox1337claw-channels` library test binaries with 16 harness threads. Running the
 whole binaries is intentional: it detects interference between state-mutating
 tests and otherwise unrelated agent turns that filtered test runs cannot expose.
 Required CI runs this gate in a separate job for changes to either crate, the

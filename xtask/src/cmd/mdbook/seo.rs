@@ -25,7 +25,7 @@
 //! - the shared rustdoc tree under `api/` and mdBook's per-locale `404.html`
 //!   get `noindex` and nothing else. The API reference is for readers who
 //!   follow a link from the book, not a search landing page: the umbrella
-//!   `zeroclaw` crate re-exports the member crates, so most item pages exist
+//!   `ox1337claw` crate re-exports the member crates, so most item pages exist
 //!   twice with the same text. The error page answers 200 when it is requested
 //!   by name, so without the tag it is indexable.
 //!
@@ -597,7 +597,7 @@ mod tests {
     }
 
     /// rustdoc's head, abridged: one line, `</head>` mid-line.
-    const RUSTDOC_PAGE: &str = "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"description\" content=\"Config schema.\"><title>zeroclaw_config - Rust</title></head><body class=\"rustdoc mod crate\"><main><p>Config schema.</p></main></body></html>\n";
+    const RUSTDOC_PAGE: &str = "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"description\" content=\"Config schema.\"><title>ox1337claw_config - Rust</title></head><body class=\"rustdoc mod crate\"><main><p>Config schema.</p></main></body></html>\n";
 
     #[test]
     fn noindex_lands_inside_a_one_line_head_and_reruns_cleanly() {
@@ -650,10 +650,10 @@ mod tests {
         fs::create_dir_all(root.join("v0.8.5/en")).unwrap();
         fs::write(root.join("v0.8.5/en/index.html"), PAGE).unwrap();
         fs::write(root.join("v0.8.5/en/404.html"), PAGE).unwrap();
-        fs::create_dir_all(root.join("api/zeroclaw/config")).unwrap();
-        fs::write(root.join("api/zeroclaw/index.html"), RUSTDOC_PAGE).unwrap();
+        fs::create_dir_all(root.join("api/ox1337claw/config")).unwrap();
+        fs::write(root.join("api/ox1337claw/index.html"), RUSTDOC_PAGE).unwrap();
         fs::write(
-            root.join("api/zeroclaw/config/struct.Config.html"),
+            root.join("api/ox1337claw/config/struct.Config.html"),
             RUSTDOC_PAGE,
         )
         .unwrap();
@@ -662,8 +662,8 @@ mod tests {
 
         let noindex = "<meta name=\"robots\" content=\"noindex\">";
         for page in [
-            "api/zeroclaw/index.html",
-            "api/zeroclaw/config/struct.Config.html",
+            "api/ox1337claw/index.html",
+            "api/ox1337claw/config/struct.Config.html",
             "v0.8.5/en/404.html",
         ] {
             let out = fs::read_to_string(root.join(page)).unwrap();
@@ -684,13 +684,13 @@ mod tests {
         // A second deploy over the same tree changes nothing.
         let snapshot = |p: &str| fs::read_to_string(root.join(p)).unwrap();
         let before = [
-            snapshot("api/zeroclaw/index.html"),
+            snapshot("api/ox1337claw/index.html"),
             snapshot("v0.8.5/en/404.html"),
             snapshot("v0.8.5/en/index.html"),
         ];
         run_in(root).unwrap();
         let after = [
-            snapshot("api/zeroclaw/index.html"),
+            snapshot("api/ox1337claw/index.html"),
             snapshot("v0.8.5/en/404.html"),
             snapshot("v0.8.5/en/index.html"),
         ];

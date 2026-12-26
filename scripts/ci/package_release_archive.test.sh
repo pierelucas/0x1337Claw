@@ -37,7 +37,7 @@ for b in zerocode zerorelay; do
 done
 cp -r web/dist staging/web/dist
 cd staging
-tar czf ../zeroclaw-${{ matrix.target }}.${{ matrix.ext }} ${{ matrix.artifact }} $extra web/dist
+tar czf ../ox1337claw-${{ matrix.target }}.${{ matrix.ext }} ${{ matrix.artifact }} $extra web/dist
 OLD_UNIX
 )"
 legacy_windows_body="$(cat <<'OLD_WINDOWS'
@@ -52,7 +52,7 @@ for b in zerocode.exe zerorelay.exe; do
 done
 cp -r web/dist staging/web/dist
 cd staging
-7z a ../zeroclaw-${{ matrix.target }}.${{ matrix.ext }} ${{ matrix.artifact }} $extra web/dist
+7z a ../ox1337claw-${{ matrix.target }}.${{ matrix.ext }} ${{ matrix.artifact }} $extra web/dist
 OLD_WINDOWS
 )"
 body_digest() {
@@ -68,7 +68,7 @@ case "${RUNNER_OS:-$(uname -s)}" in
   Windows|MINGW*|MSYS*|CYGWIN*)
     package_step="Package (Windows)"
     package_ext="zip"
-    main_name="zeroclaw.exe"
+    main_name="ox1337claw.exe"
     code_name="zerocode.exe"
     relay_name="zerorelay.exe"
     archive_tool="7z"
@@ -78,7 +78,7 @@ case "${RUNNER_OS:-$(uname -s)}" in
   Linux|Darwin|macOS)
     package_step="Package (Unix)"
     package_ext="tar.gz"
-    main_name="zeroclaw"
+    main_name="ox1337claw"
     code_name="zerocode"
     relay_name="zerorelay"
     archive_tool="tar"
@@ -99,7 +99,7 @@ fixture_commands="$(
 )"
 [[ "$fixture_commands" != *'${{'* ]] || fail "unresolved matrix placeholder"
 
-archive_test_tmp="$(mktemp -d "${TMPDIR:-/tmp}/zeroclaw-archive-baseline.XXXXXX")"
+archive_test_tmp="$(mktemp -d "${TMPDIR:-/tmp}/ox1337claw-archive-baseline.XXXXXX")"
 # This directory was created exclusively by this invocation; no repository or
 # inherited staging directory is adopted or removed.
 trap 'rm -rf -- "$archive_test_tmp"' EXIT
@@ -144,7 +144,7 @@ run_packager() {
 
 assert_roundtrip() {
   local fixture="$1" companions="$2"
-  local archive="$fixture/zeroclaw-fixture-target.$package_ext"
+  local archive="$fixture/ox1337claw-fixture-target.$package_ext"
   local extracted="$fixture/extracted"
   [[ -f "$archive" ]] || fail "canonical archive filename was not produced"
   mkdir "$extracted"
@@ -221,7 +221,7 @@ missing_input_case() {
     if [[ "$producer" == old ]]; then old_status="$status"; else
       [[ "$status" -eq "$old_status" ]] || fail "old/new missing-input status differs"
     fi
-    [[ ! -e "$fixture/zeroclaw-fixture-target.$package_ext" ]] || fail "missing $omitted produced an archive"
+    [[ ! -e "$fixture/ox1337claw-fixture-target.$package_ext" ]] || fail "missing $omitted produced an archive"
   done
   case_count=$((case_count + 1))
   echo "PASS archive baseline: $package_step / missing $omitted refuses"
@@ -241,7 +241,7 @@ archiver_failure_case() {
       status=$?
     fi
     [[ "$status" -eq 83 ]] || fail "archiver status was not propagated: $status"
-    [[ ! -e "$fixture/zeroclaw-fixture-target.$package_ext" ]] || fail "a failing archiver produced an archive"
+    [[ ! -e "$fixture/ox1337claw-fixture-target.$package_ext" ]] || fail "a failing archiver produced an archive"
   done
   case_count=$((case_count + 1))
   echo "PASS archive baseline: $package_step / archiver error propagates"
@@ -271,7 +271,7 @@ assert_roundtrip "$repeat_fixture" relay
 echo "PASS archive repack: current payloads only, no removed assets or nested dist"
 
 verification_fixture="$archive_test_tmp/positive both/shared"
-verification_archive="$verification_fixture/zeroclaw-fixture-target.$package_ext"
+verification_archive="$verification_fixture/ox1337claw-fixture-target.$package_ext"
 verification_manifest="$verification_fixture/input-manifest.json"
 manifest_args=(manifest --binary "$verification_fixture/target/fixture-target/release/$main_name"
   --companion "$verification_fixture/target/fixture-target/release/$code_name"

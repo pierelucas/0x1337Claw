@@ -1,6 +1,6 @@
 # Environment Variables
 
-Every operator env-var override uses a single schema-mirror grammar. The tail of a `ZEROCLAW_*` env var is the dotted prop-path that `zeroclaw config set` accepts, with each `__` (double underscore) separating path segments and each single `_` either a snake-case joiner inside a field name (`api_key` → `api-key` in `set_prop`) or a literal char inside an alias key.
+Every operator env-var override uses a single schema-mirror grammar. The tail of a `ZEROCLAW_*` env var is the dotted prop-path that `ox1337claw config set` accepts, with each `__` (double underscore) separating path segments and each single `_` either a snake-case joiner inside a field name (`api_key` → `api-key` in `set_prop`) or a literal char inside an alias key.
 
 <div class="os-tabs-src">
 
@@ -31,9 +31,9 @@ These env vars decide *where* the config file and instance data live, before any
 #### sh
 
 ```sh
-ZEROCLAW_CONFIG_DIR=/etc/zeroclaw         # config-file location (takes precedence)
-ZEROCLAW_DATA_DIR=/srv/zeroclaw           # instance data directory (canonical)
-ZEROCLAW_WORKSPACE=/srv/zeroclaw          # DEPRECATED — alias for ZEROCLAW_DATA_DIR
+ZEROCLAW_CONFIG_DIR=/etc/ox1337claw         # config-file location (takes precedence)
+ZEROCLAW_DATA_DIR=/srv/ox1337claw           # instance data directory (canonical)
+ZEROCLAW_WORKSPACE=/srv/ox1337claw          # DEPRECATED — alias for ZEROCLAW_DATA_DIR
 ```
 
 </div>
@@ -50,7 +50,7 @@ not a schema-mirror config override. It accepts one HTTP(S) index URL or a
 JSON array of one to eight unique URLs. For example:
 
 ```sh
-export ZEROCLAW_PLUGIN_REGISTRY_URL='["https://plugins.example.org/registry.json","https://raw.githubusercontent.com/zeroclaw-labs/zeroclaw-plugins/main/registry.json"]'
+export ZEROCLAW_PLUGIN_REGISTRY_URL='["https://plugins.example.org/registry.json","https://raw.githubusercontent.com/ox1337claw-labs/ox1337claw-plugins/main/registry.json"]'
 ```
 
 A custom value replaces the public default; include the public URL explicitly
@@ -63,7 +63,7 @@ for cache, collision and offline behavior.
 
 ## Persistence boundary
 
-Values applied via `ZEROCLAW_*` env vars land on the **in-memory** `Config` at load time and are **never** persisted to disk. `zeroclaw config save` masks env-overridden paths back to their disk-or-default values before encryption. A `WARN` log line is emitted whenever a secret-typed path (e.g. an API key) is env-overridden, so audit logs make the injection visible.
+Values applied via `ZEROCLAW_*` env vars land on the **in-memory** `Config` at load time and are **never** persisted to disk. `ox1337claw config save` masks env-overridden paths back to their disk-or-default values before encryption. A `WARN` log line is emitted whenever a secret-typed path (e.g. an API key) is env-overridden, so audit logs make the injection visible.
 
 ## Alias grammar
 
@@ -86,7 +86,7 @@ Unresolvable `ZEROCLAW_<lowercase_*>` names (typos, paths that don't match any p
 
 The override state is surfaced wherever the config is rendered, with a 💉 indicator marking env-overridden fields:
 
-1. **`zeroclaw config list`**: legend `💉 env-overridden  🔒 secret` printed once at the top; rows for env-overridden fields are prefixed with 💉.
+1. **`ox1337claw config list`**: legend `💉 env-overridden  🔒 secret` printed once at the top; rows for env-overridden fields are prefixed with 💉.
 2. **Web Config editor**: every `ListEntry` carries an `is_env_overridden` bool. Env-overridden field rows render the 💉 badge and a persistent warning *"Edits here won't take effect, overridden by ZEROCLAW_..."* so operators see the override without having to attempt an edit.
 3. **CLI/TUI onboarding**: `prompt_field` skips env-overridden fields and prints a 💉 three-line note (the env var name, the TOML path, and a skip notice) that clears on next/back navigation. Operators don't get prompted to type a value they've already injected.
 4. **Reload drift**: `GET /api/config/drift`, `GET /api/config/list`, and the reload banner exclude env-overridden paths from drift computation. Because these values live only in memory and are never written to disk, they would otherwise report as permanent drift that no config-file edit could reconcile. Excluding them keeps drift output limited to differences an operator can actually resolve by editing the stored config.
@@ -96,7 +96,7 @@ The override state is surfaced wherever the config is rendered, with a 💉 indi
 
 Three mechanical steps to derive an env-var name from any TOML key:
 
-1. **Prefix the path with `ZEROCLAW_`.** The dotted config path is the source of truth, find the field via `zeroclaw config schema`.
+1. **Prefix the path with `ZEROCLAW_`.** The dotted config path is the source of truth, find the field via `ox1337claw config schema`.
 2. **Replace `.` with `__`** (double underscore, the path separator).
 3. **Field name stays as-is** (snake_case). Aliases stay as-is. Nothing else transforms.
 

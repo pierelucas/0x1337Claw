@@ -1,7 +1,7 @@
 //! Client-side crypto helpers for enrollment and relay outer-TLS pinning.
 //!
 //! This module intentionally stays inside zerocode so the TUI does not link
-//! backend `zeroclaw-*` crates. The wire contract is the generated CSR, the SAS
+//! backend `ox1337claw-*` crates. The wire contract is the generated CSR, the SAS
 //! string, and the relay certificate fingerprint.
 
 use std::sync::Mutex;
@@ -24,7 +24,7 @@ pub fn cert_sha256_fingerprint(cert_der: &[u8]) -> String {
 
 pub fn enrollment_sas(pairing_code: &str, ca_fingerprint_hex: &str) -> String {
     let mut hasher = Sha256::new();
-    hasher.update(b"zeroclaw-enroll-sas-v1\0");
+    hasher.update(b"ox1337claw-enroll-sas-v1\0");
     hasher.update(pairing_code.trim().as_bytes());
     hasher.update([0u8]);
     hasher.update(ca_fingerprint_hex.trim().to_lowercase().as_bytes());

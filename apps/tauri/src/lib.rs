@@ -26,11 +26,11 @@ async fn report_startup_failure(
     failure: SplashStatus,
 ) {
     state.write().await.startup_failure = Some(failure.clone());
-    let _ = app.emit("zeroclaw://splash-status", failure);
+    let _ = app.emit("ox1337claw://splash-status", failure);
 }
 
 /// Ensure a gateway/daemon is reachable: reuse one if it already answers,
-/// otherwise launch a fresh `zeroclaw daemon`. The splash window's health
+/// otherwise launch a fresh `ox1337claw daemon`. The splash window's health
 /// polling takes over once the daemon is up and opens the dashboard.
 async fn ensure_daemon(app: tauri::AppHandle, state: state::SharedState) {
     let url = {
@@ -52,7 +52,7 @@ async fn ensure_daemon(app: tauri::AppHandle, state: state::SharedState) {
     match daemon::find_zeroclaw_binary() {
         Some(bin) => {
             let _ = app.emit(
-                "zeroclaw://splash-status",
+                "ox1337claw://splash-status",
                 SplashStatus {
                     kind: "starting",
                     message: "Starting the ZeroClaw daemon…".to_string(),
@@ -78,7 +78,7 @@ async fn ensure_daemon(app: tauri::AppHandle, state: state::SharedState) {
                 &state,
                 SplashStatus {
                     kind: "missing",
-                    message: "Couldn't find the `zeroclaw` binary. Install ZeroClaw \
+                    message: "Couldn't find the `ox1337claw` binary. Install ZeroClaw \
                               (or start a daemon yourself) and reopen the app."
                         .to_string(),
                 },
@@ -247,7 +247,7 @@ pub fn run() {
                 let _ = splash.set_focus();
             }
 
-            // Reuse a running gateway/daemon, or start a fresh `zeroclaw daemon`
+            // Reuse a running gateway/daemon, or start a fresh `ox1337claw daemon`
             // if none is listening, so the app works without a manual setup step.
             let ensure_handle = app.handle().clone();
             let ensure_state = shared.clone();

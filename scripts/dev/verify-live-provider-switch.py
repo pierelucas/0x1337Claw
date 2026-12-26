@@ -3,12 +3,12 @@
 
 Requires Python 3.11+ and a binary built with agent-runtime. From the repo root:
 
-    python3 scripts/dev/verify-live-provider-switch.py target/debug/zeroclaw
-    python3 scripts/dev/verify-live-provider-switch.py /path/to/0.9.1/zeroclaw --expect-busy
+    python3 scripts/dev/verify-live-provider-switch.py target/debug/ox1337claw
+    python3 scripts/dev/verify-live-provider-switch.py /path/to/0.9.1/ox1337claw --expect-busy
 
 Both modes use disposable state and local OpenAI-compatible endpoints.
 Add --same-endpoint to distinguish profiles by model at one URL, or
---reader /path/to/0.9.1/zeroclaw to verify V4 compatibility after shutdown.
+--reader /path/to/0.9.1/ox1337claw to verify V4 compatibility after shutdown.
 """
 
 import argparse

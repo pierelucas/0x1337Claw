@@ -1,7 +1,7 @@
 //! Nix flake renderer. The flake is the one packaged surface that rebuilds from
 //! source per-user, so it must expose feature selection (overridable), not a
-//! fixed set. We generate a sentinel-delimited zone defining the zeroclaw +
-//! zerocode packages with explicit per-package defaults. The zeroclaw default
+//! fixed set. We generate a sentinel-delimited zone defining the ox1337claw +
+//! zerocode packages with explicit per-package defaults. The ox1337claw default
 //! is the canonical Dist feature list; the zerocode default is resolved
 //! from the `zerocode` package's own feature set (currently empty).
 
@@ -42,7 +42,7 @@ fn resolve_zerocode_features(root: &Path) -> anyhow::Result<Vec<String>> {
 
 /// Render the generated package-definition zone body: a Rust package builder
 /// taking an explicit per-package feature list, with the Dist feature list
-/// (zeroclaw) and the zerocode package's own features as the overridable
+/// (ox1337claw) and the zerocode package's own features as the overridable
 /// defaults. Indented to sit inside the per-system `in {` block of the flake.
 pub fn render_zone(root: &Path) -> anyhow::Result<String> {
     let version = spec::resolve_version(root)?;
@@ -63,9 +63,9 @@ pub fn render_zone(root: &Path) -> anyhow::Result<String> {
     // --no-default-features --features <list>. Callers pass their package
     // default; users override with `.override { features = [ ... ]; }`.
     let lines = [
-        "        # Default feature sets: zeroclaw uses canonical Dist,".to_string(),
+        "        # Default feature sets: ox1337claw uses canonical Dist,".to_string(),
         "        # zerocode uses its own package features (currently empty).".to_string(),
-        "        # Override per-package, e.g. `packages.zeroclaw.override { features = [ ... ]; }`.".to_string(),
+        "        # Override per-package, e.g. `packages.ox1337claw.override { features = [ ... ]; }`.".to_string(),
         format!("        zeroclawDefaultFeatures = [ {feature_list} ];"),
         format!("        zerocodeDefaultFeatures = [ {zerocode_feature_list} ];"),
         "        buildZeroclaw = { pname, cargoPkg, features }:".to_string(),
@@ -135,7 +135,7 @@ mod tests {
         let z = render_zone(&root()).unwrap();
         assert!(
             z.contains("zeroclawDefaultFeatures"),
-            "zeroclaw default feature list present"
+            "ox1337claw default feature list present"
         );
         assert!(
             z.contains("zerocodeDefaultFeatures"),
@@ -164,7 +164,7 @@ mod tests {
             .expect("mainProgram line present");
         assert!(
             meta_line.contains("pname"),
-            "mainProgram must track pname (zeroclaw vs zerocode)"
+            "mainProgram must track pname (ox1337claw vs zerocode)"
         );
     }
 
@@ -174,7 +174,7 @@ mod tests {
         let zeroclaw_line = z
             .lines()
             .find(|l| l.contains("zeroclawDefaultFeatures"))
-            .expect("zeroclaw defaults line present");
+            .expect("ox1337claw defaults line present");
         for feature in spec::resolve_feature_list(&root(), &Selection::Dist).unwrap() {
             assert!(
                 zeroclaw_line.contains(&format!("\"{feature}\"")),
@@ -199,7 +199,7 @@ mod tests {
         for feature in spec::resolve_feature_list(&root(), &Selection::Dist).unwrap() {
             assert!(
                 !zerocode_line.contains(&format!("\"{feature}\"")),
-                "zeroclaw dist feature {feature} leaked into zerocode defaults"
+                "ox1337claw dist feature {feature} leaked into zerocode defaults"
             );
         }
         let expected = resolve_zerocode_features(&root()).unwrap();

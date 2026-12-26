@@ -414,7 +414,7 @@ zc-quickstart-missing-risk-profile = 作成する前にリスクプロファイ�
 zc-quickstart-missing-runtime-profile = 作成する前にランタイムプロファイルを選択してください。
 zc-quickstart-missing-memory = 作成する前にメモリバックエンドを選択してください。
 zc-quickstart-missing-agent = 作成する前にエージェントに名前を付けてください。
-zc-quickstart-channels-empty = チャンネルが設定されていません。チャンネルのないエージェントでも、CLIから `zeroclaw agent <name>` で動作します。
+zc-quickstart-channels-empty = チャンネルが設定されていません。チャンネルのないエージェントでも、CLIから `ox1337claw agent <name>` で動作します。
 zc-quickstart-channels-add = + チャンネルを追加
 zc-quickstart-peers-add = + ピアグループを追加
 zc-quickstart-block-channels = チャンネル
@@ -661,7 +661,7 @@ zc-doctor-log-path = log: { $path }
 
 zc-oidc-enroll-visit = サインインするには { $uri } を開き、コード { $code } を入力してください
 zc-oidc-enroll-waiting = ID プロバイダーの承認を待っています(コードは { $seconds } 秒で失効します)...
-zc-oidc-enroll-missing-url = auth_provider { $provider } が設定されていますが auth_token がありません。対話的にサインインするには [connection.wss] enroll_url にゲートウェイの HTTP オリジンを設定するか、ZEROCLAW_AUTH_TOKEN をエクスポートしてください(参照: zeroclaw oidc login)。
+zc-oidc-enroll-missing-url = auth_provider { $provider } が設定されていますが auth_token がありません。対話的にサインインするには [connection.wss] enroll_url にゲートウェイの HTTP オリジンを設定するか、ZEROCLAW_AUTH_TOKEN をエクスポートしてください(参照: ox1337claw oidc login)。
 zc-oidc-enroll-done = サインインしました。トークンはこのセッションのみ保持されます。次回の登録を省略するには ZEROCLAW_AUTH_TOKEN をエクスポートしてください。
 
 ## 設定レジストリのメタデータ。キーは安定した識別子から生成され、RPC が返す英語表示は互換性のためのフォールバックとして残ります。

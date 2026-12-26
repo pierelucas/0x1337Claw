@@ -11,8 +11,8 @@ use std::path::Path;
 use std::sync::Arc;
 
 use serde::Deserialize;
-use zeroclaw_config::schema::ChannelsConfig;
-use zeroclaw_runtime::tools::default_tools;
+use ox1337claw_config::schema::ChannelsConfig;
+use ox1337claw_runtime::tools::default_tools;
 
 const SNIPPET_DIR: &str = "docs/book/src/_snippets";
 const PARITY_FILE: &str = "docs/book/feature-matrix-parity.toml";
@@ -61,7 +61,7 @@ impl Status {
 
 struct Row {
     label: String,
-    zeroclaw: Status,
+    ox1337claw: Status,
     openclaw: Status,
     hermes: Status,
 }
@@ -104,7 +104,7 @@ fn table(header: &str, rows: &[Row]) -> String {
             out,
             "| {} | {} | {} | {} |",
             r.label,
-            r.zeroclaw.cell(),
+            r.ox1337claw.cell(),
             r.openclaw.cell(),
             r.hermes.cell()
         );
@@ -121,7 +121,7 @@ fn channels_rows(parity: &Parity) -> Result<Vec<Row>> {
         let (openclaw, hermes) = external_cells(parity.channels.get(info.kind));
         rows.push(Row {
             label: info.name.to_string(),
-            zeroclaw: Status::Supported,
+            ox1337claw: Status::Supported,
             openclaw,
             hermes,
         });
@@ -133,15 +133,15 @@ fn channels_rows(parity: &Parity) -> Result<Vec<Row>> {
 fn providers_rows(parity: &Parity) -> Result<Vec<Row>> {
     let mut rows = Vec::new();
     let mut walked = std::collections::BTreeSet::new();
-    for slot in zeroclaw_providers::canonical_model_provider_slots()
+    for slot in ox1337claw_providers::canonical_model_provider_slots()
         .into_iter()
-        .filter(|slot| !zeroclaw_providers::RETIRED_MODEL_PROVIDER_SLOTS.contains(slot))
+        .filter(|slot| !ox1337claw_providers::RETIRED_MODEL_PROVIDER_SLOTS.contains(slot))
     {
         walked.insert(slot.to_string());
         let (openclaw, hermes) = external_cells(parity.providers.get(slot));
         rows.push(Row {
             label: format!("`{slot}`"),
-            zeroclaw: Status::Supported,
+            ox1337claw: Status::Supported,
             openclaw,
             hermes,
         });
@@ -151,7 +151,7 @@ fn providers_rows(parity: &Parity) -> Result<Vec<Row>> {
 }
 
 fn tools_rows(parity: &Parity) -> Result<Vec<Row>> {
-    let security = Arc::new(zeroclaw_config::policy::SecurityPolicy::default());
+    let security = Arc::new(ox1337claw_config::policy::SecurityPolicy::default());
     let mut rows = Vec::new();
     let mut walked = std::collections::BTreeSet::new();
     for tool in default_tools(security) {
@@ -160,7 +160,7 @@ fn tools_rows(parity: &Parity) -> Result<Vec<Row>> {
         let (openclaw, hermes) = external_cells(parity.tools.get(&name));
         rows.push(Row {
             label: format!("`{name}`"),
-            zeroclaw: Status::Supported,
+            ox1337claw: Status::Supported,
             openclaw,
             hermes,
         });
@@ -215,7 +215,7 @@ mod tests {
     fn channel_column_is_all_supported_from_walk() {
         let parity = load_parity(&root()).unwrap();
         for r in channels_rows(&parity).unwrap() {
-            assert_eq!(r.zeroclaw, Status::Supported);
+            assert_eq!(r.ox1337claw, Status::Supported);
         }
     }
 }

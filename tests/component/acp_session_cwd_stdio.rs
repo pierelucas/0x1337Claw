@@ -1,8 +1,8 @@
 //! CLI front-door proof for the ACP stdio surface.
 //!
-//! The unit tests in `crates/zeroclaw-channels/.../acp_server.rs` drive
+//! The unit tests in `crates/ox1337claw-channels/.../acp_server.rs` drive
 //! `handle_session_new` / `serve_reader` directly; this test crosses the real
-//! `zeroclaw acp` **process boundary** required by the repository's
+//! `ox1337claw acp` **process boundary** required by the repository's
 //! User-boundary-proof contract: it launches the shipped binary, feeds
 //! newline-delimited JSON-RPC through the process's real stdin, reads real
 //! stdout, and asserts that an omitted-`cwd` `session/new` returns the
@@ -50,9 +50,9 @@ fn acp_stdio_session_new_omitted_cwd_returns_agent_workspace() {
     let config_dir = dir.path();
     std::fs::write(config_dir.join("config.toml"), TEST_CONFIG).expect("write config.toml");
 
-    // Launch the real `zeroclaw acp` command against the isolated config/home.
+    // Launch the real `ox1337claw acp` command against the isolated config/home.
     // stderr is discarded (logs go there); stdout carries only JSON-RPC frames.
-    let mut child = Command::new(env!("CARGO_BIN_EXE_zeroclaw"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_0x1337claw"))
         .arg("acp")
         .env("ZEROCLAW_CONFIG_DIR", config_dir)
         .env("RUST_LOG", "off")
@@ -61,7 +61,7 @@ fn acp_stdio_session_new_omitted_cwd_returns_agent_workspace() {
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .spawn()
-        .expect("spawn `zeroclaw acp`");
+        .expect("spawn `ox1337claw acp`");
 
     let mut stdin = child.stdin.take().expect("child stdin");
     let stdout = child.stdout.take().expect("child stdout");

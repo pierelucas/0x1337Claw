@@ -10,11 +10,11 @@ Hermes Agent and ZeroClaw keep an agent's persona and notes in files with the sa
 | `~/.hermes/memories/USER.md` | `USER.md` in the agent's workspace | Copy |
 | `~/.hermes/memories/MEMORY.md` | `MEMORY.md` in the agent's workspace | Copy |
 | Your own skills in `~/.hermes/skills/<category>/<name>/` | `skills/<name>/` in the agent's workspace | Copy one level deep, then tidy the frontmatter |
-| `model:` in `config.yaml`, keys in `.env` | `[providers.models.<type>.<alias>]` | `zeroclaw quickstart`, then `zeroclaw config set` |
-| Bot tokens in `.env` | `[channels.<type>.<alias>]` | `zeroclaw config set` |
+| `model:` in `config.yaml`, keys in `.env` | `[providers.models.<type>.<alias>]` | `ox1337claw quickstart`, then `ox1337claw config set` |
+| Bot tokens in `.env` | `[channels.<type>.<alias>]` | `ox1337claw config set` |
 | `*_ALLOWED_USERS` | `external_peers` in a `[peer_groups.<name>]` | Config |
 | `mcp_servers:` | `[[mcp.servers]]` plus an `[mcp_bundles.<name>]` grant | Config |
-| Jobs in `~/.hermes/cron/jobs.json` | `zeroclaw cron add` | Re-create each job |
+| Jobs in `~/.hermes/cron/jobs.json` | `ox1337claw cron add` | Re-create each job |
 | `approvals.mode` | A risk profile's `level` | Pick a level |
 | Session history in `state.db` | None | Not imported |
 
@@ -25,21 +25,21 @@ Hermes Agent and ZeroClaw keep an agent's persona and notes in files with the sa
 
 ## 1. Install ZeroClaw and create an agent
 
-Install ZeroClaw and run `zeroclaw quickstart`, as described in [Quickstart](./quickstart.md). Quickstart asks for a model provider and its key, writes a working config and creates an agent. Find the agent's alias:
+Install ZeroClaw and run `ox1337claw quickstart`, as described in [Quickstart](./quickstart.md). Quickstart asks for a model provider and its key, writes a working config and creates an agent. Find the agent's alias:
 
 ```sh
-zeroclaw agents list
+ox1337claw agents list
 ```
 
-Each agent has its own workspace at `~/.zeroclaw/agents/<agent>/workspace`. Homebrew installs on macOS keep it under `$HOMEBREW_PREFIX/var/zeroclaw/agents/<agent>/workspace` instead.
+Each agent has its own workspace at `~/.ox1337claw/agents/<agent>/workspace`. Homebrew installs on macOS keep it under `$HOMEBREW_PREFIX/var/ox1337claw/agents/<agent>/workspace` instead.
 
 ## 2. Copy your persona and memory files
 
-Set `agent` to your alias from `zeroclaw agents list`; the later steps use it too.
+Set `agent` to your alias from `ox1337claw agents list`; the later steps use it too.
 
 ```sh
 agent=assistant
-dest=~/.zeroclaw/agents/$agent/workspace
+dest=~/.ox1337claw/agents/$agent/workspace
 mkdir -p "$dest"
 for f in ~/.hermes/SOUL.md ~/.hermes/memories/USER.md ~/.hermes/memories/MEMORY.md; do
   [ -f "$f" ] && cp "$f" "$dest/"
@@ -50,7 +50,7 @@ done
 - `SOUL.md` and `USER.md` go into every system prompt, and `MEMORY.md` into main sessions. See [Multi-agent setup](../agents/multi-agent-setup.md) for the full list of persona files.
 - Each file is cut at 6,000 characters by default. Hermes caps `MEMORY.md` at 2,200 and `USER.md` at 1,375, so they fit.
 - Hermes separates memory entries with a line holding `§`. ZeroClaw reads the file as plain text, so the separators do no harm; replace them with blank lines if you prefer.
-- Don't point `zeroclaw migrate openclaw` at Hermes memories. It expects OpenClaw's layout: it skips `USER.md` and stores each line as a separate entry.
+- Don't point `ox1337claw migrate openclaw` at Hermes memories. It expects OpenClaw's layout: it skips `USER.md` and stores each line as a separate entry.
 
 ## 3. Bring over your skills
 
@@ -78,12 +78,12 @@ Then check each copied skill:
 Check what the agent loads:
 
 ```sh
-zeroclaw skills list --agent "$agent"
+ox1337claw skills list --agent "$agent"
 ```
 
 ## 4. Models and keys
 
-Quickstart set up your first provider. ZeroClaw doesn't read Hermes's `.env` file or provider variables such as `OPENROUTER_API_KEY`. Enter each key with `zeroclaw config set`, which prompts without echoing and stores the key encrypted, or pass it as a `ZEROCLAW_` environment variable. See [Provider configuration](../providers/configuration.md) to add more providers and [Environment variables](../reference/env-vars.md) for the variable names.
+Quickstart set up your first provider. ZeroClaw doesn't read Hermes's `.env` file or provider variables such as `OPENROUTER_API_KEY`. Enter each key with `ox1337claw config set`, which prompts without echoing and stores the key encrypted, or pass it as a `ZEROCLAW_` environment variable. See [Provider configuration](../providers/configuration.md) to add more providers and [Environment variables](../reference/env-vars.md) for the variable names.
 
 There is no Nous Portal provider in ZeroClaw. Choose another provider, or a local model server such as Ollama, LM Studio, llama.cpp or vLLM.
 
@@ -94,16 +94,16 @@ Hermes reads bot tokens from `.env` and who may talk to it from `*_ALLOWED_USERS
 For Telegram, with `home` as the channel alias:
 
 ```sh
-zeroclaw config set channels.telegram.home.bot_token
-zeroclaw config set channels.telegram.home.enabled true
-zeroclaw config set agents.$agent.channels
+ox1337claw config set channels.telegram.home.bot_token
+ox1337claw config set channels.telegram.home.enabled true
+ox1337claw config set agents.$agent.channels
 ```
 
 The first command prompts for the token. The last opens the agent's channel list; add `telegram.home` to it.
 
 Stop the Hermes gateway with `hermes gateway stop` before ZeroClaw starts using the same bot. Two programs reading one bot's messages conflict. Each channel's page, for example [Telegram](../channels/telegram.md), [Discord](../channels/discord.md) or [Slack](../channels/slack.md), has the full setup. WhatsApp needs to be linked again; see [WhatsApp](../channels/whatsapp.md).
 
-To keep the agent running and its channels connected, install it as a service with `zeroclaw service install` and `zeroclaw service start`. That replaces `hermes gateway install`.
+To keep the agent running and its channels connected, install it as a service with `ox1337claw service install` and `ox1337claw service start`. That replaces `hermes gateway install`.
 
 ## 6. MCP servers
 
@@ -126,13 +126,13 @@ Re-enter secret `env` values and `headers`; they are stored as secrets. Tools ar
 
 ## 7. Scheduled jobs
 
-Hermes keeps jobs in `~/.hermes/cron/jobs.json`. Re-create each one with `zeroclaw cron add`, using `--prompt` for a job the agent runs:
+Hermes keeps jobs in `~/.hermes/cron/jobs.json`. Re-create each one with `ox1337claw cron add`, using `--prompt` for a job the agent runs:
 
 ```sh
-zeroclaw cron add '0 9 * * 1-5' 'US market open brief' --agent "$agent" --prompt --tz America/New_York
+ox1337claw cron add '0 9 * * 1-5' 'US market open brief' --agent "$agent" --prompt --tz America/New_York
 ```
 
-A Hermes `deliver` target such as `telegram:<chat id>` becomes `--channel telegram --to <chat id>`. ZeroClaw jobs don't attach skills; put what the job needs in its prompt or in a skill the agent already loads. Run `zeroclaw cron add --help` for interval and one-shot jobs.
+A Hermes `deliver` target such as `telegram:<chat id>` becomes `--channel telegram --to <chat id>`. ZeroClaw jobs don't attach skills; put what the job needs in its prompt or in a skill the agent already loads. Run `ox1337claw cron add --help` for interval and one-shot jobs.
 
 ## 8. Approvals
 

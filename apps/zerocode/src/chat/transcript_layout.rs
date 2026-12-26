@@ -38,7 +38,7 @@ pub(super) struct EntryLayoutInput<'a> {
     pub disclosure: ToolDisclosure,
     /// A tool card whose call started in the running turn and has no result.
     pub waiting: bool,
-    pub local_file_diff: Option<&'a zeroclaw_api::local_file_diff::LocalFileDiff>,
+    pub local_file_diff: Option<&'a ox1337claw_api::local_file_diff::LocalFileDiff>,
 }
 
 /// Coupled committed layout indexes. Production consumers only borrow this view.

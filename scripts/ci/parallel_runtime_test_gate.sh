@@ -32,10 +32,10 @@ esac
 
 case "$scope" in
     all)
-        crates=(zeroclaw-kernel zeroclaw-runtime zeroclaw-channels)
+        crates=(ox1337claw-kernel ox1337claw-runtime ox1337claw-channels)
         ;;
     channels)
-        crates=(zeroclaw-channels)
+        crates=(ox1337claw-channels)
         ;;
     *)
         echo "ZEROCLAW_PARALLEL_TEST_SCOPE must be 'channels' or 'all' (got: $scope)."

@@ -53,21 +53,21 @@ trap 'rm -rf "$scratch"' EXIT
 # Release-profile components: a debug component is an order of magnitude
 # larger, and the host compiles the component again on every tool call.
 cargo build --locked --release \
-    --package zeroclaw-tool-plugin-fixture \
-    --package zeroclaw-channel-plugin-fixture \
+    --package ox1337claw-tool-plugin-fixture \
+    --package ox1337claw-channel-plugin-fixture \
     --target wasm32-wasip2
-cargo build --locked --package zeroclaw-plugins --example sign_manifest
+cargo build --locked --package ox1337claw-plugins --example sign_manifest
 
 target_dir="$(cargo metadata --locked --format-version 1 --no-deps \
     | "$python" -c 'import json, sys; print(json.load(sys.stdin)["target_directory"])' \
     | tr -d '\r')"
-tool_component="$target_dir/wasm32-wasip2/release/zeroclaw_tool_plugin_fixture.wasm"
-channel_component="$target_dir/wasm32-wasip2/release/zeroclaw_channel_plugin_fixture.wasm"
+tool_component="$target_dir/wasm32-wasip2/release/ox1337claw_tool_plugin_fixture.wasm"
+channel_component="$target_dir/wasm32-wasip2/release/ox1337claw_channel_plugin_fixture.wasm"
 signer="$target_dir/debug/examples/sign_manifest"
 if [ -f "$signer.exe" ]; then
     signer="$signer.exe"
 fi
-manifest="$repo_root/crates/zeroclaw-plugins/tests/fixtures/tool-fixture/plugin-manifest.toml"
+manifest="$repo_root/crates/ox1337claw-plugins/tests/fixtures/tool-fixture/plugin-manifest.toml"
 
 for required in "$tool_component" "$channel_component" "$signer" "$manifest"; do
     if [ ! -f "$required" ]; then

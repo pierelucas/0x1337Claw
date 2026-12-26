@@ -7,10 +7,10 @@ relates-to:
   - ADR-002
   - ADR-009
   - docs/book/src/foundations/fnd-001-intentional-architecture.md
-  - https://github.com/zeroclaw-labs/zeroclaw/issues/8850
-  - https://github.com/zeroclaw-labs/zeroclaw/issues/8691#issuecomment-5009706612
+  - https://github.com/ox1337claw-labs/ox1337claw/issues/8850
+  - https://github.com/ox1337claw-labs/ox1337claw/issues/8691#issuecomment-5009706612
   - wit/v0/channel.wit
-  - crates/zeroclaw-plugins/src/wasm_channel.rs
+  - crates/ox1337claw-plugins/src/wasm_channel.rs
 ---
 
 # ADR-006: Make Runtime Plugins the Target for Optional Channels
@@ -66,8 +66,8 @@ Negative consequences:
 - [FND-001: Intentional architecture](../../foundations/fnd-001-intentional-architecture.md)
 - [Writing a channel plugin](../../plugins/writing-a-channel-plugin.md)
 - [Channel runtime lifecycle](../channel-runtime-lifecycle.md)
-- [Migration tracker #8850](https://github.com/zeroclaw-labs/zeroclaw/issues/8850)
-- [ADR-006 and ADR-007 direction decision](https://github.com/zeroclaw-labs/zeroclaw/issues/8691#issuecomment-5009706612)
+- [Migration tracker #8850](https://github.com/ox1337claw-labs/ox1337claw/issues/8850)
+- [ADR-006 and ADR-007 direction decision](https://github.com/ox1337claw-labs/ox1337claw/issues/8691#issuecomment-5009706612)
 - `wit/v0/channel.wit`
-- `crates/zeroclaw-plugins/src/wasm_channel.rs`
-- `crates/zeroclaw-plugins/src/host.rs`
+- `crates/ox1337claw-plugins/src/wasm_channel.rs`
+- `crates/ox1337claw-plugins/src/host.rs`

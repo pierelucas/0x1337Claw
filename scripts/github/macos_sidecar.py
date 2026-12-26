@@ -154,7 +154,7 @@ def build(context, job):
         env=dict(os.environ, CARGO_PROFILE="release", ZEROCLAW_KERNEL_PATH=""),
         check=True,
     )
-    kernel = BIN / f"zeroclaw-{target}"
+    kernel = BIN / f"ox1337claw-{target}"
     if job == "serial":
         smoke(kernel)
     else:
@@ -175,14 +175,14 @@ def build(context, job):
 def join(context, receipts):
     paths = []
     for job, (target, arch) in SLICES.items():
-        path = Path("slices") / job / f"zeroclaw-{target}"
+        path = Path("slices") / job / f"ox1337claw-{target}"
         if slice_receipt(context, job, path) != receipts[job]:
             raise ValueError(f"Unexpected {job} producer or payload")
         check_arch(path, [arch])
         paths.append(path)
 
     BIN.mkdir(parents=True, exist_ok=True)
-    kernel = BIN / f"zeroclaw-{UNIVERSAL}"
+    kernel = BIN / f"ox1337claw-{UNIVERSAL}"
     subprocess.run(["lipo", "-create", *paths, "-output", kernel], check=True)
     kernel.chmod(0o755)
     smoke(kernel)

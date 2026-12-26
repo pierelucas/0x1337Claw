@@ -119,13 +119,13 @@ fn npx(web_dir: &Path, args: &[&str]) -> Result<()> {
 
 /// Hermetic spec dump for Nix builds: writes `openapi.json` plus the two
 /// Rust-rendered TS helpers. The single source of truth stays
-/// `zeroclaw_gateway::openapi::build_spec()`; `api-generated.ts` is derived
+/// `ox1337claw_gateway::openapi::build_spec()`; `api-generated.ts` is derived
 /// from `openapi.json` via `openapi-typescript` in the npm build step.
 fn spec_dump(out_dir: &Path) -> Result<()> {
     std::fs::create_dir_all(out_dir)
         .with_context(|| format!("create output directory {}", out_dir.display()))?;
 
-    let spec_value = zeroclaw_gateway::openapi::build_spec();
+    let spec_value = ox1337claw_gateway::openapi::build_spec();
     let spec = serde_json::to_string(&spec_value).context("serialize openapi spec to JSON")?;
     std::fs::write(out_dir.join("openapi.json"), &spec)
         .with_context(|| format!("write openapi spec to {}", out_dir.display()))?;
@@ -162,7 +162,7 @@ fn gen_api(web_dir: &Path, spec_path: &Path) -> Result<()> {
             .with_context(|| format!("create parent directory {}", parent.display()))?;
     }
 
-    let spec_value = zeroclaw_gateway::openapi::build_spec();
+    let spec_value = ox1337claw_gateway::openapi::build_spec();
     let spec = serde_json::to_string(&spec_value).context("serialize openapi spec to JSON")?;
     std::fs::write(spec_path, &spec)
         .with_context(|| format!("write openapi spec to {}", spec_path.display()))?;

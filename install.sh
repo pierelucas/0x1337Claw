@@ -6,7 +6,7 @@ set -eu
 # All feature lists and version info read from Cargo.toml — nothing hardcoded.
 # POSIX sh — no bash required. Works on Alpine, Debian, macOS, everywhere.
 
-REPO_URL="https://github.com/zeroclaw-labs/zeroclaw.git"
+REPO_URL="https://github.com/ox1337claw-labs/ox1337claw.git"
 
 # ── Output helpers (terminal-aware) ──────────────────────────────
 
@@ -28,7 +28,7 @@ bold() { printf "${BOLD}%s${RESET}" "$*"; }
 TUI_BIN_NAME="zerocode"
 DEFAULT_APPS="zerocode"
 PIPED_INSTALL_MODE="prebuilt"
-QUICKSTART_COMMAND="zeroclaw quickstart"
+QUICKSTART_COMMAND="ox1337claw quickstart"
 QUICKSTART_SUBCOMMAND="quickstart"
 GUIDED_INSTALL_MODE="choice"
 GUIDED_QUICKSTART_MODE="offer"
@@ -96,7 +96,7 @@ expand_feature_selection() {
 # `cargo install --path apps/<dir>` — they are NOT cargo features of the
 # main binary. The installable set is discovered from `apps/*/Cargo.toml`
 # so adding an app surfaces here without editing this script. `zerocode`
-# (the TUI) is the default app. Tauri-based apps (e.g. zeroclaw-desktop)
+# (the TUI) is the default app. Tauri-based apps (e.g. ox1337claw-desktop)
 # need the Tauri toolchain + system webview deps and are excluded from the
 # simple `cargo install` path.
 discover_apps() {
@@ -238,7 +238,7 @@ version_gte() {
   return 0
 }
 
-# Extract the package version from `zeroclaw --version` output.
+# Extract the package version from `ox1337claw --version` output.
 # The line may end with a parenthesized build id, so the last field
 # is not always the version. Field 2 is the package version
 # for both the old and new formats.
@@ -348,7 +348,7 @@ install_prebuilt() {
   fi
 
   # Resolve latest release version via GitHub API
-  version=$(curl --retry 2 --connect-timeout 10 -fsSL "https://api.github.com/repos/zeroclaw-labs/zeroclaw/releases/latest" |
+  version=$(curl --retry 2 --connect-timeout 10 -fsSL "https://api.github.com/repos/ox1337claw-labs/ox1337claw/releases/latest" |
     grep '"tag_name"' | head -1 | sed 's/.*"tag_name": *"\(.*\)".*/\1/')
 
   if [ -z "$version" ]; then
@@ -356,16 +356,16 @@ install_prebuilt() {
     return 1
   fi
 
-  asset_name="zeroclaw-${triple}.tar.gz"
-  asset_url="https://github.com/zeroclaw-labs/zeroclaw/releases/download/${version}/${asset_name}"
-  sha256_url="https://github.com/zeroclaw-labs/zeroclaw/releases/download/${version}/SHA256SUMS"
+  asset_name="ox1337claw-${triple}.tar.gz"
+  asset_url="https://github.com/ox1337claw-labs/ox1337claw/releases/download/${version}/${asset_name}"
+  sha256_url="https://github.com/ox1337claw-labs/ox1337claw/releases/download/${version}/SHA256SUMS"
 
   echo
   printf "%s\n" "$(bold "Installing ZeroClaw ${version} (pre-built)")"
   info "Platform: $triple"
   info "Source:   $asset_url"
   info "Channels: pre-built binaries ship the standard distribution channel set; availability is target-specific."
-  info "Run 'zeroclaw channel list' to inspect this binary. For other channels such as Slack, build from source with --preset full."
+  info "Run 'ox1337claw channel list' to inspect this binary. For other channels such as Slack, build from source with --preset full."
   echo
 
   # Resolve platform-correct web data directory to match gateway auto-detect
@@ -373,7 +373,7 @@ install_prebuilt() {
 
   if [ "$DRY_RUN" = true ]; then
     info "[dry-run] Would download $asset_url"
-    info "[dry-run] Would install to $CARGO_HOME/bin/zeroclaw"
+    info "[dry-run] Would install to $CARGO_HOME/bin/ox1337claw"
     if [ "$WITHOUT_TUI" != true ]; then
       info "[dry-run] Would install $TUI_BIN_NAME to $CARGO_HOME/bin/$TUI_BIN_NAME (if in tarball)"
     fi
@@ -449,7 +449,7 @@ install_prebuilt() {
   # The caller handles failure explicitly, so set -e is inactive here.
   tar -xzf "$tmp_dir/$asset_name" -C "$tmp_dir" || die "Could not extract the release archive $asset_name"
   mkdir -p "$CARGO_HOME/bin" || die "Could not create the binary install directory $CARGO_HOME/bin"
-  install -m 755 "$tmp_dir/zeroclaw" "$CARGO_HOME/bin/zeroclaw" || die "Could not install zeroclaw to $CARGO_HOME/bin"
+  install -m 755 "$tmp_dir/ox1337claw" "$CARGO_HOME/bin/ox1337claw" || die "Could not install ox1337claw to $CARGO_HOME/bin"
   if [ "$WITHOUT_TUI" != true ] && [ -f "$tmp_dir/$TUI_BIN_NAME" ]; then
     install -m 755 "$tmp_dir/$TUI_BIN_NAME" "$CARGO_HOME/bin/$TUI_BIN_NAME" || die "Could not install $TUI_BIN_NAME to $CARGO_HOME/bin"
   fi
@@ -517,7 +517,7 @@ Examples:
   $0 --uninstall                               # remove ZeroClaw
 
 Environment:
-  ZEROCLAW_INSTALL_DIR   Source checkout override (default: PREFIX/.zeroclaw/src)
+  ZEROCLAW_INSTALL_DIR   Source checkout override (default: PREFIX/.ox1337claw/src)
   ZEROCLAW_CARGO_FEATURES  Extra cargo features (legacy; prefer --features)
 EOF
 }
@@ -527,7 +527,7 @@ EOF
 do_uninstall() {
   if [ "$DRY_RUN" = true ]; then
     info "[dry-run] Would uninstall the service and remove binaries from $CARGO_HOME/bin"
-    info "[dry-run] Would offer to remove config and data at $PREFIX/.zeroclaw in an interactive shell"
+    info "[dry-run] Would offer to remove config and data at $PREFIX/.ox1337claw in an interactive shell"
     info "[dry-run] Would remove the installer PATH block from $(detect_shell_profile) if present"
     exit 0
   fi
@@ -536,7 +536,7 @@ do_uninstall() {
   printf "%s\n" "$(bold "Uninstalling ZeroClaw")"
   echo
 
-  local bin="$CARGO_HOME/bin/zeroclaw"
+  local bin="$CARGO_HOME/bin/ox1337claw"
 
   if [ -f "$bin" ]; then
     "$bin" service stop 2>/dev/null || true
@@ -553,7 +553,7 @@ do_uninstall() {
     info "Removed $tui_bin"
   fi
 
-  local config_dir="$PREFIX/.zeroclaw"
+  local config_dir="$PREFIX/.ox1337claw"
   if [ -d "$config_dir" ]; then
     if [ -t 0 ]; then
       printf "  Remove config and data (%s)? [y/N] " "$config_dir"
@@ -573,26 +573,26 @@ do_uninstall() {
   # Strip the PATH marker block this installer may have added to the profile.
   local profile
   profile=$(detect_shell_profile)
-  if [ -f "$profile" ] && grep -q "# >>> zeroclaw >>>" "$profile" 2>/dev/null; then
+  if [ -f "$profile" ] && grep -q "# >>> ox1337claw >>>" "$profile" 2>/dev/null; then
     local tmp_profile
     tmp_profile=$(mktemp)
-    if sed '/# >>> zeroclaw >>>/,/# <<< zeroclaw <<</d' "$profile" >"$tmp_profile" 2>/dev/null &&
+    if sed '/# >>> ox1337claw >>>/,/# <<< ox1337claw <<</d' "$profile" >"$tmp_profile" 2>/dev/null &&
       cat "$tmp_profile" >"$profile" 2>/dev/null; then
       info "Removed PATH entry from $profile"
     else
-      warn "Could not edit $profile — remove the zeroclaw PATH block manually"
+      warn "Could not edit $profile — remove the ox1337claw PATH block manually"
     fi
     rm -f "$tmp_profile"
   fi
 
-  # Check if another zeroclaw still lurks in PATH
+  # Check if another ox1337claw still lurks in PATH
   local other_bin
-  other_bin=$(PATH="$ORIGINAL_PATH" command -v zeroclaw 2>/dev/null || true)
+  other_bin=$(PATH="$ORIGINAL_PATH" command -v ox1337claw 2>/dev/null || true)
   if [ -n "$other_bin" ]; then
     local other_version
     other_version=$(cli_package_version "$("$other_bin" --version 2>/dev/null)" 2>/dev/null || echo "unknown")
     echo
-    warn "Another zeroclaw found at $other_bin (v$other_version)"
+    warn "Another ox1337claw found at $other_bin (v$other_version)"
     warn "Remove it manually if you want a full uninstall"
   fi
 
@@ -610,7 +610,7 @@ do_uninstall() {
 # or `[providers.fallback]` line — i.e. some provider is configured.
 # Empty or default config files still trigger the prompt.
 quickstart_needed() {
-  cfg="$PREFIX/.zeroclaw/config.toml"
+  cfg="$PREFIX/.ox1337claw/config.toml"
   [ -f "$cfg" ] || return 0 # no config → run quickstart
   # Already-configured signal: any of these patterns means a provider was set.
   if grep -qE '^\[providers\.models\.|^fallback *=|^default_provider *=' "$cfg" 2>/dev/null; then
@@ -735,13 +735,13 @@ interactive_feature_picker() {
 resolve_web_data_dir() {
   case "$(uname -s)" in
   Darwin)
-    printf '%s' "${HOME}/Library/Application Support/zeroclaw/web/dist"
+    printf '%s' "${HOME}/Library/Application Support/ox1337claw/web/dist"
     ;;
   MINGW* | CYGWIN* | MSYS*)
-    printf '%s' "${LOCALAPPDATA}/zeroclaw/web/dist"
+    printf '%s' "${LOCALAPPDATA}/ox1337claw/web/dist"
     ;;
   *)
-    printf '%s' "${XDG_DATA_HOME:-${PREFIX}/.local/share}/zeroclaw/web/dist"
+    printf '%s' "${XDG_DATA_HOME:-${PREFIX}/.local/share}/ox1337claw/web/dist"
     ;;
   esac
 }
@@ -965,7 +965,7 @@ fi
 
 CARGO_HOME="${CARGO_HOME:-$PREFIX/.cargo}"
 RUSTUP_HOME="${RUSTUP_HOME:-$PREFIX/.rustup}"
-INSTALL_DIR="${ZEROCLAW_INSTALL_DIR:-$PREFIX/.zeroclaw/src}"
+INSTALL_DIR="${ZEROCLAW_INSTALL_DIR:-$PREFIX/.ox1337claw/src}"
 ORIGINAL_PATH="$PATH"
 PATH="$CARGO_HOME/bin:$PATH"
 export CARGO_HOME RUSTUP_HOME PATH
@@ -1019,16 +1019,16 @@ fi
   # >>> end generated:route-decision <<<
 
 [ "$INSTALL_MODE" = "prebuilt" ] && [ "$DRY_RUN" != true ] && {
-  BIN="$CARGO_HOME/bin/zeroclaw"
+  BIN="$CARGO_HOME/bin/ox1337claw"
   if [ -f "$BIN" ]; then
     NEW_VERSION=$(cli_package_version "$("$BIN" --version 2>/dev/null)" 2>/dev/null || echo "?")
     SIZE=$(du -h "$BIN" | awk '{print $1}')
     echo
     info "Installed: $BIN (v$NEW_VERSION, $SIZE)"
 
-    ACTIVE_BIN=$(PATH="$ORIGINAL_PATH" command -v zeroclaw 2>/dev/null || true)
+    ACTIVE_BIN=$(PATH="$ORIGINAL_PATH" command -v ox1337claw 2>/dev/null || true)
     if [ -n "$ACTIVE_BIN" ] && [ ! "$ACTIVE_BIN" -ef "$BIN" ]; then
-      warn "zeroclaw at $ACTIVE_BIN will shadow the v$NEW_VERSION binary installed at $BIN"
+      warn "ox1337claw at $ACTIVE_BIN will shadow the v$NEW_VERSION binary installed at $BIN"
       warn "Put $CARGO_HOME/bin earlier in your PATH to use the new binary"
     fi
   fi
@@ -1052,7 +1052,7 @@ if [ "$INSTALL_MODE" = "source" ]; then
   fi
   echo
 
-  if [ -f "Cargo.toml" ] && grep -q "zeroclaw" "Cargo.toml" 2>/dev/null; then
+  if [ -f "Cargo.toml" ] && grep -q "ox1337claw" "Cargo.toml" 2>/dev/null; then
     INSTALL_DIR="$(pwd)"
     info "Building from $(pwd)"
   elif [ -d "$INSTALL_DIR/.git" ]; then
@@ -1270,12 +1270,12 @@ See all available features:
 
   # ── Detect existing installs ──────────────────────────────────────
 
-  PATH_BIN=$(PATH="$ORIGINAL_PATH" command -v zeroclaw 2>/dev/null || true)
+  PATH_BIN=$(PATH="$ORIGINAL_PATH" command -v ox1337claw 2>/dev/null || true)
   if [ -n "$PATH_BIN" ]; then
     PATH_VERSION=$(cli_package_version "$("$PATH_BIN" --version 2>/dev/null)" 2>/dev/null || echo "unknown")
-    TARGET_BIN="$CARGO_HOME/bin/zeroclaw"
+    TARGET_BIN="$CARGO_HOME/bin/ox1337claw"
     if [ "$PATH_BIN" != "$TARGET_BIN" ]; then
-      warn "zeroclaw found at $PATH_BIN (v$PATH_VERSION)"
+      warn "ox1337claw found at $PATH_BIN (v$PATH_VERSION)"
       warn "This install targets $TARGET_BIN"
       warn "The old binary will shadow the new one unless removed or PATH is reordered"
     else
@@ -1328,7 +1328,7 @@ See all available features:
   echo
 
   # embedded-web includes web/dist at Rust compile time, so the dashboard must
-  # exist before cargo install reaches zeroclaw-gateway's build script.
+  # exist before cargo install reaches ox1337claw-gateway's build script.
   if [ "$WANT_EMBEDDED_WEB" = true ]; then
     if [ "$DRY_RUN" = true ]; then
       info "[dry-run] Would build web dashboard before cargo install for embedded-web"
@@ -1363,7 +1363,7 @@ See all available features:
   fi
 
   # ── Apps (standalone binaries under apps/<dir>) ──────────────────
-  # Apps connect to zeroclaw-runtime's RPC server, so they need the
+  # Apps connect to ox1337claw-runtime's RPC server, so they need the
   # agent-runtime feature. Without it there's no daemon — skip apps.
   discover_apps
 
@@ -1427,18 +1427,18 @@ See all available features:
   # ── Summary ───────────────────────────────────────────────────────
 
   if [ "$DRY_RUN" != true ]; then
-    BIN="$CARGO_HOME/bin/zeroclaw"
+    BIN="$CARGO_HOME/bin/ox1337claw"
     if [ -f "$BIN" ]; then
       SIZE=$(du -h "$BIN" | awk '{print $1}')
       NEW_VERSION=$(cli_package_version "$("$BIN" --version 2>/dev/null)" 2>/dev/null || echo "$VERSION")
       echo
       info "Installed: $BIN (v$NEW_VERSION, $SIZE)"
 
-      ACTIVE_BIN=$(PATH="$ORIGINAL_PATH" command -v zeroclaw 2>/dev/null || true)
+      ACTIVE_BIN=$(PATH="$ORIGINAL_PATH" command -v ox1337claw 2>/dev/null || true)
       if [ -n "$ACTIVE_BIN" ] && [ "$ACTIVE_BIN" != "$BIN" ]; then
         ACTIVE_VERSION=$(cli_package_version "$("$ACTIVE_BIN" --version 2>/dev/null)" 2>/dev/null || echo "unknown")
         echo
-        warn "$(bold "WARNING:") zeroclaw in your PATH is $ACTIVE_BIN (v$ACTIVE_VERSION)"
+        warn "$(bold "WARNING:") ox1337claw in your PATH is $ACTIVE_BIN (v$ACTIVE_VERSION)"
         warn "It will shadow the v$NEW_VERSION binary you just installed at $BIN"
         warn "Fix: remove the old binary or put $CARGO_HOME/bin earlier in your PATH"
       fi
@@ -1456,7 +1456,7 @@ See all available features:
 fi # end source build block
   # >>> end generated:source-dispatch-close <<<
 
-BIN="$CARGO_HOME/bin/zeroclaw"
+BIN="$CARGO_HOME/bin/ox1337claw"
 
 # ── PATH setup ────────────────────────────────────────────────────
 
@@ -1491,9 +1491,9 @@ elif [ "$MODIFY_PATH" = true ] && [ "$PREFIX" = "$HOME" ]; then
   if [ "$DRY_RUN" = true ]; then
     info "[dry-run] Would add $CARGO_HOME/bin to PATH in $PROFILE"
   elif {
-    printf '\n# >>> zeroclaw >>>\n'
+    printf '\n# >>> ox1337claw >>>\n'
     printf '%s\n' "$EXPORT_LINE"
-    printf '# <<< zeroclaw <<<\n'
+    printf '# <<< ox1337claw <<<\n'
   } >>"$PROFILE" 2>/dev/null; then
     info "Added $CARGO_HOME/bin to PATH in $PROFILE"
     if [ "$UNIX_PATH_RELOAD" = true ]; then
@@ -1516,7 +1516,7 @@ if [ "$SKIP_QUICKSTART" = false ] && [ "$DRY_RUN" != true ] && [ -f "$BIN" ] && 
   # Skip the prompt entirely when the operator already has a configured
   # ZeroClaw — re-installs should not re-prompt.
   if ! quickstart_needed; then
-    info "Existing ZeroClaw config detected at $PREFIX/.zeroclaw/config.toml — skipping setup prompt."
+    info "Existing ZeroClaw config detected at $PREFIX/.ox1337claw/config.toml — skipping setup prompt."
     info "Run '$QUICKSTART_COMMAND' to reconfigure."
   elif [ "$GUIDED_QUICKSTART_MODE" = "offer" ] && [ -t 0 ] && [ "$WANT_GATEWAY" = false ]; then
     # A build without the gateway offers the CLI quickstart alone.
@@ -1541,7 +1541,7 @@ if [ "$SKIP_QUICKSTART" = false ] && [ "$DRY_RUN" != true ] && [ -f "$BIN" ] && 
     echo
     printf "%s\n" "$(bold "ZeroClaw installed. How would you like to complete setup?")"
     printf "  [1] CLI quickstart  ($QUICKSTART_COMMAND)\n"
-    printf "  [2] Open gateway in browser (zeroclaw daemon + dashboard)\n"
+    printf "  [2] Open gateway in browser (ox1337claw daemon + dashboard)\n"
     printf "  [3] Skip for now\n"
     printf "  Choice [1-3, default 1]: "
     read -r quickstart_choice
@@ -1554,11 +1554,11 @@ if [ "$SKIP_QUICKSTART" = false ] && [ "$DRY_RUN" != true ] && [ -f "$BIN" ] && 
       echo
       info "Starting gateway daemon for browser-based setup..."
       info "Open the dashboard in your browser; pair with the code shown in logs."
-      info "Stop the daemon with Ctrl+C when done; then run 'zeroclaw service install' for always-on."
-      "$BIN" daemon || warn "Daemon exited with an error — run 'zeroclaw daemon' manually"
+      info "Stop the daemon with Ctrl+C when done; then run 'ox1337claw service install' for always-on."
+      "$BIN" daemon || warn "Daemon exited with an error — run 'ox1337claw daemon' manually"
       ;;
     3)
-      info "Skipped setup. Run '$QUICKSTART_COMMAND' (CLI) or 'zeroclaw daemon' (browser) when ready."
+      info "Skipped setup. Run '$QUICKSTART_COMMAND' (CLI) or 'ox1337claw daemon' (browser) when ready."
       ;;
     *)
       warn "Unknown choice '$quickstart_choice' — skipping. Run '$QUICKSTART_COMMAND' to configure."
@@ -1577,12 +1577,12 @@ echo
 if [ -f "$CARGO_HOME/bin/$TUI_BIN_NAME" ]; then
   info "Done. Run $(bold "$TUI_BIN_NAME") to launch the terminal UI and start working."
 elif [ "$WANT_AGENT_RUNTIME" = true ] && [ "$WANT_GATEWAY" = false ] && [ -f "$BIN" ]; then
-  info "Done. Run $(bold "zeroclaw daemon") for the always-on daemon (this build has no dashboard),"
-  info "or $(bold "zeroclaw agent") for a one-off CLI chat."
+  info "Done. Run $(bold "ox1337claw daemon") for the always-on daemon (this build has no dashboard),"
+  info "or $(bold "ox1337claw agent") for a one-off CLI chat."
 elif [ "$WANT_AGENT_RUNTIME" = true ] && [ -f "$BIN" ] && "$BIN" --help 2>/dev/null | grep -q '\bdaemon\b'; then
-  info "Done. Run $(bold "zeroclaw daemon") for the always-on daemon + web dashboard,"
-  info "or $(bold "zeroclaw agent") for a one-off CLI chat."
+  info "Done. Run $(bold "ox1337claw daemon") for the always-on daemon + web dashboard,"
+  info "or $(bold "ox1337claw agent") for a one-off CLI chat."
 else
-  info "Done. Run $(bold "zeroclaw agent") to start chatting."
+  info "Done. Run $(bold "ox1337claw agent") to start chatting."
 fi
 echo

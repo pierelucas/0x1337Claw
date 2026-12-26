@@ -9,74 +9,74 @@ fixture_dir="$(mktemp -d)"
 trap 'rm -rf "$fixture_dir"' EXIT
 
 repo_root="${fixture_dir}/repo"
-mkdir -p "$repo_root/crates/zeroclaw-channels" \
-    "$repo_root/crates/zeroclaw-api" \
-    "$repo_root/crates/zeroclaw-config" \
-    "$repo_root/crates/zeroclaw-plugins" \
-    "$repo_root/crates/zeroclaw-kernel" \
-    "$repo_root/crates/zeroclaw-runtime" \
-    "$repo_root/crates/zeroclaw-i18n" \
-    "$repo_root/crates/zeroclaw-observability" \
-    "$repo_root/crates/zeroclaw-security" \
-    "$repo_root/crates/zeroclaw-service" \
-    "$repo_root/crates/zeroclaw-gateway" \
-    "$repo_root/crates/zeroclaw-providers" \
-    "$repo_root/crates/zeroclaw-plugins/tests/fixtures/channel-fixture" \
+mkdir -p "$repo_root/crates/ox1337claw-channels" \
+    "$repo_root/crates/ox1337claw-api" \
+    "$repo_root/crates/ox1337claw-config" \
+    "$repo_root/crates/ox1337claw-plugins" \
+    "$repo_root/crates/ox1337claw-kernel" \
+    "$repo_root/crates/ox1337claw-runtime" \
+    "$repo_root/crates/ox1337claw-i18n" \
+    "$repo_root/crates/ox1337claw-observability" \
+    "$repo_root/crates/ox1337claw-security" \
+    "$repo_root/crates/ox1337claw-service" \
+    "$repo_root/crates/ox1337claw-gateway" \
+    "$repo_root/crates/ox1337claw-providers" \
+    "$repo_root/crates/ox1337claw-plugins/tests/fixtures/channel-fixture" \
     "$repo_root/apps/tauri"
 metadata_file="${fixture_dir}/metadata.json"
 cat > "$metadata_file" <<EOF
 {
   "packages": [
-    {"id": "path+file://${repo_root}#zeroclaw 0.8.4", "name": "zeroclaw", "manifest_path": "Cargo.toml"},
-    {"id": "path+file://${repo_root}/crates/zeroclaw-api#zeroclaw-api 0.8.4", "name": "zeroclaw-api", "manifest_path": "crates/zeroclaw-api/Cargo.toml"},
-    {"id": "path+file://${repo_root}/crates/zeroclaw-channels#zeroclaw-channels 0.8.4", "name": "zeroclaw-channels", "manifest_path": "crates/zeroclaw-channels/Cargo.toml"},
-    {"id": "path+file://${repo_root}/crates/zeroclaw-config#zeroclaw-config 0.8.4", "name": "zeroclaw-config", "manifest_path": "crates/zeroclaw-config/Cargo.toml"},
-    {"id": "path+file://${repo_root}/crates/zeroclaw-plugins#zeroclaw-plugins 0.8.4", "name": "zeroclaw-plugins", "manifest_path": "crates/zeroclaw-plugins/Cargo.toml"},
-    {"id": "path+file://${repo_root}/crates/zeroclaw-kernel#zeroclaw-kernel 0.8.4", "name": "zeroclaw-kernel", "manifest_path": "crates/zeroclaw-kernel/Cargo.toml"},
-    {"id": "path+file://${repo_root}/crates/zeroclaw-runtime#zeroclaw-runtime 0.8.4", "name": "zeroclaw-runtime", "manifest_path": "crates/zeroclaw-runtime/Cargo.toml"},
-    {"id": "path+file://${repo_root}/crates/zeroclaw-i18n#zeroclaw-i18n 0.8.4", "name": "zeroclaw-i18n", "manifest_path": "crates/zeroclaw-i18n/Cargo.toml"},
-    {"id": "path+file://${repo_root}/crates/zeroclaw-observability#zeroclaw-observability 0.8.4", "name": "zeroclaw-observability", "manifest_path": "crates/zeroclaw-observability/Cargo.toml"},
-    {"id": "path+file://${repo_root}/crates/zeroclaw-security#zeroclaw-security 0.8.4", "name": "zeroclaw-security", "manifest_path": "crates/zeroclaw-security/Cargo.toml"},
-    {"id": "path+file://${repo_root}/crates/zeroclaw-service#zeroclaw-service 0.8.4", "name": "zeroclaw-service", "manifest_path": "crates/zeroclaw-service/Cargo.toml"},
-    {"id": "path+file://${repo_root}/crates/zeroclaw-gateway#zeroclaw-gateway 0.8.4", "name": "zeroclaw-gateway", "manifest_path": "crates/zeroclaw-gateway/Cargo.toml"},
-    {"id": "path+file://${repo_root}/crates/zeroclaw-providers#zeroclaw-providers 0.8.4", "name": "zeroclaw-providers", "manifest_path": "crates/zeroclaw-providers/Cargo.toml"},
-    {"id": "path+file://${repo_root}/crates/zeroclaw-plugins/tests/fixtures/channel-fixture#zeroclaw-channel-plugin-fixture 0.1.0", "name": "zeroclaw-channel-plugin-fixture", "manifest_path": "crates/zeroclaw-plugins/tests/fixtures/channel-fixture/Cargo.toml"},
-    {"id": "path+file://${repo_root}/apps/tauri#zeroclaw-desktop 0.8.4", "name": "zeroclaw-desktop", "manifest_path": "apps/tauri/Cargo.toml"}
+    {"id": "path+file://${repo_root}#ox1337claw 0.8.4", "name": "ox1337claw", "manifest_path": "Cargo.toml"},
+    {"id": "path+file://${repo_root}/crates/ox1337claw-api#ox1337claw-api 0.8.4", "name": "ox1337claw-api", "manifest_path": "crates/ox1337claw-api/Cargo.toml"},
+    {"id": "path+file://${repo_root}/crates/ox1337claw-channels#ox1337claw-channels 0.8.4", "name": "ox1337claw-channels", "manifest_path": "crates/ox1337claw-channels/Cargo.toml"},
+    {"id": "path+file://${repo_root}/crates/ox1337claw-config#ox1337claw-config 0.8.4", "name": "ox1337claw-config", "manifest_path": "crates/ox1337claw-config/Cargo.toml"},
+    {"id": "path+file://${repo_root}/crates/ox1337claw-plugins#ox1337claw-plugins 0.8.4", "name": "ox1337claw-plugins", "manifest_path": "crates/ox1337claw-plugins/Cargo.toml"},
+    {"id": "path+file://${repo_root}/crates/ox1337claw-kernel#ox1337claw-kernel 0.8.4", "name": "ox1337claw-kernel", "manifest_path": "crates/ox1337claw-kernel/Cargo.toml"},
+    {"id": "path+file://${repo_root}/crates/ox1337claw-runtime#ox1337claw-runtime 0.8.4", "name": "ox1337claw-runtime", "manifest_path": "crates/ox1337claw-runtime/Cargo.toml"},
+    {"id": "path+file://${repo_root}/crates/ox1337claw-i18n#ox1337claw-i18n 0.8.4", "name": "ox1337claw-i18n", "manifest_path": "crates/ox1337claw-i18n/Cargo.toml"},
+    {"id": "path+file://${repo_root}/crates/ox1337claw-observability#ox1337claw-observability 0.8.4", "name": "ox1337claw-observability", "manifest_path": "crates/ox1337claw-observability/Cargo.toml"},
+    {"id": "path+file://${repo_root}/crates/ox1337claw-security#ox1337claw-security 0.8.4", "name": "ox1337claw-security", "manifest_path": "crates/ox1337claw-security/Cargo.toml"},
+    {"id": "path+file://${repo_root}/crates/ox1337claw-service#ox1337claw-service 0.8.4", "name": "ox1337claw-service", "manifest_path": "crates/ox1337claw-service/Cargo.toml"},
+    {"id": "path+file://${repo_root}/crates/ox1337claw-gateway#ox1337claw-gateway 0.8.4", "name": "ox1337claw-gateway", "manifest_path": "crates/ox1337claw-gateway/Cargo.toml"},
+    {"id": "path+file://${repo_root}/crates/ox1337claw-providers#ox1337claw-providers 0.8.4", "name": "ox1337claw-providers", "manifest_path": "crates/ox1337claw-providers/Cargo.toml"},
+    {"id": "path+file://${repo_root}/crates/ox1337claw-plugins/tests/fixtures/channel-fixture#ox1337claw-channel-plugin-fixture 0.1.0", "name": "ox1337claw-channel-plugin-fixture", "manifest_path": "crates/ox1337claw-plugins/tests/fixtures/channel-fixture/Cargo.toml"},
+    {"id": "path+file://${repo_root}/apps/tauri#ox1337claw-desktop 0.8.4", "name": "ox1337claw-desktop", "manifest_path": "apps/tauri/Cargo.toml"}
   ],
   "workspace_members": [
-    "path+file://${repo_root}#zeroclaw 0.8.4",
-    "path+file://${repo_root}/crates/zeroclaw-api#zeroclaw-api 0.8.4",
-    "path+file://${repo_root}/crates/zeroclaw-channels#zeroclaw-channels 0.8.4",
-    "path+file://${repo_root}/crates/zeroclaw-config#zeroclaw-config 0.8.4",
-    "path+file://${repo_root}/crates/zeroclaw-plugins#zeroclaw-plugins 0.8.4",
-    "path+file://${repo_root}/crates/zeroclaw-kernel#zeroclaw-kernel 0.8.4",
-    "path+file://${repo_root}/crates/zeroclaw-runtime#zeroclaw-runtime 0.8.4",
-    "path+file://${repo_root}/crates/zeroclaw-i18n#zeroclaw-i18n 0.8.4",
-    "path+file://${repo_root}/crates/zeroclaw-observability#zeroclaw-observability 0.8.4",
-    "path+file://${repo_root}/crates/zeroclaw-security#zeroclaw-security 0.8.4",
-    "path+file://${repo_root}/crates/zeroclaw-service#zeroclaw-service 0.8.4",
-    "path+file://${repo_root}/crates/zeroclaw-gateway#zeroclaw-gateway 0.8.4",
-    "path+file://${repo_root}/crates/zeroclaw-providers#zeroclaw-providers 0.8.4",
-    "path+file://${repo_root}/crates/zeroclaw-plugins/tests/fixtures/channel-fixture#zeroclaw-channel-plugin-fixture 0.1.0",
-    "path+file://${repo_root}/apps/tauri#zeroclaw-desktop 0.8.4"
+    "path+file://${repo_root}#ox1337claw 0.8.4",
+    "path+file://${repo_root}/crates/ox1337claw-api#ox1337claw-api 0.8.4",
+    "path+file://${repo_root}/crates/ox1337claw-channels#ox1337claw-channels 0.8.4",
+    "path+file://${repo_root}/crates/ox1337claw-config#ox1337claw-config 0.8.4",
+    "path+file://${repo_root}/crates/ox1337claw-plugins#ox1337claw-plugins 0.8.4",
+    "path+file://${repo_root}/crates/ox1337claw-kernel#ox1337claw-kernel 0.8.4",
+    "path+file://${repo_root}/crates/ox1337claw-runtime#ox1337claw-runtime 0.8.4",
+    "path+file://${repo_root}/crates/ox1337claw-i18n#ox1337claw-i18n 0.8.4",
+    "path+file://${repo_root}/crates/ox1337claw-observability#ox1337claw-observability 0.8.4",
+    "path+file://${repo_root}/crates/ox1337claw-security#ox1337claw-security 0.8.4",
+    "path+file://${repo_root}/crates/ox1337claw-service#ox1337claw-service 0.8.4",
+    "path+file://${repo_root}/crates/ox1337claw-gateway#ox1337claw-gateway 0.8.4",
+    "path+file://${repo_root}/crates/ox1337claw-providers#ox1337claw-providers 0.8.4",
+    "path+file://${repo_root}/crates/ox1337claw-plugins/tests/fixtures/channel-fixture#ox1337claw-channel-plugin-fixture 0.1.0",
+    "path+file://${repo_root}/apps/tauri#ox1337claw-desktop 0.8.4"
   ],
   "resolve": {
     "nodes": [
-      {"id": "path+file://${repo_root}#zeroclaw 0.8.4", "deps": [{"pkg": "path+file://${repo_root}/crates/zeroclaw-api#zeroclaw-api 0.8.4"}, {"pkg": "path+file://${repo_root}/crates/zeroclaw-channels#zeroclaw-channels 0.8.4"}, {"pkg": "path+file://${repo_root}/crates/zeroclaw-config#zeroclaw-config 0.8.4"}, {"pkg": "path+file://${repo_root}/crates/zeroclaw-gateway#zeroclaw-gateway 0.8.4"}, {"pkg": "path+file://${repo_root}/crates/zeroclaw-providers#zeroclaw-providers 0.8.4"}, {"pkg": "path+file://${repo_root}/crates/zeroclaw-runtime#zeroclaw-runtime 0.8.4"}]},
-      {"id": "path+file://${repo_root}/crates/zeroclaw-api#zeroclaw-api 0.8.4", "deps": []},
-      {"id": "path+file://${repo_root}/crates/zeroclaw-channels#zeroclaw-channels 0.8.4", "deps": []},
-      {"id": "path+file://${repo_root}/crates/zeroclaw-config#zeroclaw-config 0.8.4", "deps": []},
-      {"id": "path+file://${repo_root}/crates/zeroclaw-plugins#zeroclaw-plugins 0.8.4", "deps": [{"pkg": "path+file://${repo_root}/crates/zeroclaw-api#zeroclaw-api 0.8.4"}]},
-      {"id": "path+file://${repo_root}/crates/zeroclaw-kernel#zeroclaw-kernel 0.8.4", "deps": [{"pkg": "path+file://${repo_root}/crates/zeroclaw-i18n#zeroclaw-i18n 0.8.4"}, {"pkg": "path+file://${repo_root}/crates/zeroclaw-observability#zeroclaw-observability 0.8.4"}, {"pkg": "path+file://${repo_root}/crates/zeroclaw-security#zeroclaw-security 0.8.4"}, {"pkg": "path+file://${repo_root}/crates/zeroclaw-service#zeroclaw-service 0.8.4"}]},
-      {"id": "path+file://${repo_root}/crates/zeroclaw-runtime#zeroclaw-runtime 0.8.4", "deps": [{"pkg": "path+file://${repo_root}/crates/zeroclaw-kernel#zeroclaw-kernel 0.8.4"}, {"pkg": "path+file://${repo_root}/crates/zeroclaw-i18n#zeroclaw-i18n 0.8.4"}, {"pkg": "path+file://${repo_root}/crates/zeroclaw-observability#zeroclaw-observability 0.8.4"}, {"pkg": "path+file://${repo_root}/crates/zeroclaw-security#zeroclaw-security 0.8.4"}, {"pkg": "path+file://${repo_root}/crates/zeroclaw-service#zeroclaw-service 0.8.4"}]},
-      {"id": "path+file://${repo_root}/crates/zeroclaw-observability#zeroclaw-observability 0.8.4", "deps": []},
-      {"id": "path+file://${repo_root}/crates/zeroclaw-security#zeroclaw-security 0.8.4", "deps": [{"pkg": "path+file://${repo_root}/crates/zeroclaw-i18n#zeroclaw-i18n 0.8.4"}]},
-      {"id": "path+file://${repo_root}/crates/zeroclaw-service#zeroclaw-service 0.8.4", "deps": [{"pkg": "path+file://${repo_root}/crates/zeroclaw-i18n#zeroclaw-i18n 0.8.4"}]},
-      {"id": "path+file://${repo_root}/crates/zeroclaw-i18n#zeroclaw-i18n 0.8.4", "deps": []},
-      {"id": "path+file://${repo_root}/crates/zeroclaw-gateway#zeroclaw-gateway 0.8.4", "deps": [{"pkg": "path+file://${repo_root}/crates/zeroclaw-providers#zeroclaw-providers 0.8.4"}]},
-      {"id": "path+file://${repo_root}/crates/zeroclaw-providers#zeroclaw-providers 0.8.4", "deps": []},
-      {"id": "path+file://${repo_root}/crates/zeroclaw-plugins/tests/fixtures/channel-fixture#zeroclaw-channel-plugin-fixture 0.1.0", "deps": []},
-      {"id": "path+file://${repo_root}/apps/tauri#zeroclaw-desktop 0.8.4", "deps": [{"pkg": "path+file://${repo_root}/crates/zeroclaw-channels#zeroclaw-channels 0.8.4"}]}
+      {"id": "path+file://${repo_root}#ox1337claw 0.8.4", "deps": [{"pkg": "path+file://${repo_root}/crates/ox1337claw-api#ox1337claw-api 0.8.4"}, {"pkg": "path+file://${repo_root}/crates/ox1337claw-channels#ox1337claw-channels 0.8.4"}, {"pkg": "path+file://${repo_root}/crates/ox1337claw-config#ox1337claw-config 0.8.4"}, {"pkg": "path+file://${repo_root}/crates/ox1337claw-gateway#ox1337claw-gateway 0.8.4"}, {"pkg": "path+file://${repo_root}/crates/ox1337claw-providers#ox1337claw-providers 0.8.4"}, {"pkg": "path+file://${repo_root}/crates/ox1337claw-runtime#ox1337claw-runtime 0.8.4"}]},
+      {"id": "path+file://${repo_root}/crates/ox1337claw-api#ox1337claw-api 0.8.4", "deps": []},
+      {"id": "path+file://${repo_root}/crates/ox1337claw-channels#ox1337claw-channels 0.8.4", "deps": []},
+      {"id": "path+file://${repo_root}/crates/ox1337claw-config#ox1337claw-config 0.8.4", "deps": []},
+      {"id": "path+file://${repo_root}/crates/ox1337claw-plugins#ox1337claw-plugins 0.8.4", "deps": [{"pkg": "path+file://${repo_root}/crates/ox1337claw-api#ox1337claw-api 0.8.4"}]},
+      {"id": "path+file://${repo_root}/crates/ox1337claw-kernel#ox1337claw-kernel 0.8.4", "deps": [{"pkg": "path+file://${repo_root}/crates/ox1337claw-i18n#ox1337claw-i18n 0.8.4"}, {"pkg": "path+file://${repo_root}/crates/ox1337claw-observability#ox1337claw-observability 0.8.4"}, {"pkg": "path+file://${repo_root}/crates/ox1337claw-security#ox1337claw-security 0.8.4"}, {"pkg": "path+file://${repo_root}/crates/ox1337claw-service#ox1337claw-service 0.8.4"}]},
+      {"id": "path+file://${repo_root}/crates/ox1337claw-runtime#ox1337claw-runtime 0.8.4", "deps": [{"pkg": "path+file://${repo_root}/crates/ox1337claw-kernel#ox1337claw-kernel 0.8.4"}, {"pkg": "path+file://${repo_root}/crates/ox1337claw-i18n#ox1337claw-i18n 0.8.4"}, {"pkg": "path+file://${repo_root}/crates/ox1337claw-observability#ox1337claw-observability 0.8.4"}, {"pkg": "path+file://${repo_root}/crates/ox1337claw-security#ox1337claw-security 0.8.4"}, {"pkg": "path+file://${repo_root}/crates/ox1337claw-service#ox1337claw-service 0.8.4"}]},
+      {"id": "path+file://${repo_root}/crates/ox1337claw-observability#ox1337claw-observability 0.8.4", "deps": []},
+      {"id": "path+file://${repo_root}/crates/ox1337claw-security#ox1337claw-security 0.8.4", "deps": [{"pkg": "path+file://${repo_root}/crates/ox1337claw-i18n#ox1337claw-i18n 0.8.4"}]},
+      {"id": "path+file://${repo_root}/crates/ox1337claw-service#ox1337claw-service 0.8.4", "deps": [{"pkg": "path+file://${repo_root}/crates/ox1337claw-i18n#ox1337claw-i18n 0.8.4"}]},
+      {"id": "path+file://${repo_root}/crates/ox1337claw-i18n#ox1337claw-i18n 0.8.4", "deps": []},
+      {"id": "path+file://${repo_root}/crates/ox1337claw-gateway#ox1337claw-gateway 0.8.4", "deps": [{"pkg": "path+file://${repo_root}/crates/ox1337claw-providers#ox1337claw-providers 0.8.4"}]},
+      {"id": "path+file://${repo_root}/crates/ox1337claw-providers#ox1337claw-providers 0.8.4", "deps": []},
+      {"id": "path+file://${repo_root}/crates/ox1337claw-plugins/tests/fixtures/channel-fixture#ox1337claw-channel-plugin-fixture 0.1.0", "deps": []},
+      {"id": "path+file://${repo_root}/apps/tauri#ox1337claw-desktop 0.8.4", "deps": [{"pkg": "path+file://${repo_root}/crates/ox1337claw-channels#ox1337claw-channels 0.8.4"}]}
     ]
   }
 }
@@ -133,64 +133,64 @@ assert_selection "empty change set" skip '[]' 'No covered Rust compilation or te
 printf '%s\n' 'docs/book/src/testing.md' > "$paths_file"
 assert_selection "skip" skip '[]' 'No covered Rust compilation or test paths changed.' "$paths_file"
 
-printf '%s\n' 'crates/zeroclaw-channels/src/lib.rs' > "$paths_file"
-assert_selection "one package and reverse dependent" scoped '["zeroclaw","zeroclaw-channels"]' '' "$paths_file"
+printf '%s\n' 'crates/ox1337claw-channels/src/lib.rs' > "$paths_file"
+assert_selection "one package and reverse dependent" scoped '["ox1337claw","ox1337claw-channels"]' '' "$paths_file"
 
-printf '%s\n' 'crates/zeroclaw-api/src/lib.rs' > "$paths_file"
-assert_selection "plugin host from reverse-dependent closure" scoped '["zeroclaw","zeroclaw-api","zeroclaw-plugins"]' '' "$paths_file" true
+printf '%s\n' 'crates/ox1337claw-api/src/lib.rs' > "$paths_file"
+assert_selection "plugin host from reverse-dependent closure" scoped '["ox1337claw","ox1337claw-api","ox1337claw-plugins"]' '' "$paths_file" true
 
-printf '%s\n' 'crates/zeroclaw-providers/src/lib.rs' 'crates/zeroclaw-channels/src/lib.rs' > "$paths_file"
-assert_selection "multiple packages" scoped '["zeroclaw","zeroclaw-channels","zeroclaw-gateway","zeroclaw-providers"]' '' "$paths_file" true
+printf '%s\n' 'crates/ox1337claw-providers/src/lib.rs' 'crates/ox1337claw-channels/src/lib.rs' > "$paths_file"
+assert_selection "multiple packages" scoped '["ox1337claw","ox1337claw-channels","ox1337claw-gateway","ox1337claw-providers"]' '' "$paths_file" true
 
-printf '%s\n' 'crates/zeroclaw-providers/src/lib.rs' > "$paths_file"
-assert_selection "provider feature owner" scoped '["zeroclaw","zeroclaw-gateway","zeroclaw-providers"]' '' "$paths_file" true
+printf '%s\n' 'crates/ox1337claw-providers/src/lib.rs' > "$paths_file"
+assert_selection "provider feature owner" scoped '["ox1337claw","ox1337claw-gateway","ox1337claw-providers"]' '' "$paths_file" true
 
 printf '%s\n' 'src/lib.rs' 'tests/integration.rs' > "$paths_file"
-assert_selection "root feature owner" scoped '["zeroclaw"]' '' "$paths_file" true
+assert_selection "root feature owner" scoped '["ox1337claw"]' '' "$paths_file" true
 
-printf '%s\n' 'crates/zeroclaw-gateway/src/api_plugins.rs' > "$paths_file"
-assert_selection "gateway feature owner" scoped '["zeroclaw","zeroclaw-gateway"]' '' "$paths_file" true
+printf '%s\n' 'crates/ox1337claw-gateway/src/api_plugins.rs' > "$paths_file"
+assert_selection "gateway feature owner" scoped '["ox1337claw","ox1337claw-gateway"]' '' "$paths_file" true
 
-printf '%s\n' 'crates/zeroclaw-channels/src/lib.rs' 'crates/zeroclaw-channels/tests/one.rs' > "$paths_file"
-assert_selection "deduplication" scoped '["zeroclaw","zeroclaw-channels"]' '' "$paths_file"
+printf '%s\n' 'crates/ox1337claw-channels/src/lib.rs' 'crates/ox1337claw-channels/tests/one.rs' > "$paths_file"
+assert_selection "deduplication" scoped '["ox1337claw","ox1337claw-channels"]' '' "$paths_file"
 
-printf '%s\n' 'crates/zeroclaw-channels/tests/fixture.md' > "$paths_file"
-assert_selection "test fixture" scoped '["zeroclaw","zeroclaw-channels"]' '' "$paths_file"
+printf '%s\n' 'crates/ox1337claw-channels/tests/fixture.md' > "$paths_file"
+assert_selection "test fixture" scoped '["ox1337claw","ox1337claw-channels"]' '' "$paths_file"
 
-printf '%s\n' 'crates/zeroclaw-channels/locales/en/cli.ftl' > "$paths_file"
-assert_selection "package locale resource" scoped '["zeroclaw","zeroclaw-channels"]' '' "$paths_file"
+printf '%s\n' 'crates/ox1337claw-channels/locales/en/cli.ftl' > "$paths_file"
+assert_selection "package locale resource" scoped '["ox1337claw","ox1337claw-channels"]' '' "$paths_file"
 
-printf '%s\n' 'crates/zeroclaw-channels/build.rs' > "$paths_file"
-assert_selection "package build script" scoped '["zeroclaw","zeroclaw-channels"]' '' "$paths_file"
+printf '%s\n' 'crates/ox1337claw-channels/build.rs' > "$paths_file"
+assert_selection "package build script" scoped '["ox1337claw","ox1337claw-channels"]' '' "$paths_file"
 
 printf '%s\n' 'build.rs' > "$paths_file"
 assert_selection "root build script" full '[]' '' "$paths_file"
 
-printf '%s\n' 'crates/zeroclaw-i18n/locales/en/cli.ftl' > "$paths_file"
-assert_selection "i18n package locale resource" scoped '["zeroclaw","zeroclaw-i18n","zeroclaw-kernel","zeroclaw-runtime","zeroclaw-security","zeroclaw-service"]' '' "$paths_file" false
+printf '%s\n' 'crates/ox1337claw-i18n/locales/en/cli.ftl' > "$paths_file"
+assert_selection "i18n package locale resource" scoped '["ox1337claw","ox1337claw-i18n","ox1337claw-kernel","ox1337claw-runtime","ox1337claw-security","ox1337claw-service"]' '' "$paths_file" false
 
 printf '%s\n' 'locales/en/cli.ftl' > "$paths_file"
 assert_selection "root package locale resource" full '[]' '' "$paths_file"
 
-printf '%s\n' 'crates/zeroclaw-channels/assets/locales/en/cli.ftl' > "$paths_file"
-assert_selection "nested locale-like resource" full '[]' '' "$paths_file" false 'crates/zeroclaw-channels/assets/locales/en/cli.ftl'
+printf '%s\n' 'crates/ox1337claw-channels/assets/locales/en/cli.ftl' > "$paths_file"
+assert_selection "nested locale-like resource" full '[]' '' "$paths_file" false 'crates/ox1337claw-channels/assets/locales/en/cli.ftl'
 
-printf '%s\n' 'crates/zeroclaw-channels/fuzz/fuzz_targets/parser.rs' > "$paths_file"
-assert_selection "unclassified member Rust path" full '[]' '' "$paths_file" false 'crates/zeroclaw-channels/fuzz/fuzz_targets/parser.rs'
+printf '%s\n' 'crates/ox1337claw-channels/fuzz/fuzz_targets/parser.rs' > "$paths_file"
+assert_selection "unclassified member Rust path" full '[]' '' "$paths_file" false 'crates/ox1337claw-channels/fuzz/fuzz_targets/parser.rs'
 
-printf '%s\n' 'crates/zeroclaw-channels/assets/generated.bin' > "$paths_file"
-assert_selection "unclassified member asset" full '[]' '' "$paths_file" false 'crates/zeroclaw-channels/assets/generated.bin'
+printf '%s\n' 'crates/ox1337claw-channels/assets/generated.bin' > "$paths_file"
+assert_selection "unclassified member asset" full '[]' '' "$paths_file" false 'crates/ox1337claw-channels/assets/generated.bin'
 
-printf '%s\n' 'crates/zeroclaw-channels/src/lib.rs' 'crates/zeroclaw-runtime/assets/generated.bin' > "$paths_file"
-assert_selection "unclassified plugin-host path with scoped path" full '[]' '' "$paths_file" true 'crates/zeroclaw-runtime/assets/generated.bin'
+printf '%s\n' 'crates/ox1337claw-channels/src/lib.rs' 'crates/ox1337claw-runtime/assets/generated.bin' > "$paths_file"
+assert_selection "unclassified plugin-host path with scoped path" full '[]' '' "$paths_file" true 'crates/ox1337claw-runtime/assets/generated.bin'
 
-printf '%s\n' 'crates/zeroclaw-plugins/tests/fixtures/channel-fixture/src/lib.rs' > "$paths_file"
+printf '%s\n' 'crates/ox1337claw-plugins/tests/fixtures/channel-fixture/src/lib.rs' > "$paths_file"
 assert_selection "dynamically consumed plugin fixture" full '[]' 'Dynamically consumed plugin test fixtures require the full suite.' "$paths_file" true
 
 for plugin_path in \
-    'crates/zeroclaw-plugins/src/lib.rs' \
-    'crates/zeroclaw-runtime/src/lib.rs' \
-    'crates/zeroclaw-config/src/lib.rs' \
+    'crates/ox1337claw-plugins/src/lib.rs' \
+    'crates/ox1337claw-runtime/src/lib.rs' \
+    'crates/ox1337claw-config/src/lib.rs' \
     'tests/plugin_channel_runtime_e2e.rs' \
     'Cargo.toml' \
     'Cargo.lock' \
@@ -202,7 +202,7 @@ for plugin_path in \
     printf '%s\n' "$output" | grep -Fx 'needs_plugin_host=true' >/dev/null
 done
 
-printf '%s\n' 'Cargo.toml' 'crates/zeroclaw-plugins/tests/fixtures/channel-fixture/src/lib.rs' > "$paths_file"
+printf '%s\n' 'Cargo.toml' 'crates/ox1337claw-plugins/tests/fixtures/channel-fixture/src/lib.rs' > "$paths_file"
 assert_selection "mixed full trigger with plugin fixture" full '[]' '' "$paths_file" true
 
 printf '%s\n' 'Cargo.toml' > "$paths_file"
@@ -211,19 +211,19 @@ assert_selection "full workspace manifest" full '[]' '' "$paths_file" true
 printf '%s\n' 'crates/unknown/src/lib.rs' > "$paths_file"
 assert_selection "unknown path" full '[]' '' "$paths_file" false 'crates/unknown/src/lib.rs'
 
-printf '%s\n' 'crates/zeroclaw-channels/config/ambiguous.yaml' > "$paths_file"
-assert_selection "ambiguous package path" full '[]' '' "$paths_file" false 'crates/zeroclaw-channels/config/ambiguous.yaml'
+printf '%s\n' 'crates/ox1337claw-channels/config/ambiguous.yaml' > "$paths_file"
+assert_selection "ambiguous package path" full '[]' '' "$paths_file" false 'crates/ox1337claw-channels/config/ambiguous.yaml'
 
 printf '%s\n' 'Cargo.lock' > "$paths_file"
 assert_selection "lockfile only" full '[]' 'Cargo.lock changes require the full suite.' "$paths_file" true
 
-printf '%s\n' 'Cargo.lock' 'crates/zeroclaw-channels/Cargo.toml' > "$paths_file"
+printf '%s\n' 'Cargo.lock' 'crates/ox1337claw-channels/Cargo.toml' > "$paths_file"
 assert_selection "manifest plus lockfile" full '[]' 'Cargo.lock changes require the full suite.' "$paths_file" true
 
-printf '%s\n' 'Cargo.lock' 'crates/zeroclaw-channels/Cargo.toml' 'crates/zeroclaw-providers/src/lib.rs' > "$paths_file"
+printf '%s\n' 'Cargo.lock' 'crates/ox1337claw-channels/Cargo.toml' 'crates/ox1337claw-providers/src/lib.rs' > "$paths_file"
 assert_selection "lockfile with multiple packages" full '[]' 'Cargo.lock changes require the full suite.' "$paths_file" true
 
-printf '%s\n' 'Cargo.lock' 'crates/zeroclaw-channels/src/lib.rs' > "$paths_file"
+printf '%s\n' 'Cargo.lock' 'crates/ox1337claw-channels/src/lib.rs' > "$paths_file"
 assert_selection "lockfile with source change" full '[]' 'Cargo.lock changes require the full suite.' "$paths_file" true
 
 assert_selection "desktop exclusion" skip '[]' 'No covered Rust compilation or test paths changed.' <(printf '%s\n' 'apps/tauri/src/main.rs')
@@ -235,7 +235,7 @@ assert_selection "cargo configuration" full '[]' '' "$paths_file" true
 printf '%s\n' '.github/actions/rust-cache/action.yml' > "$paths_file"
 assert_selection "workflow action" full '[]' '' "$paths_file" true
 
-printf '%s\n' 'wit/zeroclaw-plugin.wit' > "$paths_file"
+printf '%s\n' 'wit/ox1337claw-plugin.wit' > "$paths_file"
 assert_selection "WIT interface" full '[]' '' "$paths_file" true
 
 printf '%s\n' 'rust-toolchain.toml' > "$paths_file"
@@ -250,10 +250,10 @@ assert_selection "label-gated workflow exercises plugin host path" full '[]' '' 
 printf '%s\n' '.github/workflows/pr-size-labeler.yml' > "$paths_file"
 assert_selection "known independent workflow only" skip '[]' 'No covered Rust compilation or test paths changed.' "$paths_file"
 
-printf '%s\n' '.github/workflows/pr-size-labeler.yml' 'crates/zeroclaw-channels/src/lib.rs' > "$paths_file"
-assert_selection "known independent workflow with package source" scoped '["zeroclaw","zeroclaw-channels"]' '' "$paths_file"
+printf '%s\n' '.github/workflows/pr-size-labeler.yml' 'crates/ox1337claw-channels/src/lib.rs' > "$paths_file"
+assert_selection "known independent workflow with package source" scoped '["ox1337claw","ox1337claw-channels"]' '' "$paths_file"
 
-printf '%s\n' '.github/workflows/new-reusable-workflow.yml' 'crates/zeroclaw-channels/src/lib.rs' > "$paths_file"
+printf '%s\n' '.github/workflows/new-reusable-workflow.yml' 'crates/ox1337claw-channels/src/lib.rs' > "$paths_file"
 assert_selection "unknown workflow with package source remains full" full '[]' '' "$paths_file"
 
 printf '%s\n' 'scripts/ci/windows_test_scope.py' > "$paths_file"
@@ -262,7 +262,7 @@ assert_selection "selector itself exercises plugin host path" full '[]' '' "$pat
 printf '%s\n' 'scripts/ci/windows_test_scope.test.sh' > "$paths_file"
 assert_selection "selector contract itself exercises plugin host path" full '[]' '' "$paths_file" true
 
-printf '%s\n' 'crates/zeroclaw-channels/src/$(touch should-not-exist).rs' > "$paths_file"
+printf '%s\n' 'crates/ox1337claw-channels/src/$(touch should-not-exist).rs' > "$paths_file"
 output="$(run_selector pull_request "$paths_file" "$metadata_file")"
 if [ -e "$repo_root/should-not-exist" ] || printf '%s\n' "$output" | grep -q 'should-not-exist'; then
     echo "FAIL: changed path was executed or echoed" >&2
@@ -296,7 +296,7 @@ output="$(run_selector pull_request "$paths_file" "$metadata_file")"
 printf '%s\n' "$output" | grep -Fx 'mode=full' >/dev/null
 printf '%s\n' "$output" | grep -Fx 'needs_plugin_host=true' >/dev/null
 
-printf '%s\n' 'crates/zeroclaw-api/src/lib.rs' > "$paths_file"
+printf '%s\n' 'crates/ox1337claw-api/src/lib.rs' > "$paths_file"
 output="$(python3 "$selector" --event pull_request --changed-paths-file "$paths_file" --repo-root "$repo_root")"
 printf '%s\n' "$output" | grep -Fx 'mode=full' >/dev/null
 printf '%s\n' "$output" | grep -Fx 'reason=Changed paths or Cargo metadata are unavailable; selecting full is safer.' >/dev/null
@@ -304,7 +304,7 @@ printf '%s\n' "$output" | grep -Fx 'needs_plugin_host=true' >/dev/null
 
 malformed_metadata="$fixture_dir/malformed.json"
 printf '%s\n' '{"packages": []}' > "$malformed_metadata"
-printf '%s\n' 'crates/zeroclaw-api/src/lib.rs' > "$paths_file"
+printf '%s\n' 'crates/ox1337claw-api/src/lib.rs' > "$paths_file"
 output="$(run_selector pull_request "$paths_file" "$malformed_metadata")"
 printf '%s\n' "$output" | grep -Fx 'mode=full' >/dev/null
 printf '%s\n' "$output" | grep -F 'reason=Cargo metadata is malformed or unavailable' >/dev/null
@@ -316,7 +316,7 @@ printf '%s\n' "$output" | grep -Fx 'mode=full' >/dev/null
 printf '%s\n' "$output" | grep -Fx 'reason=Cargo metadata is malformed or unavailable (FileNotFoundError).' >/dev/null
 printf '%s\n' "$output" | grep -Fx 'needs_plugin_host=true' >/dev/null
 
-printf '%s\n' 'crates/zeroclaw-plugins/tests/fixtures/channel-fixture/src/lib.rs' > "$paths_file"
+printf '%s\n' 'crates/ox1337claw-plugins/tests/fixtures/channel-fixture/src/lib.rs' > "$paths_file"
 output="$(run_selector pull_request "$paths_file" "$malformed_metadata")"
 printf '%s\n' "$output" | grep -Fx 'mode=full' >/dev/null
 printf '%s\n' "$output" | grep -F 'reason=Cargo metadata is malformed or unavailable' >/dev/null
@@ -327,11 +327,11 @@ printf '%s\n' "$output" | grep -Fx 'mode=full' >/dev/null
 printf '%s\n' "$output" | grep -Fx 'reason=Cargo metadata is malformed or unavailable (FileNotFoundError).' >/dev/null
 printf '%s\n' "$output" | grep -Fx 'needs_plugin_host=true' >/dev/null
 
-package_args="$(python3 "$selector" --package-args-json '["zeroclaw","zeroclaw-channels"]')"
+package_args="$(python3 "$selector" --package-args-json '["ox1337claw","ox1337claw-channels"]')"
 test "$package_args" = $'-p\nzeroclaw\n-p\nzeroclaw-channels'
 
 package_args_file="$repo_root/package-args"
-python3 "$selector" --package-args-json '["zeroclaw","zeroclaw-channels"]' > "$package_args_file"
+python3 "$selector" --package-args-json '["ox1337claw","ox1337claw-channels"]' > "$package_args_file"
 PACKAGE_ARGS_FILE="$package_args_file" python3 - <<'PY'
 import os
 from pathlib import Path
@@ -341,7 +341,7 @@ expected = b"-p\nzeroclaw\n-p\nzeroclaw-channels\n"
 assert actual == expected, actual
 PY
 
-for invalid_packages in '[]' '{}' '["zeroclaw",""]' '["zeroclaw","zeroclaw"]' '["$(touch unsafe)"]'; do
+for invalid_packages in '[]' '{}' '["ox1337claw",""]' '["ox1337claw","ox1337claw"]' '["$(touch unsafe)"]'; do
     if python3 "$selector" --package-args-json "$invalid_packages" >/dev/null 2>&1; then
         echo "FAIL: invalid package JSON was accepted: $invalid_packages" >&2
         exit 1
@@ -372,12 +372,12 @@ for node in metadata["resolve"]["nodes"]:
         for edge in node["deps"]
     ]
 metadata["resolve"] = None
-for name, path in (("zeroclaw-spawn", "crates/zeroclaw-spawn"), ("zerocode", "apps/zerocode")):
+for name, path in (("ox1337claw-spawn", "crates/ox1337claw-spawn"), ("zerocode", "apps/zerocode")):
     package = {"id": name, "name": name, "manifest_path": f"{path}/Cargo.toml", "dependencies": []}
     packages.append(package)
     metadata["workspace_members"].append(name)
 by_name = {package["name"]: package for package in packages}
-for dependent, dependency in (("zeroclaw-runtime", "zeroclaw-config"), ("zeroclaw-service", "zeroclaw-config"), ("zeroclaw-channels", "zeroclaw-config"), ("zeroclaw-config", "zeroclaw-api"), ("zeroclaw-runtime", "zeroclaw-spawn"), ("zeroclaw-service", "zeroclaw-spawn")):
+for dependent, dependency in (("ox1337claw-runtime", "ox1337claw-config"), ("ox1337claw-service", "ox1337claw-config"), ("ox1337claw-channels", "ox1337claw-config"), ("ox1337claw-config", "ox1337claw-api"), ("ox1337claw-runtime", "ox1337claw-spawn"), ("ox1337claw-service", "ox1337claw-spawn")):
     by_name[dependent]["dependencies"].append({
         "name": dependency, "rename": "renamed_dependency", "optional": True,
         "kind": "dev", "target": "cfg(windows)",
@@ -407,21 +407,21 @@ run(["scripts/install_windows_prebuilt.ps1"], (True, False, False, True))
 run(["docs/book/src/setup/windows.md"], (False, False, False, True))
 run(["setup.bat"], (True, True, True, True))
 run(["scripts/ci/windows_prebuilt.test.ps1"], (True, True, True, True))
-run(["crates/zeroclaw-runtime/src/sop/engine.rs", "src/main.rs"], (True, False, False, False))
-run(["crates/zeroclaw-gateway/Cargo.toml"], (True, False, False, False))
-run(["crates/zeroclaw-gateway/build.rs"], (True, False, False, False))
-run(["crates/zeroclaw-config/src/lib.rs"], (True, True, False, True))
-run(["crates/zeroclaw-api/Cargo.toml"], (True, True, True, True))
-run(["crates/zeroclaw-runtime/Cargo.toml"], (True, False, True, False))
-run(["crates/zeroclaw-service/Cargo.toml"], (True, False, True, True))
-run(["crates/zeroclaw-spawn/src/lib.rs"], (True, False, False, True))
-for path in ("crates/zeroclaw-kernel/src/control_plane/authority.rs", "crates/zeroclaw-kernel/src/control_plane/task_registry.rs"):
+run(["crates/ox1337claw-runtime/src/sop/engine.rs", "src/main.rs"], (True, False, False, False))
+run(["crates/ox1337claw-gateway/Cargo.toml"], (True, False, False, False))
+run(["crates/ox1337claw-gateway/build.rs"], (True, False, False, False))
+run(["crates/ox1337claw-config/src/lib.rs"], (True, True, False, True))
+run(["crates/ox1337claw-api/Cargo.toml"], (True, True, True, True))
+run(["crates/ox1337claw-runtime/Cargo.toml"], (True, False, True, False))
+run(["crates/ox1337claw-service/Cargo.toml"], (True, False, True, True))
+run(["crates/ox1337claw-spawn/src/lib.rs"], (True, False, False, True))
+for path in ("crates/ox1337claw-kernel/src/control_plane/authority.rs", "crates/ox1337claw-kernel/src/control_plane/task_registry.rs"):
     run([path], (True, False, True, False))
-run(["crates/zeroclaw-config/src/platform/job_object.rs"], (True, True, True, True))
-run(["crates/zeroclaw-config/src/platform/pipe_server.rs"], (True, True, True, True))
-for path in ("crates/zeroclaw-service/src/lib.rs", "crates/zeroclaw-service/examples/windows_service_smoke_fixture.rs"):
+run(["crates/ox1337claw-config/src/platform/job_object.rs"], (True, True, True, True))
+run(["crates/ox1337claw-config/src/platform/pipe_server.rs"], (True, True, True, True))
+for path in ("crates/ox1337claw-service/src/lib.rs", "crates/ox1337claw-service/examples/windows_service_smoke_fixture.rs"):
     run([path], (True, False, False, True))
-run(["crates/zeroclaw-runtime/src/lib.rs"], (True, False, True, True))
+run(["crates/ox1337claw-runtime/src/lib.rs"], (True, False, True, True))
 for path in ("Cargo.lock", "Cargo.toml", "build.rs", "rust-toolchain.toml", ".cargo/config.toml", ".github/actions/rust-cache/action.yml", ".github/workflows/ci.yml", "scripts/ci/windows_service_smoke.ps1", "crates/unknown/Cargo.toml", "../outside.rs"):
     run([path], (True, True, True, True))
 run([], (True, True, True, True))
@@ -434,8 +434,8 @@ for mutation in ("missing-list", "missing-owner", "unknown-edge", "non-path-edge
     if mutation == "missing-list":
         del broken["packages"][0]["dependencies"]
     elif mutation == "missing-owner":
-        broken["packages"] = [p for p in broken["packages"] if p["name"] != "zeroclaw-spawn"]
-        broken["workspace_members"].remove("zeroclaw-spawn")
+        broken["packages"] = [p for p in broken["packages"] if p["name"] != "ox1337claw-spawn"]
+        broken["workspace_members"].remove("ox1337claw-spawn")
     elif mutation == "unknown-edge":
         broken["packages"][0]["dependencies"][0]["path"] = "/missing-package"
     elif mutation == "non-path-edge":
@@ -443,7 +443,7 @@ for mutation in ("missing-list", "missing-owner", "unknown-edge", "non-path-edge
     elif mutation == "invalid-path":
         broken["packages"][0]["dependencies"][0]["path"] = "/invalid\x00path"
     else:
-        broken["packages"][-1]["name"] = "zeroclaw"
+        broken["packages"][-1]["name"] = "ox1337claw"
     run(["apps/zerocode/src/chat.rs"], (True, True, True, True), graph=broken)
 for missing_input in ("--changed-paths-file", "--metadata-file"):
     command = ["python3", selector, "--required-jobs", "--event", "pull_request",
@@ -496,13 +496,13 @@ extraction = 'tar zxf "$archive" -C "$HOME/.cargo/bin"'
 skip_condition = "needs.windows-test-scope.outputs.mode != 'skip'"
 package_conversion = 'scripts/ci/windows_test_scope.py --package-args-json "$PACKAGES_JSON"'
 scoped_command = 'cargo nextest run --locked --no-fail-fast "${package_args[@]}"'
-full_command = 'cargo nextest run --locked --no-fail-fast --workspace --exclude zeroclaw-desktop'
+full_command = 'cargo nextest run --locked --no-fail-fast --workspace --exclude ox1337claw-desktop'
 plugin_condition = 'if [[ "$NEEDS_PLUGIN_HOST" == "true" ]]; then'
-plugin_components_command = 'cargo nextest run --locked --no-fail-fast \\\n              -p zeroclaw-plugins'
+plugin_components_command = 'cargo nextest run --locked --no-fail-fast \\\n              -p ox1337claw-plugins'
 plugin_root_command = 'cargo nextest run --locked --no-fail-fast \\\n              --features plugins-wasm-cranelift \\\n              --test plugin_channel_runtime_e2e'
-plugin_lib_command = "cargo nextest run --locked --no-fail-fast \\\n              -p zeroclaw-plugins \\\n              --no-default-features \\\n              --features plugins-wasm-cranelift \\\n              --lib"
-plugin_runtime_config_command = "cargo nextest run --locked --no-fail-fast \\\n              -p zeroclaw-kernel \\\n              --features plugins-wasm-cranelift \\\n              --lib \\\n              live_agent_plugin_tool_observes_config_reload_after_construction"
-plugin_runtime_admission_command = "cargo nextest run --locked --no-fail-fast \\\n              -p zeroclaw-kernel \\\n              --features plugins-wasm-cranelift \\\n              --lib \\\n              plugin_runtime::"
+plugin_lib_command = "cargo nextest run --locked --no-fail-fast \\\n              -p ox1337claw-plugins \\\n              --no-default-features \\\n              --features plugins-wasm-cranelift \\\n              --lib"
+plugin_runtime_config_command = "cargo nextest run --locked --no-fail-fast \\\n              -p ox1337claw-kernel \\\n              --features plugins-wasm-cranelift \\\n              --lib \\\n              live_agent_plugin_tool_observes_config_reload_after_construction"
+plugin_runtime_admission_command = "cargo nextest run --locked --no-fail-fast \\\n              -p ox1337claw-kernel \\\n              --features plugins-wasm-cranelift \\\n              --lib \\\n              plugin_runtime::"
 plugin_update_cli_command = "cargo nextest run --locked --no-fail-fast \\\n              --features plugins-wasm-cranelift \\\n              --test component \\\n              plugin_update_cli plugin_info_cli"
 assert "bash scripts/ci/windows_test_scope.test.sh" in scope_job
 metadata_fallback = 'if ! cargo metadata --locked --format-version 1 > "$metadata_file"; then'
@@ -523,9 +523,9 @@ assert plugin_components_command in windows_job
 assert plugin_lib_command in windows_job
 assert plugin_runtime_config_command in windows_job
 assert plugin_runtime_admission_command in windows_job
-assert "-p zeroclaw-gateway" in windows_job
+assert "-p ox1337claw-gateway" in windows_job
 assert "--features plugins-wasm" in windows_job
-assert "--bin zeroclaw" in windows_job
+assert "--bin ox1337claw" in windows_job
 assert "plugin_registry::" in windows_job
 for update_filter in (
     "tests::a_batch_leaves_a_package_displaced",
@@ -562,8 +562,8 @@ for target in ("channel_plugin_e2e", "tool_plugin_timeout_e2e", "reference_plugi
 assert plugin_root_command in windows_job
 assert "--test plugin_channel_runtime_e2e" in plugin_backend_job
 for gateway_command in (
-    "cargo test --locked -p zeroclaw-gateway --features plugins-wasm --lib plugin_webhook",
-    "cargo test --locked -p zeroclaw-gateway --features plugins-wasm --test golden_frames plugin_webhook",
+    "cargo test --locked -p ox1337claw-gateway --features plugins-wasm --lib plugin_webhook",
+    "cargo test --locked -p ox1337claw-gateway --features plugins-wasm --test golden_frames plugin_webhook",
 ):
     assert gateway_command in plugin_backend_job
 assert 'plugin_components_status=${PIPESTATUS[0]}' in windows_job
@@ -597,10 +597,10 @@ assert windows_job.index('plugin_lib_status=${PIPESTATUS[0]}') < windows_job.ind
 assert windows_job.index(plugin_runtime_config_command) < windows_job.index('plugin_runtime_config_status=${PIPESTATUS[0]}')
 assert windows_job.index('plugin_runtime_config_status=${PIPESTATUS[0]}') < windows_job.index(plugin_runtime_admission_command)
 assert windows_job.index(plugin_runtime_admission_command) < windows_job.index('plugin_runtime_admission_status=${PIPESTATUS[0]}')
-assert windows_job.index('plugin_runtime_admission_status=${PIPESTATUS[0]}') < windows_job.index("-p zeroclaw-gateway")
-assert windows_job.index("-p zeroclaw-gateway") < windows_job.index('plugin_gateway_status=${PIPESTATUS[0]}')
-assert windows_job.index('plugin_gateway_status=${PIPESTATUS[0]}') < windows_job.index("--bin zeroclaw")
-assert windows_job.index("--bin zeroclaw") < windows_job.index('plugin_cli_status=${PIPESTATUS[0]}')
+assert windows_job.index('plugin_runtime_admission_status=${PIPESTATUS[0]}') < windows_job.index("-p ox1337claw-gateway")
+assert windows_job.index("-p ox1337claw-gateway") < windows_job.index('plugin_gateway_status=${PIPESTATUS[0]}')
+assert windows_job.index('plugin_gateway_status=${PIPESTATUS[0]}') < windows_job.index("--bin ox1337claw")
+assert windows_job.index("--bin ox1337claw") < windows_job.index('plugin_cli_status=${PIPESTATUS[0]}')
 assert windows_job.index('plugin_cli_status=${PIPESTATUS[0]}') < windows_job.index(plugin_update_cli_command)
 assert windows_job.index(plugin_update_cli_command) < windows_job.index('plugin_update_cli_status=${PIPESTATUS[0]}')
 assert windows_job.index('plugin_update_cli_status=${PIPESTATUS[0]}') < windows_job.index(plugin_root_command)
@@ -634,7 +634,7 @@ assert "windows-required-changes" in gate.split("\n    runs-on:", 1)[0]
 assert "windows-build" in gate.split("\n    runs-on:", 1)[0]
 assert "shared-key: build" in windows_build
 assert "cargo check --profile ci --locked --target x86_64-pc-windows-msvc" in windows_build
-assert "cargo check --locked -p zeroclaw-channels --no-default-features --features voice-wake --target x86_64-pc-windows-msvc" in windows_build
+assert "cargo check --locked -p ox1337claw-channels --no-default-features --features voice-wake --target x86_64-pc-windows-msvc" in windows_build
 assert "if: needs.windows-required-changes.outputs.windows_root == 'true'" in windows_build
 assert "if: needs.windows-required-changes.outputs.windows_voice_wake == 'true'" in windows_build
 

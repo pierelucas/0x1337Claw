@@ -17,7 +17,7 @@ For ad-hoc multi-step routing inside a single conversation, the `spawn_subagent`
 
 ## Hint-based model routes
 
-A narrower mechanism: `[[model_routes]]` lets an agent override the configured `model_provider` for prompts marked with a hint string. Useful when one agent should occasionally reach for a different model without spinning up a second agent. Each route entry carries a `hint` (the string a prompt must declare to fire it), a `model_provider` (the dotted `<type>.<alias>` profile to switch to, e.g. `deepseek.reasoner`), and a `model` (the provider-local model id, e.g. `deepseek-reasoner`). Configure routes through the gateway, zerocode, or `zeroclaw config set`; see the [Config reference](../reference/config.md#model_routes) for the field schema.
+A narrower mechanism: `[[model_routes]]` lets an agent override the configured `model_provider` for prompts marked with a hint string. Useful when one agent should occasionally reach for a different model without spinning up a second agent. Each route entry carries a `hint` (the string a prompt must declare to fire it), a `model_provider` (the dotted `<type>.<alias>` profile to switch to, e.g. `deepseek.reasoner`), and a `model` (the provider-local model id, e.g. `deepseek-reasoner`). Configure routes through the gateway, zerocode, or `ox1337claw config set`; see the [Config reference](../reference/config.md#model_routes) for the field schema.
 
 Routes normally fire when a prompt explicitly carries the matching hint. An opted-in effort-routing runtime profile can also select two named routes automatically before provider execution.
 
@@ -62,9 +62,9 @@ When the selected provider lacks vision and an image turn needs the configured `
 
 Effort routing has a deliberately narrow relationship to adjacent work:
 
-- [Issue #5287](https://github.com/zeroclaw-labs/zeroclaw/issues/5287) owns how a local or small model behaves after it is selected.
-- [Issue #7539](https://github.com/zeroclaw-labs/zeroclaw/issues/7539) concerns local model-router and discovery work; effort routing consumes configured aliases instead of discovering models.
-- [Issue #7431](https://github.com/zeroclaw-labs/zeroclaw/issues/7431) concerns delivery and tool-routing intent, not local-versus-cloud model selection.
+- [Issue #5287](https://github.com/ox1337claw-labs/ox1337claw/issues/5287) owns how a local or small model behaves after it is selected.
+- [Issue #7539](https://github.com/ox1337claw-labs/ox1337claw/issues/7539) concerns local model-router and discovery work; effort routing consumes configured aliases instead of discovering models.
+- [Issue #7431](https://github.com/ox1337claw-labs/ox1337claw/issues/7431) concerns delivery and tool-routing intent, not local-versus-cloud model selection.
 
 ## Reliability fallback
 
@@ -72,7 +72,7 @@ A provider profile can declare `fallback_models` for alternate models on the sam
 
 Effective execution can differ after a rate limit: entries from one profile share a cooldown key, so a `429` on the primary can skip that profile's remaining fallback models while the cooldown is active.
 
-Configure the chain through the ZeroCode Config editor, the dashboard, or `zeroclaw config set`; see [Provider configuration](./configuration.md#fallback-on-failure). The [Provider routing lifecycle](../architecture/provider-routing-lifecycle.md) documents construction, retry classification, streaming recovery, no-replay boundaries, and attribution ownership.
+Configure the chain through the ZeroCode Config editor, the dashboard, or `ox1337claw config set`; see [Provider configuration](./configuration.md#fallback-on-failure). The [Provider routing lifecycle](../architecture/provider-routing-lifecycle.md) documents construction, retry classification, streaming recovery, no-replay boundaries, and attribution ownership.
 
 ## Runtime model switching
 

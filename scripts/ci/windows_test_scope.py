@@ -12,9 +12,9 @@ from pathlib import Path
 from pathlib import PurePosixPath
 
 
-DESKTOP_PACKAGE = "zeroclaw-desktop"
-PLUGIN_HOST_PACKAGE = "zeroclaw-plugins"
-PLUGIN_FEATURE_OWNER_PACKAGES = {"zeroclaw", "zeroclaw-gateway", "zeroclaw-providers"}
+DESKTOP_PACKAGE = "ox1337claw-desktop"
+PLUGIN_HOST_PACKAGE = "ox1337claw-plugins"
+PLUGIN_FEATURE_OWNER_PACKAGES = {"ox1337claw", "ox1337claw-gateway", "ox1337claw-providers"}
 SAFE_PACKAGE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.+-]*$")
 DOC_SUFFIXES = {".md", ".mdx", ".markdown", ".rst"}
 FULL_PATHS = {
@@ -29,10 +29,10 @@ IRRELEVANT_WORKFLOW_PATHS = {
 }
 FULL_PATH_PREFIXES = (".github/actions/", "wit/")
 PLUGIN_HOST_PATH_PREFIXES = (
-    "crates/zeroclaw-plugins/",
-    "crates/zeroclaw-kernel/",
-    "crates/zeroclaw-runtime/",
-    "crates/zeroclaw-config/",
+    "crates/ox1337claw-plugins/",
+    "crates/ox1337claw-kernel/",
+    "crates/ox1337claw-runtime/",
+    "crates/ox1337claw-config/",
     "wit/",
 )
 PLUGIN_HOST_EXACT_PATHS = {
@@ -49,7 +49,7 @@ PLUGIN_HOST_CONTROL_PREFIXES = (
     ".cargo/",
     ".github/actions/",
 )
-DYNAMIC_TEST_FIXTURE_PREFIX = "crates/zeroclaw-plugins/tests/fixtures/"
+DYNAMIC_TEST_FIXTURE_PREFIX = "crates/ox1337claw-plugins/tests/fixtures/"
 
 
 @dataclass(frozen=True)
@@ -443,13 +443,13 @@ def select_required_jobs(
         # Invalid filesystem paths and symlink loops are unusable graph evidence.
         return run_all
     owners = {
-        "zeroclaw",
-        "zeroclaw-channels",
-        "zeroclaw-kernel",
-        "zeroclaw-runtime",
-        "zeroclaw-service",
-        "zeroclaw-config",
-        "zeroclaw-spawn",
+        "ox1337claw",
+        "ox1337claw-channels",
+        "ox1337claw-kernel",
+        "ox1337claw-runtime",
+        "ox1337claw-service",
+        "ox1337claw-config",
+        "ox1337claw-spawn",
     }
     if error is not None or not owners.issubset(reverse_dependents):
         return run_all
@@ -466,34 +466,34 @@ def select_required_jobs(
         if package is None:
             return run_all
         closure = close_over_reverse_dependents({package.name}, reverse_dependents)
-        manifests_affect_runtime |= "zeroclaw-kernel" in closure or "zeroclaw-runtime" in closure
-        manifests_affect_service |= "zeroclaw-service" in closure
+        manifests_affect_runtime |= "ox1337claw-kernel" in closure or "ox1337claw-runtime" in closure
+        manifests_affect_service |= "ox1337claw-service" in closure
 
     return {
-        "windows_root": "zeroclaw" in selection.packages
+        "windows_root": "ox1337claw" in selection.packages
         or "scripts/install_windows_prebuilt.ps1" in changed_paths,
-        "windows_voice_wake": "zeroclaw-channels" in selection.packages,
+        "windows_voice_wake": "ox1337claw-channels" in selection.packages,
         "windows_recovery": manifests_affect_runtime or any(
             path in {
-                "crates/zeroclaw-config/src/platform/job_object.rs",
-                "crates/zeroclaw-config/src/platform/pipe_server.rs",
-                "crates/zeroclaw-kernel/src/lib.rs",
-                "crates/zeroclaw-runtime/src/lib.rs",
+                "crates/ox1337claw-config/src/platform/job_object.rs",
+                "crates/ox1337claw-config/src/platform/pipe_server.rs",
+                "crates/ox1337claw-kernel/src/lib.rs",
+                "crates/ox1337claw-runtime/src/lib.rs",
             }
-            or path.startswith("crates/zeroclaw-kernel/src/control_plane/")
+            or path.startswith("crates/ox1337claw-kernel/src/control_plane/")
             for path in changed_paths
         ),
         "windows_service": manifests_affect_service
-        or bool({"zeroclaw-service", "zeroclaw-config", "zeroclaw-spawn"} & set(selection.packages))
+        or bool({"ox1337claw-service", "ox1337claw-config", "ox1337claw-spawn"} & set(selection.packages))
         or any(
             path in {
                 "setup.bat",
                 "scripts/install_windows_prebuilt.ps1",
                 "docs/book/src/setup/windows.md",
-                "crates/zeroclaw-runtime/src/lib.rs",
-                "crates/zeroclaw-service/examples/windows_service_smoke_fixture.rs",
+                "crates/ox1337claw-runtime/src/lib.rs",
+                "crates/ox1337claw-service/examples/windows_service_smoke_fixture.rs",
             }
-            or path.startswith("crates/zeroclaw-service/src/")
+            or path.startswith("crates/ox1337claw-service/src/")
             for path in changed_paths
         ),
     }

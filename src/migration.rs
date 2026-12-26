@@ -4,8 +4,8 @@ use rusqlite::{Connection, OpenFlags, OptionalExtension};
 use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
-use zeroclaw_config::schema::Config;
-use zeroclaw_memory::{self, Memory, MemoryCategory};
+use ox1337claw_config::schema::Config;
+use ox1337claw_memory::{self, Memory, MemoryCategory};
 
 #[derive(Debug, Clone)]
 struct SourceEntry {
@@ -86,7 +86,7 @@ pub async fn migrate_openclaw_memory(
         if let Some(alias) = &target_agent {
             println!(
                 "  {}",
-                zeroclaw_i18n::get_required_cli_string_with_args(
+                ox1337claw_i18n::get_required_cli_string_with_args(
                     "cli-migrate-openclaw-target-agent",
                     &[("alias", alias.as_str())],
                 )
@@ -153,7 +153,7 @@ pub async fn migrate_openclaw_memory(
     if let Some(alias) = &target_agent {
         println!(
             "  {}",
-            zeroclaw_i18n::get_required_cli_string_with_args(
+            ox1337claw_i18n::get_required_cli_string_with_args(
                 "cli-migrate-openclaw-target-agent",
                 &[("alias", alias.as_str())],
             )
@@ -167,7 +167,7 @@ pub async fn migrate_openclaw_memory(
     if reindex {
         // The import above deliberately goes through a NoopEmbedding-backed
         // handle for speed, so reindex through a second handle with the
-        // configured embedder wired in - the same construction `zeroclaw
+        // configured embedder wired in - the same construction `ox1337claw
         // memory reindex` uses - otherwise the backfill could never compute
         // an embedding regardless of the operator's embedding config.
         drop(memory);
@@ -187,12 +187,12 @@ pub async fn migrate_openclaw_memory(
 /// configured agent is used, and several agents require an explicit choice.
 /// An install with no configured agents keeps the implicit `default` owner.
 fn resolve_target_agent(config: &Config, requested: Option<&str>) -> Result<Option<String>> {
-    let backend = zeroclaw_memory::backend_kind_from_dotted(&config.memory.backend);
-    if zeroclaw_memory::classify_memory_backend(&backend)
-        == zeroclaw_memory::MemoryBackendKind::Markdown
+    let backend = ox1337claw_memory::backend_kind_from_dotted(&config.memory.backend);
+    if ox1337claw_memory::classify_memory_backend(&backend)
+        == ox1337claw_memory::MemoryBackendKind::Markdown
     {
         if requested.is_some() {
-            bail!(zeroclaw_i18n::get_required_cli_string(
+            bail!(ox1337claw_i18n::get_required_cli_string(
                 "cli-migrate-openclaw-agent-markdown-unsupported"
             ));
         }
@@ -206,11 +206,11 @@ fn resolve_target_agent(config: &Config, requested: Option<&str>) -> Result<Opti
         Some(alias) if config.agents.contains_key(alias) => alias,
         Some(alias) => {
             let configured = if aliases.is_empty() {
-                zeroclaw_i18n::get_required_cli_string("cli-migrate-openclaw-no-agents")
+                ox1337claw_i18n::get_required_cli_string("cli-migrate-openclaw-no-agents")
             } else {
                 aliases.join(", ")
             };
-            bail!(zeroclaw_i18n::get_required_cli_string_with_args(
+            bail!(ox1337claw_i18n::get_required_cli_string_with_args(
                 "cli-migrate-openclaw-agent-not-configured",
                 &[("alias", alias), ("agents", configured.as_str())],
             ));
@@ -218,7 +218,7 @@ fn resolve_target_agent(config: &Config, requested: Option<&str>) -> Result<Opti
         None => match aliases.as_slice() {
             [] => return Ok(Some("default".to_string())),
             [only] => only,
-            _ => bail!(zeroclaw_i18n::get_required_cli_string_with_args(
+            _ => bail!(ox1337claw_i18n::get_required_cli_string_with_args(
                 "cli-migrate-openclaw-agent-choice-required",
                 &[("agents", aliases.join(", ").as_str())],
             )),
@@ -228,11 +228,11 @@ fn resolve_target_agent(config: &Config, requested: Option<&str>) -> Result<Opti
     // The import writes to the install-wide store. Agents on workspace
     // Markdown or with memory disabled never read it, so importing for them
     // would report success while the agent sees nothing.
-    use zeroclaw_config::multi_agent::MemoryBackendKind as AgentBackend;
+    use ox1337claw_config::multi_agent::MemoryBackendKind as AgentBackend;
     let agent_backend = config.agents[alias].memory.backend;
     if matches!(agent_backend, AgentBackend::Markdown | AgentBackend::None) {
-        let agent_backend = zeroclaw_memory::configured_memory_backend(config, Some(alias));
-        bail!(zeroclaw_i18n::get_required_cli_string_with_args(
+        let agent_backend = ox1337claw_memory::configured_memory_backend(config, Some(alias));
+        bail!(ox1337claw_i18n::get_required_cli_string_with_args(
             "cli-migrate-openclaw-agent-backend-incompatible",
             &[
                 ("alias", alias),
@@ -249,7 +249,7 @@ async fn get_target_entry(
     memory: &dyn Memory,
     key: &str,
     agent_id: Option<&str>,
-) -> Result<Option<zeroclaw_memory::MemoryEntry>> {
+) -> Result<Option<ox1337claw_memory::MemoryEntry>> {
     match agent_id {
         Some(agent_id) => memory.get_for_agent(key, agent_id).await,
         None => memory.get(key).await,
@@ -257,24 +257,24 @@ async fn get_target_entry(
 }
 
 fn target_memory_backend(config: &Config) -> Result<Box<dyn Memory>> {
-    let backend = zeroclaw_memory::backend_kind_from_dotted(&config.memory.backend);
-    if zeroclaw_memory::classify_memory_backend(&backend)
-        == zeroclaw_memory::MemoryBackendKind::Qdrant
+    let backend = ox1337claw_memory::backend_kind_from_dotted(&config.memory.backend);
+    if ox1337claw_memory::classify_memory_backend(&backend)
+        == ox1337claw_memory::MemoryBackendKind::Qdrant
     {
-        bail!(zeroclaw_i18n::get_required_cli_string(
+        bail!(ox1337claw_i18n::get_required_cli_string(
             "cli-migrate-openclaw-qdrant-unsupported"
         ));
     }
-    zeroclaw_memory::create_memory_for_migration(config)
+    ox1337claw_memory::create_memory_for_migration(config)
 }
 
 /// Memory handle for the post-import `--reindex` pass, with the configured
-/// embedder resolved and wired in. Mirrors `zeroclaw memory reindex`
+/// embedder resolved and wired in. Mirrors `ox1337claw memory reindex`
 /// (`create_memory_with_embedder` in the CLI): same storage resolution, same
 /// embedding-route handling, so `migrate openclaw --reindex` is equivalent to
 /// running the standalone reindex command right after the import.
 fn reindex_memory_backend(config: &Config) -> Result<Box<dyn Memory>> {
-    zeroclaw_memory::create_memory_with_storage_and_routes(
+    ox1337claw_memory::create_memory_with_storage_and_routes(
         &config.memory,
         &config.embedding_routes,
         config.resolve_active_storage(),
@@ -599,8 +599,8 @@ mod tests {
     use super::*;
     use rusqlite::params;
     use tempfile::TempDir;
-    use zeroclaw_config::schema::{Config, MemoryConfig};
-    use zeroclaw_memory::SqliteMemory;
+    use ox1337claw_config::schema::{Config, MemoryConfig};
+    use ox1337claw_memory::SqliteMemory;
 
     fn test_config(workspace: &Path) -> Config {
         Config {
@@ -718,7 +718,7 @@ mod tests {
         for alias in aliases {
             config.agents.insert(
                 (*alias).to_string(),
-                zeroclaw_config::schema::AliasedAgentConfig::default(),
+                ox1337claw_config::schema::AliasedAgentConfig::default(),
             );
         }
         config
@@ -822,7 +822,7 @@ mod tests {
 
     #[tokio::test]
     async fn migration_rejects_target_agents_that_cannot_read_the_import() {
-        use zeroclaw_config::multi_agent::MemoryBackendKind as AgentBackend;
+        use ox1337claw_config::multi_agent::MemoryBackendKind as AgentBackend;
 
         for (agent_backend, explicit) in [
             (AgentBackend::Markdown, true),
@@ -952,7 +952,7 @@ mod tests {
         let requests = Arc::new(AtomicUsize::new(0));
         let observed = Arc::clone(&requests);
         let (stop_tx, mut stop_rx) = tokio::sync::oneshot::channel::<()>();
-        let server = zeroclaw_spawn::spawn!(async move {
+        let server = ox1337claw_spawn::spawn!(async move {
             loop {
                 tokio::select! {
                     _ = &mut stop_rx => break,
@@ -1019,7 +1019,7 @@ mod tests {
             .err()
             .expect("Qdrant is not a supported OpenClaw migration target");
         let expected =
-            zeroclaw_i18n::get_required_cli_string("cli-migrate-openclaw-qdrant-unsupported");
+            ox1337claw_i18n::get_required_cli_string("cli-migrate-openclaw-qdrant-unsupported");
         assert_eq!(err.to_string(), expected);
         assert!(!err.to_string().contains("create_memory_"));
     }

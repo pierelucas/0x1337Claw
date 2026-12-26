@@ -4,7 +4,7 @@ An RFC records a durable project-level decision before implementation. The proce
 
 Most work does not need one. The RFC trigger is deliberately narrow so that proposals which genuinely need a project-level decision are not queued behind ordinary features.
 
-RFC scope and ratification rules are defined by [FND-003](../foundations/fnd-003-governance.md). The current protocol was narrowed by [#9496](https://github.com/zeroclaw-labs/zeroclaw/issues/9496), clarified for deferred votes by [#10288](https://github.com/zeroclaw-labs/zeroclaw/pull/10288), and simplified by [#10549](https://github.com/zeroclaw-labs/zeroclaw/issues/10549).
+RFC scope and ratification rules are defined by [FND-003](../foundations/fnd-003-governance.md). The current protocol was narrowed by [#9496](https://github.com/ox1337claw-labs/ox1337claw/issues/9496), clarified for deferred votes by [#10288](https://github.com/ox1337claw-labs/ox1337claw/pull/10288), and simplified by [#10549](https://github.com/ox1337claw-labs/ox1337claw/issues/10549).
 
 ## When to file an RFC vs. just a PR
 
@@ -33,7 +33,7 @@ Needing a second opinion is not by itself a reason to file an RFC. Most proposal
 
 The test follows substantive project effect, not the issue title, the author, whether the draft was AI-assisted, or the mere presence of a migration, feature, or default change. When you are unsure, open an ordinary issue and say why you think it might cross a trigger. A maintainer can promote it; that costs far less than a stalled RFC.
 
-Security vulnerabilities are reported privately per [SECURITY.md](https://github.com/zeroclaw-labs/zeroclaw/blob/master/SECURITY.md), never as a public RFC.
+Security vulnerabilities are reported privately per [SECURITY.md](https://github.com/ox1337claw-labs/ox1337claw/blob/master/SECURITY.md), never as a public RFC.
 
 Maintainers may relabel or close a filed RFC as an ordinary issue, feature request, or implementation follow-up when it does not meet the trigger. That disposition says whether the underlying work remains valid and where it continues; it is a routing decision, not a rejection on substance.
 
@@ -113,7 +113,7 @@ Open RFCs are the best primary source for "what's coming next" in ZeroClaw. Brow
 #### sh
 
 ```sh
-gh issue list --repo zeroclaw-labs/zeroclaw --label type:rfc --state open
+gh issue list --repo ox1337claw-labs/ox1337claw --label type:rfc --state open
 ```
 
 </div>
@@ -126,7 +126,7 @@ These shape everything else. Read them before proposing cross-cutting changes:
 
 - **#5574**: Microkernel transition: crate split, feature-flag taxonomy, v1.0 path
 - **#5576**: Documentation standards and knowledge architecture
-- **#5577**: Project governance: core team, this document's authority. Its RFC scope and voting thresholds are superseded by [#9496](https://github.com/zeroclaw-labs/zeroclaw/issues/9496) (FND-003 Rev. 15)
+- **#5577**: Project governance: core team, this document's authority. Its RFC scope and voting thresholds are superseded by [#9496](https://github.com/ox1337claw-labs/ox1337claw/issues/9496) (FND-003 Rev. 15)
 - **#5579**: Engineering infrastructure: CI pipelines, release automation
 - **#5615**: Contribution culture: human/AI co-authorship norms
 - **#5653**: Zero Compromise: error handling, dead-code policy, release-readiness bar

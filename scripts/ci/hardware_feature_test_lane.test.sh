@@ -15,7 +15,7 @@ end
 
 linux = steps("ci.yml", "test")
 windows = steps("windows-tests.yml", "windows-test")
-command = "cargo nextest run --locked --no-fail-fast -p zeroclaw-hardware --features hardware --lib"
+command = "cargo nextest run --locked --no-fail-fast -p ox1337claw-hardware --features hardware --lib"
 hardware = named(linux, "Run hardware feature lib unit tests")
 run = hardware.fetch("run").strip
 abort "required hardware test step must execute Cargo directly" unless run == command
@@ -48,7 +48,7 @@ abort "Windows must skip ignored tests" if windows.any? { |step| step["run"].to_
 linux.each do |step|
   script = step["run"].to_s
   next unless script.match?(ignored)
-  abort "ignored Linux tests must select a different package" unless script.match?(/package\([^)]+\)/) && !script.include?("zeroclaw-hardware")
+  abort "ignored Linux tests must select a different package" unless script.match?(/package\([^)]+\)/) && !script.include?("ox1337claw-hardware")
 end
 puts "hardware feature test lanes preserve required Linux and advisory Windows coverage"
 RUBY

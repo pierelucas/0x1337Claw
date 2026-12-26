@@ -10,7 +10,7 @@ Keep vulnerability details, pairing codes, keys, logs and private paths out
 of public issues, pull requests and screenshots. For a fork-only problem,
 use a private channel confirmed by the maintainer. If none is available,
 request a private contact without disclosing the issue. For a problem in
-ZeroClaw itself, follow the [upstream disclosure policy](https://github.com/zeroclaw-labs/zeroclaw/security/policy).
+ZeroClaw itself, follow the [upstream disclosure policy](https://github.com/ox1337claw-labs/ox1337claw/security/policy).
 
 A useful report identifies the affected commit, platform, impact and minimal
 reproduction with synthetic data. Explain whether it affects the original
@@ -18,7 +18,7 @@ runtime, the exported build or an optional extension.
 
 ## Operate safely
 
-- The launcher and the original CLI share `~/.zeroclaw` by default. Back up
+- The launcher and the original CLI share `~/.ox1337claw` by default. Back up
   settings before setup. Test changes with isolated data and no real tokens.
 - Rebuild from a reviewed fork commit using the [distribution guide](branding/README.md).
   Upstream update paths can replace your installation with ZeroClaw.

@@ -1,4 +1,4 @@
-//! `zeroclaw config set`, `config patch` and `config init` against a running
+//! `ox1337claw config set`, `config patch` and `config init` against a running
 //! daemon.
 //!
 //! An edit to the authorization inputs (`[users]`, `[permission_profiles]`,
@@ -17,7 +17,7 @@
 //! config dir, keep the direct save and today's output, and contact no
 //! daemon.
 //!
-//! The tests drive real CLI processes with a `zeroclaw daemon` on a private
+//! The tests drive real CLI processes with a `ox1337claw daemon` on a private
 //! config dir and port, ownership locks, or a scripted same-account Unix
 //! handshake. Raw JSON-RPC clients probe the daemon's local socket. The fixture maps this process's uid to
 //! `[users.me]` (or, to have the daemon refuse this process at the
@@ -34,10 +34,10 @@ use std::process::{Child, Command, Output, Stdio};
 use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
-use zeroclaw_api::jsonrpc::error_codes::{AUTH_REQUIRED, FORBIDDEN};
-use zeroclaw_api::principal::PrincipalId;
-use zeroclaw_runtime::live_config_authority::ConfigOwnershipGuard;
-use zeroclaw_runtime::rpc::dispatch::RPC_PROTOCOL_VERSION;
+use ox1337claw_api::jsonrpc::error_codes::{AUTH_REQUIRED, FORBIDDEN};
+use ox1337claw_api::principal::PrincipalId;
+use ox1337claw_runtime::live_config_authority::ConfigOwnershipGuard;
+use ox1337claw_runtime::rpc::dispatch::RPC_PROTOCOL_VERSION;
 
 /// Bound on daemon startup, until both `/health` and the local socket serve.
 const STARTUP_TIMEOUT: Duration = Duration::from_secs(30);
@@ -80,7 +80,7 @@ impl Fixture {
             .tempdir_in("/tmp")
             .expect("create a temp config dir under /tmp");
         let port = free_port();
-        let version = zeroclaw_config::migration::CURRENT_SCHEMA_VERSION;
+        let version = ox1337claw_config::migration::CURRENT_SCHEMA_VERSION;
         std::fs::write(
             dir.path().join("config.toml"),
             format!(
@@ -174,12 +174,12 @@ fn free_port() -> u16 {
         .expect("reserve a free loopback port")
 }
 
-/// A `zeroclaw` command bound to the fixture's config dir that inherits no
+/// A `ox1337claw` command bound to the fixture's config dir that inherits no
 /// `ZEROCLAW_*` variable from the invoking shell. An inherited
 /// `ZEROCLAW_SOCKET` would point the CLI at another daemon's socket (the test
 /// about that sets it itself); env overrides would rewrite fixture values.
 fn zeroclaw_command(config_dir: &Path) -> Command {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_zeroclaw"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_0x1337claw"));
     for (key, _) in std::env::vars_os() {
         if key.to_string_lossy().starts_with("ZEROCLAW_") {
             command.env_remove(key);
@@ -192,7 +192,7 @@ fn zeroclaw_command(config_dir: &Path) -> Command {
     command
 }
 
-/// A `zeroclaw daemon` serving one fixture. Dropping it kills and reaps the
+/// A `ox1337claw daemon` serving one fixture. Dropping it kills and reaps the
 /// process, so a failed assertion never leaks a daemon.
 struct Daemon {
     child: Child,
@@ -234,7 +234,7 @@ impl Daemon {
             .stdout(stdout)
             .stderr(stderr)
             .spawn()
-            .expect("spawn zeroclaw daemon");
+            .expect("spawn ox1337claw daemon");
         let mut daemon = Self {
             child,
             socket: fixture.socket(),
@@ -477,7 +477,7 @@ fn run(mut command: Command, args: &[&str], input: Option<&[u8]>) -> Output {
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .unwrap_or_else(|error| panic!("spawn `zeroclaw {command_line}`: {error}"));
+        .unwrap_or_else(|error| panic!("spawn `ox1337claw {command_line}`: {error}"));
     if let Some(input) = input {
         // The handle drops at the end of this statement, which closes the
         // pipe so the CLI sees end of input.
@@ -486,7 +486,7 @@ fn run(mut command: Command, args: &[&str], input: Option<&[u8]>) -> Output {
             .take()
             .expect("piped stdin")
             .write_all(input)
-            .unwrap_or_else(|error| panic!("write stdin of `zeroclaw {command_line}`: {error}"));
+            .unwrap_or_else(|error| panic!("write stdin of `ox1337claw {command_line}`: {error}"));
     }
     let deadline = Instant::now() + CLI_TIMEOUT;
     while child.try_wait().expect("poll the CLI").is_none() {
@@ -494,7 +494,7 @@ fn run(mut command: Command, args: &[&str], input: Option<&[u8]>) -> Output {
             let _ = child.kill();
             let output = child.wait_with_output().expect("reap the timed-out CLI");
             panic!(
-                "`zeroclaw {command_line}` did not exit within {CLI_TIMEOUT:?}\n{}",
+                "`ox1337claw {command_line}` did not exit within {CLI_TIMEOUT:?}\n{}",
                 describe(&output)
             );
         }
@@ -502,7 +502,7 @@ fn run(mut command: Command, args: &[&str], input: Option<&[u8]>) -> Output {
     }
     child
         .wait_with_output()
-        .unwrap_or_else(|error| panic!("collect `zeroclaw {command_line}` output: {error}"))
+        .unwrap_or_else(|error| panic!("collect `ox1337claw {command_line}` output: {error}"))
 }
 
 fn config_set_json(fixture: &Fixture, path: &str, value: &str) -> Output {
@@ -559,7 +559,7 @@ fn assert_agent_set_warning(output: &Output, expected_warning: bool) {
 #[test]
 fn agent_set_warning_fixture_distinguishes_valid_and_preexisting_invalid_config() {
     let fixture = agent_warning_fixture();
-    let mut config: zeroclaw_config::schema::Config =
+    let mut config: ox1337claw_config::schema::Config =
         toml::from_str(&fixture.config_text()).unwrap();
     config.validate().unwrap();
     assert!(
@@ -1691,8 +1691,8 @@ fn with_disk_edit_at_handshake(
     invoke: impl FnOnce() -> Output,
 ) -> Output {
     for text in [fixture.config_text(), replacement.clone()] {
-        let config: zeroclaw_config::schema::Config = toml::from_str(&text).unwrap();
-        zeroclaw_runtime::rpc::auth::validate_accepted_auth_config(&config)
+        let config: ox1337claw_config::schema::Config = toml::from_str(&text).unwrap();
+        ox1337claw_runtime::rpc::auth::validate_accepted_auth_config(&config)
             .expect("both the loaded and replacement file policies compile");
     }
     std::fs::create_dir_all(fixture.data_dir()).unwrap();

@@ -19,7 +19,7 @@ concurrency:
 jobs:
   measure:
     name: Measure dist (${{ matrix.profile }})
-    if: github.repository == 'zeroclaw-labs/zeroclaw' && github.ref == 'refs/heads/master' && github.ref_protected
+    if: github.repository == 'ox1337claw-labs/ox1337claw' && github.ref == 'refs/heads/master' && github.ref_protected
     strategy:
       fail-fast: false
       matrix:

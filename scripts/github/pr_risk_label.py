@@ -17,7 +17,7 @@ from typing import Any, Iterable, NamedTuple
 from urllib.parse import parse_qs, quote, urlencode, urlparse
 
 
-DEFAULT_REPOSITORY = "zeroclaw-labs/zeroclaw"
+DEFAULT_REPOSITORY = "ox1337claw-labs/ox1337claw"
 HIGH_LABEL = "risk:high"
 MANUAL_LABEL = "risk:manual"
 SECURITY_LABEL = "domain:security"

@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# Launcher for the zeroclaw FreeBSD rc.d service.
+# Launcher for the ox1337claw FreeBSD rc.d service.
 #
 # daemon(8) starts its child with a minimal environment, so we export a full
 # PATH here: FreeBSD keeps git, python3, etc. under /usr/local/bin, which is NOT
@@ -11,7 +11,7 @@
 # is already the service account's home (accounts whose home is elsewhere, and
 # rc.conf run-as overrides, work unchanged). The launcher does not touch HOME.
 #
-# Install as /usr/local/libexec/zeroclaw-run.sh (see dist/freebsd/README.md).
+# Install as /usr/local/libexec/ox1337claw-run.sh (see dist/freebsd/README.md).
 
 export PATH="/usr/local/bin:/usr/local/sbin:/usr/bin:/bin:/usr/sbin:/sbin:${HOME}/bin"
-exec /usr/local/bin/zeroclaw daemon --config-dir "${HOME}/.zeroclaw"
+exec /usr/local/bin/ox1337claw daemon --config-dir "${HOME}/.ox1337claw"

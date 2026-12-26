@@ -304,12 +304,12 @@ impl LogDetail {
     }
 
     fn duration_ms(&self) -> Option<u64> {
-        self.raw.get("zeroclaw")?.get("duration_ms")?.as_u64()
+        self.raw.get("ox1337claw")?.get("duration_ms")?.as_u64()
     }
 
-    fn zeroclaw(&self) -> BTreeMap<String, String> {
+    fn ox1337claw(&self) -> BTreeMap<String, String> {
         let mut out = BTreeMap::new();
-        if let Some(Value::Object(map)) = self.raw.get("zeroclaw") {
+        if let Some(Value::Object(map)) = self.raw.get("ox1337claw") {
             for (k, val) in map {
                 if k == "duration_ms" {
                     continue;
@@ -419,7 +419,7 @@ impl LogDetail {
             }
         }
 
-        let zc = self.zeroclaw();
+        let zc = self.ox1337claw();
         if !zc.is_empty() {
             lines.push(Line::from(""));
             lines.push(Line::from(Span::styled(
@@ -521,7 +521,7 @@ impl LogDetail {
                 out.push_str(&format!("span_id    {sid}\n"));
             }
         }
-        let zc = self.zeroclaw();
+        let zc = self.ox1337claw();
         if !zc.is_empty() {
             out.push_str("\nAttribution\n");
             for (k, v) in &zc {
@@ -2088,7 +2088,7 @@ impl crate::widgets::HelpContext for Logs {
 /// broadcast events, which have not yet round-tripped through `logs/query`.
 fn event_matches_sop_run_id(event: &Value, run_id: &str) -> bool {
     if event
-        .pointer("/zeroclaw/sop_run_id")
+        .pointer("/ox1337claw/sop_run_id")
         .and_then(Value::as_str)
         == Some(run_id)
         || event.pointer("/attributes/run_id").and_then(Value::as_str) == Some(run_id)
@@ -2473,14 +2473,14 @@ mod tests {
         let entry = sample_entry();
         let detail = LogDetail::from_preview(&entry);
         let rendered: String = detail
-            .detail_lines(Some("/var/lib/zeroclaw/runtime-trace.jsonl"))
+            .detail_lines(Some("/var/lib/ox1337claw/runtime-trace.jsonl"))
             .iter()
             .flat_map(|line| line.spans.iter())
             .map(|span| span.content.as_ref())
             .collect();
         assert!(rendered.contains(&crate::i18n::t_args(
             "zc-logs-persisted-path",
-            &[("path", "/var/lib/zeroclaw/runtime-trace.jsonl")],
+            &[("path", "/var/lib/ox1337claw/runtime-trace.jsonl")],
         )));
     }
 
@@ -2535,7 +2535,7 @@ mod tests {
     fn run_filter_matches_canonical_and_legacy_live_events() {
         let run_id = "run-123-0001";
         assert!(event_matches_sop_run_id(
-            &serde_json::json!({ "zeroclaw": { "sop_run_id": run_id } }),
+            &serde_json::json!({ "ox1337claw": { "sop_run_id": run_id } }),
             run_id,
         ));
         assert!(event_matches_sop_run_id(

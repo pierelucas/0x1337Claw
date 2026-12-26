@@ -100,7 +100,7 @@ pub fn build_api(root: &Path) -> anyhow::Result<()> {
                 "--no-deps",
                 "--workspace",
                 "--exclude",
-                "zeroclaw-desktop",
+                "ox1337claw-desktop",
                 "--target-dir",
             ])
             .arg(&target)
@@ -155,11 +155,11 @@ mod tests {
     fn cli_contents_links_match_mdbook_heading_ids() {
         assert_eq!(
             cli_reference_line(
-                "* [`zeroclaw onboard mcp.servers`↴](#zeroclaw-onboard-mcp.servers)"
+                "* [`ox1337claw onboard mcp.servers`↴](#ox1337claw-onboard-mcp.servers)"
             ),
-            "* [`zeroclaw onboard mcp.servers`↴](#zeroclaw-onboard-mcpservers)"
+            "* [`ox1337claw onboard mcp.servers`↴](#ox1337claw-onboard-mcpservers)"
         );
-        let link = "* [`zeroclaw onboard peer_groups`↴](#zeroclaw-onboard-peer_groups)";
+        let link = "* [`ox1337claw onboard peer_groups`↴](#ox1337claw-onboard-peer_groups)";
         assert_eq!(cli_reference_line(link), link);
         let example = "See [custom heading](#custom.id) for `mcp.servers`.";
         assert_eq!(cli_reference_line(example), example);

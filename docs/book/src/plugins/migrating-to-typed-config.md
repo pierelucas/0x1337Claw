@@ -5,9 +5,9 @@ operator configuration. This page is the migration artifact for plugin authors
 and operators: what breaks, why, and the exact steps to fix a package.
 
 The behavior described here is checked against
-`crates/zeroclaw-plugins/src/config.rs`,
-`crates/zeroclaw-plugins/src/instance.rs`, and the admission path in
-`crates/zeroclaw-plugins/src/host.rs`.
+`crates/ox1337claw-plugins/src/config.rs`,
+`crates/ox1337claw-plugins/src/instance.rs`, and the admission path in
+`crates/ox1337claw-plugins/src/host.rs`.
 
 ## Release decision
 
@@ -162,11 +162,11 @@ read. The available migration path depends on the plugin capability.
 Install and info commands can derive a tool instance from the package's default
 tool binding. To move tool values onto the new key:
 
-1. Run `zeroclaw plugin info <package>` to print the full-instance key, which
+1. Run `ox1337claw plugin info <package>` to print the full-instance key, which
    looks like `zpi1_...`.
 2. Rename the existing entry's `name` to that key, or reinstall the plugin to
    seed the entry, then set values with
-   `zeroclaw config set plugins.entries.<instance-key>.config.<key>`.
+   `ox1337claw config set plugins.entries.<instance-key>.config.<key>`.
 3. Save the config. Values stay encrypted at rest.
 
 The key is a versioned, reversible encoding of the package, capability, and
@@ -179,14 +179,14 @@ A channel key includes the configured channel alias. The package alone does
 not name an alias, so a channel key is derived only once an alias is bound, and
 no command invents a package-level substitute. Alias-aware channel construction
 and runtime config resolution landed in
-[zeroclaw#10146](https://github.com/zeroclaw-labs/zeroclaw/pull/10146): a daemon
+[ox1337claw#10146](https://github.com/ox1337claw-labs/ox1337claw/pull/10146): a daemon
 constructs an explicitly declared channel instance and resolves its typed config
 from `zpi1(package, channel, alias)`, keyed off the actual configured alias.
 
 Binding the alias derives, prints, and seeds that key. To put a channel
 instance's values on it:
 
-1. Run `zeroclaw plugin bind <package> --channel-alias <alias>`. If the
+1. Run `ox1337claw plugin bind <package> --channel-alias <alias>`. If the
    manifest declares destinations, the package holds a transport that can
    reach them (`http_client`, `websocket_client`, or `socket_client`), and the
    instance has no row yet, add `--egress declared` to grant them or
@@ -194,12 +194,12 @@ instance's values on it:
    refuses and lists them. It
    creates the `[channels.plugin.<alias>]` binding, or keeps one you already
    wrote, and seeds the instance's `[[plugins.entries]]` row.
-   `zeroclaw plugin install <source> --channel-alias <alias>` does the same
+   `ox1337claw plugin install <source> --channel-alias <alias>` does the same
    while installing.
 2. Set values with
-   `zeroclaw config set plugins.entries.<instance-key>.config.<key>`. The
+   `ox1337claw config set plugins.entries.<instance-key>.config.<key>`. The
    bind's readiness report lists each `required` key as set or missing, with
-   the exact command for a missing one, and `zeroclaw plugin info <package>`
+   the exact command for a missing one, and `ox1337claw plugin info <package>`
    prints the instance key and the same report again later. Values stay
    encrypted at rest.
 
@@ -224,12 +224,12 @@ or alias.
 
 ## First-party packages
 
-Every package published in `zeroclaw-labs/zeroclaw-plugins` requests
+Every package published in `ox1337claw-labs/ox1337claw-plugins` requests
 `config_read`, and none declared `config_schema` when this landed, so all of
 them need step 1 and step 5. Migration is tracked in that repository rather
 than here, since the packages version independently of the host. Both kinds
 can complete the operator-key step now: tool packages through install and
-`plugin info`, and channel-only packages through `zeroclaw plugin bind`, as
+`plugin info`, and channel-only packages through `ox1337claw plugin bind`, as
 described above.
 
 ## Memory plugins

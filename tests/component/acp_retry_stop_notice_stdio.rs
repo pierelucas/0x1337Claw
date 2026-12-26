@@ -1,6 +1,6 @@
 //! ACP stdio proof for the identical-suppression retry stop.
 //!
-//! Launches the real `zeroclaw acp` process against a local OpenAI Responses
+//! Launches the real `ox1337claw acp` process against a local OpenAI Responses
 //! mock that streams the same tool-result envelope twice. The stream guard
 //! withholds both replies; the client must see the protocol-guard notice once,
 //! as the only `agent_message_chunk`, and the prompt must end normally after
@@ -14,7 +14,7 @@ use std::time::{Duration, Instant};
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
-const EN_CLI_FTL: &str = include_str!("../../crates/zeroclaw-i18n/locales/en/cli.ftl");
+const EN_CLI_FTL: &str = include_str!("../../crates/ox1337claw-i18n/locales/en/cli.ftl");
 const NOTICE_KEY: &str = "cli-agent-error-protocol-guard-withheld";
 const EXPECTED_NOTICE: &str =
     "I withheld the tool-protocol-shaped part of this reply, and a retry produced the same text.";
@@ -105,7 +105,7 @@ async fn acp_stdio_identical_guard_suppression_shows_the_notice_once_and_ends_th
     let dir = tempfile::tempdir().expect("tempdir");
     write_config(dir.path(), &server.uri());
 
-    let mut child = Command::new(env!("CARGO_BIN_EXE_zeroclaw"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_0x1337claw"))
         .arg("acp")
         .env("ZEROCLAW_CONFIG_DIR", dir.path())
         .env("RUST_LOG", "off")
@@ -117,7 +117,7 @@ async fn acp_stdio_identical_guard_suppression_shows_the_notice_once_and_ends_th
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .spawn()
-        .expect("spawn `zeroclaw acp`");
+        .expect("spawn `ox1337claw acp`");
 
     let mut stdin = child.stdin.take().expect("child stdin");
     let stdout = child.stdout.take().expect("child stdout");

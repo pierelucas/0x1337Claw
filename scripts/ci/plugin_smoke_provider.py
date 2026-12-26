@@ -2,7 +2,7 @@
 
 """Scripted OpenAI-compatible provider for the plugin artifact smoke.
 
-`zeroclaw` executes a plugin tool when a model asks for it during an agent
+`ox1337claw` executes a plugin tool when a model asks for it during an agent
 turn; no command runs one directly. This server stands in for the model, so
 the smoke drives the operator's real path without credentials or network
 access.

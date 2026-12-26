@@ -40,7 +40,7 @@ KEEP_PACKAGES = {
     "runtime-composition-consumer", "xtask",
 }
 
-SKIP_CONTENT_PATHS = ("vendor/", "target/", "LICENSE-", "NOTICE", "wit/")
+SKIP_CONTENT_PATHS = ("vendor/", "target/", "LICENSE-", "NOTICE", "wit/", "scripts/ci/rename_workspace.py", "scripts/ci/identity_audit_gate.py", "scripts/ci/identity_audit_gate_test.py", "scripts/ci/rebrand_baseline.json")
 
 CONTENT_EXTENSIONS = {
     ".rs", ".toml", ".lock", ".md", ".yml", ".yaml", ".sh", ".py",

@@ -414,7 +414,7 @@ zc-quickstart-missing-risk-profile = 创建前请选择一个风险配置文件�
 zc-quickstart-missing-runtime-profile = 创建前请选择一个运行时配置文件。
 zc-quickstart-missing-memory = 创建前请选择一个内存后端。
 zc-quickstart-missing-agent = 创建前请为该 agent 命名。
-zc-quickstart-channels-empty = 未配置频道。没有频道的代理仍可通过 CLI 使用 `zeroclaw agent <name>` 运行。
+zc-quickstart-channels-empty = 未配置频道。没有频道的代理仍可通过 CLI 使用 `ox1337claw agent <name>` 运行。
 zc-quickstart-channels-add = + 添加频道
 zc-quickstart-peers-add = + 添加对等组
 zc-quickstart-block-channels = 频道
@@ -661,7 +661,7 @@ zc-doctor-log-path = 日志：{ $path }
 
 zc-oidc-enroll-visit = 要登录,请打开 { $uri } 并输入代码 { $code }
 zc-oidc-enroll-waiting = 正在等待身份提供方批准(代码将在 { $seconds } 秒后过期)...
-zc-oidc-enroll-missing-url = 已设置 auth_provider { $provider } 但没有 auth_token。请将 [connection.wss] enroll_url 设置为网关的 HTTP 源以交互式登录,或导出 ZEROCLAW_AUTH_TOKEN(参见:zeroclaw oidc login)。
+zc-oidc-enroll-missing-url = 已设置 auth_provider { $provider } 但没有 auth_token。请将 [connection.wss] enroll_url 设置为网关的 HTTP 源以交互式登录,或导出 ZEROCLAW_AUTH_TOKEN(参见:ox1337claw oidc login)。
 zc-oidc-enroll-done = 已登录。令牌仅在本次会话中保留;导出 ZEROCLAW_AUTH_TOKEN 可跳过下次注册。
 
 ## Config registry metadata. Stable identifiers are used for lookup while the

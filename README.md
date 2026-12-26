@@ -16,7 +16,7 @@
   <a href="#security">Security</a>
 </p>
 
-**0x1337Claw** builds on [ZeroClaw](https://github.com/zeroclaw-labs/zeroclaw).
+**0x1337Claw** builds on [ZeroClaw](https://github.com/ox1337claw-labs/ox1337claw).
 The agent runtime includes model selection, MCP preset management, adaptive
 memory, skill learning and dreaming. External servers still require configuration.
 See [native settings and migration](customizations/README.md) before upgrading
@@ -50,7 +50,7 @@ export PATH="$HOME/.local/opt/0x1337claw:$PATH"
 ```
 
 > [!IMPORTANT]
-> Both commands use `~/.zeroclaw/config.toml` by default. Back up existing configuration before setup. Use the [fork rebuild instructions](branding/README.md) for updates. The original CLI updater and the dashboard update flow target upstream.
+> Both commands use `~/.ox1337claw/config.toml` by default. Back up existing configuration before setup. Use the [fork rebuild instructions](branding/README.md) for updates. The original CLI updater and the dashboard update flow target upstream.
 
 Run the [setup wizard](docs/book/src/getting-started/quickstart.md) to choose a model, provider and risk profile.
 
@@ -59,7 +59,7 @@ Run the [setup wizard](docs/book/src/getting-started/quickstart.md) to choose a 
 0x1337claw agent -a assistant -m "Explain the difference between a shell alias and a function."
 ```
 
-For an interactive session, omit `-m` and the message. The Cargo binary is still named `zeroclaw` for compatibility during the transition.
+For an interactive session, omit `-m` and the message. The Cargo binary is still named `ox1337claw` for compatibility during the transition.
 
 ## Make it yours
 
@@ -91,8 +91,8 @@ This generated command installs upstream ZeroClaw. To run 0x1337Claw, follow [Bu
 
 <!-- >>> generated:readme-unix-fast by `cargo generate installers` - do not edit <<< -->
 ```sh
-curl -fsSL https://raw.githubusercontent.com/zeroclaw-labs/zeroclaw/master/install.sh | sh
-"${CARGO_HOME:-$HOME/.cargo}/bin/zeroclaw" quickstart
+curl -fsSL https://raw.githubusercontent.com/ox1337claw-labs/ox1337claw/master/install.sh | sh
+"${CARGO_HOME:-$HOME/.cargo}/bin/ox1337claw" quickstart
 ```
 <!-- >>> end generated:readme-unix-fast <<< -->
 

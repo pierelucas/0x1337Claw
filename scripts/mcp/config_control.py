@@ -360,7 +360,7 @@ def serve(control, source=sys.stdin.buffer, target=sys.stdout):
                 version = params.get("protocolVersion")
                 initialized = True
                 result = {"protocolVersion": version if version in SUPPORTED_VERSIONS else SUPPORTED_VERSIONS[-1],
-                          "capabilities": {"tools": {}}, "serverInfo": {"name": "zeroclaw-config-control", "version": "0.1.0"}}
+                          "capabilities": {"tools": {}}, "serverInfo": {"name": "ox1337claw-config-control", "version": "0.1.0"}}
             elif not initialized:
                 raise BridgeError("initialize_required")
             elif method == "ping":

@@ -1,4 +1,4 @@
-IMAGE_NAME    = zeroclaw
+IMAGE_NAME    = ox1337claw
 IMAGE_TAG     = stagex
 IMAGE_FAT_TAG = stagex-fat
 
@@ -14,22 +14,22 @@ extract:
 	@if ! podman image exists $(IMAGE_NAME):$(IMAGE_TAG) 2>/dev/null; then \
 		$(MAKE) build; \
 	fi
-	podman create --name zeroclaw-extract $(IMAGE_NAME):$(IMAGE_TAG)
-	podman cp zeroclaw-extract:/usr/bin/zeroclaw .
-	podman cp zeroclaw-extract:/usr/bin/zerocode .
-	podman rm zeroclaw-extract
-	ls -lh zeroclaw zerocode
+	podman create --name ox1337claw-extract $(IMAGE_NAME):$(IMAGE_TAG)
+	podman cp ox1337claw-extract:/usr/bin/ox1337claw .
+	podman cp ox1337claw-extract:/usr/bin/zerocode .
+	podman rm ox1337claw-extract
+	ls -lh ox1337claw zerocode
 
 extract-fat:
 	@if ! podman image exists $(IMAGE_NAME):$(IMAGE_FAT_TAG) 2>/dev/null; then \
 		$(MAKE) build-fat; \
 	fi
-	podman create --name zeroclaw-fat-extract $(IMAGE_NAME):$(IMAGE_FAT_TAG)
-	podman cp zeroclaw-fat-extract:/usr/bin/zeroclaw .
-	podman cp zeroclaw-fat-extract:/usr/bin/zerocode .
-	podman rm zeroclaw-fat-extract
-	mv zeroclaw zeroclaw-fat
-	ls -lh zeroclaw-fat
+	podman create --name ox1337claw-fat-extract $(IMAGE_NAME):$(IMAGE_FAT_TAG)
+	podman cp ox1337claw-fat-extract:/usr/bin/ox1337claw .
+	podman cp ox1337claw-fat-extract:/usr/bin/zerocode .
+	podman rm ox1337claw-fat-extract
+	mv ox1337claw ox1337claw-fat
+	ls -lh ox1337claw-fat
 
 shell-debug:
 	podman run --rm -it \
@@ -38,4 +38,4 @@ shell-debug:
 
 clean:
 	-podman rmi $(IMAGE_NAME):$(IMAGE_TAG) $(IMAGE_NAME):$(IMAGE_FAT_TAG) 2>/dev/null
-	rm -f zeroclaw zerocode zeroclaw-fat
+	rm -f ox1337claw zerocode ox1337claw-fat

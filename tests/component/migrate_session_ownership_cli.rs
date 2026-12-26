@@ -1,4 +1,4 @@
-//! CLI boundary tests for `zeroclaw migrate session-ownership`.
+//! CLI boundary tests for `ox1337claw migrate session-ownership`.
 //!
 //! These run the real binary as a subprocess (mirroring
 //! `skills_bundle_cli.rs`) against a seeded session backend, covering the
@@ -9,17 +9,17 @@
 
 use std::process::{Command, Output};
 
-use zeroclaw_infra::session_backend::ClaimOutcome;
+use ox1337claw_infra::session_backend::ClaimOutcome;
 
 fn run_zeroclaw(config_dir: &std::path::Path, args: &[&str]) -> Output {
-    let bin = env!("CARGO_BIN_EXE_zeroclaw");
+    let bin = env!("CARGO_BIN_EXE_0x1337claw");
     Command::new(bin)
         .env("ZEROCLAW_CONFIG_DIR", config_dir)
         .env("LANG", "C")
         .env("RUST_LOG", "off")
         .args(args)
         .output()
-        .expect("run zeroclaw")
+        .expect("run ox1337claw")
 }
 
 /// Write a minimal config that enables a single agent `default` and selects
@@ -45,19 +45,19 @@ enabled = true
 
 /// Seed a non-empty, unowned session in the given backend.
 fn seed_session(data_dir: &std::path::Path, backend: &str, key: &str) {
-    let backend = zeroclaw_infra::make_session_backend(data_dir, backend).expect("open backend");
+    let backend = ox1337claw_infra::make_session_backend(data_dir, backend).expect("open backend");
     backend
-        .append(key, &zeroclaw_providers::ChatMessage::user("seed message"))
+        .append(key, &ox1337claw_providers::ChatMessage::user("seed message"))
         .expect("append seed message");
 }
 
 fn count_sessions(data_dir: &std::path::Path, backend: &str) -> usize {
-    let backend = zeroclaw_infra::make_session_backend(data_dir, backend).expect("open backend");
+    let backend = ox1337claw_infra::make_session_backend(data_dir, backend).expect("open backend");
     backend.list_sessions().len()
 }
 
 fn owner_of(data_dir: &std::path::Path, backend: &str, key: &str) -> Option<String> {
-    let backend = zeroclaw_infra::make_session_backend(data_dir, backend).expect("open backend");
+    let backend = ox1337claw_infra::make_session_backend(data_dir, backend).expect("open backend");
     backend.get_session_agent_alias(key).ok().flatten()
 }
 
@@ -354,12 +354,12 @@ enabled = true
     config_dir.join("data")
 }
 
-/// Run zeroclaw with stdin piped.  Callers pass the full text including
+/// Run ox1337claw with stdin piped.  Callers pass the full text including
 /// the trailing newline expected by `read_line`.
 fn run_zeroclaw_with_stdin(config_dir: &std::path::Path, args: &[&str], stdin_str: &str) -> Output {
     use std::io::Write;
     use std::process::Stdio;
-    let bin = env!("CARGO_BIN_EXE_zeroclaw");
+    let bin = env!("CARGO_BIN_EXE_0x1337claw");
     let mut child = Command::new(bin)
         .env("ZEROCLAW_CONFIG_DIR", config_dir)
         .env("LANG", "C")
@@ -369,7 +369,7 @@ fn run_zeroclaw_with_stdin(config_dir: &std::path::Path, args: &[&str], stdin_st
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .expect("run zeroclaw");
+        .expect("run ox1337claw");
     if let Some(ref mut stdin_pipe) = child.stdin {
         stdin_pipe
             .write_all(stdin_str.as_bytes())
@@ -377,7 +377,7 @@ fn run_zeroclaw_with_stdin(config_dir: &std::path::Path, args: &[&str], stdin_st
     }
     // Dropping `child.stdin` above (via `if let` scope) closes the pipe
     // so the child sees EOF after the line.
-    child.wait_with_output().expect("wait zeroclaw")
+    child.wait_with_output().expect("wait ox1337claw")
 }
 
 // ── Test 1: migration_claim_success ─────────────────────────────────
@@ -429,7 +429,7 @@ fn migration_claim_conflict_bails(backend: &str) {
     seed_session(&data_dir, backend, "gw_conflict");
     // Pre-set the owner to "alice" via the backend.
     {
-        let be = zeroclaw_infra::make_session_backend(&data_dir, backend).expect("open backend");
+        let be = ox1337claw_infra::make_session_backend(&data_dir, backend).expect("open backend");
         be.set_session_agent_alias("gw_conflict", "alice")
             .expect("set existing owner");
     }
@@ -486,7 +486,7 @@ fn migration_bulk_mixed_outcomes(backend: &str) {
     seed_session(&data_dir, backend, "gw_owned_target");
     // Pre-set owners on the already-owned sessions.
     {
-        let be = zeroclaw_infra::make_session_backend(&data_dir, backend).expect("open backend");
+        let be = ox1337claw_infra::make_session_backend(&data_dir, backend).expect("open backend");
         be.set_session_agent_alias("gw_owned_diff", "alice")
             .expect("set owner");
         be.set_session_agent_alias("gw_owned_target", "default")
@@ -562,7 +562,7 @@ fn migration_claim_atomically_prevents_overwrite(backend: &str) {
     // `NeedsMigration` for an *ownerless* non-empty session, so we seed
     // the transcript after the initial claim instead of before.
     {
-        let be = zeroclaw_infra::make_session_backend(&data_dir, backend).expect("open backend");
+        let be = ox1337claw_infra::make_session_backend(&data_dir, backend).expect("open backend");
         let outcome = be
             .claim_session_agent_alias("gw_atomic", "bot-b")
             .expect("direct claim for bot-b should succeed");

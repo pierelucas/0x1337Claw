@@ -8,7 +8,7 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "dev/ci/filter-emudhra-ca-bundle.sh"
-FIXTURES = ROOT / "crates/zeroclaw-tls/tests/fixtures/emudhra"
+FIXTURES = ROOT / "crates/ox1337claw-tls/tests/fixtures/emudhra"
 
 
 class BundleFilterTests(unittest.TestCase):

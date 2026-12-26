@@ -3,7 +3,7 @@
 > Starting v0.7.0 · Type: Quality · Rev. 1
 >
 > **Canonical reference** · Ratified by the team · Rev. 1
-> Original RFC discussion: [#5653](https://github.com/zeroclaw-labs/zeroclaw/issues/5653)
+> Original RFC discussion: [#5653](https://github.com/ox1337claw-labs/ox1337claw/issues/5653)
 
 --------
 
@@ -148,15 +148,15 @@ These are measured facts, not estimates:
 
 | Metric | Value | What It Indicates |
 |--------|-------|-------------------|
-| `zeroclaw-config/src/schema.rs` | 16,800 lines | Now the largest file in the codebase; the original `loop_.rs` was called out at 9,500 lines in the architecture RFC; this surpasses it |
-| `zeroclaw-channels/src/orchestrator/mod.rs` | 11,813 lines | Second-largest file; a single module carrying concentrated responsibility |
-| `zeroclaw-runtime/src/onboard/wizard.rs` | 7,988 lines | A single workflow in a single file |
-| `zeroclaw-runtime/src/agent/loop_.rs` | 6,101 lines | Reduced from ~9,500 in the monolith: real, measurable progress; still large |
-| `zeroclaw-channels/src/orchestrator/telegram.rs` | 5,122 lines | One channel implementation; one file |
+| `ox1337claw-config/src/schema.rs` | 16,800 lines | Now the largest file in the codebase; the original `loop_.rs` was called out at 9,500 lines in the architecture RFC; this surpasses it |
+| `ox1337claw-channels/src/orchestrator/mod.rs` | 11,813 lines | Second-largest file; a single module carrying concentrated responsibility |
+| `ox1337claw-runtime/src/onboard/wizard.rs` | 7,988 lines | A single workflow in a single file |
+| `ox1337claw-runtime/src/agent/loop_.rs` | 6,101 lines | Reduced from ~9,500 in the monolith: real, measurable progress; still large |
+| `ox1337claw-channels/src/orchestrator/telegram.rs` | 5,122 lines | One channel implementation; one file |
 | `.unwrap()` / `.expect()` calls in crates | 5,630 | Each one is a deferred judgment call about error handling, see §4.1 |
 | `.unwrap()` / `.expect()` calls in legacy `src/` | 240 | The migration carried the pattern forward at scale |
-| Public functions in `zeroclaw-api` | 371 | The entire foundational API surface; every other crate depends on this |
-| Doc comment lines in `zeroclaw-api` | ~27 | Roughly 14:1 ratio of undocumented public API, see §4.2 |
+| Public functions in `ox1337claw-api` | 371 | The entire foundational API surface; every other crate depends on this |
+| Doc comment lines in `ox1337claw-api` | ~27 | Roughly 14:1 ratio of undocumented public API, see §4.2 |
 | `#[allow(unused_imports)]` / `#[allow(dead_code)]` in legacy `src/` modules | ~30+ instances | The compiler has identified code that is no longer being used; it has been asked not to say so |
 | `TODO` / `FIXME` / `todo!()` / `unimplemented!()` across the full codebase | 20 | Notably low, suggests most debt is silent rather than marked |
 
@@ -173,7 +173,7 @@ be counted:
 
 - Whether the 5,630 `.unwrap()` calls are in critical paths or in test utilities
 - Whether the tests that exist are testing behavior or testing implementation details
-- Whether the public functions in `zeroclaw-api` can be correctly implemented by someone
+- Whether the public functions in `ox1337claw-api` can be correctly implemented by someone
   reading only the signature and type
 - Whether a log message emitted during a production failure would contain enough context
   to diagnose the failure
@@ -188,7 +188,7 @@ together.
 
 The diagnosis should not obscure what is genuinely well-built.
 
-The trait layer in `zeroclaw-api` is the right architecture. `Provider`, `Channel`,
+The trait layer in `ox1337claw-api` is the right architecture. `Provider`, `Channel`,
 `Tool`, `Memory`, `Observer`, `RuntimeAdapter`, and `Peripheral` are clean, well-reasoned
 abstractions. They are the right seams. The problem is not the design. It is that the
 design is not yet fully expressed in documentation, test coverage, and error handling
@@ -344,7 +344,7 @@ concurrently, or what the subtle difference is between two functions with simila
 They are left to infer, from the name, the type signature, and the implementation body
 something that you could have told them in three sentences.
 
-The `zeroclaw-api` situation is specific enough to name directly. This is the one crate
+The `ox1337claw-api` situation is specific enough to name directly. This is the one crate
 the entire architecture depends on. Every provider, channel, tool, memory backend,
 observer, runtime adapter, and peripheral implementation in the workspace is built
 against these traits and types. An undocumented interface in this foundation propagates
@@ -361,7 +361,7 @@ conditions that the AI did not know to anticipate, because nobody wrote them dow
 Documentation is not just for humans. It is the specification you provide to every tool
 that will ever work with your code, and to every person who will ever depend on it.
 
-At minimum, every public item in `zeroclaw-api` should carry:
+At minimum, every public item in `ox1337claw-api` should carry:
 
 - **One sentence describing what it does.** Not what it is: what it does.
 - **An `# Errors` section** (if it returns `Result`): under what conditions does this
@@ -410,9 +410,9 @@ about.
 
 This connects directly to the crate structure the architecture RFC established. One of
 the purposes of crate decomposition was to create components that can be tested in
-isolation. `zeroclaw-tool-call-parser` should be testable with a `&str` input and no
-runtime. `zeroclaw-config` should be testable by constructing config structs directly.
-Trait implementations in `zeroclaw-api` should be testable against fake implementations
+isolation. `ox1337claw-tool-call-parser` should be testable with a `&str` input and no
+runtime. `ox1337claw-config` should be testable by constructing config structs directly.
+Trait implementations in `ox1337claw-api` should be testable against fake implementations
 of the trait, not against the full production stack. When you find yourself unable to
 test a component without its entire environment, ask whether a dependency has entered
 the implementation that the architecture did not intend. The test is giving you the
@@ -447,7 +447,7 @@ is operating near a trust boundary. Failures here can be exploited, silently cor
 state, or produce incorrect behavior with security consequences. Debt near trust
 boundaries carries disproportionate risk relative to its size.
 
-**Blast radius.** Debt in `zeroclaw-api`, the foundation everything else depends on,
+**Blast radius.** Debt in `ox1337claw-api`, the foundation everything else depends on,
 has a larger blast radius than debt in a single channel implementation. A wrong
 assumption in a foundational type propagates wherever that type is used. Debt in a leaf
 crate affects only that crate's consumers.

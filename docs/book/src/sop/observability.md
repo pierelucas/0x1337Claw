@@ -18,7 +18,7 @@ Common key patterns:
 ### 2.1 Run logs
 
 Every provider call, tool call, and lifecycle event emitted inside an SOP step
-inherits the stable `zeroclaw.sop_run_id` attribution. The gateway run-detail
+inherits the stable `ox1337claw.sop_run_id` attribution. The gateway run-detail
 page displays these events as a timeline. The CLI and ZeroCode Logs pane query
 the same persisted, scrubbed runtime trace rather than maintaining separate SOP
 log storage:
@@ -35,8 +35,8 @@ keeps the shared runtime log safe to render and search.
 #### sh
 
 ```sh
-zeroclaw sop logs <run-id>
-zeroclaw sop logs <run-id> --limit 500 --json
+ox1337claw sop logs <run-id>
+ox1337claw sop logs <run-id> --limit 500 --json
 ```
 
 </div>
@@ -46,7 +46,7 @@ run filter. API clients can use `GET /api/logs?sop_run_id=<run-id>` and paginate
 with `next_cursor_line_offset` just like any other log query.
 
 The reader includes a narrow compatibility bridge for events written before
-`zeroclaw.sop_run_id` existed when those rows carried `attributes.run_id` or a
+`ox1337claw.sop_run_id` existed when those rows carried `attributes.run_id` or a
 legacy SOP audit start/finish message. Provider and tool events from older runs
 cannot be reconstructed if they never carried the run ID.
 
@@ -58,7 +58,7 @@ artifacts.
 
 An `observability-otel` build with `backend = "otel"` also exports these same
 canonical events as standard OTLP/HTTP protobuf LogRecords. Provider, tool, and
-step rows retain `zeroclaw.sop_run_id` as an OTel attribute, so a collector or
+step rows retain `ox1337claw.sop_run_id` as an OTel attribute, so a collector or
 vendor can query the same run without replacing the local dashboard/CLI/TUI
 path. See [Logs & observability](../ops/observability.md#native-otlp-logs-observability-otel).
 
@@ -69,9 +69,9 @@ path. See [Logs & observability](../ops/observability.md#native-otlp-logs-observ
 #### sh
 
 ```sh
-zeroclaw sop list
-zeroclaw sop validate [name]
-zeroclaw sop show <name>
+ox1337claw sop list
+ox1337claw sop validate [name]
+ox1337claw sop show <name>
 ```
 
 </div>

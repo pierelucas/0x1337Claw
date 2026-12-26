@@ -19,7 +19,7 @@ A typical always-on ZeroClaw install is:
 {{#include ../_snippets/deployment-shape.md}}
 
 Everything except the binary can move. The data dir defaults to
-`~/.zeroclaw/data/` (the legacy `~/.zeroclaw/workspace/` name is still
+`~/.ox1337claw/data/` (the legacy `~/.ox1337claw/workspace/` name is still
 accepted); config paths resolve per environment (Homebrew vs. bootstrap vs.
 XDG), and log destinations are platform-native by default. For the full store
 map, see [Runtime state and persistence](../architecture/runtime-state-and-persistence.md).
@@ -37,13 +37,13 @@ Is the process running?
 #### Linux
 
 ```sh
-systemctl --user is-active zeroclaw
+systemctl --user is-active ox1337claw
 ```
 
 #### macOS
 
 ```sh
-launchctl list | grep -c com.zeroclaw.daemon
+launchctl list | grep -c com.ox1337claw.daemon
 ```
 
 #### Windows
@@ -133,25 +133,25 @@ For multi-tenant hosting, see the proposal in #2765 (closed, historical, the arc
 
 What to back up:
 
-- `~/.zeroclaw/data/memory/*.db`: SQLite conversation memory (`brain.db`, plus `audit.db`)
-- `~/.zeroclaw/data/sessions/`: persisted session state
-- `~/.zeroclaw/.secret_key`: master key for the encrypted secrets store (if used). **Without it, the config's encrypted secrets are unrecoverable.**
+- `~/.ox1337claw/data/memory/*.db`: SQLite conversation memory (`brain.db`, plus `audit.db`)
+- `~/.ox1337claw/data/sessions/`: persisted session state
+- `~/.ox1337claw/.secret_key`: master key for the encrypted secrets store (if used). **Without it, the config's encrypted secrets are unrecoverable.**
 
-A plain `tar czf zeroclaw-$(date +%F).tar.gz ~/.zeroclaw` covers everything. Restic, borg, or Duplicacy work fine for incremental backups.
+A plain `tar czf ox1337claw-$(date +%F).tar.gz ~/.ox1337claw` covers everything. Restic, borg, or Duplicacy work fine for incremental backups.
 
-`~/.zeroclaw/data/memory/response_cache.db` is a regenerable LLM response cache; it's safe to include in a full-directory backup or to exclude to save space. Tool receipts are in-band HMAC tokens in the conversation history (see [Tool receipts](../security/tool-receipts.md)), not an on-disk log, so there is nothing separate to back up for them.
+`~/.ox1337claw/data/memory/response_cache.db` is a regenerable LLM response cache; it's safe to include in a full-directory backup or to exclude to save space. Tool receipts are in-band HMAC tokens in the conversation history (see [Tool receipts](../security/tool-receipts.md)), not an on-disk log, so there is nothing separate to back up for them.
 
 ## Updates
 
 The service does not auto-update. Subscribe to the release feed (GitHub releases or the Discord `#releases` channel: see [Contributing → Communication](../contributing/communication.md)). Typical update cadence:
 
 1. Read the release notes
-2. Back up `~/.zeroclaw/`
+2. Back up `~/.ox1337claw/`
 3. Update the binary (`brew upgrade`, bootstrap re-run, or `cargo install --force`)
-4. `zeroclaw service restart`
+4. `ox1337claw service restart`
 5. Verify the `/health` endpoint reports `status: "ok"` with no component in `error`
 
-If the new version requires config migrations, the startup log emits a warning and the binary usually auto-migrates. Check `zeroclaw config list` to spot-check values after upgrade, and `zeroclaw config migrate` to apply any pending schema migrations manually.
+If the new version requires config migrations, the startup log emits a warning and the binary usually auto-migrates. Check `ox1337claw config list` to spot-check values after upgrade, and `ox1337claw config migrate` to apply any pending schema migrations manually.
 
 ## See also
 

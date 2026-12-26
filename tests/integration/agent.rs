@@ -6,8 +6,8 @@ use crate::support::helpers::{
 };
 use crate::support::{CountingTool, EchoTool, MockModelProvider, RecordingModelProvider};
 use std::sync::Arc;
-use zeroclaw::providers::traits::ChatMessage;
-use zeroclaw::providers::{ChatResponse, ConversationMessage, ToolCall};
+use ox1337claw::providers::traits::ChatMessage;
+use ox1337claw::providers::{ChatResponse, ConversationMessage, ToolCall};
 
 // ═════════════════════════════════════════════════════════════════════════════
 // E2E smoke tests — full agent turn cycle
@@ -102,7 +102,7 @@ async fn e2e_xml_dispatcher_tool_call() {
 async fn xml_tool_call_writes_file_with_flat_arguments() {
     let workspace = tempfile::tempdir().unwrap();
     let tool =
-        zeroclaw::tools::FileWriteTool::new(Arc::new(zeroclaw_config::policy::SecurityPolicy {
+        ox1337claw::tools::FileWriteTool::new(Arc::new(ox1337claw_config::policy::SecurityPolicy {
             workspace_dir: workspace.path().to_owned(),
             ..Default::default()
         }));
@@ -323,7 +323,7 @@ async fn e2e_multi_turn_with_memory_enrichment() {
     let (model_provider, recorded) =
         RecordingModelProvider::new(vec![text_response("answer 1"), text_response("answer 2")]);
 
-    let mem = Arc::new(StaticRecallMemory::new(&[("project", "zeroclaw")]));
+    let mem = Arc::new(StaticRecallMemory::new(&[("project", "ox1337claw")]));
 
     let mut agent = build_recording_agent(Box::new(model_provider), vec![], Some(mem));
 
@@ -339,7 +339,7 @@ async fn e2e_multi_turn_with_memory_enrichment() {
     // Turn 1: user message is enriched
     let req1_user = requests[0].iter().find(|m| m.role == "user").unwrap();
     assert!(req1_user.content.contains("[Memory context]"));
-    assert!(req1_user.content.contains("project: zeroclaw"));
+    assert!(req1_user.content.contains("project: ox1337claw"));
     assert!(req1_user.content.ends_with("first question"));
 
     // Turn 2: only the CURRENT turn's user message is enriched. The

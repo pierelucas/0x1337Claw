@@ -368,7 +368,7 @@ const acpSessionRuntime: AgentSessionRuntime = {
 };
 
 function dashboardSessionRuntime(): AgentSessionRuntime {
-  const transport = document.querySelector?.('meta[name="zeroclaw-chat-transport"]')?.getAttribute('content');
+  const transport = document.querySelector?.('meta[name="ox1337claw-chat-transport"]')?.getAttribute('content');
   return transport === 'acp' ? acpSessionRuntime : legacySessionRuntime;
 }
 

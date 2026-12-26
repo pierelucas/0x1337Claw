@@ -3204,12 +3204,12 @@ mod tests {
     #[test]
     fn a_token_file_alone_keeps_the_connection_section() {
         let mut c = ZerocodeConfig::default();
-        c.connection.wss.auth_token_file = Some("/etc/zeroclaw/zerocode-bearer".to_string());
+        c.connection.wss.auth_token_file = Some("/etc/ox1337claw/zerocode-bearer".to_string());
         let body = toml::to_string_pretty(&c).unwrap();
         let back: ZerocodeConfig = toml::from_str(&body).unwrap();
         assert_eq!(
             back.connection.wss.auth_token_file.as_deref(),
-            Some("/etc/zeroclaw/zerocode-bearer"),
+            Some("/etc/ox1337claw/zerocode-bearer"),
             "got:\n{body}"
         );
     }
@@ -3693,7 +3693,7 @@ mod login_tests {
         OidcLogin {
             auth_provider: "oidc.corp".into(),
             auth_token: token.into(),
-            enroll_url: "https://gateway.example/zeroclaw".into(),
+            enroll_url: "https://gateway.example/ox1337claw".into(),
             expires_at: Some(2000000000),
             tls: WssTlsSection {
                 ca_cert_path: "ca.pem".into(),
@@ -3871,7 +3871,7 @@ keep = \"unchanged\"
 [connection.logins.\"wss://held.example/\"]
 auth_provider = \"oidc.corp\"
 auth_token = \"held-token\"
-enroll_url = \"https://gateway.example/zeroclaw\"
+enroll_url = \"https://gateway.example/ox1337claw\"
 "
         .to_string()
     }
@@ -3988,7 +3988,7 @@ enroll_url = \"https://gateway.example/zeroclaw\"
 [connection.logins.\"wss://held.example/\"]
 auth_provider = \"oidc.corp\"
 auth_token = \"held-token\"
-enroll_url = \"https://gateway.example/zeroclaw\"
+enroll_url = \"https://gateway.example/ox1337claw\"
 ";
         assert_writer_rereads_under_lock(dir.path(), during_hold, |dir| {
             let cfg = load_persisted(dir).expect("migration must finish once the lock is free");

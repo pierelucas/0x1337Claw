@@ -20,7 +20,7 @@ export default defineConfig(({ command }) => ({
     react(),
     tailwindcss(),
     {
-      name: "zeroclaw-dev-chat-transport",
+      name: "ox1337claw-dev-chat-transport",
       apply: "serve",
       async transformIndexHtml() {
         // The gateway owns the transport choice even when Vite serves the HTML.
@@ -29,19 +29,19 @@ export default defineConfig(({ command }) => ({
         if (!response?.ok) return;
         const health = await response.json();
         if (health && typeof health === "object" && "chat_transport" in health && health.chat_transport === "acp") {
-          return [{ tag: "meta", attrs: { name: "zeroclaw-chat-transport", content: "acp" }, injectTo: "head" }];
+          return [{ tag: "meta", attrs: { name: "ox1337claw-chat-transport", content: "acp" }, injectTo: "head" }];
         }
       },
     },
     // Dev-only: the production gateway serves static assets under `/_app/*` by
     // stripping that prefix and reading from `web/dist/` (see
-    // crates/zeroclaw-gateway/src/static_files.rs). Vite dev doesn't know about
+    // crates/ox1337claw-gateway/src/static_files.rs). Vite dev doesn't know about
     // that prefix and would 404 on `/_app/logo.png`, so mirror the gateway's
     // strip-prefix behaviour here. Keeps `${basePath}/_app/...` URLs in the SPA
     // working identically in dev and prod without copying assets into a
     // `public/_app/` mirror.
     {
-      name: "zeroclaw-dev-app-prefix",
+      name: "ox1337claw-dev-app-prefix",
       apply: "serve",
       configureServer(server) {
         server.middlewares.use((req, _res, next) => {

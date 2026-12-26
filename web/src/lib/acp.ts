@@ -62,14 +62,14 @@ export interface AcpSessionNewResult {
   sessionId?: string;
   workspaceDir?: string;
   _meta?: {
-    zeroclaw?: Record<string, unknown>;
+    ox1337claw?: Record<string, unknown>;
   };
 }
 
 export interface AcpSessionResumeResult {
   messageCount?: number;
   _meta?: {
-    zeroclaw?: Record<string, unknown>;
+    ox1337claw?: Record<string, unknown>;
   };
 }
 
@@ -78,7 +78,7 @@ export interface AcpSessionPromptResult {
   stopReason?: string;
   content?: string;
   _meta?: {
-    zeroclaw?: Record<string, unknown>;
+    ox1337claw?: Record<string, unknown>;
   };
 }
 
@@ -108,7 +108,7 @@ interface PendingRequest {
   timeout: ReturnType<typeof setTimeout> | null;
 }
 
-const ACP_PROTOCOL = 'zeroclaw.acp.v1';
+const ACP_PROTOCOL = 'ox1337claw.acp.v1';
 const DEFAULT_REQUEST_TIMEOUT_MS = 120_000;
 
 function acpWebSocketBaseUrl(): string {

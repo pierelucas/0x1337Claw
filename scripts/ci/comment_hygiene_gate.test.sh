@@ -342,19 +342,19 @@ expect_pass "Phase N update-output fixture prose" b.rs
 
 # ── stale repo path citations ───────────────────────────────────────────
 
-mkdir -p crates/zeroclaw-config/src apps/zerocode/src web/src/lib crates/demo/src crates/demo/scripts/ci docs/book/src
-printf 'pub fn f() {}\n' > crates/zeroclaw-config/src/providers.rs
+mkdir -p crates/ox1337claw-config/src apps/zerocode/src web/src/lib crates/demo/src crates/demo/scripts/ci docs/book/src
+printf 'pub fn f() {}\n' > crates/ox1337claw-config/src/providers.rs
 printf 'fn main() {}\n' > apps/zerocode/src/main.rs
 printf 'export {};\n' > web/src/lib/sops.ts
 printf 'echo ok\n' > crates/demo/scripts/ci/run.sh
 printf '# Intro\n' > docs/book/src/intro.md
 printf '/docs/book/book/\n' > .gitignore
 ln -s ../../docs crates/demo/docs-link
-git add crates/zeroclaw-config/src/providers.rs apps/zerocode/src/main.rs web/src/lib/sops.ts \
+git add crates/ox1337claw-config/src/providers.rs apps/zerocode/src/main.rs web/src/lib/sops.ts \
     crates/demo/scripts/ci/run.sh docs/book/src/intro.md .gitignore crates/demo/docs-link
 
 # The three shapes this change fixed in the tree.
-printf '// The `ModelProviders` container in `crates/zeroclaw-config/src/model_providers.rs`\n// holds a typed slot per family.\n' > a.rs
+printf '// The `ModelProviders` container in `crates/ox1337claw-config/src/model_providers.rs`\n// holds a typed slot per family.\n' > a.rs
 expect_fail "deleted file in a backticked path" a.rs "stale repo path citations"
 
 printf '/// TUI exposes. Mirrors `apps/zerocode/build.rs::snake_case`.\nfn f() {}\n' > a.rs
@@ -372,7 +372,7 @@ expect_fail "deleted path with a line suffix in a hash comment" a.toml "stale re
 printf '// See [docs/book/src/gone.md][guide].\n' > a.rs
 expect_fail "deleted path in a markdown link" a.rs "stale repo path citations"
 
-printf '// See crates/zeroclaw-config/src/providers.rs:237, `apps/zerocode/src/main.rs::main`,\n// the crates/demo/scripts/ directory and web/src/lib/sops.ts.\n' > b.rs
+printf '// See crates/ox1337claw-config/src/providers.rs:237, `apps/zerocode/src/main.rs::main`,\n// the crates/demo/scripts/ directory and web/src/lib/sops.ts.\n' > b.rs
 expect_pass "tracked paths with line and symbol suffixes" b.rs
 
 printf '//! See `docs/hardware-peripherals-design.md`; two-segment paths are not checked.\n' > b.rs

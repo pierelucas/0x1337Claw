@@ -1,6 +1,6 @@
 # ZeroClaw REST API Reference
 
-Curated operational reference for common ZeroClaw gateway endpoints. It is not an exhaustive router inventory; use the gateway guide, the documented subset at `/api/openapi.json`, and `crates/zeroclaw-gateway/src/lib.rs` when exact route coverage matters.
+Curated operational reference for common ZeroClaw gateway endpoints. It is not an exhaustive router inventory; use the gateway guide, the documented subset at `/api/openapi.json`, and `crates/ox1337claw-gateway/src/lib.rs` when exact route coverage matters.
 
 ## Table of Contents
 

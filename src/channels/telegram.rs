@@ -1,1 +1,1 @@
-pub use zeroclaw_channels::telegram::*;
+pub use ox1337claw_channels::telegram::*;

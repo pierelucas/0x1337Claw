@@ -65,9 +65,9 @@ export class ErrorBoundary extends Component<
     // loops if reload doesn't actually help.
     if (
       isChunkLoadError(error) &&
-      !sessionStorage.getItem("zeroclaw-chunk-reloaded")
+      !sessionStorage.getItem("ox1337claw-chunk-reloaded")
     ) {
-      sessionStorage.setItem("zeroclaw-chunk-reloaded", "1");
+      sessionStorage.setItem("ox1337claw-chunk-reloaded", "1");
       window.location.reload();
     }
   }
@@ -103,7 +103,7 @@ export class ErrorBoundary extends Component<
             </pre>
             <button
               onClick={() => {
-                sessionStorage.removeItem("zeroclaw-chunk-reloaded");
+                sessionStorage.removeItem("ox1337claw-chunk-reloaded");
                 this.setState({ error: null });
               }}
               className="btn-electric mt-6 px-4 py-2 text-sm font-medium"

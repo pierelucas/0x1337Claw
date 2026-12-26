@@ -83,7 +83,7 @@ const ZONE_LAYOUTS: [ZoneLayout; 12] = [
     ZoneLayout {
         zone: ZONE_SOURCE_DISPATCH_CLOSE,
         range_start: "  # ── Summary ───────────────────────────────────────────────────────",
-        range_end: "BIN=\"$CARGO_HOME/bin/zeroclaw\"\n\n# ── PATH setup",
+        range_end: "BIN=\"$CARGO_HOME/bin/ox1337claw\"\n\n# ── PATH setup",
     },
     ZoneLayout {
         zone: ZONE_PATH_HANDOFF,
@@ -185,8 +185,8 @@ fn render_route_contract(routes: &[InstallRoute]) -> anyhow::Result<String> {
     );
     let mut quickstart_parts = guided.quickstart_command.split_whitespace();
     anyhow::ensure!(
-        quickstart_parts.next() == Some("zeroclaw"),
-        "guided Quickstart command must invoke zeroclaw"
+        quickstart_parts.next() == Some("ox1337claw"),
+        "guided Quickstart command must invoke ox1337claw"
     );
     let quickstart_subcommand = quickstart_parts
         .next()
@@ -510,9 +510,9 @@ elif [ "$MODIFY_PATH" = true ] && [ "$PREFIX" = "$HOME" ]; then
   if [ "$DRY_RUN" = true ]; then
     info "[dry-run] Would add $CARGO_HOME/bin to PATH in $PROFILE"
   elif {
-    printf '\n# >>> zeroclaw >>>\n'
+    printf '\n# >>> ox1337claw >>>\n'
     printf '%s\n' "$EXPORT_LINE"
-    printf '# <<< zeroclaw <<<\n'
+    printf '# <<< ox1337claw <<<\n'
   } >>"$PROFILE" 2>/dev/null; then
     info "Added $CARGO_HOME/bin to PATH in $PROFILE"
     if [ "$UNIX_PATH_RELOAD" = true ]; then
@@ -533,7 +533,7 @@ fn render_quickstart_handoff() -> &'static str {
   # Skip the prompt entirely when the operator already has a configured
   # ZeroClaw — re-installs should not re-prompt.
   if ! quickstart_needed; then
-    info "Existing ZeroClaw config detected at $PREFIX/.zeroclaw/config.toml — skipping setup prompt."
+    info "Existing ZeroClaw config detected at $PREFIX/.ox1337claw/config.toml — skipping setup prompt."
     info "Run '$QUICKSTART_COMMAND' to reconfigure."
   elif [ "$GUIDED_QUICKSTART_MODE" = "offer" ] && [ -t 0 ] && [ "$WANT_GATEWAY" = false ]; then
     # A build without the gateway offers the CLI quickstart alone.
@@ -558,7 +558,7 @@ fn render_quickstart_handoff() -> &'static str {
     echo
     printf "%s\n" "$(bold "ZeroClaw installed. How would you like to complete setup?")"
     printf "  [1] CLI quickstart  ($QUICKSTART_COMMAND)\n"
-    printf "  [2] Open gateway in browser (zeroclaw daemon + dashboard)\n"
+    printf "  [2] Open gateway in browser (ox1337claw daemon + dashboard)\n"
     printf "  [3] Skip for now\n"
     printf "  Choice [1-3, default 1]: "
     read -r quickstart_choice
@@ -571,11 +571,11 @@ fn render_quickstart_handoff() -> &'static str {
       echo
       info "Starting gateway daemon for browser-based setup..."
       info "Open the dashboard in your browser; pair with the code shown in logs."
-      info "Stop the daemon with Ctrl+C when done; then run 'zeroclaw service install' for always-on."
-      "$BIN" daemon || warn "Daemon exited with an error — run 'zeroclaw daemon' manually"
+      info "Stop the daemon with Ctrl+C when done; then run 'ox1337claw service install' for always-on."
+      "$BIN" daemon || warn "Daemon exited with an error — run 'ox1337claw daemon' manually"
       ;;
     3)
-      info "Skipped setup. Run '$QUICKSTART_COMMAND' (CLI) or 'zeroclaw daemon' (browser) when ready."
+      info "Skipped setup. Run '$QUICKSTART_COMMAND' (CLI) or 'ox1337claw daemon' (browser) when ready."
       ;;
     *)
       warn "Unknown choice '$quickstart_choice' — skipping. Run '$QUICKSTART_COMMAND' to configure."
@@ -726,7 +726,7 @@ mod tests {
         let contract = render_route_contract(&spec::install_routes().unwrap()).unwrap();
         assert!(contract.contains("DEFAULT_APPS=\"zerocode\""));
         assert!(contract.contains("PIPED_INSTALL_MODE=\"prebuilt\""));
-        assert!(contract.contains("QUICKSTART_COMMAND=\"zeroclaw quickstart\""));
+        assert!(contract.contains("QUICKSTART_COMMAND=\"ox1337claw quickstart\""));
         assert!(contract.contains("QUICKSTART_SUBCOMMAND=\"quickstart\""));
         assert!(contract.contains("GUIDED_INSTALL_MODE=\"choice\""));
         assert!(contract.contains("GUIDED_QUICKSTART_MODE=\"offer\""));
@@ -739,7 +739,7 @@ mod tests {
         mutate_unix_variant(&mut divergent_defaults, RouteId::UnixGuided, |variant| {
             variant.apps = AppPolicy::ArchiveOptionalOrSourceDefaultsSelectable(&[
                 "zerocode",
-                "zeroclaw-desktop",
+                "ox1337claw-desktop",
             ]);
         });
         assert!(render_route_contract(&divergent_defaults).is_err());
@@ -776,7 +776,7 @@ mod tests {
 
         let mut wrong_quickstart = spec::install_routes().unwrap();
         mutate_unix_variant(&mut wrong_quickstart, RouteId::UnixGuided, |variant| {
-            variant.quickstart_command = "zeroclaw configure";
+            variant.quickstart_command = "ox1337claw configure";
         });
         assert!(render_route_contract(&wrong_quickstart).is_err());
     }
@@ -1058,7 +1058,7 @@ mod tests {
         let (guided, _) = guided_and_after
             .split_once("# Next-step hint")
             .expect("next-step marker");
-        assert!(!guided.contains("zeroclaw quickstart"));
+        assert!(!guided.contains("ox1337claw quickstart"));
         assert!(guided.contains("$QUICKSTART_COMMAND"));
         assert!(guided.contains("\"$BIN\" \"$QUICKSTART_SUBCOMMAND\""));
     }

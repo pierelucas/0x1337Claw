@@ -37,9 +37,9 @@ Default ports (all configurable):
 | Daemon enrollment endpoint | `9782` | `[enroll].port` |
 | Relay (outer TLS + WS) | `8443` | relay `--bind` / `[bind]` |
 
-Throughout, `<data_dir>` is the daemon's data directory (typically `~/.zeroclaw`)
+Throughout, `<data_dir>` is the daemon's data directory (typically `~/.ox1337claw`)
 and `<config-dir>` is the client's zerocode config directory (`--config-dir`,
-typically `~/.zeroclaw`). Config files do not expand `~`; use absolute paths.
+typically `~/.ox1337claw`). Config files do not expand `~`; use absolute paths.
 
 ---
 
@@ -119,7 +119,7 @@ its console/log on start. The code is **single-use and expires 10 minutes after
 it is minted** - it is the only bearer credential for certificate issuance, and
 it lands in consoles and logs, so a copied code must stop working shortly after
 the operator has used it. An expired code is refused and cleared; mint a
-replacement with `zeroclaw security enroll-paircode --new`.
+replacement with `ox1337claw security enroll-paircode --new`.
 `[gateway.pairing_dashboard]` can shorten the lifetime (`code_ttl_secs`, 30 to
 600 seconds) and sets how many wrong codes a client may try before it is locked
 out (`max_failed_attempts`) and for how long (`lockout_secs`). No setting makes
@@ -161,7 +161,7 @@ revoked cert cannot self-renew.
 
 Enrollment issues a certificate only, not a bearer token. Before the daemon
 accepts a session, pair with the gateway for a `zc_...` token using a gateway
-pairing code (`zeroclaw gateway get-paircode --new`), not the enrollment code,
+pairing code (`ox1337claw gateway get-paircode --new`), not the enrollment code,
 and give it to zerocode via `ZEROCLAW_AUTH_TOKEN`, `auth_token_file`, or `auth_token` (see
 [Bearer token](./remote.md#bearer-token-required-for-every-connection)). With the
 token in place, `zerocode --connect wss://<remote-host>:9781` (or just `zerocode`
@@ -183,7 +183,7 @@ If you would rather mint a cert on the daemon and copy it out:
 
 ```sh
 # On the daemon host. --out-dir also writes a drop-in ca.crt/client.crt/client.key.
-zeroclaw security issue-client-cert --name my-laptop --out-dir /tmp/my-laptop-tls
+ox1337claw security issue-client-cert --name my-laptop --out-dir /tmp/my-laptop-tls
 # add --force to overwrite an existing cert for this name
 ```
 
@@ -260,7 +260,7 @@ allow = []
 deny  = []
 # A public (non-loopback) relay MUST gate registration: set a shared secret here
 # (each daemon presents it via [relay] token) or use mode = "allowlist".
-# A relay that serves daemons enrolled with `zeroclaw relay claim` must use
+# A relay that serves daemons enrolled with `ox1337claw relay claim` must use
 # mode = "allowlist" and leave relay_token unset (see 2d).
 # Otherwise an OPEN, tokenless relay on a public bind refuses to start, because
 # any daemon on the internet could register and squat unclaimed node-ids. (A
@@ -355,7 +355,7 @@ node_id_rotation_days = 30   # auto-rotate the auto-minted id every N days (0 = 
 Rotation mints a fresh id, runs it alongside the old one for a 10-minute grace
 window so in-flight clients are not cut off, then retires the old id; the new id
 reaches clients in-band on their next certificate renewal. Force one now with
-`zeroclaw security relay-rotate-node-id` (auto-mint mode only; a pinned `node_id`
+`ox1337claw security relay-rotate-node-id` (auto-mint mode only; a pinned `node_id`
 is never rotated).
 
 For a relay that authenticates daemons on the outer layer too, set the
@@ -363,7 +363,7 @@ relay's `[admission].outer_client_auth = "required"` + `outer_client_ca`, and on
 the daemon `[relay].outer_client_cert` / `outer_client_key`. This is additive on
 the outer TLS and never touches the inner mTLS.
 
-### 2d. Self-serve enrollment with `zeroclaw relay claim`
+### 2d. Self-serve enrollment with `ox1337claw relay claim`
 
 When the relay is run alongside a ZeroRelay control plane, an operator can enroll
 a daemon with a one-time claim token instead of editing the relay's allow list by
@@ -371,7 +371,7 @@ hand. The control plane issues the token and prints the command to run on the
 daemon host:
 
 ```sh
-zeroclaw relay claim <TOKEN> --control https://control.example.com
+ox1337claw relay claim <TOKEN> --control https://control.example.com
 ```
 
 The daemon signs the claim with its existing registration key, so the fingerprint
@@ -512,7 +512,7 @@ the browsers that use it, in two distinct ways:
   CA-pinned `POST /enroll` carrying the pairing code. **The relay sees the
   pairing code and the issued certificate, and could use an observed pairing
   code to enrol a client of its own.** Give the frontdoor an enrollment code
-  (`zeroclaw security enroll-paircode --new`): the gateway's `POST /pair`
+  (`ox1337claw security enroll-paircode --new`): the gateway's `POST /pair`
   refuses it. An unbound gateway pairing code also enrolls here, but a relay
   that saw one could pair a bearer token with it instead, if it can reach the
   gateway.

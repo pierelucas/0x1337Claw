@@ -64,7 +64,7 @@ The audit-only `cookie` waiver below remains active. The
 `rusqlite` 0.41.1 / `libsqlite3-sys` 0.39.1 upgrade supplies patched SQLite
 3.54.1 and removes `RUSTSEC-2026-0459` from both tool files. The published
 Matrix SDK 0.20.0 dependency resolves the former publication hold. Advisory
-remediation is tracked in the [audit-tracking issue #8519](https://github.com/zeroclaw-labs/zeroclaw/issues/8519).
+remediation is tracked in the [audit-tracking issue #8519](https://github.com/ox1337claw-labs/ox1337claw/issues/8519).
 
 Live, audit-only (`.cargo/audit.toml` only):
 
@@ -130,9 +130,9 @@ any more, so the visible `bitmaps` unsoundness warning
 
 Live, deny-only:
 
-- **`pin-utils` (`RUSTSEC-2026-0441`)**: unmaintained; its only path is `async-imap` 0.11.3, used by `zeroclaw-channels` and `zeroclaw-tools`, and the latest release, `async-imap` 0.12.0, still depends on it, so no upgrade removes it today. Only `deny.toml` needs an exception because the configured `cargo audit` invocation treats this maintenance advisory as an allowed warning. Remove the exception once the resolved dependency graph no longer includes `pin-utils`, through an `async-imap` release without it or a move off `async-imap`. Tracking #12252.
+- **`pin-utils` (`RUSTSEC-2026-0441`)**: unmaintained; its only path is `async-imap` 0.11.3, used by `ox1337claw-channels` and `ox1337claw-tools`, and the latest release, `async-imap` 0.12.0, still depends on it, so no upgrade removes it today. Only `deny.toml` needs an exception because the configured `cargo audit` invocation treats this maintenance advisory as an allowed warning. Remove the exception once the resolved dependency graph no longer includes `pin-utils`, through an `async-imap` release without it or a move off `async-imap`. Tracking #12252.
 - **`chrono` (`RUSTSEC-2026-0543`)**: unmaintained; all versions are affected and the advisory lists no patched release, so no version satisfies `cargo deny`. `chrono` 0.4.45 is a direct dependency of 11 workspace crates and also comes in through `async-imap` 0.11.3, `cron` 0.15.0, `oauth2` 5.0.0 and `chrono-tz`. The advisory recommends `jiff` or `time`. Only `deny.toml` needs an exception because the configured `cargo audit` invocation treats this maintenance advisory as an allowed warning. This is a temporary waiver, not a fix: remove it when the replacement lands. Where a third-party crate still brings `chrono` in after the workspace moves off it, the exception stays until that path is gone too. Tracking #12505.
-- **`chrono-tz` (`RUSTSEC-2026-0555`)**: unmaintained; all versions are affected and the advisory lists no patched release. `chrono-tz` 0.10.4 is used only by `zeroclaw-runtime`. Only `deny.toml` needs an exception, for the same reason as `chrono`. Remove it with the `chrono` exception, when the replacement lands. Tracking #12505.
+- **`chrono-tz` (`RUSTSEC-2026-0555`)**: unmaintained; all versions are affected and the advisory lists no patched release. `chrono-tz` 0.10.4 is used only by `ox1337claw-runtime`. Only `deny.toml` needs an exception, for the same reason as `chrono`. Remove it with the `chrono` exception, when the replacement lands. Tracking #12505.
 
 ### Audit-only inventory (scope, not severity)
 
@@ -152,7 +152,7 @@ per the advisory):
   the ignore when the affected retained copy is repaired or removed.
 - **GTK3 stack (11 entries, `RUSTSEC-2024-0411..-0420`, `-0429`)**:
   `gdk`/`gtk`/`atk`-family gtk-rs bindings and `glib`. Present in
-  `Cargo.lock` — `zeroclaw-desktop` (Tauri) was removed in PR #8544
+  `Cargo.lock` — `ox1337claw-desktop` (Tauri) was removed in PR #8544
   and reintroduced in PR #8565 — but not needed by `cargo deny`'s
   current default-target resolved graph (`cargo deny check bans` and
   `check advisories` both pass clean without these ignores). Do not
@@ -184,7 +184,7 @@ unaffected by the advisory):
 **Process for this category:**
 
 - Use a short reason naming the crate role, e.g.
-  `gtk-rs GTK3 bindings; transitive via zeroclaw-desktop/tauri`.
+  `gtk-rs GTK3 bindings; transitive via ox1337claw-desktop/tauri`.
 - Do not add `; tracking #...` for entries that are stable
   unmaintained warnings and unlikely to be resolved in the next
   release cycle.
@@ -348,7 +348,7 @@ two tools have drifted again. Open or update the tracking issue.
   remains an audit-only ignore here.
 - 2026-07-31: Corrected the 07-19 pass for `proc-macro-error2`
   (`RUSTSEC-2026-0173`): it is still in `cargo deny`'s resolved graph
-  via `matrix-sdk` dev-deps (`aquamarine`) in `zeroclaw-channels`, so it
+  via `matrix-sdk` dev-deps (`aquamarine`) in `ox1337claw-channels`, so it
   is a live deny+audit ignore, not audit-only drift — removed from
   `deny.toml` in the 07-06/07-19 passes, it re-fails `cargo deny check`.
   Restored it in `deny.toml`. Also moved `wasmtime` (`RUSTSEC-2026-0222`)
@@ -376,7 +376,7 @@ two tools have drifted again. Open or update the tracking issue.
   still present in `Cargo.lock` and still reported by `cargo audit`.
   Restored those 20 as audit-only ignores; they remain removed from
   `deny.toml`, where `cargo deny`'s resolved graph still doesn't need
-  them even after the `zeroclaw-desktop` (Tauri) reintroduction in PR
+  them even after the `ox1337claw-desktop` (Tauri) reintroduction in PR
   #8565 (`cargo deny check advisories`/`bans` verified clean). `rand`
   (`RUSTSEC-2026-0097`) stays removed from both files: it is still
   resolved in `Cargo.lock` (0.8.6, 0.9.4, 0.10.1), but the advisory

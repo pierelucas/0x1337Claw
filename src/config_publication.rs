@@ -1,9 +1,9 @@
-//! Commit authorization edits made by `zeroclaw config` through the running
+//! Commit authorization edits made by `ox1337claw config` through the running
 //! daemon.
 //!
 //! The daemon compiles the policy it enforces from the `[users]`,
 //! `[permission_profiles]`, `[oidc]`, and `[security.password_auth]` sections and
-//! `security.trust_daemon_uid` (`zeroclaw_runtime::rpc::auth::auth_inputs`).
+//! `security.trust_daemon_uid` (`ox1337claw_runtime::rpc::auth::auth_inputs`).
 //! An edit that only rewrites config.toml leaves a running daemon enforcing
 //! the previous policy while the CLI reports success.
 //!
@@ -56,10 +56,10 @@ use std::time::Duration;
 
 use chrono::Utc;
 use serde_json::Value;
-use zeroclaw_runtime::daemon::{STATUS_FLUSH_SECONDS, state_file_path};
-use zeroclaw_runtime::live_config_authority::{ConfigOwnershipError, ConfigOwnershipGuard};
-use zeroclaw_runtime::rpc::auth::{auth_inputs, validate_accepted_auth_config};
-use zeroclaw_runtime::rpc::types::{ConfigSetManyParams, ConfigSetParams};
+use ox1337claw_runtime::daemon::{STATUS_FLUSH_SECONDS, state_file_path};
+use ox1337claw_runtime::live_config_authority::{ConfigOwnershipError, ConfigOwnershipGuard};
+use ox1337claw_runtime::rpc::auth::{auth_inputs, validate_accepted_auth_config};
+use ox1337claw_runtime::rpc::types::{ConfigSetManyParams, ConfigSetParams};
 
 use crate::config::Config;
 use crate::daemon_rpc::CLI_VERSION;
@@ -148,15 +148,15 @@ impl AuthSnapshot {
 /// masquerade as a valid policy made from their substituted defaults.
 fn validate_persisted_auth(document: Option<&str>, install_root: &Path) -> anyhow::Result<()> {
     let mut config = if let Some(document) = document {
-        let loaded = zeroclaw_config::migration::migrate_to_current_salvaged(document);
+        let loaded = ox1337claw_config::migration::migrate_to_current_salvaged(document);
         if loaded.dropped_security.iter().any(|section| {
             is_auth_input_path(section)
                 || section == "security"
-                || section == zeroclaw_config::migration::WHOLE_CONFIG_SENTINEL
+                || section == ox1337claw_config::migration::WHOLE_CONFIG_SENTINEL
         }) {
             // Reuse the strict parser's original error instead of treating a
             // dropped authorization section as a compiling empty roster.
-            zeroclaw_config::migration::migrate_to_current(document)?
+            ox1337claw_config::migration::migrate_to_current(document)?
         } else {
             loaded.config
         }
@@ -167,7 +167,7 @@ fn validate_persisted_auth(document: Option<&str>, install_root: &Path) -> anyho
     };
     // The writer has already encrypted the roster. Hydrate just those
     // credentials so an auth edit does not resolve unrelated secrets.
-    let store = zeroclaw_config::secrets::SecretStore::new(install_root, config.secrets.encrypt);
+    let store = ox1337claw_config::secrets::SecretStore::new(install_root, config.secrets.encrypt);
     for user in config.users.values_mut() {
         user.decrypt_secrets(&store)?;
     }
@@ -478,7 +478,7 @@ impl fmt::Display for CommitFailure {
                 return f.write_str(&crate::ta(
                     "cli-config-auth-patch-test-op",
                     &[("path", path)],
-                    "A `test` op on `{$path}` cannot be checked against the running daemon's live configuration, so the patch was not applied; remove the `test` op, or check the value with `zeroclaw config get` first",
+                    "A `test` op on `{$path}` cannot be checked against the running daemon's live configuration, so the patch was not applied; remove the `test` op, or check the value with `ox1337claw config get` first",
                 ));
             }
         };
@@ -489,7 +489,7 @@ impl fmt::Display for CommitFailure {
                 "\n{}",
                 crate::t(
                     "cli-config-auth-rejected-hint",
-                    "Use `zeroclaw config patch` to set fields that are only valid together.",
+                    "Use `ox1337claw config patch` to set fields that are only valid together.",
                 )
             )?;
         }
@@ -790,7 +790,7 @@ fn process_is_alive(pid: u32) -> bool {
 #[cfg(windows)]
 fn process_is_alive(pid: u32) -> bool {
     pid != 0
-        && !zeroclaw_runtime::control_plane::authority::pid_is_definitely_absent(pid)
+        && !ox1337claw_runtime::control_plane::authority::pid_is_definitely_absent(pid)
             .unwrap_or(false)
 }
 
@@ -913,10 +913,10 @@ async fn commit(
             .into());
         }
         Err(DaemonCallError::NoAnswer { detail }) => {
-            ::zeroclaw_log::record!(
+            ::ox1337claw_log::record!(
                 WARN,
-                ::zeroclaw_log::Event::new(module_path!(), ::zeroclaw_log::Action::Note)
-                    .with_outcome(::zeroclaw_log::EventOutcome::Unknown)
+                ::ox1337claw_log::Event::new(module_path!(), ::ox1337claw_log::Action::Note)
+                    .with_outcome(::ox1337claw_log::EventOutcome::Unknown)
                     .with_attrs(::serde_json::json!({
                         "method": method,
                         "path": check_path,
@@ -943,8 +943,8 @@ async fn commit(
 mod tests {
     use super::*;
     use std::collections::BTreeSet;
-    use zeroclaw_api::jsonrpc::error_codes::INVALID_PARAMS;
-    use zeroclaw_config::schema::{OidcConfig, PermissionProfileConfig, UserConfig};
+    use ox1337claw_api::jsonrpc::error_codes::INVALID_PARAMS;
+    use ox1337claw_config::schema::{OidcConfig, PermissionProfileConfig, UserConfig};
 
     /// A config whose heartbeat and endpoint live in a fresh, empty directory.
     /// On Unix the directory sits under /tmp because macOS caps a socket path
@@ -1070,8 +1070,8 @@ mod tests {
 
     /// A value for `field` that differs from its current one, derived from
     /// its kind, or `None` where `set_prop` takes no plain value for it.
-    fn changed_value(field: &zeroclaw_config::traits::PropFieldInfo) -> Option<String> {
-        use zeroclaw_config::traits::{PropKind, UNSET_DISPLAY};
+    fn changed_value(field: &ox1337claw_config::traits::PropFieldInfo) -> Option<String> {
+        use ox1337claw_config::traits::{PropKind, UNSET_DISPLAY};
         let current = field.display_value.as_str();
         let unset = current == UNSET_DISPLAY;
         match field.kind {
@@ -1191,7 +1191,7 @@ mod tests {
         // The writer's format: the health snapshot, which carries the pid,
         // plus the stamp, pretty-printed.
         let written_at = Utc::now();
-        let mut state = zeroclaw_runtime::health::snapshot_json();
+        let mut state = ox1337claw_runtime::health::snapshot_json();
         state["written_at"] = serde_json::json!(written_at.to_rfc3339());
         write_heartbeat_file(&config, &serde_json::to_vec_pretty(&state).unwrap());
         assert_eq!(
@@ -1385,7 +1385,7 @@ mod tests {
         {
             let mut staged = config.clone();
             staged.data_dir = config.data_dir.join("unconnectable");
-            let name = zeroclaw_runtime::rpc::local::socket_path(&staged)
+            let name = ox1337claw_runtime::rpc::local::socket_path(&staged)
                 .to_string_lossy()
                 .into_owned();
             let server = tokio::net::windows::named_pipe::ServerOptions::new()
@@ -1415,7 +1415,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let valid = format!(
             "schema_version = {}\n",
-            zeroclaw_config::migration::CURRENT_SCHEMA_VERSION
+            ox1337claw_config::migration::CURRENT_SCHEMA_VERSION
         );
         let malformed = format!("{valid}\n[users.bob]\nuid = \"not-a-uid\"\n");
         assert!(validate_persisted_auth(Some(&malformed), dir.path()).is_err());
@@ -1434,7 +1434,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let before = format!(
             "schema_version = {}\n[gateway]\nport = \"not-a-port\"\n",
-            zeroclaw_config::migration::CURRENT_SCHEMA_VERSION
+            ox1337claw_config::migration::CURRENT_SCHEMA_VERSION
         );
         validate_persisted_auth(Some(&before), dir.path())
             .expect("non-auth salvage preserves a valid policy");
@@ -1684,7 +1684,7 @@ mod tests {
         .to_string();
         assert!(
             uncheckable.contains("`users.alice.uid`")
-                && uncheckable.contains("zeroclaw config get"),
+                && uncheckable.contains("ox1337claw config get"),
             "the failure names the property and how to check it: {uncheckable}"
         );
         assert!(!uncheckable.contains("{cli-"), "{uncheckable}");
@@ -1776,7 +1776,7 @@ mod tests {
 
         let unstamped = serde_json::json!({ "written_at": now.to_rfc3339() });
         std::fs::write(
-            zeroclaw_runtime::daemon::state_file_path(&config),
+            ox1337claw_runtime::daemon::state_file_path(&config),
             unstamped.to_string(),
         )
         .expect("writable");
@@ -1785,7 +1785,7 @@ mod tests {
             None,
             "a heartbeat that names no process"
         );
-        std::fs::write(zeroclaw_runtime::daemon::state_file_path(&config), "{").expect("writable");
+        std::fs::write(ox1337claw_runtime::daemon::state_file_path(&config), "{").expect("writable");
         assert_eq!(running_daemon(&config), None, "an unreadable heartbeat");
     }
 
@@ -2157,7 +2157,7 @@ mod tests {
     /// anything connected to it.
     #[cfg(unix)]
     fn listen_at_the_endpoint(config: &Config) -> std::os::unix::net::UnixListener {
-        let endpoint = zeroclaw_runtime::rpc::local::socket_path(config);
+        let endpoint = ox1337claw_runtime::rpc::local::socket_path(config);
         let listener = std::os::unix::net::UnixListener::bind(&endpoint)
             .unwrap_or_else(|error| panic!("bind {}: {error}", endpoint.display()));
         listener
@@ -2170,7 +2170,7 @@ mod tests {
     /// whether anything opened it.
     #[cfg(windows)]
     fn listen_at_the_endpoint(config: &Config) -> tokio::net::windows::named_pipe::NamedPipeServer {
-        let name = zeroclaw_runtime::rpc::local::socket_path(config)
+        let name = ox1337claw_runtime::rpc::local::socket_path(config)
             .to_string_lossy()
             .into_owned();
         tokio::net::windows::named_pipe::ServerOptions::new()
@@ -2468,7 +2468,7 @@ mod tests {
     async fn an_endpoint_that_fails_otherwise_is_unreachable_not_absent() {
         let (_dir, config) = scratch_config();
         let (config, _endpoint) = unconnectable_endpoint(&config);
-        let endpoint = zeroclaw_runtime::rpc::local::socket_path(&config)
+        let endpoint = ox1337claw_runtime::rpc::local::socket_path(&config)
             .display()
             .to_string();
         let before = AuthSnapshot::capture(&config).expect("encodes");
@@ -2516,8 +2516,8 @@ mod tests {
         let (_dir, config) = scratch_config();
         let before = AuthSnapshot::capture(&config).expect("encodes");
         record_running_daemon(&config);
-        let heartbeat = zeroclaw_runtime::daemon::state_file_path(&config);
-        let stop = zeroclaw_spawn::spawn!(async move {
+        let heartbeat = ox1337claw_runtime::daemon::state_file_path(&config);
+        let stop = ox1337claw_spawn::spawn!(async move {
             tokio::time::sleep(Duration::from_millis(300)).await;
             std::fs::remove_file(heartbeat).expect("the heartbeat is removable");
         });

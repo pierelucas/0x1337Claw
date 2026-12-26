@@ -37,7 +37,7 @@ matches at once:
    the host explicitly wires that capability into its linker. ZeroClaw's host
    builds every plugin store with a WASI context that has no filesystem
    preopens and no network (`PluginState` in
-   `crates/zeroclaw-plugins/src/component.rs`). What a plugin can reach is
+   `crates/ox1337claw-plugins/src/component.rs`). What a plugin can reach is
    exactly the set of host imports its world declares plus whatever its
    manifest permissions add, and nothing else.
 2. **Metered execution.** The engine is built with fuel metering enabled, and
@@ -66,7 +66,7 @@ matches at once:
 A plugin on disk is a directory holding a manifest and a compiled component:
 
 ```text
-~/.zeroclaw/plugins/
+~/.ox1337claw/plugins/
 └── my-plugin/
     ├── manifest.toml     # identity, capabilities, permissions, signature
     └── my-plugin.wasm    # wasm32-wasip2 component
@@ -76,7 +76,7 @@ The manifest declares two orthogonal things:
 
 - **Capabilities**: what the plugin *is*. One or more of `tool`, `channel`,
   `memory`, `observer`, `skill` (the `PluginCapability` enum in
-  `crates/zeroclaw-plugins/src/lib.rs`). Each WASM capability selects the WIT
+  `crates/ox1337claw-plugins/src/lib.rs`). Each WASM capability selects the WIT
   world the component must export. The `skill` capability is the odd one out:
   it marks a markdown [skill bundle](../tools/skill-bundles.md) riding the
   install machinery, not code, and needs no component.
@@ -99,7 +99,7 @@ The manifest declares two orthogonal things:
 
 `wit/v0/` defines one world per WASM capability. Every world imports the host
 `logging` interface, whose `log-record` events land in the structured log
-carrying the [span attribution](../ops/observability.md#zeroclaw-attribution)
+carrying the [span attribution](../ops/observability.md#ox1337claw-attribution)
 of the host call site, and exports `plugin-info` (self-reported name and
 version) plus its primary interface:
 
@@ -120,15 +120,15 @@ a break.
 
 `wit/v0` is experimental, so a plugin built against a vendored copy that has
 drifted from this host compiles cleanly and then fails to instantiate.
-`zeroclaw plugin install` refuses such a plugin, but that gate cannot help one
+`ox1337claw plugin install` refuses such a plugin, but that gate cannot help one
 installed before the gate existed, installed with `--no-verify`, or left in
-place across a host upgrade. `zeroclaw plugin info <name>` always runs the same
+place across a host upgrade. `ox1337claw plugin info <name>` always runs the same
 instantiation check the daemon runs at startup and prints the verdict, the full
 wasmtime cause chain, and the rebuild hint; it exits non-zero when the plugin
-does not load, so a script can branch on it. `zeroclaw plugin list --verify`
+does not load, so a script can branch on it. `ox1337claw plugin list --verify`
 runs the check for every installed package and annotates each row with the
 verdict, or with the first line of the cause when it fails. Plain
-`zeroclaw plugin list` is unchanged and still costs only a directory read,
+`ox1337claw plugin list` is unchanged and still costs only a directory read,
 because verifying compiles and instantiates every component. A skill bundle
 ships no component, so it is reported as not applicable rather than as a
 failure.
@@ -150,7 +150,7 @@ the row that holds the values.
 
 ### Recovering an incomplete installation
 
-`zeroclaw plugin install` builds a package in a unique hidden transaction
+`ox1337claw plugin install` builds a package in a unique hidden transaction
 inside the plugins directory and holds an operating-system lease through
 publication. It moves the package into place without replacing any occupant,
 only after the manifest, component, and any `skills/` tree are written. If the
@@ -180,9 +180,9 @@ Earlier builds wrote straight into the final directory, creating it and then
 writing `manifest.toml` first, so an interrupted install could leave an empty
 directory, a truncated manifest, or a manifest without its component.
 Discovery skips such a directory, so it is not an installed package, yet it
-still holds the name. `zeroclaw plugin install` never overwrites anything
+still holds the name. `ox1337claw plugin install` never overwrites anything
 already at a package name: it refuses and names
-`zeroclaw plugin remove <name>` as the recovery.
+`ox1337claw plugin remove <name>` as the recovery.
 
 For a package the host has loaded, `plugin remove` deletes the directory the
 package was loaded from, which need not carry the package's name, for example
@@ -200,7 +200,7 @@ the retained files), leaves what it claimed in a hidden recovery transaction
 that records only the package name. The next `plugin remove <name>` puts that
 back at `<plugins_dir>/<name>`, not in the directory it was loaded from, and
 refuses for as long as something else occupies `<name>`. To finish, move
-whatever is at `<name>` aside and run `zeroclaw plugin remove <name>` twice:
+whatever is at `<name>` aside and run `ox1337claw plugin remove <name>` twice:
 the first run puts the package back at `<name>` and leaves it there, because
 the host did not load it from there, and the second run removes it. Then move
 the other directory back if you still need it. A delete that had already begun
@@ -266,7 +266,7 @@ look like leftovers.
 
 ## Execution model
 
-The host (`crates/zeroclaw-plugins/src/component.rs`) owns one async
+The host (`crates/ox1337claw-plugins/src/component.rs`) owns one async
 `wasmtime::Engine` for the process. Loading is backend-dependent: a build with
 the Cranelift JIT compiles `.wasm` on load; a runtime-only build deserializes
 a precompiled `.cwasm`. Each plugin instantiation gets:
@@ -317,14 +317,14 @@ not yet reachable from a running daemon:
 |------------|--------------|----------------|
 | `tool` | `WasmTool` | Registered end to end; discovered tool plugins appear in the agent's tool set |
 | `skill` | markdown loader | Registered end to end; skills load namespaced as `plugin:<plugin>/<skill>` |
-| `channel` | `WasmChannel`, complete and unit-covered | Alias-owned construction and runtime config resolution landed ([#10146](https://github.com/zeroclaw-labs/zeroclaw/pull/10146)); the per-vendor host listener that drains each transport into the channel's `inbound` queue is a follow-up |
+| `channel` | `WasmChannel`, complete and unit-covered | Alias-owned construction and runtime config resolution landed ([#10146](https://github.com/ox1337claw-labs/ox1337claw/pull/10146)); the per-vendor host listener that drains each transport into the channel's `inbound` queue is a follow-up |
 | `memory` | `WasmMemory`, implements the full `Memory` trait | The runtime does not yet construct it as a configurable backend |
 | `observer` | none | `PluginCapability::Observer` is reserved; no WIT world or adapter exists yet |
 
 ## Configuration
 
 Static plugin-host settings use the same schema mirror as everything else.
-Per-instance values currently use generic TOML or `zeroclaw config set`; the
+Per-instance values currently use generic TOML or `ox1337claw config set`; the
 plugin manifest schema is not yet rendered as a zerocode or gateway form. Take
 care when hand-editing: a syntax slip in a section (for example
 `[plugins.entries]` where `[[plugins.entries]]` is meant) currently makes the
@@ -334,21 +334,21 @@ defaults, which reads back as `plugins.enabled = false` with no warning
 
 ```bash
 # turn the system on
-zeroclaw config set plugins.enabled true
+ox1337claw config set plugins.enabled true
 
 # load auto-discovered tool and skill plugins at runtime (default: false)
-zeroclaw config set plugins.auto_discover true
+ox1337claw config set plugins.auto_discover true
 
-# where plugins are discovered (default: ~/.zeroclaw/plugins)
-zeroclaw config set plugins.plugins_dir /srv/zeroclaw/plugins
+# where plugins are discovered (default: ~/.ox1337claw/plugins)
+ox1337claw config set plugins.plugins_dir /srv/ox1337claw/plugins
 
 # signature policy: disabled | permissive | strict
-zeroclaw config set plugins.security.signature_mode strict
+ox1337claw config set plugins.security.signature_mode strict
 
 # per-call sandbox limits
-zeroclaw config set plugins.limits.call_fuel 1000000000
-zeroclaw config set plugins.limits.call_timeout_ms 30000
-zeroclaw config set plugins.limits.max_memory_mb 256
+ox1337claw config set plugins.limits.call_fuel 1000000000
+ox1337claw config set plugins.limits.call_timeout_ms 30000
+ox1337claw config set plugins.limits.max_memory_mb 256
 ```
 
 `plugins.limits.max_connections_per_instance` (default 16) caps how many
@@ -375,14 +375,14 @@ Per-instance settings live under `plugins.entries`, keyed by a versioned
 identity. Installation prints and seeds the key for the package's default
 tool binding. A channel instance's binding is its configured alias rather than
 an invented package-name binding, so its key exists once an alias is bound:
-`zeroclaw plugin bind <package> --channel-alias <alias>`, or
-`zeroclaw plugin install <source> --channel-alias <alias>`, creates the
+`ox1337claw plugin bind <package> --channel-alias <alias>`, or
+`ox1337claw plugin install <source> --channel-alias <alias>`, creates the
 `[channels.plugin.<alias>]` binding and seeds that instance's row (see
 [Binding a channel instance](#binding-a-channel-instance)). A daemon resolves
 the typed config of an explicitly declared `[channels.plugin.<alias>]` instance
 through that same key, the runtime path that landed in
-[#10146](https://github.com/zeroclaw-labs/zeroclaw/pull/10146).
-`zeroclaw plugin info <package>` prints every key the package owns: its tool
+[#10146](https://github.com/ox1337claw-labs/ox1337claw/pull/10146).
+`ox1337claw plugin info <package>` prints every key the package owns: its tool
 binding's, and one per bound alias when the installed version owns instance
 state and an instance can be named by that alias. The readiness report of a
 bound alias such an instance can be named by follows either way.
@@ -409,7 +409,7 @@ reaching the plugin. Memory plugins do not yet have a config import and must
 not request `config_read` until that ABI is added.
 
 Every value in an instance's `config` map is encrypted at rest, whatever the
-schema says. `zeroclaw config set plugins.entries.<key>.config.<name>` asks for
+schema says. `ox1337claw config set plugins.entries.<key>.config.<name>` asks for
 an `x-secret` value with masked input and, unless `--no-interactive` is given,
 does not take one from the command line. A property the installed package
 declares without `x-secret` takes the value given on the command line, or
@@ -427,8 +427,8 @@ rows live as `enc2:` ciphertext behind keyed blind indexes in
 key, storage, or integrity failure fail closed.
 
 State belongs to the instance identity (package name, capability, binding), the
-same identity its config entry uses, not to a publisher. `zeroclaw plugin update`
-leaves both in place, and so does `zeroclaw plugin remove`, so an upgrade keeps
+same identity its config entry uses, not to a publisher. `ox1337claw plugin update`
+leaves both in place, and so does `ox1337claw plugin remove`, so an upgrade keeps
 its state whether it is an update or a removal followed by an install. It also
 means a different package installed later under the same name inherits that
 instance's state and configured secrets. Removal keeps every
@@ -460,7 +460,7 @@ recipe, including the release decision to ship this enforcement without a
 compatibility shim.
 
 This is a strict pre-1.0 key format: legacy entries named only after a package
-or binding are not consulted. For an existing tool package, run `zeroclaw
+or binding are not consulted. For an existing tool package, run `ox1337claw
 plugin info <package>` to obtain its full-instance key, rename the old entry to
 that key, and save the config. Fresh tool installs seed it automatically.
 
@@ -469,7 +469,7 @@ Effective grants are checked separately from manifest requests. If
 make startup fail closed. When the empty object is valid, a tool omits the empty
 `__config` key and channel config/secret imports return `access-denied`. The
 canonical host field list and defaults are in the
-[Config reference](../reference/config.md); `zeroclaw config list` shows the live
+[Config reference](../reference/config.md); `ox1337claw config list` shows the live
 stored values.
 
 ## Declaring and granting egress
@@ -492,7 +492,7 @@ so a declaration neither grants a host nor bounds a grant you authored. The
 declaration's job here is to seed and to diff, described below. Narrowing
 effective reach to the intersection of declaration and grant is later rollout
 work tracked in
-[#8850](https://github.com/zeroclaw-labs/zeroclaw/issues/8850).
+[#8850](https://github.com/ox1337claw-labs/ox1337claw/issues/8850).
 
 An empty `egress_hosts` is the default and means no network reach at all: a
 transport permission such as `http_client` grants the surface, this field
@@ -509,14 +509,14 @@ remain `enc2:…`.
 
 ### What install and list do
 
-`zeroclaw plugin install` is the one moment the two sides are reconciled for
+`ox1337claw plugin install` is the one moment the two sides are reconciled for
 the package's default tool binding without you typing anything (a channel
 instance's row is created when you bind its alias, with a grant decision you
 state on the command line, as described in
 [Binding a channel instance](#binding-a-channel-instance)):
 
 - For a row it **creates**, it seeds the declaration into `egress_hosts`,
-  prints each destination it granted, and prints the `zeroclaw config set`
+  prints each destination it granted, and prints the `ox1337claw config set`
   command that edits the grant later. A declaration counts only when the
   manifest requests a transport that can use it: `http_client`,
   `websocket_client`, or `socket_client`. A declaration without one is not
@@ -539,14 +539,14 @@ state on the command line, as described in
   update the beta configuration and retry.
 
 The printed command carries the union of the existing grant and the
-declaration, because `zeroclaw config set` replaces a list rather than
+declaration, because `ox1337claw config set` replaces a list rather than
 appending to it. Running it as printed adds the declared destinations without
 dropping a host you authored yourself.
 
-Every printed command also begins with `zeroclaw --config-dir '<dir>'`, naming
+Every printed command also begins with `ox1337claw --config-dir '<dir>'`, naming
 the configuration directory it was computed against. `--config-dir` (and the
 `ZEROCLAW_CONFIG_DIR` it sets) only affects the process you pass it to, so a
-command copied out of `zeroclaw --config-dir /srv/a plugin list` would
+command copied out of `ox1337claw --config-dir /srv/a plugin list` would
 otherwise act on whichever configuration your shell resolves by default. The
 `zpi1_…` row key names the package, capability and binding but not the
 profile, so that command would replace a different profile's allowlist with a
@@ -590,7 +590,7 @@ recipe is unavailable. The registry entry and structured installation remain
 available. Origins with userinfo, queries, or fragments are not included in
 copy-ready commands on any platform.
 
-`zeroclaw plugin list` repeats the same comparison as a standing diagnostic,
+`ox1337claw plugin list` repeats the same comparison as a standing diagnostic,
 one instance at a time, for every installed plugin holding `http_client`,
 `websocket_client`, or `socket_client`: a tool plugin's default tool binding,
 printed as the package name, and every bound channel alias, printed as
@@ -614,7 +614,7 @@ the `zpi1_…` key), `plugin list` always prints the rename described above,
 because the runtime resolves a grant by the `zpi1_…` key alone: whatever that
 row grants is not in effect, and requests are denied, until it is renamed. If
 the row's grant already covers everything the manifest declares, the rename is
-the whole instruction: no `zeroclaw config set` is offered, since it would
+the whole instruction: no `ox1337claw config set` is offered, since it would
 only replace a list you already have right. If the declaration still names
 destinations the row does not grant, the rename is step one and the grant
 command is step two, and that command carries the row's existing grant forward
@@ -657,11 +657,11 @@ create a channel instance's row by itself. Binding an alias is the ceremony
 that does:
 
 ```bash
-zeroclaw plugin bind acme.chat --channel-alias operations --egress declared
+ox1337claw plugin bind acme.chat --channel-alias operations --egress declared
 ```
 
 `plugin bind` works on an installed package; it is also how you add a second
-alias and how you repair a partial binding. `zeroclaw plugin install <source>
+alias and how you repair a partial binding. `ox1337claw plugin install <source>
 --channel-alias <alias>` runs the same ceremony as part of the install, and
 takes the same `--egress` flag, which install accepts only together with
 `--channel-alias`. The flag governs only the channel instance's row: a tool
@@ -681,7 +681,7 @@ every decision is a flag.
 The command refuses, and writes nothing, when:
 
 - the configuration file is on an older schema version; run
-  `zeroclaw config migrate` first, as `zeroclaw config set` requires, since a
+  `ox1337claw config migrate` first, as `ox1337claw config set` requires, since a
   save would stamp the current version onto sections still in the older
   shape;
 - the package does not provide a channel;
@@ -790,7 +790,7 @@ each answer from the source the runtime uses:
 The ceremony never turns on `plugins.enabled` and never edits an agent's
 `channels`: both stay your decisions. A binding that succeeds exits zero even
 when the instance cannot start yet; only a refusal or a failed write exits
-non-zero. `zeroclaw plugin info <package>` prints the same report after each
+non-zero. `ox1337claw plugin info <package>` prints the same report after each
 bound alias's key, and for a channel package with no bound alias it prints the
 same `plugin bind` hint install does.
 
@@ -807,7 +807,7 @@ A build with the plugin host can also install tool plugins from the optional
 Plugins row of the CLI Quickstart;
 [Quickstart → Plugins](../getting-started/quickstart.md#plugins) walks through
 it. Quickstart runs the same download, admission, load check, and
-publish-and-seed transaction as `zeroclaw plugin install`, and the rules above
+publish-and-seed transaction as `ox1337claw plugin install`, and the rules above
 still apply:
 
 - **Declaration versus grant.** Quickstart shows you the manifest's `[egress]`
@@ -854,21 +854,21 @@ defaults to no; `signature_mode` still decides what admission refuses.
 
 ## Updating a plugin
 
-`zeroclaw plugin update` replaces an installed package with another version of
+`ox1337claw plugin update` replaces an installed package with another version of
 the same package and keeps everything that belongs to its instances:
 
 ```bash
 # the version the registry selects for each named plugin
-zeroclaw plugin update my-plugin other-plugin
+ox1337claw plugin update my-plugin other-plugin
 
 # an exact version, newer or older than the installed one
-zeroclaw plugin update my-plugin@0.2.0
+ox1337claw plugin update my-plugin@0.2.0
 
 # every installed plugin
-zeroclaw plugin update --all
+ox1337claw plugin update --all
 
 # a local package directory, for example a rebuilt plugin
-zeroclaw plugin update my-plugin --from ./my-plugin/
+ox1337claw plugin update my-plugin --from ./my-plugin/
 ```
 
 `--registry <url>` selects the registry as it does for `plugin install`. Update
@@ -878,7 +878,7 @@ pointer to `plugin update`. Packages are matched by name alone, so `--all` asks
 the registry about every installed package, including one you installed from a
 directory; name plugins explicitly when you run local builds. The update
 command is part of the registry lifecycle tracked in
-[#7432](https://github.com/zeroclaw-labs/zeroclaw/issues/7432) (R3).
+[#7432](https://github.com/ox1337claw-labs/ox1337claw/issues/7432) (R3).
 
 **Version selection.** A bare name takes the version `plugin install` would
 choose, the last entry the registry lists for that name, and `name@version`
@@ -912,7 +912,7 @@ command that accepts exactly that, pinned to the version you reviewed:
 ```text
 'my-plugin' 0.2.0 requests authority the installed version does not have:
   + permission:http_client
-Nothing was changed. To accept it and update, run: zeroclaw --config-dir '/home/user/.zeroclaw' plugin update 'my-plugin@0.2.0' --allow-token 'permission:http_client'
+Nothing was changed. To accept it and update, run: ox1337claw --config-dir '/home/user/.ox1337claw' plugin update 'my-plugin@0.2.0' --allow-token 'permission:http_client'
 ```
 
 `--allow-token` takes one complete item per flag and can be repeated:
@@ -964,7 +964,7 @@ package is in place, the previous package survives in that hidden transaction,
 which discovery ignores, and the operating-system lease on it ends with the
 process. `plugin list` then notes
 the package as displaced, after waiting for any install, update or recovery in
-progress, and the next `zeroclaw plugin update <name>` moves it
+progress, and the next `ox1337claw plugin update <name>` moves it
 back before doing anything else, including before it reaches the registry, so
 recovery works offline. The update then goes on as usual, so for a package you
 installed from a directory, add `--from` with that directory, or the
@@ -975,7 +975,7 @@ replaced version is marked for deletion inside its transaction before it is
 deleted, so one that cannot be deleted is never put back: the warning names
 where it is, and the next update of the plugin deletes it. If even the marking
 fails, delete the directory the warning names by hand, because once the plugin
-is removed, `zeroclaw plugin update <name>` would put that copy back. A process
+is removed, `ox1337claw plugin update <name>` would put that copy back. A process
 stopped after the new package is in place but before the replaced version is
 marked leaves it the same way: the next update of the plugin deletes it, but
 after a `plugin remove`, `plugin list` notes it as displaced and a named update
@@ -984,8 +984,8 @@ puts it back.
 The files are not flushed to disk before the renames, as with `plugin install`,
 so a power loss right after an update can leave the new package incomplete.
 Updating again does not repair it, because the damaged package already has the
-version the registry selects. If `zeroclaw plugin info <name>` says the plugin
-does not load, run `zeroclaw plugin remove <name>` and install it again; its
+version the registry selects. If `ox1337claw plugin info <name>` says the plugin
+does not load, run `ox1337claw plugin remove <name>` and install it again; its
 configuration rows and grants survive the removal. If the plugin is no longer
 listed at all, delete its directory under `plugins_dir` by hand, then install
 it again.

@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def manifest(version):
-    data = json.loads((ROOT / "dist/scoop/zeroclaw.json").read_text())
+    data = json.loads((ROOT / "dist/scoop/ox1337claw.json").read_text())
     data["version"] = version
     template = data["autoupdate"]["architecture"]["64bit"]["url"]
     payload = data["architecture"]["64bit"]
@@ -28,7 +28,7 @@ class ScoopPublishTest(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.candidate = Path(tmp.name) / "candidate.json"
-        self.current = Path(tmp.name) / "bucket" / "zeroclaw.json"
+        self.current = Path(tmp.name) / "bucket" / "ox1337claw.json"
         self.candidate.write_text(json.dumps(manifest("0.9.10")))
 
     def test_first_publication_and_numeric_upgrade(self):
@@ -83,7 +83,7 @@ class ScoopPublishTest(unittest.TestCase):
             )
 
         def prepare(folder, version):
-            path = Path("bucket/zeroclaw.json")
+            path = Path("bucket/ox1337claw.json")
             self.candidate.write_text(json.dumps(manifest(version)))
             scoop_publish.update(self.candidate, folder / path)
             git(folder, "add", str(path))
@@ -99,10 +99,10 @@ class ScoopPublishTest(unittest.TestCase):
         prepare(root / "other", "0.10.0")
         git(root / "other", "push", "origin", "HEAD")
         self.assertNotEqual(git(first, "push", "origin", "HEAD", check=False).returncode, 0)
-        live = git(root / "remote", "show", "HEAD:bucket/zeroclaw.json").stdout
+        live = git(root / "remote", "show", "HEAD:bucket/ox1337claw.json").stdout
         self.assertEqual(json.loads(live)["version"], "0.10.0")
         git(root, "clone", "remote", "retry")
-        retry = root / "retry/bucket/zeroclaw.json"
+        retry = root / "retry/bucket/ox1337claw.json"
         self.candidate.write_text(json.dumps(manifest("0.9.10")))
         with self.assertRaisesRegex(ValueError, "downgrade"):
             scoop_publish.update(self.candidate, retry)
@@ -132,11 +132,11 @@ class ScoopPublishTest(unittest.TestCase):
         push = workflow.split("      - name: Push to Scoop bucket\n", 1)[1]
         self.assertIn("if: inputs.dry_run == false", push)
         self.assertIn("set -euo pipefail", push)
-        guard = 'python3 -I scripts/github/scoop_publish.py "$MANIFEST_FILE" "$tmp_dir/bucket/bucket/zeroclaw.json"'
+        guard = 'python3 -I scripts/github/scoop_publish.py "$MANIFEST_FILE" "$tmp_dir/bucket/bucket/ox1337claw.json"'
         self.assertLess(push.index("git clone --depth=1"), push.index(guard))
-        self.assertLess(push.index(guard), push.index("git add bucket/zeroclaw.json"))
+        self.assertLess(push.index(guard), push.index("git add bucket/ox1337claw.json"))
         no_change = push.index("git diff --cached --quiet && {")
-        self.assertLess(push.index("git add bucket/zeroclaw.json"), no_change)
+        self.assertLess(push.index("git add bucket/ox1337claw.json"), no_change)
         self.assertIn("exit 0", push[no_change:push.index("git commit -m")])
         self.assertNotIn('cp "$MANIFEST_FILE"', push)
         self.assertIn("git push origin HEAD\n", push)

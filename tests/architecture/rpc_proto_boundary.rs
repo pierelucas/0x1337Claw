@@ -1,5 +1,5 @@
-//! `zeroclaw-rpc-proto` is the client-facing wire contract and
-//! `zeroclaw-rpc-client` is the client built on it. Their value is that a
+//! `ox1337claw-rpc-proto` is the client-facing wire contract and
+//! `ox1337claw-rpc-client` is the client built on it. Their value is that a
 //! client can link them without linking the daemon, so each dependency list
 //! is an allow-list. A runtime edge in either would silently turn every RPC
 //! client into a runtime consumer, and a client edge in the runtime would
@@ -9,18 +9,18 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::PathBuf;
 
-const MANIFEST: &str = "crates/zeroclaw-rpc-proto/Cargo.toml";
-const CLIENT_MANIFEST: &str = "crates/zeroclaw-rpc-client/Cargo.toml";
-const RUNTIME_MANIFEST: &str = "crates/zeroclaw-runtime/Cargo.toml";
+const MANIFEST: &str = "crates/ox1337claw-rpc-proto/Cargo.toml";
+const CLIENT_MANIFEST: &str = "crates/ox1337claw-rpc-client/Cargo.toml";
+const RUNTIME_MANIFEST: &str = "crates/ox1337claw-runtime/Cargo.toml";
 
 /// Direct dependencies the crate may declare, normal and build.
 const ALLOWED_DEPENDENCIES: &[&str] = &[
     "serde",
     "serde_json",
     "schemars",
-    "zeroclaw-api",
-    "zeroclaw-config",
-    "zeroclaw-sop-graph",
+    "ox1337claw-api",
+    "ox1337claw-config",
+    "ox1337claw-sop-graph",
 ];
 
 /// Direct dependencies the client crate may declare: the proto allow-list
@@ -29,8 +29,8 @@ const CLIENT_ALLOWED_DEPENDENCIES: &[&str] = &[
     "serde",
     "serde_json",
     "tokio",
-    "zeroclaw-api",
-    "zeroclaw-rpc-proto",
+    "ox1337claw-api",
+    "ox1337claw-rpc-proto",
 ];
 
 fn read_manifest(relative: &str) -> toml::Table {
@@ -61,7 +61,7 @@ fn rpc_proto_depends_only_on_foundation_crates() {
         for dep in dependency_names(&manifest, table) {
             assert!(
                 allowed.contains(dep.as_str()),
-                "zeroclaw-rpc-proto [{table}] declares `{dep}`, which is outside its allow-list. \
+                "ox1337claw-rpc-proto [{table}] declares `{dep}`, which is outside its allow-list. \
                  The crate must stay linkable by RPC clients without the runtime; \
                  extend ALLOWED_DEPENDENCIES only with a foundation crate and say why in the PR."
             );
@@ -69,7 +69,7 @@ fn rpc_proto_depends_only_on_foundation_crates() {
     }
     assert!(
         manifest.get("target").is_none(),
-        "zeroclaw-rpc-proto must not declare target-specific dependencies"
+        "ox1337claw-rpc-proto must not declare target-specific dependencies"
     );
 }
 
@@ -83,7 +83,7 @@ fn rpc_proto_is_publishable_alongside_the_runtime() {
     assert_ne!(
         publish,
         Some(false),
-        "the runtime depends on zeroclaw-rpc-proto, so it must be publishable"
+        "the runtime depends on ox1337claw-rpc-proto, so it must be publishable"
     );
 }
 
@@ -95,7 +95,7 @@ fn rpc_client_depends_only_on_foundation_crates_and_tokio() {
         for dep in dependency_names(&manifest, table) {
             assert!(
                 allowed.contains(dep.as_str()),
-                "zeroclaw-rpc-client [{table}] declares `{dep}`, which is outside its allow-list. \
+                "ox1337claw-rpc-client [{table}] declares `{dep}`, which is outside its allow-list. \
                  The client must stay linkable without the runtime; extend \
                  CLIENT_ALLOWED_DEPENDENCIES only with a foundation crate and say why in the PR."
             );
@@ -108,8 +108,8 @@ fn runtime_never_links_the_rpc_client() {
     let manifest = read_manifest(RUNTIME_MANIFEST);
     for table in ["dependencies", "build-dependencies"] {
         assert!(
-            !dependency_names(&manifest, table).contains("zeroclaw-rpc-client"),
-            "zeroclaw-runtime [{table}] must not depend on zeroclaw-rpc-client: the server \
+            !dependency_names(&manifest, table).contains("ox1337claw-rpc-client"),
+            "ox1337claw-runtime [{table}] must not depend on ox1337claw-rpc-client: the server \
              must not link its own client (a dev-dependency is fine)"
         );
     }

@@ -1,7 +1,7 @@
 use std::path::Path;
 use std::process::{Command, Output};
 
-use zeroclaw_config::agent_bundle::{CONFIG_FILE, MANIFEST_FILE, SKILLS_DIR, WORKSPACE_DIR};
+use ox1337claw_config::agent_bundle::{CONFIG_FILE, MANIFEST_FILE, SKILLS_DIR, WORKSPACE_DIR};
 
 fn write(path: &Path, body: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -9,7 +9,7 @@ fn write(path: &Path, body: &str) {
 }
 
 fn export(config_dir: &Path, out: &Path, force: bool) -> Output {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_zeroclaw"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_0x1337claw"));
     command
         .current_dir(config_dir)
         .env("ZEROCLAW_CONFIG_DIR", config_dir)
@@ -23,7 +23,7 @@ fn export(config_dir: &Path, out: &Path, force: bool) -> Output {
     if force {
         command.arg("--force");
     }
-    command.output().expect("run zeroclaw agents export")
+    command.output().expect("run ox1337claw agents export")
 }
 
 fn assert_success(output: &Output) {
@@ -51,7 +51,7 @@ model_provider = "anthropic.fixture"
 risk_profile = "guarded"
 skill_bundles = ["fixture"]
 "#,
-        zeroclaw_config::migration::CURRENT_SCHEMA_VERSION
+        ox1337claw_config::migration::CURRENT_SCHEMA_VERSION
     );
     if let Some(workspace) = workspace {
         config.push_str(&format!(

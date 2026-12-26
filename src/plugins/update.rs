@@ -1,4 +1,4 @@
-//! `zeroclaw plugin update`: the pure half.
+//! `ox1337claw plugin update`: the pure half.
 //!
 //! The runtime grants a plugin every permission its manifest requests, so a
 //! replacement that requests more than the installed version would widen what
@@ -9,7 +9,7 @@
 
 use std::path::Path;
 
-use zeroclaw_plugins::{PluginCapability, PluginManifest, PluginPermission};
+use ox1337claw_plugins::{PluginCapability, PluginManifest, PluginPermission};
 
 use super::egress_ceremony::{ShellDialect, zeroclaw_invocation_for};
 
@@ -229,7 +229,7 @@ pub fn install_command_for(
     if let Some(url) = registry {
         values.push(url);
     }
-    if !zeroclaw_plugins::registry::registry_command_available(dialect, registry, &values) {
+    if !ox1337claw_plugins::registry::registry_command_available(dialect, registry, &values) {
         return None;
     }
     let registry = registry
@@ -285,7 +285,7 @@ pub fn update_command_for(
         UpdateSource::Registry { registry, .. } => registry,
         UpdateSource::Local(_) => None,
     };
-    if !zeroclaw_plugins::registry::registry_command_available(dialect, registry, &values) {
+    if !ox1337claw_plugins::registry::registry_command_available(dialect, registry, &values) {
         return None;
     }
     let origin = origin
@@ -442,7 +442,7 @@ mod tests {
         ];
         let command = update_command_for(
             ShellDialect::Posix,
-            Path::new("/srv/zeroclaw profile"),
+            Path::new("/srv/ox1337claw profile"),
             "weather",
             UpdateSource::Registry {
                 version: Some("2.0.0'; rm -rf ~; '"),
@@ -454,7 +454,7 @@ mod tests {
 
         assert_eq!(
             command,
-            "zeroclaw --config-dir '/srv/zeroclaw profile' plugin update \
+            "ox1337claw --config-dir '/srv/ox1337claw profile' plugin update \
              'weather@2.0.0'\\''; rm -rf ~; '\\''' \
              --registry 'https://registry.example.com/index.json' \
              --allow-token 'permission:http_client' --allow-token 'provides:$(id)'"
@@ -474,7 +474,7 @@ mod tests {
 
         assert_eq!(
             command,
-            "zeroclaw --config-dir '/cfg' plugin update 'weather' \
+            "ox1337claw --config-dir '/cfg' plugin update 'weather' \
              --from '/work/weather-plugin' --allow-token 'capability:channel'"
         );
     }
@@ -494,7 +494,7 @@ mod tests {
         .unwrap();
         assert_eq!(
             registry,
-            "zeroclaw --config-dir '/cfg' plugin update 'weather'"
+            "ox1337claw --config-dir '/cfg' plugin update 'weather'"
         );
 
         let local = update_command_for(
@@ -507,7 +507,7 @@ mod tests {
         .unwrap();
         assert_eq!(
             local,
-            "zeroclaw --config-dir '/cfg' plugin update 'weather' --from '/work/weather-plugin'"
+            "ox1337claw --config-dir '/cfg' plugin update 'weather' --from '/work/weather-plugin'"
         );
     }
 
@@ -553,7 +553,7 @@ mod tests {
         .unwrap();
         assert_eq!(
             local,
-            "zeroclaw --config-dir '/cfg' plugin install '/work/weather-plugin'"
+            "ox1337claw --config-dir '/cfg' plugin install '/work/weather-plugin'"
         );
 
         let pinned = install_command_for(
@@ -568,7 +568,7 @@ mod tests {
         .unwrap();
         assert_eq!(
             pinned,
-            "zeroclaw --config-dir '/cfg' plugin install 'weather@1.2.0' --registry 'https://registry.example.com/index.json'"
+            "ox1337claw --config-dir '/cfg' plugin install 'weather@1.2.0' --registry 'https://registry.example.com/index.json'"
         );
     }
 
@@ -595,7 +595,7 @@ mod tests {
 
     #[test]
     fn registry_approval_and_install_refuse_unprintable_commands() {
-        let dir = Path::new(r"C:\zeroclaw");
+        let dir = Path::new(r"C:\ox1337claw");
         let increase = [AuthorityItem::Permission(PluginPermission::HttpClient)];
         for (dialect, url) in [
             (

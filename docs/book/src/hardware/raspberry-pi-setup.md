@@ -18,7 +18,7 @@ Fastest path. No compiler, no swap, no OOM risk.
 
 {{#include ../_snippets/install.md:linux}}
 
-The script auto-detects your architecture (`aarch64`, `armv7`, or `armv6`) and installs the matching release binary into `$CARGO_HOME/bin/zeroclaw` (defaulting to `~/.cargo/bin/zeroclaw`). Make sure that directory is on your `PATH`.
+The script auto-detects your architecture (`aarch64`, `armv7`, or `armv6`) and installs the matching release binary into `$CARGO_HOME/bin/ox1337claw` (defaulting to `~/.cargo/bin/ox1337claw`). Make sure that directory is on your `PATH`.
 
 When the script builds from source instead of taking a prebuilt binary, it also adapts the build to the board's available memory:
 
@@ -26,7 +26,7 @@ When the script builds from source instead of taking a prebuilt binary, it also 
 
 ### Manual download
 
-Pick the matching tarball from the [latest release](https://github.com/zeroclaw-labs/zeroclaw/releases/latest):
+Pick the matching tarball from the [latest release](https://github.com/ox1337claw-labs/ox1337claw/releases/latest):
 
 <div class="os-tabs-src">
 
@@ -34,14 +34,14 @@ Pick the matching tarball from the [latest release](https://github.com/zeroclaw-
 
 ```sh
 # 64-bit (Pi 4/5 with 64-bit Raspberry Pi OS)
-curl -LO https://github.com/zeroclaw-labs/zeroclaw/releases/latest/download/zeroclaw-aarch64-unknown-linux-gnu.tar.gz
-tar xzf zeroclaw-aarch64-unknown-linux-gnu.tar.gz
-sudo install -m 0755 zeroclaw /usr/local/bin/
+curl -LO https://github.com/ox1337claw-labs/ox1337claw/releases/latest/download/ox1337claw-aarch64-unknown-linux-gnu.tar.gz
+tar xzf ox1337claw-aarch64-unknown-linux-gnu.tar.gz
+sudo install -m 0755 ox1337claw /usr/local/bin/
 
 # 32-bit (Pi Zero 2 W, older Pi 3 with 32-bit OS)
-curl -LO https://github.com/zeroclaw-labs/zeroclaw/releases/latest/download/zeroclaw-armv7-unknown-linux-gnueabihf.tar.gz
-tar xzf zeroclaw-armv7-unknown-linux-gnueabihf.tar.gz
-sudo install -m 0755 zeroclaw /usr/local/bin/
+curl -LO https://github.com/ox1337claw-labs/ox1337claw/releases/latest/download/ox1337claw-armv7-unknown-linux-gnueabihf.tar.gz
+tar xzf ox1337claw-armv7-unknown-linux-gnueabihf.tar.gz
+sudo install -m 0755 ox1337claw /usr/local/bin/
 ```
 
 </div>
@@ -83,7 +83,7 @@ CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-unknown-linux-gnu-gcc \
 cargo build --release --target aarch64-unknown-linux-gnu
 
 # Copy to your Pi
-scp target/aarch64-unknown-linux-gnu/release/zeroclaw pi@raspberrypi:~/
+scp target/aarch64-unknown-linux-gnu/release/ox1337claw pi@raspberrypi:~/
 ```
 
 > **Note:** earlier drafts of this guide suggested `aarch64-elf-gcc` from Homebrew. That toolchain produces bare-metal ELF binaries and links against newlib, not glibc. It will not produce a working Raspberry Pi OS binary. Use the `messense/macos-cross-toolchains` tap above (a real Linux GNU/glibc toolchain), or fall back to Option 3 (build on the Pi).
@@ -105,7 +105,7 @@ rustup target add aarch64-unknown-linux-gnu
 cargo build --release --target aarch64-unknown-linux-gnu
 
 # Copy to Pi
-scp target/aarch64-unknown-linux-gnu/release/zeroclaw pi@raspberrypi:~/
+scp target/aarch64-unknown-linux-gnu/release/ox1337claw pi@raspberrypi:~/
 ```
 
 </div>
@@ -160,16 +160,16 @@ Pick a profile by available RAM. `release` is fat LTO (best binary, heaviest lin
 #### sh
 
 ```sh
-git clone https://github.com/zeroclaw-labs/zeroclaw.git
-cd zeroclaw
+git clone https://github.com/ox1337claw-labs/ox1337claw.git
+cd ox1337claw
 
 cargo build --release           # higher-RAM board
 cargo build --profile release-fast   # mid-RAM board
 cargo build --profile ci        # low-RAM / constrained board
 
 # Install the binary you built:
-sudo install -m 0755 target/release/zeroclaw /usr/local/bin/
-# (or target/release-fast/zeroclaw, or target/ci/zeroclaw)
+sudo install -m 0755 target/release/ox1337claw /usr/local/bin/
+# (or target/release-fast/ox1337claw, or target/ci/ox1337claw)
 ```
 
 </div>
@@ -213,13 +213,13 @@ The published OCI image works under Podman without modification:
 #### sh
 
 ```sh
-podman pull ghcr.io/zeroclaw-labs/zeroclaw:latest
+podman pull ghcr.io/ox1337claw-labs/ox1337claw:latest
 
 podman run --rm -d \
-  --name zeroclaw \
+  --name ox1337claw \
   -p 42617:42617 \
-  -v ~/.zeroclaw:/root/.zeroclaw \
-  ghcr.io/zeroclaw-labs/zeroclaw:latest \
+  -v ~/.ox1337claw:/root/.ox1337claw \
+  ghcr.io/ox1337claw-labs/ox1337claw:latest \
   daemon --host 0.0.0.0 --port 42617
 ```
 
@@ -232,19 +232,19 @@ podman run --rm -d \
 Drop a `.container` file in `/etc/containers/systemd/` (system) or `~/.config/containers/systemd/` (rootless user):
 
 ```ini
-# ~/.config/containers/systemd/zeroclaw.container
+# ~/.config/containers/systemd/ox1337claw.container
 [Unit]
 Description=ZeroClaw gateway
 After=network-online.target
 Wants=network-online.target
 
 [Container]
-Image=ghcr.io/zeroclaw-labs/zeroclaw:latest
-ContainerName=zeroclaw
+Image=ghcr.io/ox1337claw-labs/ox1337claw:latest
+ContainerName=ox1337claw
 PublishPort=42617:42617
 Environment=ZEROCLAW_BIND=0.0.0.0
 Exec=daemon --host 0.0.0.0 --port 42617
-Volume=zeroclaw-data:/root/.zeroclaw
+Volume=ox1337claw-data:/root/.ox1337claw
 
 [Service]
 Restart=always
@@ -260,7 +260,7 @@ WantedBy=multi-user.target default.target
 
 ```sh
 systemctl --user daemon-reload
-systemctl --user start zeroclaw.service
+systemctl --user start ox1337claw.service
 ```
 
 </div>
@@ -276,7 +276,7 @@ For rootless setups, also run `loginctl enable-linger $USER` so the service star
 #### sh
 
 ```sh
-zeroclaw quickstart
+ox1337claw quickstart
 ```
 
 </div>
@@ -290,8 +290,8 @@ This walks you through provider auth, gateway config, and creates your ZeroClaw 
 #### sh
 
 ```sh
-zeroclaw doctor
-zeroclaw agent -a assistant -m "what's 2+2?"
+ox1337claw doctor
+ox1337claw agent -a assistant -m "what's 2+2?"
 ```
 
 </div>
@@ -304,8 +304,8 @@ zeroclaw agent -a assistant -m "what's 2+2?"
 
 ```sh
 # Install and start the systemd user service
-zeroclaw service install
-systemctl --user enable --now zeroclaw
+ox1337claw service install
+systemctl --user enable --now ox1337claw
 
 # So it survives logout / reboot:
 loginctl enable-linger $USER
@@ -322,7 +322,7 @@ For dev / debugging:
 #### sh
 
 ```sh
-zeroclaw daemon --host 0.0.0.0 --port 42617
+ox1337claw daemon --host 0.0.0.0 --port 42617
 ```
 
 </div>
@@ -361,7 +361,7 @@ If you want skills to drive GPIO pins (LEDs, buttons, sensors, etc.):
 
 - **Use an SSD or fast SD card.** Compilation is I/O-bound; a USB 3.0 SSD on a Pi 4/5 cuts build time significantly.
 - **Run headless:** `sudo systemctl set-default multi-user.target`.
-- **tmpfs for build artifacts** (with RAM + swap headroom): `export CARGO_TARGET_DIR=/tmp/zeroclaw-target`.
+- **tmpfs for build artifacts** (with RAM + swap headroom): `export CARGO_TARGET_DIR=/tmp/ox1337claw-target`.
 - **Check `clk_ignore_unused`** isn't on the kernel cmdline if you use a custom image; it inhibits clock gating and raises idle power. Stock Raspberry Pi OS doesn't set it.
 
 ## Related

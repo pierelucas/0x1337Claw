@@ -53,8 +53,8 @@ from dependency_footprint import (
 SCHEMA_VERSION = 2
 REPORT_KIND = "binary_size"
 COMPARISON_KIND = "binary_size_comparison"
-PACKAGE = "zeroclaw"
-BIN = "zeroclaw"
+PACKAGE = "ox1337claw"
+BIN = "ox1337claw"
 CARGO_PROFILE = "release"
 MIB = 1024 * 1024
 MAX_BYTES = 2**63 - 1

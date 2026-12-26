@@ -1,16 +1,16 @@
 # ZeroClaw web dashboard as Nix packages (Option A: split derivations).
 #
-# - `zeroclaw-openapi-spec`: pure-Rust hermetic dump of the gateway OpenAPI
+# - `ox1337claw-openapi-spec`: pure-Rust hermetic dump of the gateway OpenAPI
 #   spec plus the Rust-rendered TS helpers. Single source of truth stays
-#   `zeroclaw_gateway::openapi::build_spec()`; `cargo xtask web spec-dump`
+#   `ox1337claw_gateway::openapi::build_spec()`; `cargo xtask web spec-dump`
 #   writes `openapi.json`, `api-descriptions.ts`, `api-enums.ts` with no npm.
-# - `zeroclaw-web`: `buildNpmPackage` dashboard bundle. `preBuild` derives
+# - `ox1337claw-web`: `buildNpmPackage` dashboard bundle. `preBuild` derives
 #   `api-generated.ts` from the spec via the already-vendored
 #   `openapi-typescript`, then the default `npm run build`
 #   (`check:generated + tsc -b + vite build`) produces `dist/`.
 #   `installPhase` ships only the bundle at
-#   `$out/share/zeroclaw-web/` so `gateway.web_dist_dir` can point at it
-#   (see `crates/zeroclaw-gateway/src/static_files.rs`).
+#   `$out/share/ox1337claw-web/` so `gateway.web_dist_dir` can point at it
+#   (see `crates/ox1337claw-gateway/src/static_files.rs`).
 {
   lib,
   stdenv,
@@ -40,7 +40,7 @@ let
   # Self-contained `cargo xtask web` binary. Only the xtask package is built,
   # but the full workspace lockfile is vendored so the sandbox needs no network.
   xtaskWeb = rustPlatform.buildRustPackage {
-    pname = "zeroclaw-xtask-web";
+    pname = "ox1337claw-xtask-web";
     inherit version;
     src = ../.;
     inherit cargoLock;
@@ -54,7 +54,7 @@ let
     buildInputs = [ stdenv.cc.cc ];
   };
 
-  openapiSpec = runCommand "zeroclaw-openapi-spec" { } ''
+  openapiSpec = runCommand "ox1337claw-openapi-spec" { } ''
     mkdir -p $out
     ${xtaskWeb}/bin/web spec-dump --out $out
   '';
@@ -63,7 +63,7 @@ in
   inherit openapiSpec;
 
   zeroclawWeb = buildNpmPackage {
-    pname = "zeroclaw-web";
+    pname = "ox1337claw-web";
     version = "0.1.0";
     src = lib.cleanSourceWith {
       src = ../web;
@@ -95,8 +95,8 @@ in
     # Skip the default npm-pack install hook: ship only the static bundle.
     installPhase = ''
       runHook preInstall
-      mkdir -p $out/share/zeroclaw-web
-      cp -r dist/. $out/share/zeroclaw-web/
+      mkdir -p $out/share/ox1337claw-web
+      cp -r dist/. $out/share/ox1337claw-web/
       runHook postInstall
     '';
   };

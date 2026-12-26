@@ -1,8 +1,8 @@
 #[allow(unused_imports)]
-pub use zeroclaw_runtime::sop::*;
+pub use ox1337claw_runtime::sop::*;
 
 use anyhow::Result;
-use zeroclaw_runtime::i18n::{get_required_cli_string, get_required_cli_string_with_args};
+use ox1337claw_runtime::i18n::{get_required_cli_string, get_required_cli_string_with_args};
 
 /// Name each SOP directory that did not load, with the loader's reason.
 fn print_load_failures<'a>(failures: impl IntoIterator<Item = &'a (String, String)>) {
@@ -140,10 +140,10 @@ pub fn handle_command(command: crate::SopCommands, config: &crate::config::Confi
         }
         crate::SopCommands::Show { name } => {
             let sop = sops.iter().find(|s| s.name == name).ok_or_else(|| {
-                ::zeroclaw_log::record!(
+                ::ox1337claw_log::record!(
                     WARN,
-                    ::zeroclaw_log::Event::new(module_path!(), ::zeroclaw_log::Action::Reject)
-                        .with_outcome(::zeroclaw_log::EventOutcome::Failure)
+                    ::ox1337claw_log::Event::new(module_path!(), ::ox1337claw_log::Action::Reject)
+                        .with_outcome(::ox1337claw_log::EventOutcome::Failure)
                         .with_attrs(::serde_json::json!({"sop": name})),
                     "sop show: name not found in loaded SOPs"
                 );
@@ -524,7 +524,7 @@ type = "manual"
             max_concurrent: 1,
             location: None,
             deterministic: false,
-            admission_policy: zeroclaw_runtime::sop::types::SopAdmissionPolicy::Parallel,
+            admission_policy: ox1337claw_runtime::sop::types::SopAdmissionPolicy::Parallel,
             max_pending_approvals: 0,
             agent: None,
             decision: None,
@@ -560,7 +560,7 @@ type = "manual"
             max_concurrent: 1,
             location: None,
             deterministic: false,
-            admission_policy: zeroclaw_runtime::sop::types::SopAdmissionPolicy::Parallel,
+            admission_policy: ox1337claw_runtime::sop::types::SopAdmissionPolicy::Parallel,
             max_pending_approvals: 0,
             agent: None,
             decision: None,

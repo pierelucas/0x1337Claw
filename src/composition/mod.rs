@@ -3,18 +3,18 @@
 //! The runtime obtains model providers, memory, tools, outbound channels and
 //! the observer through [`RuntimeCapabilities`] rather than constructing
 //! concrete providers or memory itself. This module is that construction for
-//! the `zeroclaw` binary. See `docs/book/src/architecture/runtime-composition.md`.
+//! the `ox1337claw` binary. See `docs/book/src/architecture/runtime-composition.md`.
 
 use std::sync::Arc;
 
-use zeroclaw_config::schema::Config;
-use zeroclaw_runtime::composition::{ConfigBackedFactory, RuntimeCapabilities};
+use ox1337claw_config::schema::Config;
+use ox1337claw_runtime::composition::{ConfigBackedFactory, RuntimeCapabilities};
 
 mod config_backed;
 
 /// The config-backed sources this binary composes.
 ///
-/// [`zeroclaw_runtime::composition::defaults`] keeps the same names as
+/// [`ox1337claw_runtime::composition::defaults`] keeps the same names as
 /// forwarding shells so open callers do not churn; the implementations live
 /// here.
 pub mod defaults {
@@ -23,7 +23,7 @@ pub mod defaults {
     };
 }
 
-/// The capabilities the `zeroclaw` binary runs the runtime with.
+/// The capabilities the `ox1337claw` binary runs the runtime with.
 ///
 /// These are the config-backed sources in this module, with the observer the
 /// config selects: the same set the runtime's compatibility adapters build
@@ -44,7 +44,7 @@ impl DefaultCapabilities {
     /// The same sources with `observer`, for a caller that already owns the
     /// observer's lifetime.
     pub fn from_observer(
-        observer: Arc<dyn zeroclaw_api::observability_traits::Observer>,
+        observer: Arc<dyn ox1337claw_api::observability_traits::Observer>,
     ) -> RuntimeCapabilities {
         config_backed::capabilities_with_observer(observer)
     }
@@ -57,9 +57,9 @@ impl DefaultCapabilities {
 /// registration wins; calling this again is a no-op. The binary calls it
 /// before any adapter runs.
 pub fn install() {
-    zeroclaw_runtime::install_default_ports();
+    ox1337claw_runtime::install_default_ports();
     let _ =
-        zeroclaw_runtime::composition::register_config_backed_factory(ConfigBackedFactory::new(
+        ox1337claw_runtime::composition::register_config_backed_factory(ConfigBackedFactory::new(
             config_backed::capabilities,
             config_backed::capabilities_with_observer,
             config_backed::unobserved_capabilities,
@@ -68,8 +68,8 @@ pub fn install() {
 
 #[cfg(test)]
 mod tests {
-    use zeroclaw_config::schema::Config;
-    use zeroclaw_runtime::composition::{ProviderRequest, RuntimeCapabilities};
+    use ox1337claw_config::schema::Config;
+    use ox1337claw_runtime::composition::{ProviderRequest, RuntimeCapabilities};
 
     #[test]
     fn registered_factory_builds_providers_from_the_application_recipe() {

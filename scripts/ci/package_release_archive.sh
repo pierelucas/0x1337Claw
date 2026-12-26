@@ -11,8 +11,8 @@ runner_os="${4:?runner OS is required}"
 
 # Isolate each invocation so removed inputs cannot survive a repack. Build a
 # new archive too: `7z a` would otherwise retain members from an older zip.
-archive_output="$PWD/zeroclaw-$target.$ext"
-package_tmp="$(mktemp -d "$PWD/.zeroclaw-package.XXXXXX")"
+archive_output="$PWD/ox1337claw-$target.$ext"
+package_tmp="$(mktemp -d "$PWD/.ox1337claw-package.XXXXXX")"
 trap 'rm -rf -- "$package_tmp"' EXIT
 mkdir -p "$package_tmp/staging/web"
 cp "target/$target/release/$artifact" "$package_tmp/staging/"

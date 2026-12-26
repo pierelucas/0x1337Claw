@@ -4,5 +4,5 @@ git_tag_enable = true
 semver_check = false
 
 [[package]]
-name = "zeroclaw-api"
+name = "ox1337claw-api"
 semver_check = true

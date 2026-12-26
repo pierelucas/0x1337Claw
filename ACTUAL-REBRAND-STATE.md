@@ -13,8 +13,8 @@ recorded commit. A successful build alone cannot close a behavior requirement.
 | Content | Merge and feature tip share tree `f0adb323b8752bbe72bea770ae78f70e97a4daab`. The implementation audit below uses that tree. |
 | Local trap | The original checkout still reported `feat/native-core-rebrand` at `e2d706a55`, local `master` at `584594b8e`, and the already merged patch as dirty. Never reapply the R2 patch or recommit these changes. |
 | Local plans | This file and `BUILD_PLAN_FULL_REBRAND.md` were untracked. Three earlier plans appeared deleted locally but are readable at the merge. Preserve all unrelated changes. |
-| Scale | 56 workspace members, 33 direct `crates/zeroclaw-*` manifests, 62 matching Cargo manifests including nested consumers. Case-insensitive Git search found 44,456 matches in 1,187 Rust files and 1,851 matching tracked files overall. 38 Rust files reference `CARGO_BIN_EXE_zeroclaw`. Counts include compatibility and attribution. |
-| Prior checks | Production `cargo check -p zeroclaw` succeeded in about five minutes with one build job. Seven config tests passed at an intermediate revision. Two importer and six learning-store tests passed in isolated harnesses. The distribution smoke test passed on the feature snapshot. Repeat affected tests against real workspace wiring. |
+| Scale | 56 workspace members, 33 direct `crates/ox1337claw-*` manifests, 62 matching Cargo manifests including nested consumers. Case-insensitive Git search found 44,456 matches in 1,187 Rust files and 1,851 matching tracked files overall. 38 Rust files reference `CARGO_BIN_EXE_0x1337claw`. Counts include compatibility and attribution. |
+| Prior checks | Production `cargo check -p ox1337claw` succeeded in about five minutes with one build job. Seven config tests passed at an intermediate revision. Two importer and six learning-store tests passed in isolated harnesses. The distribution smoke test passed on the feature snapshot. Repeat affected tests against real workspace wiring. |
 | Binary feasibility | A standalone Cargo 1.101.0 probe built and ran a package named `ox1337claw` with binary target `0x1337claw`. Repeat on the workspace minimum Rust 1.96 and on supported platforms. |
 
 ### What to keep
@@ -132,7 +132,7 @@ cargo metadata --locked --no-deps --format-version 1 > /tmp/ox1337-workspace.jso
   compiles the entire test target. Group related tests under a common prefix.
   Prefer small existing targets for pure transformations.
 - **L2, integration boundary.** After a coherent batch use one root check
-  with `-p zeroclaw --bin zeroclaw` before step 09 or
+  with `-p ox1337claw --bin ox1337claw` before step 09 or
   `-p ox1337claw --bin 0x1337claw` after. Use the same toolchain, profile,
   flags and target directory throughout. Avoid cache churn, full formatting
   rewrites and concurrent Rust, web or Docker builds. No `cargo clean`.
@@ -160,7 +160,7 @@ are proposed regressions unless explicitly marked existing.
 
 | Done | Order and branch | Requires | Exit evidence |
 | --- | --- | --- | --- |
-| [x] | 01 `test/rebrand-baseline` | Merge verified | Inventory and runnable fixtures — commit `cdcbd9ee9`: `scripts/ci/identity_audit_gate.py` + 17 self-tests green, `scripts/ci/rebrand_baseline.json`, `.github/workflows/rebrand-baseline.yml`, `crates/zeroclaw-config/tests/rebrand_fixtures.rs` (3 tests green), docs updated. Audit on real tree: 0 unexplained of 49,171 matches. |
+| [x] | 01 `test/rebrand-baseline` | Merge verified | Inventory and runnable fixtures — commit `cdcbd9ee9`: `scripts/ci/identity_audit_gate.py` + 17 self-tests green, `scripts/ci/rebrand_baseline.json`, `.github/workflows/rebrand-baseline.yml`, `crates/ox1337claw-config/tests/rebrand_fixtures.rs` (3 tests green), docs updated. Audit on real tree: 0 unexplained of 49,171 matches. |
 | [x] | 02 `fix/native-lifecycle` | 01 | Startup, reload and isolation — commit `e5364c601`: keyed service registry (canonical root), `shutdown()` releases slot, `ForegroundTurn` holds `Arc<LearningCoordinator>` instead of `&'static`, 6 lifecycle tests green. |
 | [x] | 03 `fix/native-settings-import` | 01, 02 | Strict, repeatable import — commit `0a5b1dfe4`: nested key validation with full key paths, 11 importer tests green. Module rename, dry-run audit, dormant-settings reporting and startup visibility still open. |
 | [x] | 04 `fix/learning-storage` | 02, 03 | Recovery, accounting and deletion invariants — commits `8565415ec` + `0728d26bc`: enqueue_job idempotency fix (ON CONFLICT RETURNING) + lease generation on terminal transitions, 9 storage tests green incl. stale-generation regression. Budget ledger, forget tombstones still open. |
@@ -185,13 +185,13 @@ workspace-wide cache invalidation and keeps behavioral diffs reviewable.
    inventory from the checked-out tree. Use the same commands at 12.
 
    ```bash
-   git grep -il zeroclaw -- '*.rs' | wc -l
-   git grep -io zeroclaw -- '*.rs' | wc -l
-   git grep -il zeroclaw | wc -l
-   git grep -l 'CARGO_BIN_EXE_zeroclaw' -- '*.rs' | wc -l
-   git grep -nE 'ox1337-extensions|ox1337_extensions|zeroclaw_api::extensions' -- Cargo.toml Cargo.lock crates src
-   cargo tree --locked -p zeroclaw -e normal --depth 2
-   cargo tree --locked -p zeroclaw --no-default-features -e normal --depth 2
+   git grep -il ox1337claw -- '*.rs' | wc -l
+   git grep -io ox1337claw -- '*.rs' | wc -l
+   git grep -il ox1337claw | wc -l
+   git grep -l 'CARGO_BIN_EXE_0x1337claw' -- '*.rs' | wc -l
+   git grep -nE 'ox1337-extensions|ox1337_extensions|ox1337claw_api::extensions' -- Cargo.toml Cargo.lock crates src
+   cargo tree --locked -p ox1337claw -e normal --depth 2
+   cargo tree --locked -p ox1337claw --no-default-features -e normal --depth 2
    ```
 
 2. Add a tracked audit script under `scripts/ci/`. Categorize matches by
@@ -200,7 +200,7 @@ workspace-wide cache invalidation and keeps behavioral diffs reviewable.
    scripts. Allow exceptions by narrow path and literal with reason, test,
    owner and expiry for compatibility. Fail on new unexplained matches and
    stale exceptions. A grep exit status of 1 means no matches, 2 means error.
-3. Build fixtures via existing test helpers in `crates/zeroclaw-config/tests/migration.rs`,
+3. Build fixtures via existing test helpers in `crates/ox1337claw-config/tests/migration.rs`,
    learning storage tests, channel orchestrator tests and `tests/component/`.
    Cover an empty installation, legacy v1 settings and a partially migrated
    installation. Seed two agents with identical chat IDs, two threads,
@@ -221,10 +221,10 @@ one allowed upstream URL. Verify both default and minimal dependency graphs.
 
 ### 02. Give native services one lifecycle and live policy
 
-**Owners.** `src/main.rs`, `crates/zeroclaw-kernel/src/native/{mod,commands,protocol}.rs`,
-`crates/zeroclaw-kernel/src/live_config_authority.rs`,
-`crates/zeroclaw-runtime/src/daemon/mod.rs` and
-`crates/zeroclaw-channels/src/orchestrator/mod.rs`.
+**Owners.** `src/main.rs`, `crates/ox1337claw-kernel/src/native/{mod,commands,protocol}.rs`,
+`crates/ox1337claw-kernel/src/live_config_authority.rs`,
+`crates/ox1337claw-runtime/src/daemon/mod.rs` and
+`crates/ox1337claw-channels/src/orchestrator/mod.rs`.
 
 1. Trace `native::initialize` in daemon and standalone channels. Inventory CLI
    agent, gateway, scheduled and embedded paths. Identify which already share
@@ -247,7 +247,7 @@ one allowed upstream URL. Verify both default and minimal dependency graphs.
    non-agent utility build if needed. No supported agent profile may drop a
    required subsystem. If a minimal build still exposes agent execution,
    wire the same mandatory owners into it. Keep optional transports separate.
-5. Preserve canonical IDs from `zeroclaw-api/src/session_keys.rs` and
+5. Preserve canonical IDs from `ox1337claw-api/src/session_keys.rs` and
    `session_scope.rs` under `crates/`. `from_canonical_key` leaves channel,
    chat and agent metadata blank. Obtain those from authenticated context,
    never by splitting opaque persisted keys. Reject ambiguous ownership.
@@ -269,7 +269,7 @@ scheduler stays quiescent and its control commands remain reachable.
 
 ### 03. Finish native settings and the legacy importer
 
-**Owners.** `crates/zeroclaw-config/src/{schema,extension_settings,native_import,migration}.rs`,
+**Owners.** `crates/ox1337claw-config/src/{schema,extension_settings,native_import,migration}.rs`,
 `src/main.rs`, `customizations/legacy.example.toml`, English Fluent catalogue.
 
 | Legacy setting | Native result | Required invariant |
@@ -311,9 +311,9 @@ importer and credential-gate tests on the final config revision.
 
 ### 04. Repair persistence before moving data
 
-**Owners.** `crates/zeroclaw-infra/src/extensions_store/{store,migrations}.rs`,
-`crates/zeroclaw-kernel/src/learning/{storage,jobs,budget,evidence}.rs`,
-`crates/zeroclaw-memory/src/adaptive_memory/store.rs`.
+**Owners.** `crates/ox1337claw-infra/src/extensions_store/{store,migrations}.rs`,
+`crates/ox1337claw-kernel/src/learning/{storage,jobs,budget,evidence}.rs`,
+`crates/ox1337claw-memory/src/adaptive_memory/store.rs`.
 
 1. Inventory schema and connection PRAGMAs before changes. Keep the existing
    logical stores. Define one ordered version ledger for their shared file,
@@ -358,10 +358,10 @@ Add the following proposed subcommand to the existing command family. Before
 09 use the build's actual binary name. Dispatch it before ordinary load or init.
 
 ```bash
-0x1337claw migrate zeroclaw --source "$OLD" --destination "$NEW" --dry-run
-0x1337claw migrate zeroclaw --source "$OLD" --destination "$NEW"
-0x1337claw migrate zeroclaw --source "$OLD" --destination "$NEW" --verify
-0x1337claw migrate zeroclaw --source "$OLD" --destination "$NEW" --rollback
+0x1337claw migrate ox1337claw --source "$OLD" --destination "$NEW" --dry-run
+0x1337claw migrate ox1337claw --source "$OLD" --destination "$NEW"
+0x1337claw migrate ox1337claw --source "$OLD" --destination "$NEW" --verify
+0x1337claw migrate ox1337claw --source "$OLD" --destination "$NEW" --rollback
 ```
 
 Use absolute fixture paths for tests. The production procedure is opt-in.
@@ -412,7 +412,7 @@ write. Record the fixture inventory and redacted verification results.
 
 ### 06. Enforce external activation and make MCP commands real
 
-**Owners.** `crates/zeroclaw-tools/src/mcp_manager/{catalog,profiles}.rs`,
+**Owners.** `crates/ox1337claw-tools/src/mcp_manager/{catalog,profiles}.rs`,
 `mcp_client.rs`, `mcp_deferred.rs` in the same tools source tree,
 kernel `native/commands.rs`, `plugin_runtime.rs`, `plugin_state.rs`,
 `src/plugins/` and runtime `skills/{service,port,review}.rs`.
@@ -595,11 +595,11 @@ the scheduler's atomic flag change is insufficient.
 
    | Old | New | Include |
    | --- | --- | --- |
-   | Root package and library `zeroclaw` | `ox1337claw` | `[package]`, `[lib]`, paths, externs and docs |
-   | `zeroclaw-foo` and `zeroclaw_foo` | `ox1337claw-foo` and `ox1337claw_foo` | Dependencies, `dep:`, feature forwarding, macros, tests and generators |
-   | Main bin and default-run `zeroclaw` | `0x1337claw` | Cargo target, help, shell completions, installer, fixtures and CI |
-   | `zeroclaw-acp-bridge` | `0x1337claw-acp-bridge` | Target, source path, executable discovery and package list |
-   | `CARGO_BIN_EXE_zeroclaw` | `CARGO_BIN_EXE_0x1337claw` | Integration harnesses and bridge-specific suffixes |
+   | Root package and library `ox1337claw` | `ox1337claw` | `[package]`, `[lib]`, paths, externs and docs |
+   | `ox1337claw-foo` and `zeroclaw_foo` | `ox1337claw-foo` and `ox1337claw_foo` | Dependencies, `dep:`, feature forwarding, macros, tests and generators |
+   | Main bin and default-run `ox1337claw` | `0x1337claw` | Cargo target, help, shell completions, installer, fixtures and CI |
+   | `0x1337claw-acp-bridge` | `0x1337claw-acp-bridge` | Target, source path, executable discovery and package list |
+   | `CARGO_BIN_EXE_0x1337claw` | `CARGO_BIN_EXE_0x1337claw` | Integration harnesses and bridge-specific suffixes |
 
 3. Update crate paths in repository guidance and validation scripts together.
    Inspect generated Rust tokens, proc-macro expansion paths, doctests,
@@ -654,7 +654,7 @@ nice -n 10 cargo check --locked -j 1 -p ox1337claw --bin 0x1337claw
    unambiguous selection. An interrupted migration enters recovery. Never
    create a new empty profile over an existing user's configuration. Keep
    help, version and offline migration available in every state.
-4. **Services.** Update service `src/lib.rs`, `scripts/zeroclaw.service`,
+4. **Services.** Update service `src/lib.rs`, `scripts/ox1337claw.service`,
    user and system systemd names, launchd label, Windows scheduled task,
    OpenRC paths, log files, readiness checks, desktop supervisor, pidfiles,
    sockets and uninstall scope. Proposed Linux unit is `0x1337claw.service`.
@@ -682,7 +682,7 @@ must fail before opening mutable stores.
    generation. Replace overlay-specific assertions with checks of actual
    compiled identities and stable protocol exceptions.
 2. The current launcher is installed at the future binary path and executes
-   `$here/zeroclaw`. Installing it over the new binary would overwrite the
+   `$here/ox1337claw`. Installing it over the new binary would overwrite the
    payload or recurse. Install exactly one real executable at the advertised
    path. Move required launcher behavior into the CLI first. Any legacy alias
    must be opt-in, point one way and never shadow an existing upstream binary.
@@ -764,18 +764,18 @@ not this entire table on the laptop.
 | Row | Cargo package and target | Filter to implement | First failing case to reproduce |
 | --- | --- | --- | --- |
 | 01 | Audit script self-test | `audit_identity` | Owned legacy binary name in a new installer |
-| 02 | `zeroclaw-kernel --lib` | `native_lifecycle_` | Reinitialization after a root or policy change |
-| 02 | `zeroclaw-channels --lib` | `native_route_` | Restart with stale credentials, revoked private mode or effort policy |
-| 03 | `zeroclaw-config --lib` | `native_import::tests` | Unknown nested field accepted without a diagnostic |
-| 03 | `zeroclaw --test component` | `native_config_cli_` | Dry-run creates a file before dispatch |
-| 04 | `zeroclaw-kernel --lib` | `learning::storage::tests` | Duplicate enqueue returns a different job's row ID |
-| 04 | `zeroclaw-memory --lib` | `adaptive_forget_` | Deleted entry reappears through pending extraction |
-| 05 | `zeroclaw --test component` | `native_migration_` | Committed WAL row absent after interrupted migration |
-| 06 | `zeroclaw-tools --lib` | `mcp_activation_` | Successful activation without a persisted selection |
-| 06 | `zeroclaw --test component` | `external_activation_` | Disabled skill or plugin remains callable from cache |
-| 07 | `zeroclaw --test component` | `native_evidence_` | One delivered turn generates no usable evidence or duplicates |
-| 08 | `zeroclaw-kernel --lib` | `learning::scheduler::tests` | A cancelled provider returns after revocation |
-| 08 | `zeroclaw --test component` | `native_dreaming_` | Review reported as successful but lost after restart |
+| 02 | `ox1337claw-kernel --lib` | `native_lifecycle_` | Reinitialization after a root or policy change |
+| 02 | `ox1337claw-channels --lib` | `native_route_` | Restart with stale credentials, revoked private mode or effort policy |
+| 03 | `ox1337claw-config --lib` | `native_import::tests` | Unknown nested field accepted without a diagnostic |
+| 03 | `ox1337claw --test component` | `native_config_cli_` | Dry-run creates a file before dispatch |
+| 04 | `ox1337claw-kernel --lib` | `learning::storage::tests` | Duplicate enqueue returns a different job's row ID |
+| 04 | `ox1337claw-memory --lib` | `adaptive_forget_` | Deleted entry reappears through pending extraction |
+| 05 | `ox1337claw --test component` | `native_migration_` | Committed WAL row absent after interrupted migration |
+| 06 | `ox1337claw-tools --lib` | `mcp_activation_` | Successful activation without a persisted selection |
+| 06 | `ox1337claw --test component` | `external_activation_` | Disabled skill or plugin remains callable from cache |
+| 07 | `ox1337claw --test component` | `native_evidence_` | One delivered turn generates no usable evidence or duplicates |
+| 08 | `ox1337claw-kernel --lib` | `learning::scheduler::tests` | A cancelled provider returns after revocation |
+| 08 | `ox1337claw --test component` | `native_dreaming_` | Review reported as successful but lost after restart |
 | 09 | `ox1337claw --bin 0x1337claw` | `completion_generation_mentions_binary_name` | Existing completion regression still targets the old binary |
 | 10 | `ox1337claw --test component` | `native_root_` | Legacy-only install is opened for writes before migration |
 | 11 | `branding/check.py` and Linux artifact job | Archive smoke | Launcher overwrites the real payload |
@@ -788,7 +788,7 @@ configuration filters plus the stack regression. Refresh the module filter
 after the settings module rename. Use CI for this command when memory is tight.
 
 ```bash
-nice -n 10 cargo test --locked -j 1 -p zeroclaw-config --lib -- \
+nice -n 10 cargo test --locked -j 1 -p ox1337claw-config --lib -- \
   native_import::tests extension_settings::tests \
   v4_review_r4_transcription_alias_collision_is_not_lost --test-threads=1
 ```
@@ -832,12 +832,12 @@ issues are closed.
     49,171 matches (owned_identity=45,366, third_party=56, upstream_history=3,740,
     attribution=9).
   - `python3 scripts/ci/identity_audit_gate_test.py` → 17 tests, OK.
-  - `cargo test -p zeroclaw-config --test rebrand_fixtures` → 3 tests, OK
+  - `cargo test -p ox1337claw-config --test rebrand_fixtures` → 3 tests, OK
     (3m51s compile, `CARGO_BUILD_JOBS=1`).
-  - Forbidden identifier scenario: `evil-installer.sh` with `zeroclaw` →
+  - Forbidden identifier scenario: `evil-installer.sh` with `ox1337claw` →
     correctly flagged as unexplained.
   - Allowed upstream URL in `docs/` → correctly categorized as upstream_history.
-  - `cargo tree --locked -p zeroclaw` (default + `--no-default-features`) → OK.
+  - `cargo tree --locked -p ox1337claw` (default + `--no-default-features`) → OK.
   - `bash scripts/ci/docs_quality_gate.sh` + `docs_links_gate.sh` → green.
   - `git diff --cached --check` → clean.
 - **Behavior:** no user-visible changes. New CI workflow `rebrand-baseline`
@@ -847,7 +847,7 @@ issues are closed.
 ### Step 02 — `fix/native-lifecycle` — commit `e5364c601` (2026-12-26)
 
 - **Revision:** base `cdcbd9ee9` (step 01), branch `fix/native-lifecycle`.
-- **Scope:** `crates/zeroclaw-kernel/src/native/mod.rs` — replaced unkeyed
+- **Scope:** `crates/ox1337claw-kernel/src/native/mod.rs` — replaced unkeyed
   `static SERVICES: OnceCell<Services>` with a keyed registry
   (`OnceLock<Mutex<Option<Arc<Services>>>>`) keyed by canonical config root.
   Added `shutdown()` that stops the coordinator and releases the slot.
@@ -855,13 +855,13 @@ issues are closed.
   `&'static LearningScheduler`. Same-root reinitialize reuses services;
   different-root initialize is rejected while live.
 - **Proof:**
-  - `cargo test -p zeroclaw-kernel --lib native::tests` → 6/6 tests OK:
+  - `cargo test -p ox1337claw-kernel --lib native::tests` → 6/6 tests OK:
     same-root reuse, different-root rejection, shutdown releases slot,
     foreground turn none without services, foreground admission close/reopen,
     dispatch without services returns NotHandled.
-  - `cargo check -p zeroclaw-kernel --lib` → OK.
-  - `cargo check -p zeroclaw-channels -p zeroclaw-runtime` → OK (callers).
-  - `cargo check -p zeroclaw --bin zeroclaw` → OK.
+  - `cargo check -p ox1337claw-kernel --lib` → OK.
+  - `cargo check -p ox1337claw-channels -p ox1337claw-runtime` → OK (callers).
+  - `cargo check -p ox1337claw --bin ox1337claw` → OK.
   - `python3 scripts/ci/identity_audit_gate.py` → exit 0, 0 unexplained.
 - **Behavior:** no user-visible change. Daemon reload can now call
   `shutdown()` + `initialize()` to cycle native services. A second
@@ -874,12 +874,12 @@ issues are closed.
 ### Step 03 — `fix/native-settings-import` — commit `0a5b1dfe4` (2026-12-26)
 
 - **Revision:** base `e5364c601` (step 02), branch `fix/native-settings-import`.
-- **Scope:** `crates/zeroclaw-config/src/native_import.rs` — added explicit
+- **Scope:** `crates/ox1337claw-config/src/native_import.rs` — added explicit
   allowlists of known v1 keys per legacy section including nested tables
   (models.uncensored, learning.light/rem/deep/security). Unknown nested keys
   are rejected with their full dotted path. Error messages name the source
   or destination key path.
-- **Proof:** `cargo test -p zeroclaw-config --lib native_import` → 11/11
+- **Proof:** `cargo test -p ox1337claw-config --lib native_import` → 11/11
   tests OK (4m10s compile). Covers: unknown nested key paths, unknown
   top-level keys, disabled-parent forces uncensored off, conflict destination
   paths, empty legacy noop, enabled-to-auto_start mapping, full example

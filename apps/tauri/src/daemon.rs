@@ -11,7 +11,7 @@ use std::time::Duration;
 use std::time::Instant;
 
 // Keep this wire-protocol limit aligned with DESKTOP_READINESS_FRAME_MAX_BYTES
-// in zeroclaw-runtime's service module.
+// in ox1337claw-runtime's service module.
 const READINESS_FRAME_MAX_BYTES: usize = 4096;
 const CAPABILITY_PROBE_TIMEOUT: Duration = Duration::from_secs(2);
 
@@ -32,13 +32,13 @@ unsafe extern "C" {
 /// Filename of the kernel binary on the current platform.
 fn zeroclaw_exe_name() -> &'static str {
     if cfg!(windows) {
-        "zeroclaw.exe"
+        "ox1337claw.exe"
     } else {
-        "zeroclaw"
+        "ox1337claw"
     }
 }
 
-/// Find the `zeroclaw` binary. Checks, in order: the directory next to this
+/// Find the `ox1337claw` binary. Checks, in order: the directory next to this
 /// app (installed side-by-side), every `PATH` entry, then the common install
 /// locations a GUI launch's minimal `PATH` usually misses.
 pub fn find_zeroclaw_binary() -> Option<PathBuf> {
@@ -648,7 +648,7 @@ mod tests {
 
     #[test]
     fn paircode_command_mints_through_the_cli_as_json() {
-        let command = paircode_command(Path::new("/tmp/zeroclaw"), 42617);
+        let command = paircode_command(Path::new("/tmp/ox1337claw"), 42617);
         let args: Vec<_> = command
             .get_args()
             .map(|arg| arg.to_string_lossy().into_owned())
@@ -682,7 +682,7 @@ mod tests {
 
     #[test]
     fn desktop_command_targets_hidden_supervisor_and_port() {
-        let command = desktop_daemon_command(Path::new("/tmp/zeroclaw"), 42617);
+        let command = desktop_daemon_command(Path::new("/tmp/ox1337claw"), 42617);
         let args: Vec<_> = command
             .get_args()
             .map(|arg| arg.to_string_lossy().into_owned())
@@ -700,11 +700,11 @@ mod tests {
             .expect("system clock should be after the Unix epoch")
             .as_nanos();
         let dir = std::env::temp_dir().join(format!(
-            "zeroclaw-desktop-old-kernel-{}-{unique}",
+            "ox1337claw-desktop-old-kernel-{}-{unique}",
             std::process::id()
         ));
         fs::create_dir(&dir).expect("create fixture directory");
-        let binary = dir.join("old-zeroclaw");
+        let binary = dir.join("old-ox1337claw");
         let descendant_pid_file = dir.join("unsupported-child.pid");
         let descendant_pid_file_literal =
             descendant_pid_file.to_string_lossy().replace('\'', "'\\''");
@@ -744,11 +744,11 @@ mod tests {
             .expect("system clock should be after the Unix epoch")
             .as_nanos();
         let dir = std::env::temp_dir().join(format!(
-            "zeroclaw-desktop-stale-kernel-{}-{unique}",
+            "ox1337claw-desktop-stale-kernel-{}-{unique}",
             std::process::id()
         ));
         fs::create_dir(&dir).expect("create fixture directory");
-        let binary = dir.join("stale-zeroclaw");
+        let binary = dir.join("stale-ox1337claw");
         let fixture = "#!/bin/sh\n\
              trap '' HUP TERM INT\n\
              sleep 30 &\n\
@@ -851,13 +851,13 @@ mod tests {
             .expect("system clock should be after the Unix epoch")
             .as_nanos();
         let dir = std::env::temp_dir().join(format!(
-            "zeroclaw-desktop-log-open-{}-{unique}",
+            "ox1337claw-desktop-log-open-{}-{unique}",
             std::process::id()
         ));
         fs::create_dir(&dir).expect("create fixture directory");
         let pid_file = dir.join("descendant.pid");
         let supervisor_pid_file = dir.join("supervisor.pid");
-        let log_destination = dir.join("zeroclaw-desktop-daemon.log");
+        let log_destination = dir.join("ox1337claw-desktop-daemon.log");
         let binary = dir.join("desktop-supervisor-fixture");
         let pid_file_literal = pid_file.to_string_lossy().replace('\'', "'\\''");
         let supervisor_pid_file_literal =
@@ -932,7 +932,7 @@ mod tests {
             .expect("system clock should be after the Unix epoch")
             .as_nanos();
         let dir = std::env::temp_dir().join(format!(
-            "zeroclaw-desktop-exiting-supervisor-{}-{unique}",
+            "ox1337claw-desktop-exiting-supervisor-{}-{unique}",
             std::process::id()
         ));
         fs::create_dir(&dir).expect("create fixture directory");

@@ -22,10 +22,10 @@ Test fixtures, examples, error messages, and snapshots use generic project-scope
 | Use case | Examples |
 |---|---|
 | Actor labels | `zeroclaw_user`, `zeroclaw_operator`, `zeroclaw_maintainer`, `test_user`, `user_a`, `project_bot` |
-| Service / runtime labels | `zeroclaw_bot`, `zeroclaw_service`, `zeroclaw_runtime`, `zeroclaw_node` |
+| Service / runtime labels | `zeroclaw_bot`, `ox1337claw_service`, `ox1337claw_runtime`, `zeroclaw_node` |
 | Environment labels | `zeroclaw_project`, `zeroclaw_workspace`, `zeroclaw_channel` |
 | Hostnames | `example.com`, `host.invalid`, `192.0.2.x` (RFC 5737 documentation range) |
-| Email addresses | `user@example.com`, `bot@zeroclaw.invalid` |
+| Email addresses | `user@example.com`, `bot@ox1337claw.invalid` |
 
 Test names, assertion messages, and fixture content stay impersonal and system-focused: avoid first-person language and identity-specific framing.
 

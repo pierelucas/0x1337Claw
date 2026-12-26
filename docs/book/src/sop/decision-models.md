@@ -31,7 +31,7 @@ Declare each model under an alias in `config.toml` and pick its `provider`:
 ```toml
 [decision_models.jev]
 provider = "jev"
-# api_key is a secret; set it with `zeroclaw config` or
+# api_key is a secret; set it with `ox1337claw config` or
 # ZEROCLAW_decision_models__jev__api_key.
 
 [decision_models.laya]

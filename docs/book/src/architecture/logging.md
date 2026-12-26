@@ -1,6 +1,6 @@
 # Logging architecture
 
-ZeroClaw has exactly one logging surface: the `zeroclaw_log::record!` macro. Every emission in the workspace, agent loop activity, channel I/O, cron runs, tool calls, memory ops, session lifecycle, errors, flows through it. The macro fires a `tracing` event that the installed subscriber feeds to two sibling layers: the stderr fmt layer (terminal output) and the `LogCaptureLayer`. The fmt layer prints colored, alias-prefixed lines on stderr (muted unless `--verbose`). The `LogCaptureLayer` materializes a structured `LogEvent` and fans it out, via `writer::record_event`, to:
+ZeroClaw has exactly one logging surface: the `ox1337claw_log::record!` macro. Every emission in the workspace, agent loop activity, channel I/O, cron runs, tool calls, memory ops, session lifecycle, errors, flows through it. The macro fires a `tracing` event that the installed subscriber feeds to two sibling layers: the stderr fmt layer (terminal output) and the `LogCaptureLayer`. The fmt layer prints colored, alias-prefixed lines on stderr (muted unless `--verbose`). The `LogCaptureLayer` materializes a structured `LogEvent` and fans it out, via `writer::record_event`, to:
 
 1. The optional Observer bridge (`observer_bridge::forward`) for the subset of actions that map to typed Prometheus / OTel events, but only when a caller has installed a binding with `set_observer_bridge`. The current production bootstrap does not install one.
 2. The optional native OTLP log exporter (`export_bridge` plus runtime `otel_logs`) when an `observability-otel` build runs with `backend = "otel"`.
@@ -13,14 +13,14 @@ Ordinary and metadata-only events are offered to the Observer, OTLP and broadcas
 
 Every log event carries two completely separate channels of structured data. Confusing them is the single most common mistake at a call site, so internalize the split before anything else:
 
-| | **Attribution** (`zeroclaw.*`) | **Attrs** (`attributes.*`) |
+| | **Attribution** (`ox1337claw.*`) | **Attrs** (`attributes.*`) |
 |---|---|---|
 | **Answers** | *Who* did it and *under what context* | *What* specifically happened |
 | **Examples** | `channel`, `agent_alias`, `model_provider`, `tool`, `session_key`, `cron_job_id` | `bytes_received`, `tokens_used`, `status_code`, error payloads |
 | **Source** | **Spans.** Opened at entry points, walked by the layer. | **The call site.** `Event::with_attrs(json!({...}))`. |
 | **Appears at the call site?** | **Never.** Not a `record!` argument. | Yes, that's the only place it can come from. |
 
-The rule that falls out of this: **if a value identifies who or what scope an event belongs to, it comes from a span and must never appear at the call site.** Attribution flows in automatically from `attribution_span!` / `scope!` wrappers opened higher up the stack; the layer walks the span scope leaf→root when an event fires and merges every contribution into the event's `zeroclaw.*` block. The call site that fires `record!` names none of it.
+The rule that falls out of this: **if a value identifies who or what scope an event belongs to, it comes from a span and must never appear at the call site.** Attribution flows in automatically from `attribution_span!` / `scope!` wrappers opened higher up the stack; the layer walks the span scope leaf→root when an event fires and merges every contribution into the event's `ox1337claw.*` block. The call site that fires `record!` names none of it.
 
 Because attribution is the load-bearing half of this split and the half that trips people up, it comes first.
 
@@ -33,7 +33,7 @@ The mechanism, end to end:
 1. A "thing" (channel, provider, agent, tool, cron job, memory backend, …) implements `Attributable` once, next to its struct.
 2. Its entry point wraps work in `attribution_span!(self)`, which opens a tracing span carrying that thing's role and alias.
 3. Every `record!` fired anywhere inside that span, directly or nested arbitrarily deep, inherits the attribution automatically.
-4. When the event fires, the layer walks the span scope **leaf→root**, merges every `Attributable`'s contribution, and writes the merged `zeroclaw.*` block. The call site named none of it.
+4. When the event fires, the layer walks the span scope **leaf→root**, merges every `Attributable`'s contribution, and writes the merged `ox1337claw.*` block. The call site named none of it.
 
 This is the whole point of the design: per-thing logging code is zero. You impl the trait once and wrap the entry point once; every emission underneath is attributed for free.
 
@@ -41,7 +41,7 @@ When inheriting attribution, a composite group belongs to the nearest span whose
 
 ### The `Attributable` trait
 
-Lives in `crates/zeroclaw-api/src/attribution.rs` so every crate can implement it without depending on `zeroclaw-log`:
+Lives in `crates/ox1337claw-api/src/attribution.rs` so every crate can implement it without depending on `ox1337claw-log`:
 
 ```rust
 pub trait Attributable {
@@ -81,9 +81,9 @@ pub enum Role {
 Wrap an entry-point's work with `attribution_span!(thing)`. The macro returns a `Span` carrying the thing's role and alias as structured fields. `.instrument(span)` the future (or `let _g = span.entered()` in sync code). **A spawned task that does not re-establish the span loses attribution**: every `tokio::spawn` body that emits must carry the same `attribution_span!` / `scope!` the parent used, or its emissions land un-attributed.
 
 ```rust
-use zeroclaw_log::Instrument;
+use ox1337claw_log::Instrument;
 
-let span = zeroclaw_log::attribution_span!(self);  // self impls Attributable
+let span = ox1337claw_log::attribution_span!(self);  // self impls Attributable
 async move {
     // every record! inside automatically carries the alias-bound fields
     record!(INFO, Event::new(module_path!(), Action::Start), "channel online");
@@ -91,14 +91,14 @@ async move {
 }.instrument(span).await
 ```
 
-The layer walks the span scope leaf→root when an event fires, merges every `Attributable`'s contribution into the event's `zeroclaw.*` attribution block, and emits the composite (`channel = "telegram.clamps"`, `channel_type = "telegram"`, `channel_alias = "clamps"`) without the call site naming any of those keys.
+The layer walks the span scope leaf→root when an event fires, merges every `Attributable`'s contribution into the event's `ox1337claw.*` attribution block, and emits the composite (`channel = "telegram.clamps"`, `channel_type = "telegram"`, `channel_alias = "clamps"`) without the call site naming any of those keys.
 
 ### The `scope!` macro, non-role context
 
 `attribution_span!` is for role-bearing `Attributable` things. For per-scope identifiers that aren't tied to one (sender id, message id, turn id, request id), use `scope!`:
 
 ```rust
-zeroclaw_log::scope!(
+ox1337claw_log::scope!(
     sender: msg.sender.as_str(),
     message_id: msg.id.as_str(),
     => async move { process_message(msg).await }
@@ -109,24 +109,24 @@ SOP step execution uses the same mechanism with `sop_run_id`. Unlike a turn's
 `trace_id`, this attribution is stable across every nested step turn in the run,
 so the gateway, CLI, and TUI can all query one durable correlation key.
 
-`scope!` straddles the attribution/attrs line deliberately: field keys that match the alias-bound `ATTRIBUTION_FIELDS` / `COMPOSITE_PREFIXES` (in `crates/zeroclaw-log/src/event.rs`) land in the typed `zeroclaw.*` attribution slot; everything else lands in the event `attributes` map for every descendant emission. Either way the value rides on every nested `record!` without being a call-site argument.
+`scope!` straddles the attribution/attrs line deliberately: field keys that match the alias-bound `ATTRIBUTION_FIELDS` / `COMPOSITE_PREFIXES` (in `crates/ox1337claw-log/src/event.rs`) land in the typed `ox1337claw.*` attribution slot; everything else lands in the event `attributes` map for every descendant emission. Either way the value rides on every nested `record!` without being a call-site argument.
 
 ## The `record!` macro and its call-site contract
 
-The `tracing` crate is `zeroclaw-log`'s implementation detail: the `record!` / `scope!` / `attribution_span!` macros expand to `zeroclaw_log::__private::tracing` so a call site never names a tracing type. The log-event macros themselves (`tracing::{trace,debug,info,warn,error}`, `log::*`, `std::dbg`, plus bare `anyhow::anyhow!`) are **hard-banned workspace-wide** as `disallowed-macros` in `clippy.toml`. With `-D warnings` in CI, any direct `tracing::info!` etc. **fails the build**, with a clippy message naming `::zeroclaw_log::record!` as the replacement. This is not a convention; it is enforced.
+The `tracing` crate is `ox1337claw-log`'s implementation detail: the `record!` / `scope!` / `attribution_span!` macros expand to `ox1337claw_log::__private::tracing` so a call site never names a tracing type. The log-event macros themselves (`tracing::{trace,debug,info,warn,error}`, `log::*`, `std::dbg`, plus bare `anyhow::anyhow!`) are **hard-banned workspace-wide** as `disallowed-macros` in `clippy.toml`. With `-D warnings` in CI, any direct `tracing::info!` etc. **fails the build**, with a clippy message naming `::ox1337claw_log::record!` as the replacement. This is not a convention; it is enforced.
 
-The only exemptions are the few files inside `crates/zeroclaw-log/` that bootstrap the pipeline and carry a local `#![allow(clippy::disallowed_macros)]`. A handful of crates (`zeroclaw-api`, `zeroclaw-spawn`, `zeroclaw-providers`, `zeroclaw-hardware`, `zeroclaw-log`) still list `tracing` / `tracing-subscriber` in `Cargo.toml`, but only for span and subscriber plumbing, not for emitting log macros. The dependency being present does not license calling the banned macros. (`tokio::spawn` is banned the same way via `disallowed-methods`; use `::zeroclaw_spawn::spawn!` so spawned tasks inherit the caller's attribution span.)
+The only exemptions are the few files inside `crates/ox1337claw-log/` that bootstrap the pipeline and carry a local `#![allow(clippy::disallowed_macros)]`. A handful of crates (`ox1337claw-api`, `ox1337claw-spawn`, `ox1337claw-providers`, `ox1337claw-hardware`, `ox1337claw-log`) still list `tracing` / `tracing-subscriber` in `Cargo.toml`, but only for span and subscriber plumbing, not for emitting log macros. The dependency being present does not license calling the banned macros. (`tokio::spawn` is banned the same way via `disallowed-methods`; use `::ox1337claw_spawn::spawn!` so spawned tasks inherit the caller's attribution span.)
 
 The macro is locked-shape: it takes a level, a single `Event` expression, and a message literal.
 
 ```rust
-use zeroclaw_log::{record, Event, Action, EventCategory, EventOutcome};
+use ox1337claw_log::{record, Event, Action, EventCategory, EventOutcome};
 
 record!(INFO, Event::new(module_path!(), Action::Start), "starting step");
 record!(WARN, Event::new(module_path!(), Action::Fail).with_outcome(EventOutcome::Failure).with_attrs(serde_json::json!({"exit_code": 137})), "tool failed");
 ```
 
-`module_path!()` is the canonical source of the event name: it's the Rust module path of the call site (e.g. `zeroclaw_channels::telegram`), so events are searchable, jump-to-source-able, and impossible to typo. The same convention is used at every `record!` site in the workspace.
+`module_path!()` is the canonical source of the event name: it's the Rust module path of the call site (e.g. `ox1337claw_channels::telegram`), so events are searchable, jump-to-source-able, and impossible to typo. The same convention is used at every `record!` site in the workspace.
 
 The macro injects `file!()` and `line!()` automatically. The `LogCaptureLayer` attaches them to the event's `attributes` map as `_file` and `_line` so operators jump to source from a log viewer.
 
@@ -167,7 +167,7 @@ record!(WARN, Event::new(module_path!(), Action::Fail).with_attrs(serde_json::js
 
 ## `Event`, `Action`, `EventOutcome`, `EventCategory`
 
-All four are closed enums defined in `crates/zeroclaw-log/src/event.rs`. Adding a value is the only point of change: call sites do not invent strings.
+All four are closed enums defined in `crates/ox1337claw-log/src/event.rs`. Adding a value is the only point of change: call sites do not invent strings.
 
 - `Action`: closed verb set, snake-cased on disk via `strum::IntoStaticStr`: `Start`, `Complete`, `Fail`, `Cancel`, `Skip`, `Timeout`, `Retry`, `Inbound`, `Outbound`, `Send`, `Receive`, `Connect`, `Disconnect`, `Reconnect`, `Spawn`, `Kill`, `Tick`, `Trigger`, `Schedule`, `Approve`, `Reject`, `Defer`, `Read`, `Write`, `Delete`, `List`, `Query`, `Invoke`, `Dispatch`, `Resolve`, `Register`, `Unregister`, `Load`, `Save`, `Migrate`, `Validate`, `Note`.
 - `EventOutcome`: `Success`, `Failure`, `Unknown`. `Unknown` is the default and is skipped on serialization (omitted from the on-disk `event.outcome`), so a row with no `outcome` key is implicitly `Unknown`.
@@ -175,7 +175,7 @@ All four are closed enums defined in `crates/zeroclaw-log/src/event.rs`. Adding 
 
 ## Tool input/output propagation
 
-The central tool executor (`crates/zeroclaw-kernel/src/agent/tool_execution.rs::execute_one_tool`) wraps ordinary `Tool::execute(args)` calls with invoke/complete/fail events. Each event's name is `module_path!()` (the executor's own module), not a hardcoded string; the `Action` and severity distinguish them:
+The central tool executor (`crates/ox1337claw-kernel/src/agent/tool_execution.rs::execute_one_tool`) wraps ordinary `Tool::execute(args)` calls with invoke/complete/fail events. Each event's name is `module_path!()` (the executor's own module), not a hardcoded string; the `Action` and severity distinguish them:
 
 1. Before running: `record!(DEBUG, Event::new(module_path!(), Action::Invoke).with_category(EventCategory::Tool).with_attrs(...))` with `tool`, `tool_call_id`, and policy-gated `input`.
 2. Runs `execute(args).await`.
@@ -197,7 +197,7 @@ explicit list-result and exact ephemeral approval-preview boundaries.
 
 ## `LogCaptureLayer` and the on-disk schema
 
-The layer in `crates/zeroclaw-log/src/layer.rs` is a `tracing-subscriber` Layer that:
+The layer in `crates/ox1337claw-log/src/layer.rs` is a `tracing-subscriber` Layer that:
 
 1. On span creation/record with target `"zeroclaw_log_internal_attribution"` (the target the `attribution_span!` macro opens with): parses the role + alias fields into a `ZeroclawAttribution` snapshot stored on the span's extensions.
 2. On span creation/record with target `"zeroclaw_log_internal_scope"` (`scope!`-opened): parses ad-hoc kvps and stashes them similarly.
@@ -216,10 +216,10 @@ The on-disk JSON shape (`LogEvent` in `event.rs`):
   "severity_number": 9,
   "severity_text": "INFO",
   "event": { "category": "channel", "action": "inbound", "outcome": "success" },
-  "service": { "name": "zeroclaw", "version": "0.9.1" },
+  "service": { "name": "ox1337claw", "version": "0.9.1" },
   "trace_id": "<turn id>",
   "span_id": "<sub-span id>",
-  "zeroclaw": {
+  "ox1337claw": {
     "channel": "telegram.clamps",
     "channel_type": "telegram",
     "channel_alias": "clamps",
@@ -252,17 +252,17 @@ Do not use Observer, OTLP, or SSE delivery to prove that every canonical event w
 
 ## Observer events share the same bus
 
-Typed observer events (`agent_start`, `agent_end`, `llm_request`, `tool_call`, `tool_call_start`, `history_trimmed`, `error`) reach the same broadcast channel through a separate path: `zeroclaw_runtime::observability::broadcast`. Every observer built by `create_observer` tees into one process-wide broadcast hook, and an `EventBus` (the live sender plus a 500-frame history buffer) supplies that hook.
+Typed observer events (`agent_start`, `agent_end`, `llm_request`, `tool_call`, `tool_call_start`, `history_trimmed`, `error`) reach the same broadcast channel through a separate path: `ox1337claw_runtime::observability::broadcast`. Every observer built by `create_observer` tees into one process-wide broadcast hook, and an `EventBus` (the live sender plus a 500-frame history buffer) supplies that hook.
 
 - **Under the daemon**, `daemon::run` creates the bus and installs its hook once, whether or not the gateway runs. RPC `logs/subscribe` therefore carries these frames with the gateway off. A supervised gateway reuses the daemon's bus and installs nothing, so each frame is delivered once and buffered once.
-- **A standalone gateway** (`zeroclaw gateway start`) builds and installs its own bus.
+- **A standalone gateway** (`ox1337claw gateway start`) builds and installs its own bus.
 - **History:** `GET /api/events/history` and RPC `events/history` (grant `Logs:Read`) replay the buffered observer frames, oldest first. Like live delivery, they never carry pairing credentials: frames with the ephemeral marker are withheld from history, and `logs/subscribe` withholds them from live delivery.
 
 Log-layer frames sent directly on the channel are live-only; the history buffer holds observer frames only.
 
 ## RPC subscriptions are replayable and never end silently
 
-RPC streams do not read the broadcast channel directly. A `SubscriptionHub` (`zeroclaw_runtime::rpc::subscription`) copies the bus into bounded rings, one per source, and every subscriber is just a cursor into a ring. Two sources exist today:
+RPC streams do not read the broadcast channel directly. A `SubscriptionHub` (`ox1337claw_runtime::rpc::subscription`) copies the bus into bounded rings, one per source, and every subscriber is just a cursor into a ring. Two sources exist today:
 
 | Method | Ring | Notification |
 |---|---|---|
@@ -337,7 +337,7 @@ whenever the active file's bytes are replaced or its path changes:
 - schema migration rewrites the active file through a temporary file and atomic rename.
 - a daemon config reload can install a new persistence path.
 
-After one of those boundaries, restart pagination from the newest page. The legacy timestamp/ID cursor remains for compatibility but is deprecated under [#8012](https://github.com/zeroclaw-labs/zeroclaw/issues/8012) because lexicographic ID ordering can skip tied events.
+After one of those boundaries, restart pagination from the newest page. The legacy timestamp/ID cursor remains for compatibility but is deprecated under [#8012](https://github.com/ox1337claw-labs/ox1337claw/issues/8012) because lexicographic ID ordering can skip tied events.
 
 Enumeration and reading are not atomic, so a rotation can land between them: the listing names the pre-rotation active file, the rename turns that file into an archive, and the scan reads the fresh replacement instead. The rotated-away events would then sit unlisted between two segments the page did read, unreachable forever because pagination only walks toward older history. The reader re-checks the archive set after the read and redoes the page when it moved. Checking afterwards rather than before is what closes the window, because a check before opening leaves room for a rotation between the check and the open. The same race exists inside enumeration itself: the archives are listed first and the active path is stat'd second, and a rotation landing between those steps hides the data from both halves, because the vacuum between the rename and the next append leaves the active path absent. So the re-check is skipped only for a page that stops short of a *listed* active file; archives are immutable, so such a scan cannot have raced anything, but a listing with no active file at all is verified like any other.
 
@@ -356,7 +356,7 @@ Archive discovery rejects symlinks. Matching the writer's filename shape is not 
 | `full` | Append without writer-managed trim or rotation. | The operator owns file growth and any external rotation. |
 | `rotating` | Before a new UTC day's first append, or after an append reaches the byte or entry-count threshold, rename the active file to a timestamped archive. | After each successful rotation, the writer prunes matching archives by age and then count. Removal is best-effort and never fails the enclosing append. |
 
-Age and count retention run only after rotation. They do not sweep continuously, do not apply to `full` or `rolling`, and do not delete arbitrary neighboring files: archive discovery accepts only names generated from the active path's archive shape. The only other deletions are inside the staging directory `.zeroclaw-log-staging` of the log directory: a failed trim or migration removing its own temp file, and the sweep of orphaned temp files that runs when the writer starts, described [below](#orphaned-temp-files-are-swept-when-the-writer-starts). Under `rotating`, the live `/api/logs` reader merges the active file with all retained archives; under the other policies it reads the active file alone. See [Reader cursors](#reader-cursors-span-the-active-file-and-retained-archives).
+Age and count retention run only after rotation. They do not sweep continuously, do not apply to `full` or `rolling`, and do not delete arbitrary neighboring files: archive discovery accepts only names generated from the active path's archive shape. The only other deletions are inside the staging directory `.ox1337claw-log-staging` of the log directory: a failed trim or migration removing its own temp file, and the sweep of orphaned temp files that runs when the writer starts, described [below](#orphaned-temp-files-are-swept-when-the-writer-starts). Under `rotating`, the live `/api/logs` reader merges the active file with all retained archives; under the other policies it reads the active file alone. See [Reader cursors](#reader-cursors-span-the-active-file-and-retained-archives).
 
 Only `rotating` lists the log directory to seed the archive sequence when the writer starts: it needs the highest archive number already on disk to keep that sequence increasing. The other policies create no archives, so the writer skips that listing for them. The writer's background sweep of orphaned temp files, described next, does not list the log directory: it opens only the staging directory, and it runs under every policy except `none`.
 
@@ -368,13 +368,13 @@ The active file is the source of truth for the entry count. The worker reads it 
 
 ## Orphaned temp files are swept when the writer starts
 
-The rolling trim and the schema migration each copy the log into a temp file and rename it over the active file. The temp file lives in a staging directory of its own, `.zeroclaw-log-staging`, inside the directory of the active log, and is named `<file name>.tmp.<pid>.<nanos>` (trim) or `<file name>.migrate.<pid>.<nanos>` (migration), where `<file name>` is the whole name of the active file, extension included. For long names, the writer instead uses `<sha256>.tmp-sha256.<pid>.<nanos>` or `<sha256>.migrate-sha256.<pid>.<nanos>`, where `<sha256>` is the hexadecimal SHA-256 digest of the whole basename. This bounds the filename and keeps it distinct from ordinary names. The directory is created the first time a trim or migration needs it and created with mode `0o700` on Unix; the writer never removes it.
+The rolling trim and the schema migration each copy the log into a temp file and rename it over the active file. The temp file lives in a staging directory of its own, `.ox1337claw-log-staging`, inside the directory of the active log, and is named `<file name>.tmp.<pid>.<nanos>` (trim) or `<file name>.migrate.<pid>.<nanos>` (migration), where `<file name>` is the whole name of the active file, extension included. For long names, the writer instead uses `<sha256>.tmp-sha256.<pid>.<nanos>` or `<sha256>.migrate-sha256.<pid>.<nanos>`, where `<sha256>` is the hexadecimal SHA-256 digest of the whole basename. This bounds the filename and keeps it distinct from ordinary names. The directory is created the first time a trim or migration needs it and created with mode `0o700` on Unix; the writer never removes it.
 
 A failure before the rename removes the temp file, but nothing runs when the process is killed, loses power, or panics in a build that aborts on panic, so the file stays on disk.
 
 Each temp file is owned by lock, not by its name. The trim or migration takes an exclusive advisory lock on the file (`File::try_lock`) when it creates it and keeps it until the rename or the removal. The lock is mandatory on Windows, where it is released just before the rename so that the renamed log can be read by other handles; for that instant only the age of the file protects it.
 
-Each time the writer starts under any policy except `none`, which includes a config reload that restarts it, a background thread named `zeroclaw-log-sweep` opens the staging directory, without following a link, and removes the leftovers. It never lists the log directory. It removes an entry only when all of these hold:
+Each time the writer starts under any policy except `none`, which includes a config reload that restarts it, a background thread named `ox1337claw-log-sweep` opens the staging directory, without following a link, and removes the leftovers. It never lists the log directory. It removes an entry only when all of these hold:
 
 - The name exactly matches one of the trim or migration shapes above for the active file, including its digest form for long names. `<pid>` is ASCII digits that fit in a `u32` and `<nanos>` is ASCII digits that fit in an `i64`.
 - It is a regular file. A symlink or a directory with such a name is left alone.
@@ -391,7 +391,7 @@ If a temp file cannot be locked when it is created (a file system without lock s
 
 ### What the sweep does not cover
 
-- **Leftovers of earlier versions.** Before the staging directory, the temp files sat next to the log as `<stem>.tmp.<pid>.<nanos>` and `<stem>.migrate.<pid>.<nanos>` (`<stem>` is the active file name without its last extension, so `runtime-trace.tmp.<pid>.<nanos>` for `runtime-trace.jsonl`). The sweep never lists the log directory, so it does not remove them. To clean them up, stop the zeroclaw process that writes that log first (a process of an older version may still own one), then delete the files of exactly that shape by hand.
+- **Leftovers of earlier versions.** Before the staging directory, the temp files sat next to the log as `<stem>.tmp.<pid>.<nanos>` and `<stem>.migrate.<pid>.<nanos>` (`<stem>` is the active file name without its last extension, so `runtime-trace.tmp.<pid>.<nanos>` for `runtime-trace.jsonl`). The sweep never lists the log directory, so it does not remove them. To clean them up, stop the ox1337claw process that writes that log first (a process of an older version may still own one), then delete the files of exactly that shape by hand.
 - **Other names and other directories.** Temp files of other writers, names that differ in any way, and files outside the staging directory are not touched.
 - **Anyone who can write in the log directory.** Such a process can already replace the log itself. The sweep does not defend against one that, between the sweep looking at an entry and opening it, puts a FIFO in its place (the open would then wait for a writer, which stalls that sweep and, since one runs at a time, every later one in this process; not reproduced, read from the code), or against a staging directory that already exists with another mode or owner (it is accepted if it is a real directory, not a link). Both are declared limits.
 - **File systems whose locks differ.** Network file systems (NFS, SMB) have not been tested. The sweep opens the file read-only to lock it; the standard library documents the result of that as unspecified for some systems. Whether a lock there can look free to a sweep of the same process is not verified.
@@ -409,25 +409,25 @@ When it finds a legacy row, the migrator streams the active file through a tempo
 
 Migration is best-effort. If it returns an error, initialization warns and continues, so later v2 appends can coexist with old rows that the v2 reader cannot deserialize. Migration applies only to the active file.
 
-`LogEvent` is the schema source of truth. For each schema change, assess migration compatibility, active-file deserialization, HTTP and RPC serialization/consumers, and the architecture and operator documentation; update only the boundaries whose behavior or compatibility changes. The RPC log surfaces live in `crates/zeroclaw-runtime/src/rpc/types.rs` and `dispatch.rs`. A migration that replaces the active file invalidates byte-offset cursors, while an additive compatible change that does not rewrite existing bytes does not.
+`LogEvent` is the schema source of truth. For each schema change, assess migration compatibility, active-file deserialization, HTTP and RPC serialization/consumers, and the architecture and operator documentation; update only the boundaries whose behavior or compatibility changes. The RPC log surfaces live in `crates/ox1337claw-runtime/src/rpc/types.rs` and `dispatch.rs`. A migration that replaces the active file invalidates byte-offset cursors, while an additive compatible change that does not rewrite existing bytes does not.
 
 ## `LogConfig` vs `ObservabilityConfig`
 
-`zeroclaw-log` defines its own minimal `LogConfig` (in `crates/zeroclaw-log/src/config.rs`): `log_persistence`, `log_persistence_path`, `log_persistence_max_entries`, `log_persistence_max_bytes`, `log_persistence_rotate_daily`, `log_persistence_retention_max_files`, `log_persistence_retention_max_age_days`, `log_persistence_max_entries_per_segment`, `log_tool_io`, `log_tool_io_truncate_bytes`, `log_tool_io_denylist`. This breaks what would otherwise be a dep cycle: `zeroclaw-config::ObservabilityConfig` carries the full schema (with TOML deserialization and validation), and the runtime converts to `LogConfig` at startup and after daemon config reload via `crates/zeroclaw-observability/src/observability/runtime_trace.rs::to_log_config`. The supervised daemon also binds a read-only lookup to the installed rolling writer. After each complete append, the worker looks up the current `log_persistence_max_entries` once, for both the trim decision and the rewrite. It does not wait for a config publication: a row written while one is in progress trims nothing, and the next row that can read the config applies the limit. While the published storage mode, configured path or data directory differs from the installed writer's, that writer keeps the last limit it read for its own file. A writer without a lookup keeps its installed limit. Rotation, export and capture policies keep their existing reload behavior.
+`ox1337claw-log` defines its own minimal `LogConfig` (in `crates/ox1337claw-log/src/config.rs`): `log_persistence`, `log_persistence_path`, `log_persistence_max_entries`, `log_persistence_max_bytes`, `log_persistence_rotate_daily`, `log_persistence_retention_max_files`, `log_persistence_retention_max_age_days`, `log_persistence_max_entries_per_segment`, `log_tool_io`, `log_tool_io_truncate_bytes`, `log_tool_io_denylist`. This breaks what would otherwise be a dep cycle: `ox1337claw-config::ObservabilityConfig` carries the full schema (with TOML deserialization and validation), and the runtime converts to `LogConfig` at startup and after daemon config reload via `crates/ox1337claw-observability/src/observability/runtime_trace.rs::to_log_config`. The supervised daemon also binds a read-only lookup to the installed rolling writer. After each complete append, the worker looks up the current `log_persistence_max_entries` once, for both the trim decision and the rewrite. It does not wait for a config publication: a row written while one is in progress trims nothing, and the next row that can read the config applies the limit. While the published storage mode, configured path or data directory differs from the installed writer's, that writer keeps the last limit it read for its own file. A writer without a lookup keeps its installed limit. Rotation, export and capture policies keep their existing reload behavior.
 
 ## Subscriber installation
 
 The daemon installs the global subscriber via:
 
 ```rust
-zeroclaw_log::install_global_subscriber(
+ox1337claw_log::install_global_subscriber(
     recording_filter.as_deref(),   // Option<&str> — the --log-level flag, if set
     &default_filter,               // &str — fallback filter when no flag and no RUST_LOG
     cli.verbose,                   // bool — gates the stderr fmt (terminal) layer
 );
 ```
 
-Two independent axes: the **recording floor** (what reaches `LogCaptureLayer`, resolved as flag → `RUST_LOG` → default) and **terminal display** (the stderr fmt layer, muted entirely unless `verbose` is true). That single call sets up the agent-alias-prefixed terminal formatter + the `LogCaptureLayer` over a `tracing-subscriber::Registry`. `src/main.rs` is the only place that calls it. Tests use `zeroclaw_log::try_install_capture_subscriber()` + `zeroclaw_log::subscribe_or_install()` to drain emitted events through the broadcast hook without any tracing types named in the test crate.
+Two independent axes: the **recording floor** (what reaches `LogCaptureLayer`, resolved as flag → `RUST_LOG` → default) and **terminal display** (the stderr fmt layer, muted entirely unless `verbose` is true). That single call sets up the agent-alias-prefixed terminal formatter + the `LogCaptureLayer` over a `tracing-subscriber::Registry`. `src/main.rs` is the only place that calls it. Tests use `ox1337claw_log::try_install_capture_subscriber()` + `ox1337claw_log::subscribe_or_install()` to drain emitted events through the broadcast hook without any tracing types named in the test crate.
 
 ## When to extend the closed enums
 

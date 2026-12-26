@@ -90,7 +90,7 @@ fn quickstart_editor_cli_warns_and_continues() {
                 std::fs::File::from_raw_fd(slave),
             )
         };
-        let mut command = Command::new(env!("CARGO_BIN_EXE_zeroclaw"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_0x1337claw"));
         command
             .env_clear()
             .env("HOME", dir.path())

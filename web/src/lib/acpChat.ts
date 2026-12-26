@@ -184,17 +184,17 @@ function usageByProviderMeta(value: unknown): ProviderUsageEntry[] | null {
 
 /** Operator-only: the server omits these for everyone else, so leave them unset. */
 function operatorRouteFields(meta: unknown): OperatorRouteFields {
-  const zeroclaw = record(record(meta)?.zeroclaw);
+  const ox1337claw = record(record(meta)?.ox1337claw);
   const fields: OperatorRouteFields = {};
-  const available = zeroclaw?.codexUsageAvailable;
+  const available = ox1337claw?.codexUsageAvailable;
   if (typeof available === 'boolean') fields.codex_usage_available = available;
-  const route = activeRouteMeta(zeroclaw?.activeRoute);
+  const route = activeRouteMeta(ox1337claw?.activeRoute);
   if (route) fields.active_route = route;
   return fields;
 }
 
 export function acpPromptResultToWsMessage(result: AcpSessionPromptResult): WsMessage {
-  const meta = record(record(result._meta)?.zeroclaw) ?? {};
+  const meta = record(record(result._meta)?.ox1337claw) ?? {};
   const message: WsMessage = {
     type: 'done',
     content: result.content,
@@ -231,7 +231,7 @@ export function acpPromptResultToWsMessage(result: AcpSessionPromptResult): WsMe
 export function acpPermissionToWsMessage(request: AcpRequest, serverNowMs: number) {
   const params = record(request.params);
   const toolCall = record(params?.toolCall) ?? {};
-  const expiresAt = numberValue(record(record(params?._meta)?.zeroclaw)?.expiresAtUnixMs);
+  const expiresAt = numberValue(record(record(params?._meta)?.ox1337claw)?.expiresAtUnixMs);
   const rawOptions = Array.isArray(params?.options) ? params.options : [];
   const options = rawOptions.map(record).filter((option) => option !== null).map((option) => ({
     optionId: stringValue(option.optionId) ?? '',
@@ -355,7 +355,7 @@ export class AcpChatSocket {
           } else if (params?.result) {
             const result = params.result as AcpSessionPromptResult;
             if (result.stopReason === 'cancelled') this.onMessage?.({ type: 'aborted' });
-            const meta = record(record(result._meta)?.zeroclaw);
+            const meta = record(record(result._meta)?.ox1337claw);
             this.onMessage?.({
               ...acpPromptResultToWsMessage(result),
               replayed_completion: meta?.transcriptPersisted === true,
@@ -547,7 +547,7 @@ export class AcpChatSocket {
         const created = await client.request<AcpSessionNewResult>('session/new', {
           agentAlias: this.agentAlias,
           interactionSurface: 'webchat',
-          _meta: { zeroclaw: { sessionId: this.sessionId } },
+          _meta: { ox1337claw: { sessionId: this.sessionId } },
         });
         if (created.sessionId !== this.sessionId) {
           throw new Error('ACP server did not preserve the requested WebChat session id');

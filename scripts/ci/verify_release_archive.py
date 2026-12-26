@@ -16,7 +16,7 @@ import tarfile
 import zipfile
 
 
-FORMAT = "zeroclaw-release-archive-evidence-v1"
+FORMAT = "ox1337claw-release-archive-evidence-v1"
 
 
 def member_path(name):

@@ -1,4 +1,4 @@
-//! Binary-spawn coverage for `zeroclaw gateway get-paircode` fetch failures.
+//! Binary-spawn coverage for `ox1337claw gateway get-paircode` fetch failures.
 //!
 //! The human-readable path used to print guidance and still return Ok(()), so
 //! scripts could not tell that no code was obtained. These tests spawn the real
@@ -28,7 +28,7 @@ fn seed_config(dir: &Path) {
 }
 
 fn run_get_paircode(dir: &Path, port: u16) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_zeroclaw"))
+    Command::new(env!("CARGO_BIN_EXE_0x1337claw"))
         .env("RUST_LOG", "off")
         .args([
             "--config-dir",
@@ -41,7 +41,7 @@ fn run_get_paircode(dir: &Path, port: u16) -> Output {
             &port.to_string(),
         ])
         .output()
-        .expect("run zeroclaw gateway get-paircode")
+        .expect("run ox1337claw gateway get-paircode")
 }
 
 fn assert_fetch_failure(output: &Output, detail: &str) {
@@ -61,7 +61,7 @@ fn assert_fetch_failure(output: &Output, detail: &str) {
         "stdout must include the fetch error {detail:?}; got:\n{stdout}"
     );
     assert!(
-        stdout.contains("zeroclaw gateway start"),
+        stdout.contains("ox1337claw gateway start"),
         "stdout must include the start-gateway hint; got:\n{stdout}"
     );
     // Exiting via process::exit(1) after the human-readable guidance must not

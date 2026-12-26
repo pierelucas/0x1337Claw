@@ -5,7 +5,7 @@ date: 2026-07-04
 status: accepted
 relates-to:
   - ADR-003
-  - crates/zeroclaw-plugins
+  - crates/ox1337claw-plugins
   - wit/v0
   - docs/book/src/foundations/fnd-001-intentional-architecture.md
 ---
@@ -41,14 +41,14 @@ guest worlds into ZeroClaw's Rust traits.
 
 ZeroClaw's plugin ABI is based on WASM components described by WIT
 interfaces under `wit/v0`. The host uses direct `wasmtime` component
-model plumbing in `crates/zeroclaw-plugins`, with per-world bridges for
+model plumbing in `crates/ox1337claw-plugins`, with per-world bridges for
 tools, channels, and memory backends.
 
 The execution model is:
 
 - `wit/v0/tool.wit`, `channel.wit`, and `memory.wit` define the guest
   contracts.
-- `crates/zeroclaw-plugins/src/component.rs` owns shared component host
+- `crates/ox1337claw-plugins/src/component.rs` owns shared component host
   plumbing, store state, resource limits, WIT bindings, and WASI wiring.
 - `wasm_tool.rs`, `wasm_channel.rs`, and `wasm_memory.rs` bridge those
   worlds back into the Rust `Tool`, `Channel`, and `Memory` traits.
@@ -124,10 +124,10 @@ Follow-up:
 - [Plugin protocol](../../developing/plugin-protocol.md)
 - `wit/v0/`
 - `wit/VERSIONING.md`
-- `crates/zeroclaw-plugins/src/component.rs`
-- `crates/zeroclaw-plugins/src/wasm_tool.rs`
-- `crates/zeroclaw-plugins/src/wasm_channel.rs`
-- `crates/zeroclaw-plugins/src/wasm_memory.rs`
-- `crates/zeroclaw-plugins/src/host.rs`
-- `crates/zeroclaw-plugins/src/signature.rs`
-- `crates/zeroclaw-infra/src/net_guard.rs`
+- `crates/ox1337claw-plugins/src/component.rs`
+- `crates/ox1337claw-plugins/src/wasm_tool.rs`
+- `crates/ox1337claw-plugins/src/wasm_channel.rs`
+- `crates/ox1337claw-plugins/src/wasm_memory.rs`
+- `crates/ox1337claw-plugins/src/host.rs`
+- `crates/ox1337claw-plugins/src/signature.rs`
+- `crates/ox1337claw-infra/src/net_guard.rs`

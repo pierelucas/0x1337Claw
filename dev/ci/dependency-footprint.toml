@@ -3,60 +3,60 @@ edge_kinds = ["normal", "build"]
 
 [[profiles]]
 id = "foundation"
-package = "zeroclaw"
+package = "ox1337claw"
 mode = "no-default-features"
 
 [[profiles]]
 id = "agent-runtime"
-package = "zeroclaw"
+package = "ox1337claw"
 mode = "features"
 features = ["agent-runtime"]
 
 [[profiles]]
 id = "root-default"
-package = "zeroclaw"
+package = "ox1337claw"
 mode = "defaults"
 
 [[profiles]]
 id = "standard-distribution"
-package = "zeroclaw"
+package = "ox1337claw"
 mode = "selection"
 selection = "dist"
 
 [[profiles]]
 id = "ci-all"
-package = "zeroclaw"
+package = "ox1337claw"
 mode = "features"
 features = ["ci-all"]
 
 [[profiles]]
 id = "hardware-probe"
-package = "zeroclaw"
+package = "ox1337claw"
 mode = "features"
-features = ["agent-runtime", "probe", "zeroclaw-tools/probe"]
+features = ["agent-runtime", "probe", "ox1337claw-tools/probe"]
 
 [[profiles]]
 id = "channels-minimal"
-package = "zeroclaw-channels"
+package = "ox1337claw-channels"
 mode = "no-default-features"
 
 [[profiles]]
 id = "channels-default"
-package = "zeroclaw-channels"
+package = "ox1337claw-channels"
 mode = "defaults"
 
 [[contracts]]
 id = "hardware-package-present"
 profile = "hardware-probe"
 kind = "package"
-package = "zeroclaw-hardware"
+package = "ox1337claw-hardware"
 expect = "present"
 
 [[contracts]]
 id = "hardware-probe-enabled"
 profile = "hardware-probe"
 kind = "feature"
-package = "zeroclaw-hardware"
+package = "ox1337claw-hardware"
 feature = "probe"
 expect = "enabled"
 
@@ -64,7 +64,7 @@ expect = "enabled"
 id = "tools-probe-enabled"
 profile = "hardware-probe"
 kind = "feature"
-package = "zeroclaw-tools"
+package = "ox1337claw-tools"
 feature = "probe"
 expect = "enabled"
 
@@ -72,7 +72,7 @@ expect = "enabled"
 id = "root-default-no-hardware-probe"
 profile = "root-default"
 kind = "feature"
-package = "zeroclaw-hardware"
+package = "ox1337claw-hardware"
 feature = "probe"
 expect = "forbidden"
 
@@ -80,6 +80,6 @@ expect = "forbidden"
 id = "standard-distribution-no-hardware-probe"
 profile = "standard-distribution"
 kind = "feature"
-package = "zeroclaw-hardware"
+package = "ox1337claw-hardware"
 feature = "probe"
 expect = "forbidden"

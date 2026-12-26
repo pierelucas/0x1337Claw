@@ -7,8 +7,8 @@
 use crate::config::Config;
 use anyhow::{Context, Result, bail};
 use std::io::Write;
-use zeroclaw_infra::session_backend::{AdoptOutcome, ClaimOutcome};
-use zeroclaw_runtime::i18n::{get_required_cli_string, get_required_cli_string_with_args};
+use ox1337claw_infra::session_backend::{AdoptOutcome, ClaimOutcome};
+use ox1337claw_runtime::i18n::{get_required_cli_string, get_required_cli_string_with_args};
 
 pub fn handle(
     list: bool,
@@ -18,7 +18,7 @@ pub fn handle(
     config: &Config,
 ) -> Result<()> {
     let backend =
-        zeroclaw_infra::make_session_backend(&config.data_dir, &config.channels.session_backend)
+        ox1337claw_infra::make_session_backend(&config.data_dir, &config.channels.session_backend)
             .context(get_required_cli_string(
                 "cli-migrate-session-ownership-err-open-backend",
             ))?;
@@ -114,7 +114,7 @@ pub fn handle(
 /// propagated rather than degraded into a non-atomic read-then-write,
 /// which would leave a window for a concurrent owner to be overwritten.
 pub(crate) fn claim_session_ownership(
-    backend: &dyn zeroclaw_infra::session_backend::SessionBackend,
+    backend: &dyn ox1337claw_infra::session_backend::SessionBackend,
     key: &str,
     alias: &str,
 ) -> Result<()> {
@@ -173,7 +173,7 @@ pub(crate) fn claim_session_ownership(
 /// the target agent alias is configured, and the session already exists.
 fn preflight_claim(
     config: &Config,
-    backend: &dyn zeroclaw_infra::session_backend::SessionBackend,
+    backend: &dyn ox1337claw_infra::session_backend::SessionBackend,
     key: &str,
     alias: &str,
 ) -> Result<()> {
@@ -200,7 +200,7 @@ fn preflight_claim(
 
 fn bulk_claim(
     config: &Config,
-    backend: &dyn zeroclaw_infra::session_backend::SessionBackend,
+    backend: &dyn ox1337claw_infra::session_backend::SessionBackend,
 ) -> Result<()> {
     let unowned = collect_unowned(backend)?;
     if unowned.is_empty() {
@@ -392,7 +392,7 @@ fn bulk_claim(
     Ok(())
 }
 
-fn list_unowned(backend: &dyn zeroclaw_infra::session_backend::SessionBackend) -> Result<()> {
+fn list_unowned(backend: &dyn ox1337claw_infra::session_backend::SessionBackend) -> Result<()> {
     let unowned = collect_unowned(backend)?;
     if unowned.is_empty() {
         println!(
@@ -418,7 +418,7 @@ fn list_unowned(backend: &dyn zeroclaw_infra::session_backend::SessionBackend) -
 }
 
 fn collect_unowned(
-    backend: &dyn zeroclaw_infra::session_backend::SessionBackend,
+    backend: &dyn ox1337claw_infra::session_backend::SessionBackend,
 ) -> Result<Vec<(String, usize)>> {
     // Use per-row metadata (`message_count`) instead of loading each full
     // transcript just to count messages. sqlite returns the count straight
@@ -460,8 +460,8 @@ mod tests {
     use super::*;
     use std::collections::HashMap;
     use std::sync::Mutex;
-    use zeroclaw_infra::session_backend::{ClaimOutcome, SessionBackend};
-    use zeroclaw_providers::ChatMessage;
+    use ox1337claw_infra::session_backend::{ClaimOutcome, SessionBackend};
+    use ox1337claw_providers::ChatMessage;
 
     type SessionData = (Vec<ChatMessage>, Option<String>);
 

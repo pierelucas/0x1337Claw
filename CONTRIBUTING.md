@@ -53,15 +53,15 @@ Use exactly one slash. Keep `master` as the integration branch.
 | `ci/` | CI/CD pipelines and GitHub Actions | `ci/check-markdown` |
 | `build/` | Build tooling and packaging | `build/linux-archive` |
 | `security/` | Security fixes and hardening | `security/validate-export-paths` |
-| `sync/` | [ZeroClaw updates](#bring-in-zeroclaw-updates) | `sync/zeroclaw-2026-12-26` |
+| `sync/` | [ZeroClaw updates](#bring-in-ox1337claw-updates) | `sync/ox1337claw-2026-12-26` |
 
-For upstream syncs, use `sync/zeroclaw-YYYY-MM-DD` with the actual date.
+For upstream syncs, use `sync/ox1337claw-YYYY-MM-DD` with the actual date.
 Before pushing, check `git branch --show-current` against this table.
 
 ## Start one change
 
 `origin` is the [fork](https://github.com/pierelucas/0x1337Claw).
-`upstream` is [ZeroClaw](https://github.com/zeroclaw-labs/zeroclaw) for fetching.
+`upstream` is [ZeroClaw](https://github.com/ox1337claw-labs/ox1337claw) for fetching.
 Check the remote names before pushing. Follow the [branch naming rules](#branch-naming).
 
 With a clean checkout and no other session using it, start from the fork's latest master.
@@ -134,7 +134,7 @@ Keep the upstream merge separate from new features.
 ```bash
 git fetch upstream
 git log --oneline HEAD..upstream/master
-git switch -c "sync/zeroclaw-$(date +%F)"
+git switch -c "sync/ox1337claw-$(date +%F)"
 git merge --no-ff --no-commit upstream/master
 ```
 

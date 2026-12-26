@@ -20,7 +20,7 @@ cargo build --release --features channel-amqp,channel-matrix
 
 </div>
 
-The result is a `zeroclaw` binary that loads the `amqp` and `matrix` channel types. A binary built without `channel-amqp` rejects an `amqp` channel block at startup and logs a warning instead of loading it.
+The result is a `ox1337claw` binary that loads the `amqp` and `matrix` channel types. A binary built without `channel-amqp` rejects an `amqp` channel block at startup and logs a warning instead of loading it.
 
 ## 2. The Artifacts
 
@@ -28,7 +28,7 @@ Three things live under the ZeroClaw install root:
 
 | Artifact | Location | Role |
 |---|---|---|
-| ZeroClaw config | `~/.zeroclaw/` | The agent, the AMQP + Matrix channels, and the `sop` settings. |
+| ZeroClaw config | `~/.ox1337claw/` | The agent, the AMQP + Matrix channels, and the `sop` settings. |
 | `sops/stagex-update/` | `<install>/shared/sops/stagex-update/` | The pipeline: `SOP.toml` (metadata) + `SOP.md` (the eight steps). |
 | `skills/stagex-update/` | `<install>/shared/skills/stagex-update/` | The glue that fires the SOP on a release event. |
 
@@ -42,16 +42,16 @@ Each delivery's JSON body is mapped into the agent's inbound message by `content
 
 ## 3. Validation
 
-The `zeroclaw sop` surface is three subcommands. There is no `run` subcommand; runs start from a trigger or from the `sop_execute` tool.
+The `ox1337claw sop` surface is three subcommands. There is no `run` subcommand; runs start from a trigger or from the `sop_execute` tool.
 
 <div class="os-tabs-src">
 
 #### sh
 
 ```sh
-zeroclaw sop list
-zeroclaw sop validate stagex-update
-zeroclaw sop show stagex-update
+ox1337claw sop list
+ox1337claw sop validate stagex-update
+ox1337claw sop show stagex-update
 ```
 
 </div>
@@ -67,7 +67,7 @@ The bot runs as a long-lived daemon so it stays connected to the broker and the 
 #### sh
 
 ```sh
-zeroclaw daemon
+ox1337claw daemon
 ```
 
 </div>
@@ -79,8 +79,8 @@ On an always-on host it runs as a managed service that restarts with the machine
 #### sh
 
 ```sh
-zeroclaw service install
-zeroclaw service start
+ox1337claw service install
+ox1337claw service start
 ```
 
 </div>

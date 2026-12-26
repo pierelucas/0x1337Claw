@@ -38,8 +38,8 @@ uname -m
 
 # Optionally download the experimental 64-bit (aarch64) binary.
 # A 404 means this release did not build it; use the source build below instead.
-if curl -fLO https://github.com/zeroclaw-labs/zeroclaw/releases/latest/download/zeroclaw-aarch64-linux-android.tar.gz; then
-  tar xzf zeroclaw-aarch64-linux-android.tar.gz
+if curl -fLO https://github.com/ox1337claw-labs/ox1337claw/releases/latest/download/ox1337claw-aarch64-linux-android.tar.gz; then
+  tar xzf ox1337claw-aarch64-linux-android.tar.gz
 else
   echo "Download failed. If GitHub reported 404, build from source below. Otherwise, check the error and retry."
 fi
@@ -57,14 +57,14 @@ build from source when the asset is missing, or resolve the download error and r
 #### sh
 
 ```sh
-chmod +x zeroclaw
-mv zeroclaw $PREFIX/bin/
+chmod +x ox1337claw
+mv ox1337claw $PREFIX/bin/
 
 # Verify installation
-zeroclaw --version
+ox1337claw --version
 
 # Run setup
-zeroclaw quickstart
+ox1337claw quickstart
 ```
 
 </div>
@@ -79,9 +79,9 @@ For advanced users who want to run ZeroClaw outside Termux:
 
 ```sh
 # From your computer with ADB
-adb push zeroclaw /data/local/tmp/
-adb shell chmod +x /data/local/tmp/zeroclaw
-adb shell /data/local/tmp/zeroclaw --version
+adb push ox1337claw /data/local/tmp/
+adb shell chmod +x /data/local/tmp/ox1337claw
+adb shell /data/local/tmp/ox1337claw --version
 ```
 
 </div>
@@ -93,7 +93,7 @@ adb shell /data/local/tmp/zeroclaw --version
 - **No systemd:** Use Termux's `termux-services` for daemon mode
 - **Storage access:** Requires Termux storage permissions (`termux-setup-storage`)
 - **Network:** Some features may require Android VPN permission for local binding
-- **Artifact contents:** The Android artifact contains `zeroclaw` but not `zerocode`; the terminal dependencies required by `zerocode` are unavailable for this target.
+- **Artifact contents:** The Android artifact contains `ox1337claw` but not `zerocode`; the terminal dependencies required by `zerocode` are unavailable for this target.
 
 ## Building from Source
 
@@ -128,7 +128,7 @@ cargo build --release --target aarch64-linux-android
 #### sh
 
 ```sh
-chmod +x zeroclaw
+chmod +x ox1337claw
 ```
 
 </div>

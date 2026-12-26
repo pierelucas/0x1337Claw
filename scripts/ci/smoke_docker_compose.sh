@@ -8,8 +8,8 @@ requested_host_port="${ZEROCLAW_COMPOSE_SMOKE_HOST_PORT:-42618}"
 smoke_root="$(mktemp -d)"
 override_file="$smoke_root/compose.override.yml"
 config_file="$smoke_root/config.toml"
-project_name="zeroclaw-compose-smoke-$$"
-container_name="zeroclaw-compose-smoke-$$"
+project_name="ox1337claw-compose-smoke-$$"
+container_name="ox1337claw-compose-smoke-$$"
 
 compose() {
   HOST_PORT="127.0.0.1:${requested_host_port}" \
@@ -47,19 +47,19 @@ CONFIG
 
 cat > "$override_file" <<'COMPOSE'
 services:
-  zeroclaw:
+  ox1337claw:
     image: "${ZEROCLAW_COMPOSE_SMOKE_IMAGE}"
     pull_policy: never
     container_name: "${ZEROCLAW_COMPOSE_SMOKE_CONTAINER}"
     restart: "no"
     volumes:
-      - "${ZEROCLAW_COMPOSE_SMOKE_CONFIG}:/zeroclaw-data/.zeroclaw/config.toml:ro"
+      - "${ZEROCLAW_COMPOSE_SMOKE_CONFIG}:/ox1337claw-data/.ox1337claw/config.toml:ro"
 COMPOSE
 
 compose config --quiet
 compose up --detach
 
-published="$(compose port zeroclaw 42617 | sed -n '1p')"
+published="$(compose port ox1337claw 42617 | sed -n '1p')"
 published_port="${published##*:}"
 published_address="${published%:*}"
 case "$published_port" in
@@ -99,6 +99,6 @@ for _attempt in $(seq 1 30); do
 done
 
 compose ps >&2
-compose logs zeroclaw >&2
+compose logs ox1337claw >&2
 echo "gateway did not become reachable through published port $published_port" >&2
 exit 1

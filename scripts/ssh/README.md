@@ -18,7 +18,7 @@ Requires Linux, OpenSSH 8.7 or later, util-linux `setpriv`, and an operator-owne
 SSH agent/configuration. Build the default-off feature explicitly:
 
 ```sh
-cargo build --locked --release -p zeroclaw-tools --features task-ssh-broker --bin zeroclaw-ssh-task
+cargo build --locked --release -p ox1337claw-tools --features task-ssh-broker --bin ox1337claw-ssh-task
 ```
 
 1. Install that native binary in a protected, non-writable executable directory.
@@ -89,9 +89,9 @@ wrapper and restarting. Do not remove existing credentials or host trust.
 ## Validation and review boundary
 
 ```sh
-cargo test --locked -p zeroclaw-tools --features task-ssh-broker --lib task_ssh_broker::tests
-cargo test --locked -p zeroclaw-tools --lib task_ssh::tests
-cargo check --locked -p zeroclaw-tools --features task-ssh-broker --bin zeroclaw-ssh-task
+cargo test --locked -p ox1337claw-tools --features task-ssh-broker --lib task_ssh_broker::tests
+cargo test --locked -p ox1337claw-tools --lib task_ssh::tests
+cargo check --locked -p ox1337claw-tools --features task-ssh-broker --bin ox1337claw-ssh-task
 ```
 
 Required opt-in CI executes the native broker tests and binary check. Regressions
@@ -100,8 +100,8 @@ failure, bounded safe diagnostics, root/socket validation, fake sockets, real
 TERM-ignoring proxy descendants, abrupt broker death, EOF, idle retirement and
 bounded concurrent cleanup. #12518 tracks final parity/migration acceptance.
 #11869 must land before this native increment. The shared sandbox wrapper and
-turn ownership now live in `zeroclaw-kernel`, beside the existing registrations.
-No new functionality remains in `zeroclaw-runtime`, so #12266 is no longer a
+turn ownership now live in `ox1337claw-kernel`, beside the existing registrations.
+No new functionality remains in `ox1337claw-runtime`, so #12266 is no longer a
 placement prerequisite. No additional coding-CLI identity injection is introduced.
 
 Catalog-backed credentials and vault signing are outside this agent-only slice.

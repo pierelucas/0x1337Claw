@@ -184,8 +184,8 @@ pub enum MemoryBackendKind {
 
 // ── Config explorer wire shapes ────────────────────────────────
 
-/// Schema field-kind tag mirroring `zeroclaw_config::traits::PropKind`.
-/// zerocode does not depend on `zeroclaw-config`, so adding a variant in
+/// Schema field-kind tag mirroring `ox1337claw_config::traits::PropKind`.
+/// zerocode does not depend on `ox1337claw-config`, so adding a variant in
 /// the schema must be mirrored here by hand: an unknown tag fails to
 /// deserialize the whole `config/list` response.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
@@ -207,7 +207,7 @@ pub enum PropKind {
 
 impl PropKind {
     /// Wire name string, matching the canonical
-    /// `zeroclaw_config::traits::PropKind::wire_name`. Used by the
+    /// `ox1337claw_config::traits::PropKind::wire_name`. Used by the
     /// config explorer to render type hints.
     pub fn wire_name(self) -> &'static str {
         match self {
@@ -226,8 +226,8 @@ impl PropKind {
 }
 
 /// Alias namespace for reference scalars and arrays. Wire mirror of
-/// `zeroclaw_config::traits::AliasSource`; zerocode does not depend on
-/// `zeroclaw-config`.
+/// `ox1337claw_config::traits::AliasSource`; zerocode does not depend on
+/// `ox1337claw-config`.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum AliasSource {
@@ -245,7 +245,7 @@ pub enum AliasSource {
 }
 
 /// Schema-defined config tab grouping. Mirrors
-/// `zeroclaw_config::traits::ConfigTab`. `Default` is `None` — the
+/// `ox1337claw_config::traits::ConfigTab`. `Default` is `None` — the
 /// "flat list, no tab bar" state.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Hash, Default)]
 pub enum ConfigTab {
@@ -319,7 +319,7 @@ pub struct ConfigFieldSetup {
 }
 
 /// Single config-property descriptor returned by `config/list` and
-/// `config/sections`. Mirrors `zeroclaw_config::traits::ConfigFieldEntry`.
+/// `config/sections`. Mirrors `ox1337claw_config::traits::ConfigFieldEntry`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ConfigFieldEntry {
     pub path: String,
@@ -346,7 +346,7 @@ pub struct ConfigFieldEntry {
 }
 
 /// Section-page shape returned by `config/sections`. Mirrors
-/// `zeroclaw_config::sections::SectionShape`.
+/// `ox1337claw_config::sections::SectionShape`.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum SectionShape {
@@ -416,7 +416,7 @@ pub enum ElicitationShape {
 impl ElicitationShape {
     /// Best-effort decoder. The daemon always emits the
     /// `single_select_schema` / `multi_select_schema` shape from
-    /// `zeroclaw-api`, so a return of `None` means a future schema
+    /// `ox1337claw-api`, so a return of `None` means a future schema
     /// shape we don't yet render — the TUI auto-cancels in that case.
     pub fn from_schema(schema: &Value) -> Option<Self> {
         let properties = schema.get("properties")?.as_object()?;

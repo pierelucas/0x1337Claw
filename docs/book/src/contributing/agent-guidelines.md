@@ -35,7 +35,7 @@ Allowed examples:
 
 ## Architecture And Ownership
 
-ZeroClaw is a Rust-first, trait-driven agent runtime. Primary extension traits live in `crates/zeroclaw-api/src/`:
+ZeroClaw is a Rust-first, trait-driven agent runtime. Primary extension traits live in `crates/ox1337claw-api/src/`:
 
 - `model_provider.rs` (`ModelProvider`)
 - `channel.rs` (`Channel`)
@@ -55,26 +55,26 @@ The stability-tier definitions and versioning policy live in [FND-001](../founda
 
 | Component | Tier | Notes |
 | --- | --- | --- |
-| `zeroclaw-api` | Experimental | Stable at v1.0.0 (formal milestone) |
-| `zeroclaw-config` | Beta | Stable at v0.8.0 |
-| `zeroclaw-log` | Beta | Unified log emission, JSONL persistence, and broadcast hook |
-| `zeroclaw-providers` | Beta | |
-| `zeroclaw-memory` | Beta | |
-| `zeroclaw-infra` | Beta | |
-| `zeroclaw-buildinfo` | Experimental | Shared `build.rs` stamp: renders `git describe`, or `ZEROCLAW_BUILD_ID` when the checkout is absent, into `ZEROCLAW_VERSION` for the daemon and relay binaries; build-dependency only, no runtime API |
-| `zeroclaw-commands` | Experimental | Built-in command catalog and metadata |
-| `zeroclaw-goal` | Experimental | Transport-neutral Goal policy and execution contracts |
-| `zeroclaw-tool-call-parser` | Beta | Stable at v0.8.0 |
-| `zeroclaw-channels` | Experimental | Plugin migration at v1.0.0 |
-| `zeroclaw-tools` | Experimental | Plugin migration at v1.0.0 |
-| `zeroclaw-runtime` | Experimental | Agent runtime: agent loop, security, cron, SOP, skills, and observability |
-| `zeroclaw-gateway` | Experimental | Separate binary at v0.9.0 |
+| `ox1337claw-api` | Experimental | Stable at v1.0.0 (formal milestone) |
+| `ox1337claw-config` | Beta | Stable at v0.8.0 |
+| `ox1337claw-log` | Beta | Unified log emission, JSONL persistence, and broadcast hook |
+| `ox1337claw-providers` | Beta | |
+| `ox1337claw-memory` | Beta | |
+| `ox1337claw-infra` | Beta | |
+| `ox1337claw-buildinfo` | Experimental | Shared `build.rs` stamp: renders `git describe`, or `ZEROCLAW_BUILD_ID` when the checkout is absent, into `ZEROCLAW_VERSION` for the daemon and relay binaries; build-dependency only, no runtime API |
+| `ox1337claw-commands` | Experimental | Built-in command catalog and metadata |
+| `ox1337claw-goal` | Experimental | Transport-neutral Goal policy and execution contracts |
+| `ox1337claw-tool-call-parser` | Beta | Stable at v0.8.0 |
+| `ox1337claw-channels` | Experimental | Plugin migration at v1.0.0 |
+| `ox1337claw-tools` | Experimental | Plugin migration at v1.0.0 |
+| `ox1337claw-runtime` | Experimental | Agent runtime: agent loop, security, cron, SOP, skills, and observability |
+| `ox1337claw-gateway` | Experimental | Separate binary at v0.9.0 |
 | `zerocode` | Experimental | TUI onboarding wizard |
-| `zeroclaw-plugins` | Experimental | WASM plugin system and foundation for the v1.0.0 plugin ecosystem |
-| `zeroclaw-hardware` | Experimental | USB discovery, peripherals, and serial support |
-| `zeroclaw-macros` | Beta | Tightly coupled to the config schema |
-| `zeroclaw-eval` | Experimental | Agent evaluation harness with deterministic replay of LLM trace fixtures |
-| `zeroclaw-spawn` | Beta | Attribution-propagating `tokio::spawn` wrapper layered on `zeroclaw-log` |
+| `ox1337claw-plugins` | Experimental | WASM plugin system and foundation for the v1.0.0 plugin ecosystem |
+| `ox1337claw-hardware` | Experimental | USB discovery, peripherals, and serial support |
+| `ox1337claw-macros` | Beta | Tightly coupled to the config schema |
+| `ox1337claw-eval` | Experimental | Agent evaluation harness with deterministic replay of LLM trace fixtures |
+| `ox1337claw-spawn` | Beta | Attribution-propagating `tokio::spawn` wrapper layered on `ox1337claw-log` |
 
 Stable components follow the breaking-change policy. Beta components may make breaking changes in a MINOR release with changelog notes. Experimental components carry no stability guarantee. Tiers are promoted, never demoted, through deliberate team decision.
 
@@ -111,4 +111,4 @@ User-facing text and English-only logging rules remain in root `AGENTS.md`. The 
 - [Testing](./testing.md)
 - [Architecture overview](../architecture/overview.md)
 - [Superseding pull requests](../maintainers/superseding.md)
-- [Audit policy](https://github.com/zeroclaw-labs/zeroclaw/blob/master/docs/maintainers/audit-policy.md)
+- [Audit policy](https://github.com/ox1337claw-labs/ox1337claw/blob/master/docs/maintainers/audit-policy.md)

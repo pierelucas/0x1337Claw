@@ -4,8 +4,8 @@ title: Configured agents have explicit runtime boundaries under one daemon
 date: 2026-07-19
 status: accepted
 relates-to:
-  - https://github.com/zeroclaw-labs/zeroclaw/issues/5890
-  - https://github.com/zeroclaw-labs/zeroclaw/pull/6398
+  - https://github.com/ox1337claw-labs/ox1337claw/issues/5890
+  - https://github.com/ox1337claw-labs/ox1337claw/pull/6398
   - ADR-005
   - ADR-010
   - docs/book/src/agents/overview.md
@@ -15,9 +15,9 @@ relates-to:
 
 # ADR-011: Configured Agents Have Explicit Runtime Boundaries Under One Daemon
 
-This is a retroactive record of the multi-agent architecture shipped through [#6398](https://github.com/zeroclaw-labs/zeroclaw/pull/6398) in v0.8.0-beta-1. The date above is the date this ADR was added, not the original implementation date.
+This is a retroactive record of the multi-agent architecture shipped through [#6398](https://github.com/ox1337claw-labs/ox1337claw/pull/6398) in v0.8.0-beta-1. The date above is the date this ADR was added, not the original implementation date.
 
-Accepted RFC [#5890](https://github.com/zeroclaw-labs/zeroclaw/issues/5890) proposed a broader multi-agent UX and configuration model. This record captures five durable boundaries that shipped: named identities, one supervising daemon, explicit channel relationships, agent-scoped memory, and per-agent runtime-policy and workspace scope. It does not ratify the RFC's unshipped alias-only join requirement, `memory_namespaces` schema, bundle taxonomy, swarm shape, or deferred dashboard and observability contracts.
+Accepted RFC [#5890](https://github.com/ox1337claw-labs/ox1337claw/issues/5890) proposed a broader multi-agent UX and configuration model. This record captures five durable boundaries that shipped: named identities, one supervising daemon, explicit channel relationships, agent-scoped memory, and per-agent runtime-policy and workspace scope. It does not ratify the RFC's unshipped alias-only join requirement, `memory_namespaces` schema, bundle taxonomy, swarm shape, or deferred dashboard and observability contracts.
 
 ## Context
 
@@ -33,7 +33,7 @@ Each `[agents.<alias>]` entry defines an addressable agent identity. The alias s
 
 Each agent has its own workspace boundary and identity source. Identity files are resolved for that agent rather than from one install-wide personality.
 
-One `zeroclaw daemon` process supervises the enabled configured agents and their channel bindings. This does not mean each agent owns an always-running process or loop. It means daemon operation starts and coordinates the configured set rather than requiring one daemon per identity.
+One `ox1337claw daemon` process supervises the enabled configured agents and their channel bindings. This does not mean each agent owns an always-running process or loop. It means daemon operation starts and coordinates the configured set rather than requiring one daemon per identity.
 
 ### Explicit communication
 
@@ -88,14 +88,14 @@ Follow-up decisions:
 
 ## References
 
-- [RFC #5890: Multi-agent UX flow](https://github.com/zeroclaw-labs/zeroclaw/issues/5890)
-- [PR #6398: Multi-agent V3 runtime and schema](https://github.com/zeroclaw-labs/zeroclaw/pull/6398)
+- [RFC #5890: Multi-agent UX flow](https://github.com/ox1337claw-labs/ox1337claw/issues/5890)
+- [PR #6398: Multi-agent V3 runtime and schema](https://github.com/ox1337claw-labs/ox1337claw/pull/6398)
 - [Agents](../../agents/overview.md)
 - [Running agents](../../agents/operating.md)
 - [Runtime internals](../../agents/internals.md)
 - [Peer groups](../../channels/peer-groups.md)
-- `crates/zeroclaw-config/src/schema.rs`
-- `crates/zeroclaw-config/src/multi_agent.rs`
-- `crates/zeroclaw-config/src/policy.rs`
-- `crates/zeroclaw-channels/src/orchestrator/mod.rs`
-- `crates/zeroclaw-memory/src/agent_scoped.rs`
+- `crates/ox1337claw-config/src/schema.rs`
+- `crates/ox1337claw-config/src/multi_agent.rs`
+- `crates/ox1337claw-config/src/policy.rs`
+- `crates/ox1337claw-channels/src/orchestrator/mod.rs`
+- `crates/ox1337claw-memory/src/agent_scoped.rs`

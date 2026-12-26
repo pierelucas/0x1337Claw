@@ -1,6 +1,6 @@
 #!/bin/sh
 # test-registry-skills.sh — End-to-end test for registry-based skill installation
-# Installs every skill from zeroclaw-labs/zeroclaw-skills by bare name,
+# Installs every skill from ox1337claw-labs/ox1337claw-skills by bare name,
 # verifies metadata, and cleans up.
 # Must be run from repo root.
 set -eu
@@ -24,12 +24,12 @@ fail() { TESTS=$((TESTS + 1)); FAILURES=$((FAILURES + 1)); printf "  ${RED}✗${
 info() { printf "\n${BOLD}%s${RESET}\n" "$*"; }
 warn() { printf "  ${YELLOW}⚠${RESET} %s\n" "$*"; }
 
-# ── Resolve zeroclaw binary ─────────────────────────────────────
+# ── Resolve ox1337claw binary ─────────────────────────────────────
 ZEROCLAW=""
 for candidate in \
-  "$REPO_ROOT/target/debug/zeroclaw" \
-  "$REPO_ROOT/target/release/zeroclaw" \
-  "$(command -v zeroclaw 2>/dev/null || true)"; do
+  "$REPO_ROOT/target/debug/ox1337claw" \
+  "$REPO_ROOT/target/release/ox1337claw" \
+  "$(command -v ox1337claw 2>/dev/null || true)"; do
   if [ -n "$candidate" ] && [ -x "$candidate" ]; then
     ZEROCLAW="$candidate"
     break
@@ -37,7 +37,7 @@ for candidate in \
 done
 
 if [ -z "$ZEROCLAW" ]; then
-  printf "${RED}Error: No zeroclaw binary found. Run 'cargo build' first.${RESET}\n"
+  printf "${RED}Error: No ox1337claw binary found. Run 'cargo build' first.${RESET}\n"
   exit 1
 fi
 
@@ -46,8 +46,8 @@ printf "${DIM}Binary:  %s${RESET}\n" "$ZEROCLAW"
 printf "${DIM}Branch:  %s${RESET}\n" "$(git branch --show-current 2>/dev/null || echo 'unknown')"
 
 # ── Discover skills from the registry cache ──────────────────────
-SKILLS_DIR="$HOME/.zeroclaw/workspace/skills"
-REGISTRY_DIR="$HOME/.zeroclaw/workspace/skills-registry"
+SKILLS_DIR="$HOME/.ox1337claw/workspace/skills"
+REGISTRY_DIR="$HOME/.ox1337claw/workspace/skills-registry"
 
 # Bootstrap the registry cache by attempting a dummy install (which
 # clones/pulls the registry even though it fails).
@@ -171,14 +171,14 @@ fi
 # ══════════════════════════════════════════════════════════════════
 info "=== Registry cache ==="
 
-REGISTRY_DIR="$HOME/.zeroclaw/workspace/skills-registry"
+REGISTRY_DIR="$HOME/.ox1337claw/workspace/skills-registry"
 if [ -d "$REGISTRY_DIR" ]; then
   pass "registry cache exists at $REGISTRY_DIR"
 else
   fail "registry cache not found"
 fi
 
-if [ -f "$REGISTRY_DIR/.zeroclaw-skills-registry-sync" ]; then
+if [ -f "$REGISTRY_DIR/.ox1337claw-skills-registry-sync" ]; then
   pass "sync marker present"
 else
   fail "sync marker missing"

@@ -28,7 +28,7 @@ request in a turn, with the o200k tokenizer, on a bare agent with no workspace
 files, skills, or MCP servers. Your own agents will be larger by whatever those
 add.
 
-The built-in `zeroclaw-docs` guide explains how to operate ZeroClaw itself. It
+The built-in `ox1337claw-docs` guide explains how to operate ZeroClaw itself. It
 is off unless the agent's runtime profile sets `builtin_skills = true`. An agent
 with `read_skill` then sees only the guide's name and description and loads the
 rest when needed. Minimal and shell-only include no `read_skill`, so ZeroClaw
@@ -123,16 +123,16 @@ with the same limits as above.
 
 Each cell gives the tasks passed and the change in total input tokens against
 the guide inlined. With the guide, agents started by reading this
-installation's values with `zeroclaw config list` or `get`. An earlier version
-of the guide sent them to `zeroclaw config schema` first, which describes every
+installation's values with `ox1337claw config list` or `get`. An earlier version
+of the guide sent them to `ox1337claw config schema` first, which describes every
 possible key and its default rather than this installation's values. On the
 same build, the current guide used 55% fewer input tokens than that version on
 these tasks with `gpt-6.2-sol` and 53% fewer with Qwen3.8-27B, and took less
 time. Every failed run had at least one file write refused by the command
 policy below. Measured on 2026-12-10; the per-run results and analysis are in
-[zeroclaw-ab](https://github.com/zeroclaw-labs/zeroclaw-ab/tree/main/findings/2026-12-guide-rewrite),
+[ox1337claw-ab](https://github.com/ox1337claw-labs/ox1337claw-ab/tree/main/findings/2026-12-guide-rewrite),
 and the earlier version's results, including `claude-opus-5-5`, are in
-[the first test](https://github.com/zeroclaw-labs/zeroclaw-ab/tree/main/findings/2026-12-builtin-guide).
+[the first test](https://github.com/ox1337claw-labs/ox1337claw-ab/tree/main/findings/2026-12-builtin-guide).
 
 ## Shell-only and the command policy
 

@@ -40,7 +40,7 @@ Before testing message flow:
 
 ### Adding the bot to a room
 
-Invite the bot's user ID (for example `@zeroclaw:example.org`) to the room
+Invite the bot's user ID (for example `@ox1337claw:example.org`) to the room
 from any Matrix client, the same way you would invite a person (in Element:
 room info → People → Invite). A direct message works the same way: start a
 DM with the bot's user ID. While the daemon is running, ZeroClaw accepts the
@@ -186,18 +186,18 @@ Response:
 
 ### Step 2: Apply both values to ZeroClaw
 
-Put `access_token`, `device_id`, and `user_id` from the response into your `[channels.matrix.<alias>]` block (see [§2](#2-configuration) for where to set them), then restart: `zeroclaw service restart`.
+Put `access_token`, `device_id`, and `user_id` from the response into your `[channels.matrix.<alias>]` block (see [§2](#2-configuration) for where to set them), then restart: `ox1337claw service restart`.
 
 ### Notes
 
-- **Keep a copy of the token** when you first paste it. Secrets are encrypted at rest and `zeroclaw config get` will print `[masked]` for the token field; you can't retrieve it later. Stash it in a scratch note if you'll need it for the curl validation snippets in [§5C](#c-token-and-identity).
+- **Keep a copy of the token** when you first paste it. Secrets are encrypted at rest and `ox1337claw config get` will print `[masked]` for the token field; you can't retrieve it later. Stash it in a scratch note if you'll need it for the curl validation snippets in [§5C](#c-token-and-identity).
 - **Reuse the same `device_id` on every restart**: changing it forces a new server-side device registration, which breaks key sharing and verification in encrypted rooms. The auto-recovery path in [§8](#8-auto-recovery-from-corrupted-local-state) handles the rare cases where wiping is genuinely the right call.
-- **Rotating the access token later** without re-running the wizard: update the `access_token` field in your config (see [§2](#2-configuration)), then `zeroclaw service restart`.
+- **Rotating the access token later** without re-running the wizard: update the `access_token` field in your config (see [§2](#2-configuration)), then `ox1337claw service restart`.
 - **Token shows as expired or invalid** at startup: mint a new one with the same curl, repeat Step 2.
 
 ## 4. Quick validation
 
-Apply the field set in [§2](#2-configuration) if you haven't yet, then restart with `zeroclaw service restart` (background) or `zeroclaw daemon` (foreground). Send a plain-text message in the configured Matrix room. Confirm:
+Apply the field set in [§2](#2-configuration) if you haven't yet, then restart with `ox1337claw service restart` (background) or `ox1337claw daemon` (foreground). Send a plain-text message in the configured Matrix room. Confirm:
 
 - ZeroClaw logs show the Matrix listener starting with no repeated sync/auth errors.
 - In an encrypted room, the bot can read and reply to encrypted messages from allowed users.
@@ -235,7 +235,7 @@ When set, the channel sends the operator a DM naming the sender, the source room
 
 ### C. Token and identity
 
-Secrets are encrypted at rest and not retrievable: `zeroclaw config get` prints `[masked]` for any secret field. To run the checks below, use the access token you minted in [§3](#3-token-path-alternative-obtaining-access_token-and-device_id) (or mint a fresh one) and your own homeserver URL.
+Secrets are encrypted at rest and not retrievable: `ox1337claw config get` prints `[masked]` for any secret field. To run the checks below, use the access token you minted in [§3](#3-token-path-alternative-obtaining-access_token-and-device_id) (or mint a fresh one) and your own homeserver URL.
 
 Validate the token server-side:
 
@@ -252,7 +252,7 @@ curl -sS -H "Authorization: Bearer <access_token>" \
 
 - Returned `user_id` must match the bot account.
 - If `device_id` is missing from the response, set it manually (see [§5H](#h-finding-device_id-for-an-existing-token)).
-- Rotate the access token: update the `access_token` field in your config (see [§2](#2-configuration)), then `zeroclaw service restart`.
+- Rotate the access token: update the `access_token` field in your config (see [§2](#2-configuration)), then `ox1337claw service restart`.
 
 ### D. E2EE-specific checks
 
@@ -271,7 +271,7 @@ ZeroClaw suppresses `matrix_sdk`, `matrix_sdk_base`, and `matrix_sdk_crypto` to 
 #### sh
 
 ```sh
-RUST_LOG=info,matrix_sdk=info,matrix_sdk_base=info,matrix_sdk_crypto=info zeroclaw daemon
+RUST_LOG=info,matrix_sdk=info,matrix_sdk_base=info,matrix_sdk_crypto=info ox1337claw daemon
 ```
 
 </div>
@@ -326,7 +326,7 @@ If `device_id` is missing, the token was created without a device login (e.g. vi
 1. Log in as the bot account in Element.
 2. Settings → Sessions.
 3. Copy the Device ID for the active session.
-4. Set `device_id` in your config (see [§2](#2-configuration)), then `zeroclaw service restart`. Keep `device_id` stable: changing it forces a new device registration, which breaks existing key sharing and verification.
+4. Set `device_id` in your config (see [§2](#2-configuration)), then `ox1337claw service restart`. Keep `device_id` stable: changing it forces a new device registration, which breaks existing key sharing and verification.
 
 ### H (continued). Crypto-store deletion recovery
 
@@ -345,7 +345,7 @@ A fresh login creates a new device with a new `device_id`, sidestepping the OTK 
    #### sh
 
    ```sh
-   zeroclaw service stop
+   ox1337claw service stop
    ```
 
    </div>
@@ -373,7 +373,7 @@ A fresh login creates a new device with a new `device_id`, sidestepping the OTK 
    #### sh
 
    ```sh
-   rm -rf ~/.zeroclaw/state/matrix/
+   rm -rf ~/.ox1337claw/state/matrix/
    ```
 
    </div>
@@ -387,7 +387,7 @@ A fresh login creates a new device with a new `device_id`, sidestepping the OTK 
    #### sh
 
    ```sh
-   zeroclaw service start
+   ox1337claw service start
    ```
 
    </div>
@@ -420,7 +420,7 @@ Apply the recovery key to ZeroClaw:
 
 {{#secret-config channels.matrix.<alias>.recovery_key}}
 
-Then `zeroclaw service restart`. The recovery key is encrypted at rest immediately.
+Then `ox1337claw service restart`. The recovery key is encrypted at rest immediately.
 
 #### Step 3: Restart
 
@@ -429,7 +429,7 @@ Then `zeroclaw service restart`. The recovery key is encrypted at rest immediate
 #### sh
 
 ```sh
-zeroclaw service restart
+ox1337claw service restart
 ```
 
 </div>
@@ -451,7 +451,7 @@ Matrix-channel-specific diagnostics:
 #### sh
 
 ```sh
-RUST_LOG=zeroclaw::channels::matrix=debug zeroclaw daemon
+RUST_LOG=ox1337claw::channels::matrix=debug ox1337claw daemon
 ```
 
 </div>
@@ -471,7 +471,7 @@ For SDK-level detail as well:
 #### sh
 
 ```sh
-RUST_LOG=zeroclaw::channels::matrix=debug,matrix_sdk_crypto=debug zeroclaw daemon
+RUST_LOG=ox1337claw::channels::matrix=debug,matrix_sdk_crypto=debug ox1337claw daemon
 ```
 
 </div>
@@ -493,7 +493,7 @@ RUST_LOG=zeroclaw::channels::matrix=debug,matrix_sdk_crypto=debug zeroclaw daemo
   - `output_modality = "mirror"`, the default, replies in kind: a voice message gets the text reply plus a voice note, a text message gets text only. The choice is made per message from the inbound event's voice flag (`org.matrix.msc3245.voice`), never from the transcript or from earlier messages in the room, so one sender's voice note cannot voice another sender's reply. With `[channels] debounce_ms` set, messages combined into one turn are answered in the modality of the first of them. A `text` group is always text-only. Because `mirror` is the default, a group that never set `output_modality` answers voice messages with a voice note alongside the text as soon as TTS is configured; set `output_modality = "text"` to keep text-only replies.
 - **Outbound voice markers:** the agent can also emit `[voice:<url|path>]` explicitly, which uploads that file as a voice note whatever the peer group says.
 - **Acknowledgement reactions:** controlled by `channels.matrix.ack_reactions` (default `true`). When on, the bot reacts with 👀 while processing and ✅ when done. Set to `false` to keep rooms reaction-free. The emoji themselves are configurable globally under `[channels]` and per alias under `[channels.matrix.<alias>]`; see [Acknowledgement reactions](./overview.md#acknowledgement-reactions).
-- **Persistent sessions:** on first successful login, ZeroClaw writes `~/.zeroclaw/state/matrix/session.json` (user_id + device_id + access_token + optional refresh_token). Subsequent restarts call `restore_session()` from that blob: no re-login. The matrix-rust-sdk SQLite crypto store lives alongside it at `~/.zeroclaw/state/matrix/store/`. **Once `session.json` exists, rotating `access_token` in config has no effect until the file is deleted**: the saved token wins. Delete `session.json` to force a re-login from config values.
+- **Persistent sessions:** on first successful login, ZeroClaw writes `~/.ox1337claw/state/matrix/session.json` (user_id + device_id + access_token + optional refresh_token). Subsequent restarts call `restore_session()` from that blob: no re-login. The matrix-rust-sdk SQLite crypto store lives alongside it at `~/.ox1337claw/state/matrix/store/`. **Once `session.json` exists, rotating `access_token` in config has no effect until the file is deleted**: the saved token wins. Delete `session.json` to force a re-login from config values.
 - **Cross-signing:** when `recovery_key` matches what is sealed in your account's server-side secret storage, ZeroClaw runs `recovery().recover(key)` on every startup, the SDK imports your existing master / self-signing / user-signing keys, and the freshly registered device is automatically signed. **No bootstrap, no UIA, no key rotation.** If your account doesn't yet have cross-signing set up, generate the recovery key in Element (Settings → Security & Privacy → Secure Backup) before configuring `recovery_key`.
 - **Cron delivery:** `delivery.to` should be a plain room id (`!abc:server`) or alias (`#room:server`). Older configs that wrote `<sender>||<room>` are tolerated: ZeroClaw extracts the last `!`/`#`-prefixed segment and warns about the malformed value.
 
@@ -537,7 +537,7 @@ for only one extension tool.
 
 ## 8. Auto-recovery from corrupted local state
 
-The matrix-rust-sdk default SQLite store is single-device and assumes the local view stays in sync with the homeserver. Two failure modes break that assumption irrecoverably; ZeroClaw detects each at startup and (when `password` + `user_id` are both configured) auto-wipes `~/.zeroclaw/state/matrix/` and re-authenticates so a fresh device is created server-side.
+The matrix-rust-sdk default SQLite store is single-device and assumes the local view stays in sync with the homeserver. Two failure modes break that assumption irrecoverably; ZeroClaw detects each at startup and (when `password` + `user_id` are both configured) auto-wipes `~/.ox1337claw/state/matrix/` and re-authenticates so a fresh device is created server-side.
 
 - **Orphan crypto state.** A `store/` directory exists but `session.json` doesn't (manual cleanup, interrupted prior install, etc.). Logging in fresh on top of orphaned crypto state reproduces `Duplicate one-time keys` / `SigningKeyChanged` conflicts that don't self-heal.
 - **`StateStoreDataKey::OneTimeKeyAlreadyUploaded` flag set.** The SDK persists this key into the state store the first time it sees a duplicate-OTK upload (per the SDK's own comment: "we forgot about some of our one-time keys. This will lead to UTDs."). It survives restarts; the only fix is wipe and re-register.
@@ -546,7 +546,7 @@ The matrix-rust-sdk default SQLite store is single-device and assumes the local 
 
 When **`recover()` itself fails** (typically `MAC check for the secret storage key failed`), the channel logs the homeserver's default secret-storage key id, whether the key event has passphrase info, the whitespace-stripped input length, and the full error chain: these point at *which* layer rejected the recovery key without leaking the value. Recovery failures are **non-fatal** (they don't trigger auto-wipe); the bot continues, the new device just won't be cross-signed.
 
-If `password` + `user_id` aren't configured, auto-recovery can't run: the channel bails with an actionable error pointing at the two choices: configure them, or `rm -rf ~/.zeroclaw/state/matrix/` manually.
+If `password` + `user_id` aren't configured, auto-recovery can't run: the channel bails with an actionable error pointing at the two choices: configure them, or `rm -rf ~/.ox1337claw/state/matrix/` manually.
 
 ## Tool approval over chat (`approval_timeout_secs`, `approval_typed_instructions`)
 

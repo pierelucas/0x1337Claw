@@ -4,15 +4,15 @@
 # or an HTTP server other than the channel listeners the core keeps as
 # documented exceptions (ADR-019 D8: webhook, Lark, LINE and voice-call).
 #
-#   cli_only_ratchet.sh run <target-triple> <unstripped-zeroclaw-binary>
+#   cli_only_ratchet.sh run <target-triple> <unstripped-ox1337claw-binary>
 #   cli_only_ratchet.sh check <tree.txt> <axum-dependents.txt> <symbols.txt>
 #
 # `check` decides over saved `cargo tree` and `nm` output, so the test can
 # drive it with fixtures. Release builds are stripped; pass a dev build.
 set -euo pipefail
 
-forbidden_crates=(zeroclaw-gateway include_dir)
-allowed_axum_dependents=(zeroclaw-channels)
+forbidden_crates=(ox1337claw-gateway include_dir)
+allowed_axum_dependents=(ox1337claw-channels)
 # `run`'s scratch dir. Script-level, not local: the EXIT trap reads it after
 # `run` has returned, and `set -u` would fail the script on an unset local.
 work=""
@@ -42,8 +42,8 @@ check() {
   if [ ! -s "$symbols" ]; then
     echo "::error::the binary has no symbols to inspect; pass an unstripped build"
     failed=1
-  elif grep -q 'zeroclaw_gateway::' "$symbols"; then
-    echo "::error::the CLI-only binary contains zeroclaw_gateway symbols"
+  elif grep -q 'ox1337claw_gateway::' "$symbols"; then
+    echo "::error::the CLI-only binary contains ox1337claw_gateway symbols"
     failed=1
   fi
   if [ "$failed" = 0 ]; then
@@ -56,13 +56,13 @@ run() {
   local target="$1" binary="$2" features version versions
   features="$(cargo run --quiet --locked -p xtask --bin generate -- features --selection cli-only --target "$target")"
   work="$(mktemp -d)"
-  cargo tree --locked --target "$target" -e normal --prefix none -p zeroclaw \
+  cargo tree --locked --target "$target" -e normal --prefix none -p ox1337claw \
     --no-default-features --features "$features" | sort -u > "$work/tree.txt"
   # An unqualified inverse query fails if the graph contains multiple versions.
   versions="$(awk '$1 == "axum" {print substr($2, 2)}' "$work/tree.txt" | sort -u)"
   while read -r version; do
     [ -n "$version" ] || continue
-    cargo tree --locked --target "$target" -e normal --prefix none -p zeroclaw \
+    cargo tree --locked --target "$target" -e normal --prefix none -p ox1337claw \
       --no-default-features --features "$features" -i "axum@${version}" --depth 1 \
       | tail -n +2
   done <<< "$versions" | sort -u > "$work/axum-dependents.txt"

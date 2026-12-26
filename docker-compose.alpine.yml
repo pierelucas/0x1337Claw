@@ -1,6 +1,6 @@
 services:
-  zeroclaw:
+  ox1337claw:
     build:
       context: .
       dockerfile: Dockerfile.alpine
-    image: zeroclaw:alpine
+    image: ox1337claw:alpine

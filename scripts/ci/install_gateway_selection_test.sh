@@ -10,7 +10,7 @@ for tool in awk basename cat cp du grep mkdir paste sort tr uname; do
 done
 cat >"$fixture/source/Cargo.toml" <<'EOF'
 [package]
-name = "zeroclaw"
+name = "ox1337claw"
 
 [workspace.package]
 version = "0.8.7"
@@ -36,7 +36,7 @@ if [ -n "${FIXTURE_BIN_CALLS:-}" ]; then
   printf '%s\n' "$*" >>"$FIXTURE_BIN_CALLS"
 fi
 case "$1" in
-  --version) echo 'zeroclaw 0.8.7' ;;
+  --version) echo 'ox1337claw 0.8.7' ;;
   --help) echo 'daemon   Run the daemon' ;;
   quickstart | daemon) ;;
   *) exit 1 ;;
@@ -50,7 +50,7 @@ case "$*" in
     echo 'agent-runtime,channel-matrix,gateway,schema-export' ;;
   'install --path . --locked --force' | 'install --path . --locked --force '*)
     mkdir -p "$CARGO_HOME/bin"
-    cp "$FIXTURE_BIN" "$CARGO_HOME/bin/zeroclaw"
+    cp "$FIXTURE_BIN" "$CARGO_HOME/bin/ox1337claw"
     printf '%s\n' "$*" >>"$FIXTURE_CALLS" ;;
   'web build')
     printf '%s\n' "$*" >>"$FIXTURE_CALLS" ;;
@@ -101,7 +101,7 @@ assert_install explicit-default "$install default"$'\nweb build' \
 assert_install ci-all "$install ci-all" \
   "$without_dashboard" --minimal --features ci-all || status=1
 assert_install kernel-only 'install --path . --locked --force --no-default-features' \
-  'zeroclaw agent to start chatting.' --minimal || status=1
+  'ox1337claw agent to start chatting.' --minimal || status=1
 
 python3 - "$root/install.sh" "$fixture" <<'PY' || status=1
 import os
@@ -166,7 +166,7 @@ def check_handoff(label, *, flags=(), answer=b"", shown=(), hidden=(), expected_
     print(f"PASS: {label}")
 
 
-cli_prompt = "Run the CLI quickstart (zeroclaw quickstart) now? [Y/n]"
+cli_prompt = "Run the CLI quickstart (ox1337claw quickstart) now? [Y/n]"
 setup_menu = "How would you like to complete setup?"
 browser_offer = "Open gateway in browser"
 
@@ -187,7 +187,7 @@ check_handoff(
 check_handoff(
     "interactive-kernel-only",
     flags=("--minimal",),
-    shown=("zeroclaw agent to start chatting.",),
+    shown=("ox1337claw agent to start chatting.",),
     hidden=(cli_prompt, setup_menu, browser_offer),
 )
 PY

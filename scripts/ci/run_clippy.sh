@@ -54,7 +54,7 @@ case "$scope" in
     workspace)
         command+=(
             --workspace
-            --exclude zeroclaw-desktop
+            --exclude ox1337claw-desktop
             --all-targets
             --features ci-all
         )
@@ -65,7 +65,7 @@ case "$scope" in
     tools)
         [ -n "$target" ] || usage
         command+=(
-            -p zeroclaw-tools
+            -p ox1337claw-tools
             --all-targets
             --all-features
             --target "$target"
@@ -96,7 +96,7 @@ if [ "$tee_status" -ne 0 ]; then
     exit "$tee_status"
 fi
 
-workspace_path_compiles="$(grep -E -c 'Compiling.*\([^)]*zeroclaw' "$cargo_log" || true)"
+workspace_path_compiles="$(grep -E -c 'Compiling.*\([^)]*ox1337claw' "$cargo_log" || true)"
 total_compiles="$(grep -c 'Compiling' "$cargo_log" || true)"
 downloaded_crates="$(grep -c 'Downloaded' "$cargo_log" || true)"
 cache_hit="${RUST_CACHE_HIT:-unknown}"

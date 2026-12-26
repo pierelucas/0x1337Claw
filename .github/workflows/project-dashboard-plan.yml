@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   plan:
-    if: github.repository == 'zeroclaw-labs/zeroclaw'
+    if: github.repository == 'ox1337claw-labs/ox1337claw'
     name: Plan issue dashboard status
     runs-on: ubuntu-latest
     timeout-minutes: 5

@@ -4,32 +4,32 @@ title: Runtime security and provenance use runtime-owned decision boundaries
 date: 2026-08-17
 status: proposed
 relates-to:
-  - https://github.com/zeroclaw-labs/zeroclaw/issues/7142
-  - https://github.com/zeroclaw-labs/zeroclaw/issues/6971
-  - https://github.com/zeroclaw-labs/zeroclaw/issues/6954
-  - https://github.com/zeroclaw-labs/zeroclaw/issues/7432
-  - https://github.com/zeroclaw-labs/zeroclaw/issues/7141
-  - https://github.com/zeroclaw-labs/zeroclaw/issues/7155
-  - https://github.com/zeroclaw-labs/zeroclaw/issues/6996
-  - https://github.com/zeroclaw-labs/zeroclaw/issues/6909
-  - https://github.com/zeroclaw-labs/zeroclaw/issues/3767
-  - https://github.com/zeroclaw-labs/zeroclaw/issues/6105
-  - https://github.com/zeroclaw-labs/zeroclaw/issues/8583
-  - https://github.com/zeroclaw-labs/zeroclaw/issues/8289
-  - https://github.com/zeroclaw-labs/zeroclaw/issues/8290
-  - https://github.com/zeroclaw-labs/zeroclaw/pull/10425
+  - https://github.com/ox1337claw-labs/ox1337claw/issues/7142
+  - https://github.com/ox1337claw-labs/ox1337claw/issues/6971
+  - https://github.com/ox1337claw-labs/ox1337claw/issues/6954
+  - https://github.com/ox1337claw-labs/ox1337claw/issues/7432
+  - https://github.com/ox1337claw-labs/ox1337claw/issues/7141
+  - https://github.com/ox1337claw-labs/ox1337claw/issues/7155
+  - https://github.com/ox1337claw-labs/ox1337claw/issues/6996
+  - https://github.com/ox1337claw-labs/ox1337claw/issues/6909
+  - https://github.com/ox1337claw-labs/ox1337claw/issues/3767
+  - https://github.com/ox1337claw-labs/ox1337claw/issues/6105
+  - https://github.com/ox1337claw-labs/ox1337claw/issues/8583
+  - https://github.com/ox1337claw-labs/ox1337claw/issues/8289
+  - https://github.com/ox1337claw-labs/ox1337claw/issues/8290
+  - https://github.com/ox1337claw-labs/ox1337claw/pull/10425
   - docs/book/src/architecture/request-lifecycle.md
   - docs/book/src/architecture/background-work-lifecycle.md
   - docs/book/src/architecture/tool-execution-lifecycle.md
   - docs/book/src/security/model.md
-  - crates/zeroclaw-api/src/ingress.rs
-  - crates/zeroclaw-runtime/src/agent/turn/mod.rs
-  - crates/zeroclaw-security/src/security/ingress.rs
-  - crates/zeroclaw-security/src/security/audit.rs
-  - crates/zeroclaw-security/src/approval/mod.rs
-  - crates/zeroclaw-runtime/src/cron/scheduler.rs
-  - crates/zeroclaw-runtime/src/tools/send_message_to_peer.rs
-  - crates/zeroclaw-runtime/src/tools/spawn_subagent.rs
+  - crates/ox1337claw-api/src/ingress.rs
+  - crates/ox1337claw-runtime/src/agent/turn/mod.rs
+  - crates/ox1337claw-security/src/security/ingress.rs
+  - crates/ox1337claw-security/src/security/audit.rs
+  - crates/ox1337claw-security/src/approval/mod.rs
+  - crates/ox1337claw-runtime/src/cron/scheduler.rs
+  - crates/ox1337claw-runtime/src/tools/send_message_to_peer.rs
+  - crates/ox1337claw-runtime/src/tools/spawn_subagent.rs
 ---
 
 # ADR-018: Runtime Security and Provenance Use Runtime-Owned Decision Boundaries
@@ -42,13 +42,13 @@ That split creates two failure modes. A new action path can forget one step, suc
 
 Three accepted RFCs describe the architecture that fixes this at the runtime boundary:
 
-- [#7142](https://github.com/zeroclaw-labs/zeroclaw/issues/7142) accepts a runtime-owned security decision pipeline for protected actions. The pipeline combines built-in policy, canonical principal grants, approval requirements, sandbox constraints, restrictive overlays, action fingerprints, single-use runtime permits, canonical audit events, and outcome records.
-- [#6971](https://github.com/zeroclaw-labs/zeroclaw/issues/6971) accepts credential-surface authority, security posture reporting, and one runtime-owned model-admission path. Credential-shaped config fields require explicit handling classifications, protected values stay out of save and property-readback paths, and the runtime credential-boundary map identifies where plaintext credentials may flow. Every model-bound turn and steering injection receives a trusted ingress envelope before the model sees it, while transport-edge authentication and abuse controls stay outside that shared model-admission layer.
-- [#6954](https://github.com/zeroclaw-labs/zeroclaw/issues/6954) accepts runtime-owned provenance for internally initiated turns. Cron, daemon, SOP, subagent, and peer-agent work must carry internal principals, conversation binding, reply provenance, explicit missing-context behavior, and separate execution, delivery, and persistence outcomes.
+- [#7142](https://github.com/ox1337claw-labs/ox1337claw/issues/7142) accepts a runtime-owned security decision pipeline for protected actions. The pipeline combines built-in policy, canonical principal grants, approval requirements, sandbox constraints, restrictive overlays, action fingerprints, single-use runtime permits, canonical audit events, and outcome records.
+- [#6971](https://github.com/ox1337claw-labs/ox1337claw/issues/6971) accepts credential-surface authority, security posture reporting, and one runtime-owned model-admission path. Credential-shaped config fields require explicit handling classifications, protected values stay out of save and property-readback paths, and the runtime credential-boundary map identifies where plaintext credentials may flow. Every model-bound turn and steering injection receives a trusted ingress envelope before the model sees it, while transport-edge authentication and abuse controls stay outside that shared model-admission layer.
+- [#6954](https://github.com/ox1337claw-labs/ox1337claw/issues/6954) accepts runtime-owned provenance for internally initiated turns. Cron, daemon, SOP, subagent, and peer-agent work must carry internal principals, conversation binding, reply provenance, explicit missing-context behavior, and separate execution, delivery, and persistence outcomes.
 
-These decisions are adjacent to, but not replacements for, the canonical-principal decision in [#7141](https://github.com/zeroclaw-labs/zeroclaw/issues/7141), the command/tool confirmation decision in [#7155](https://github.com/zeroclaw-labs/zeroclaw/issues/7155), the filesystem sandbox decision in [#6996](https://github.com/zeroclaw-labs/zeroclaw/issues/6996), and consumer-specific target validation such as [#6909](https://github.com/zeroclaw-labs/zeroclaw/issues/6909).
+These decisions are adjacent to, but not replacements for, the canonical-principal decision in [#7141](https://github.com/ox1337claw-labs/ox1337claw/issues/7141), the command/tool confirmation decision in [#7155](https://github.com/ox1337claw-labs/ox1337claw/issues/7155), the filesystem sandbox decision in [#6996](https://github.com/ox1337claw-labs/ox1337claw/issues/6996), and consumer-specific target validation such as [#6909](https://github.com/ox1337claw-labs/ox1337claw/issues/6909).
 
-The current codebase contains important groundwork, not the complete target. `IngressContext`, `TurnOrigin`, and `IngressDecision` exist; the turn engine calls the ingress policy at loop entry and steering drain; the default policy returns `Loop`; `AuditLogger` is reusable hash-chain scaffolding; and canonical-principal groundwork has begun. The internal-principal and separated-outcome slice is still under review in [#10425](https://github.com/zeroclaw-labs/zeroclaw/pull/10425). This ADR records the target architecture and remains proposed until the gates below are met.
+The current codebase contains important groundwork, not the complete target. `IngressContext`, `TurnOrigin`, and `IngressDecision` exist; the turn engine calls the ingress policy at loop entry and steering drain; the default policy returns `Loop`; `AuditLogger` is reusable hash-chain scaffolding; and canonical-principal groundwork has begun. The internal-principal and separated-outcome slice is still under review in [#10425](https://github.com/ox1337claw-labs/ox1337claw/pull/10425). This ADR records the target architecture and remains proposed until the gates below are met.
 
 ## Decision
 
@@ -116,7 +116,7 @@ When the canonical durable audit sink is enabled, the pre-execution event is com
 
 ### Keep rollout sliced and reversible
 
-Implementation follows the routing tracker in [#7432](https://github.com/zeroclaw-labs/zeroclaw/issues/7432) and the focused implementation issues and PRs linked from the source RFCs. The runtime security pipeline, canonical audit sink, credential-surface classification, runtime credential-boundary map, ingress stamping, non-`Loop` policy, internal-principal envelope, conversation binding, peer reply provenance, and durable-dispatch follow-up must land as independently reviewable slices.
+Implementation follows the routing tracker in [#7432](https://github.com/ox1337claw-labs/ox1337claw/issues/7432) and the focused implementation issues and PRs linked from the source RFCs. The runtime security pipeline, canonical audit sink, credential-surface classification, runtime credential-boundary map, ingress stamping, non-`Loop` policy, internal-principal envelope, conversation binding, peer reply provenance, and durable-dispatch follow-up must land as independently reviewable slices.
 
 No single PR should attempt to route every action, every transport, every audit sink, and every internal-turn consumer through the full target at once. Each slice must preserve existing default behavior unless that slice explicitly owns a compatibility change.
 
@@ -162,27 +162,27 @@ Negative consequences:
 
 ## References
 
-- [RFC #7142: Runtime-owned security decision pipeline and restrictive overlays](https://github.com/zeroclaw-labs/zeroclaw/issues/7142)
-- [RFC #6971: Security posture, credential boundaries, and universal ingress policy](https://github.com/zeroclaw-labs/zeroclaw/issues/6971)
-- [RFC #6954: Provenance, conversation binding, and reply contract for internally initiated agent turns](https://github.com/zeroclaw-labs/zeroclaw/issues/6954)
-- [Tracker #7432: v0.9.0 auth, security, gateway, and breaking-change queue](https://github.com/zeroclaw-labs/zeroclaw/issues/7432)
-- [RFC #7141: Pluggable inbound authentication and canonical principals](https://github.com/zeroclaw-labs/zeroclaw/issues/7141)
-- [RFC #7155: Per-execution confirmation tier and command pattern policy](https://github.com/zeroclaw-labs/zeroclaw/issues/7155)
-- [RFC #6996: Granular sandbox policy](https://github.com/zeroclaw-labs/zeroclaw/issues/6996)
-- [Issue #6909: Consumer-specific desktop target validation](https://github.com/zeroclaw-labs/zeroclaw/issues/6909)
-- [Issue #6105: Agent does not have context of the cron job it is run](https://github.com/zeroclaw-labs/zeroclaw/issues/6105)
-- [Tracker #8289: OIDC milestone: canonical principals and inbound authentication](https://github.com/zeroclaw-labs/zeroclaw/issues/8289)
-- [Tracker #8290: multi-user milestone: per-principal isolation and per-sender authorization](https://github.com/zeroclaw-labs/zeroclaw/issues/8290)
-- [PR #10425: internal-principal envelope and separated cron run outcomes](https://github.com/zeroclaw-labs/zeroclaw/pull/10425)
+- [RFC #7142: Runtime-owned security decision pipeline and restrictive overlays](https://github.com/ox1337claw-labs/ox1337claw/issues/7142)
+- [RFC #6971: Security posture, credential boundaries, and universal ingress policy](https://github.com/ox1337claw-labs/ox1337claw/issues/6971)
+- [RFC #6954: Provenance, conversation binding, and reply contract for internally initiated agent turns](https://github.com/ox1337claw-labs/ox1337claw/issues/6954)
+- [Tracker #7432: v0.9.0 auth, security, gateway, and breaking-change queue](https://github.com/ox1337claw-labs/ox1337claw/issues/7432)
+- [RFC #7141: Pluggable inbound authentication and canonical principals](https://github.com/ox1337claw-labs/ox1337claw/issues/7141)
+- [RFC #7155: Per-execution confirmation tier and command pattern policy](https://github.com/ox1337claw-labs/ox1337claw/issues/7155)
+- [RFC #6996: Granular sandbox policy](https://github.com/ox1337claw-labs/ox1337claw/issues/6996)
+- [Issue #6909: Consumer-specific desktop target validation](https://github.com/ox1337claw-labs/ox1337claw/issues/6909)
+- [Issue #6105: Agent does not have context of the cron job it is run](https://github.com/ox1337claw-labs/ox1337claw/issues/6105)
+- [Tracker #8289: OIDC milestone: canonical principals and inbound authentication](https://github.com/ox1337claw-labs/ox1337claw/issues/8289)
+- [Tracker #8290: multi-user milestone: per-principal isolation and per-sender authorization](https://github.com/ox1337claw-labs/ox1337claw/issues/8290)
+- [PR #10425: internal-principal envelope and separated cron run outcomes](https://github.com/ox1337claw-labs/ox1337claw/pull/10425)
 - [Request lifecycle](../request-lifecycle.md)
 - [Background work lifecycle](../background-work-lifecycle.md)
 - [Tool execution lifecycle](../tool-execution-lifecycle.md)
 - [Security model](../../security/model.md)
-- `crates/zeroclaw-api/src/ingress.rs`
-- `crates/zeroclaw-runtime/src/agent/turn/mod.rs`
-- `crates/zeroclaw-security/src/security/ingress.rs`
-- `crates/zeroclaw-security/src/security/audit.rs`
-- `crates/zeroclaw-security/src/approval/mod.rs`
-- `crates/zeroclaw-runtime/src/cron/scheduler.rs`
-- `crates/zeroclaw-runtime/src/tools/send_message_to_peer.rs`
-- `crates/zeroclaw-runtime/src/tools/spawn_subagent.rs`
+- `crates/ox1337claw-api/src/ingress.rs`
+- `crates/ox1337claw-runtime/src/agent/turn/mod.rs`
+- `crates/ox1337claw-security/src/security/ingress.rs`
+- `crates/ox1337claw-security/src/security/audit.rs`
+- `crates/ox1337claw-security/src/approval/mod.rs`
+- `crates/ox1337claw-runtime/src/cron/scheduler.rs`
+- `crates/ox1337claw-runtime/src/tools/send_message_to_peer.rs`
+- `crates/ox1337claw-runtime/src/tools/spawn_subagent.rs`

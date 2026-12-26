@@ -28,7 +28,7 @@ class SidecarTest(unittest.TestCase):
         self.addCleanup(self.env.stop)
         self.receipts = {}
         for job, (target, _) in trial.SLICES.items():
-            path = Path("slices", job, f"zeroclaw-{target}")
+            path = Path("slices", job, f"ox1337claw-{target}")
             path.parent.mkdir(parents=True)
             path.write_text(target)
             self.receipts[job] = trial.slice_receipt(self.context, job, path)
@@ -71,13 +71,13 @@ class SidecarTest(unittest.TestCase):
             if args[0] == "lipo":
                 self.assertEqual(args[1], "-create")
                 self.assertEqual([str(p) for p in args[2:4]], [
-                    "slices/arm/zeroclaw-aarch64-apple-darwin",
-                    "slices/intel/zeroclaw-x86_64-apple-darwin",
+                    "slices/arm/ox1337claw-aarch64-apple-darwin",
+                    "slices/intel/ox1337claw-x86_64-apple-darwin",
                 ])
                 args[-1].write_text("joined")
             else:
                 self.assertEqual(args[:2], ["bash", "scripts/desktop/smoke-dashboard.sh"])
-                self.assertEqual(args[2].name, "zeroclaw-universal-apple-darwin")
+                self.assertEqual(args[2].name, "ox1337claw-universal-apple-darwin")
 
         with patch.object(trial.subprocess, "check_output",
                           side_effect=["arm64", "x86_64", "x86_64 arm64"]) as lipo, \
@@ -129,7 +129,7 @@ class SidecarTest(unittest.TestCase):
                                 ("serial", "universal-apple-darwin")):
                 os.environ["RUNNER_TEMP"] = str(Path.cwd() / job)
                 Path(job).mkdir()
-                (trial.BIN / f"zeroclaw-{target}").write_text(target)
+                (trial.BIN / f"ox1337claw-{target}").write_text(target)
                 trial.build(self.context, job)
                 args, kwargs = run.call_args
                 self.assertEqual(args[0], ["bash", "scripts/desktop/prepare-kernel.sh", "--target", target,
@@ -269,7 +269,7 @@ class WorkflowTest(unittest.TestCase):
         self.assertIn("TRIAL_TIMINGS=false", helper)
         self.assertIn("--trial-timings) TRIAL_TIMINGS=true", helper)
         self.assertIn("run_kernel_command cargo run --quiet --locked -p xtask --bin generate", helper)
-        self.assertIn('run_kernel_command cargo build --locked --profile "$PROFILE" --bin zeroclaw', helper)
+        self.assertIn('run_kernel_command cargo build --locked --profile "$PROFILE" --bin ox1337claw', helper)
         self.assertIn("WEB_RECEIPT: ${{ needs.web.outputs.receipt }}", report)
         for job in ("arm", "intel", "web"):
             self.assertIn("artifact-ids: ${{ needs." + job + ".outputs.artifact }}", text)

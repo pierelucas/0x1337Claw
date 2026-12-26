@@ -1,8 +1,8 @@
 use crate::util::*;
 use anyhow::Context as _;
 use std::path::{Path, PathBuf};
-use zeroclaw_api::model_provider::ModelProvider;
-use zeroclaw_providers::ProviderDispatch;
+use ox1337claw_api::model_provider::ModelProvider;
+use ox1337claw_providers::ProviderDispatch;
 
 const DEFAULT_BATCH_SIZE: usize = 50;
 

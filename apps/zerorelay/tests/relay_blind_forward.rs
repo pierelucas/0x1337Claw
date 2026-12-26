@@ -18,7 +18,7 @@ use sha2::{Digest, Sha256};
 use tokio::net::TcpListener;
 use tokio_rustls::TlsAcceptor;
 use tokio_tungstenite::tungstenite::{ClientRequestBuilder, Message};
-use zeroclaw_relay_proto::{Control, PEER_HINT_ENROLL, SUBPROTOCOL, decode_data, encode_data};
+use ox1337claw_relay_proto::{Control, PEER_HINT_ENROLL, SUBPROTOCOL, decode_data, encode_data};
 use zerorelay::{Admission, AdmissionPolicy, PublicOpenGuard, RelayConfig, RelayServer};
 
 type RelayWs =
@@ -47,9 +47,9 @@ async fn start_relay(cfg: RelayConfig) -> std::net::SocketAddr {
 async fn start_relay_handle(cfg: RelayConfig) -> (std::net::SocketAddr, RelayServer) {
     let _ = rustls::crypto::ring::default_provider().install_default();
     let dir = tempfile::tempdir().unwrap();
-    let mats = zeroclaw_tls::ensure_server_materials(dir.path(), &[]).unwrap();
-    let certs = zeroclaw_tls::load_certs(mats.server_cert_path.to_str().unwrap()).unwrap();
-    let key = zeroclaw_tls::load_private_key(mats.server_key_path.to_str().unwrap()).unwrap();
+    let mats = ox1337claw_tls::ensure_server_materials(dir.path(), &[]).unwrap();
+    let certs = ox1337claw_tls::load_certs(mats.server_cert_path.to_str().unwrap()).unwrap();
+    let key = ox1337claw_tls::load_private_key(mats.server_key_path.to_str().unwrap()).unwrap();
     let server_cfg = rustls::ServerConfig::builder_with_provider(Arc::new(
         rustls::crypto::ring::default_provider(),
     ))
@@ -76,7 +76,7 @@ fn insecure_client_config() -> Arc<rustls::ClientConfig> {
         .with_safe_default_protocol_versions()
         .unwrap()
         .dangerous()
-        .with_custom_certificate_verifier(Arc::new(zeroclaw_tls::testing::AcceptAnyServerCert))
+        .with_custom_certificate_verifier(Arc::new(ox1337claw_tls::testing::AcceptAnyServerCert))
         .with_no_client_auth(),
     )
 }

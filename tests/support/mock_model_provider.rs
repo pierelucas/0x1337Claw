@@ -3,10 +3,10 @@
 use anyhow::Result;
 use async_trait::async_trait;
 use std::sync::{Arc, Mutex};
-use zeroclaw::providers::traits::{
+use ox1337claw::providers::traits::{
     ChatMessage, GenerationAttemptBudget, TokenUsage, ToolRoundPolicy,
 };
-use zeroclaw::providers::{ChatRequest, ChatResponse, ModelProvider, ToolCall};
+use ox1337claw::providers::{ChatRequest, ChatResponse, ModelProvider, ToolCall};
 
 use super::trace::{LlmTrace, TraceResponse};
 
@@ -71,11 +71,11 @@ impl ModelProvider for MockModelProvider {
         Ok(guard.remove(0))
     }
 }
-impl ::zeroclaw_api::attribution::Attributable for MockModelProvider {
-    fn role(&self) -> ::zeroclaw_api::attribution::Role {
-        ::zeroclaw_api::attribution::Role::Provider(
-            ::zeroclaw_api::attribution::ProviderKind::Model(
-                ::zeroclaw_api::attribution::ModelProviderKind::Custom,
+impl ::ox1337claw_api::attribution::Attributable for MockModelProvider {
+    fn role(&self) -> ::ox1337claw_api::attribution::Role {
+        ::ox1337claw_api::attribution::Role::Provider(
+            ::ox1337claw_api::attribution::ProviderKind::Model(
+                ::ox1337claw_api::attribution::ModelProviderKind::Custom,
             ),
         )
     }
@@ -136,11 +136,11 @@ impl ModelProvider for RecordingModelProvider {
         Ok(guard.remove(0))
     }
 }
-impl ::zeroclaw_api::attribution::Attributable for RecordingModelProvider {
-    fn role(&self) -> ::zeroclaw_api::attribution::Role {
-        ::zeroclaw_api::attribution::Role::Provider(
-            ::zeroclaw_api::attribution::ProviderKind::Model(
-                ::zeroclaw_api::attribution::ModelProviderKind::Custom,
+impl ::ox1337claw_api::attribution::Attributable for RecordingModelProvider {
+    fn role(&self) -> ::ox1337claw_api::attribution::Role {
+        ::ox1337claw_api::attribution::Role::Provider(
+            ::ox1337claw_api::attribution::ProviderKind::Model(
+                ::ox1337claw_api::attribution::ModelProviderKind::Custom,
             ),
         )
     }
@@ -245,11 +245,11 @@ impl ModelProvider for TraceLlmModelProvider {
         }
     }
 }
-impl ::zeroclaw_api::attribution::Attributable for TraceLlmModelProvider {
-    fn role(&self) -> ::zeroclaw_api::attribution::Role {
-        ::zeroclaw_api::attribution::Role::Provider(
-            ::zeroclaw_api::attribution::ProviderKind::Model(
-                ::zeroclaw_api::attribution::ModelProviderKind::Custom,
+impl ::ox1337claw_api::attribution::Attributable for TraceLlmModelProvider {
+    fn role(&self) -> ::ox1337claw_api::attribution::Role {
+        ::ox1337claw_api::attribution::Role::Provider(
+            ::ox1337claw_api::attribution::ProviderKind::Model(
+                ::ox1337claw_api::attribution::ModelProviderKind::Custom,
             ),
         )
     }

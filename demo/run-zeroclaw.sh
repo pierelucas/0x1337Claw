@@ -8,15 +8,15 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-if ! docker compose ps --status running --services 2>/dev/null | grep -q "^zeroclaw$"; then
+if ! docker compose ps --status running --services 2>/dev/null | grep -q "^ox1337claw$"; then
   echo "error: simulator container not running." >&2
   echo "       start it first in another terminal:  ./demo/run-sim.sh" >&2
   exit 1
 fi
 
-# Wait for the pty to exist inside the container before launching zeroclaw.
+# Wait for the pty to exist inside the container before launching ox1337claw.
 for i in {1..40}; do
-  if docker compose exec -T zeroclaw test -e /tmp/zc-sim-esp32 2>/dev/null; then
+  if docker compose exec -T ox1337claw test -e /tmp/zc-sim-esp32 2>/dev/null; then
     break
   fi
   if [[ $i -eq 40 ]]; then
@@ -34,5 +34,5 @@ echo
 echo "Note: shell scripts in demo/ are English-only (demo harness)."
 echo
 
-exec docker compose exec zeroclaw \
-  zeroclaw agent --config-dir /app/data/config --agent demo "$@"
+exec docker compose exec ox1337claw \
+  ox1337claw agent --config-dir /app/data/config --agent demo "$@"

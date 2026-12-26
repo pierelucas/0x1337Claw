@@ -26,7 +26,7 @@ function stringValue(value: unknown): string | undefined {
 }
 
 function eventValue(event: LogEvent, key: string): string | undefined {
-  return stringValue(attribute(event, key)) ?? stringValue(event.zeroclaw?.[key]);
+  return stringValue(attribute(event, key)) ?? stringValue(event.ox1337claw?.[key]);
 }
 
 function numberValue(value: unknown): number | undefined {
@@ -88,8 +88,8 @@ export function presentRunLogEvent(event: LogEvent): RunLogPresentation {
     pushMeta(meta, 'Tool', tool);
     pushMeta(meta, 'Model', model);
     pushMeta(meta, 'Round', iteration);
-    if (event.zeroclaw?.duration_ms !== undefined) {
-      pushMeta(meta, 'Duration', `${event.zeroclaw.duration_ms} ms`);
+    if (event.ox1337claw?.duration_ms !== undefined) {
+      pushMeta(meta, 'Duration', `${event.ox1337claw.duration_ms} ms`);
     }
     const succeeded = event.event.outcome === 'success';
     const failed = event.event.outcome === 'failure';
@@ -123,7 +123,7 @@ export function presentRunLogEvent(event: LogEvent): RunLogPresentation {
     };
   }
 
-  if (eventValue(event, 'run_id') || event.zeroclaw?.sop_run_id) {
+  if (eventValue(event, 'run_id') || event.ox1337claw?.sop_run_id) {
     pushMeta(meta, 'SOP', eventValue(event, 'sop_name'));
     return {
       kind: 'run',

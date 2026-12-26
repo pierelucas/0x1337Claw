@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Real daemon + zerocode first-contact smoke test; only the external IdP is mocked.
 
-Run from the repository root after `cargo build -p zeroclaw -p zerocode --bins`:
+Run from the repository root after `cargo build -p ox1337claw -p zerocode --bins`:
   python3 tests/manual/test_zerocode_oidc_bootstrap.py
 
 All services bind loopback. Files stay below target; credentials are synthetic.
@@ -79,7 +79,7 @@ class IdentityProvider(http.server.BaseHTTPRequestHandler):
         elif self.path == "/introspect":
             self.reply({"active": True, "token_type": "Bearer", "iss": self.server.issuer,
                         "sub": "previously-unknown-user", "client_id": "desktop",
-                        "aud": "zeroclaw", "exp": int(time.time()) + 3600,
+                        "aud": "ox1337claw", "exp": int(time.time()) + 3600,
                         "groups": ["desktop-users"]})
         else:
             self.send_error(404)
@@ -87,10 +87,10 @@ class IdentityProvider(http.server.BaseHTTPRequestHandler):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--zeroclaw", type=Path, default=Path("target/debug/zeroclaw"))
+    parser.add_argument("--ox1337claw", type=Path, default=Path("target/debug/ox1337claw"))
     parser.add_argument("--zerocode", type=Path, default=Path("target/debug/zerocode"))
     args = parser.parse_args()
-    daemon_binary, client_binary = args.zeroclaw.resolve(), args.zerocode.resolve()
+    daemon_binary, client_binary = args.ox1337claw.resolve(), args.zerocode.resolve()
     for binary in [daemon_binary, client_binary]:
         if not binary.is_file():
             parser.error(f"build the binary first: {binary}")
@@ -137,7 +137,7 @@ allowed_tools = ["*"]
 grants = {{ sessions = ["create", "read"], tools = ["execute"] }}
 [oidc.corp]
 issuer = "{idp.issuer}"
-audience = "zeroclaw"
+audience = "ox1337claw"
 client_id = "gateway"
 client_secret = "synthetic-client-secret"
 validation = "introspection"

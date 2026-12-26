@@ -16,7 +16,7 @@ On Codeberg, register a normal second account for the bot and invite it to the t
 
 As the bot account: **Settings → Applications → Manage Access Tokens** (Codeberg: `https://codeberg.org/user/settings/applications`).
 
-1. Give the token a name (e.g. `zeroclaw`).
+1. Give the token a name (e.g. `ox1337claw`).
 2. **Select scopes.** The channel needs, at minimum:
    - `read:user`: the channel resolves its own bot identity from `/user` at startup.
    - **Repository** read plus issue/PR write. On Forgejo/Codeberg the scopes are grouped `read:repository` + `write:repository` and `read:issue` + `write:issue`. If the UI only offers coarse `repository` / `issue` scopes, tick those.

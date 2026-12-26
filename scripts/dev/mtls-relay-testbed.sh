@@ -7,7 +7,7 @@
 #   2. VIA RELAY  zerocode --connect wss://127.0.0.1:<wss> \
 #                          --relay 127.0.0.1:<relay> --relay-node <id>
 #
-# It builds the three binaries (zeroclaw, zerocode, zerorelay), creates an
+# It builds the three binaries (ox1337claw, zerocode, zerorelay), creates an
 # isolated config dir with [wss] + [relay] enabled, boots a relay and a daemon,
 # issues a client certificate from the daemon's auto-generated CA, and then
 # self-verifies BOTH paths before handing you live processes plus the exact
@@ -92,7 +92,7 @@ case "$PROFILE" in
            export RUST_MIN_STACK="${RUST_MIN_STACK:-8388608}" ;;
   *) echo "ZC_PROFILE must be 'release' or 'debug' (got '$PROFILE')" >&2; exit 2 ;;
 esac
-ZEROCLAW="$BIN_DIR/zeroclaw"
+ZEROCLAW="$BIN_DIR/ox1337claw"
 ZEROCODE="$BIN_DIR/zerocode"
 ZERORELAY="$BIN_DIR/zerorelay"
 
@@ -117,10 +117,10 @@ if [ "$SKIP_BUILD" = "1" ]; then
     [ -x "$b" ] || die "missing binary $b (drop --skip-build to build it)"
   done
 else
-  say "building zeroclaw, zerocode, zerorelay ($PROFILE) with ${CARGO_CMD[*]} ..."
+  say "building ox1337claw, zerocode, zerorelay ($PROFILE) with ${CARGO_CMD[*]} ..."
   ( cd "$REPO_ROOT" && CARGO_TARGET_DIR="$CARGO_TARGET_DIR" "${CARGO_CMD[@]}" build $CARGO_PROFILE_FLAG \
       --features channels-full \
-      -p zeroclaw -p zerocode -p zerorelay ) \
+      -p ox1337claw -p zerocode -p zerorelay ) \
     || die "build failed"
 fi
 ok "binaries ready in $BIN_DIR"
@@ -234,7 +234,7 @@ say "self-check B: daemon DEMANDS a client certificate (mandatory mTLS)"
 # the server's post-handshake rejection alert in a greppable way, so we assert
 # the deterministic signal instead: the server sends a CertificateRequest naming
 # the daemon CA. The actual certless REJECTION is proven authoritatively by:
-#   cargo test -p zeroclaw-runtime --test wss_mtls_transport (missing_client_cert_is_rejected)
+#   cargo test -p ox1337claw-runtime --test wss_mtls_transport (missing_client_cert_is_rejected)
 out="$(printf 'Q' | openssl s_client -connect "127.0.0.1:$WSS_PORT" -tls1_3 \
   -CAfile "$CA" 2>&1 || true)"
 echo "$out" | grep -qi "Acceptable client certificate CA names" \
@@ -246,7 +246,7 @@ ok "daemon requires a client certificate (mandatory mTLS; rejection proven by ca
 # and multiplexes binary DATA frames - too much to re-implement faithfully in a
 # shell probe. The authoritative inner-mTLS-end-to-end-through-the-relay proof
 # (real RelayServer + real daemon bridge) is the integration test:
-#     cargo test -p zeroclaw-runtime --test relay_full_path
+#     cargo test -p ox1337claw-runtime --test relay_full_path
 # Here we assert the relay's OUTER TLS plane is live and the daemon bridge is up,
 # then hand you the exact zerocode command for the relay route.
 say "self-check C: relay outer TLS verifies against its self-provisioned CA"

@@ -17,7 +17,7 @@ export PATH="$HOME/.local/opt/claw-$(git rev-parse --short HEAD):$PATH"
 0x1337claw --help
 ```
 
-The launcher forwards arguments and exit status to the adjacent `zeroclaw`.
+The launcher forwards arguments and exit status to the adjacent `ox1337claw`.
 Its banner is limited to interactive stderr. It rejects a leading `update`
 command. The original executable, global options before `update` and the
 dashboard can still reach the upstream updater. Avoid these update paths.
@@ -69,7 +69,7 @@ The snapshot test also checks that staged and unstaged edits remain separate.
 
 See [fork automation](../.github/workflows/README.md) for GitHub checks,
 manual packaging and release boundaries. Follow the
-[upstream sync procedure](../CONTRIBUTING.md#bring-in-zeroclaw-updates)
+[upstream sync procedure](../CONTRIBUTING.md#bring-in-ox1337claw-updates)
 to bring in new runtime versions.
 
 ## Interface previews

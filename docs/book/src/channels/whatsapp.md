@@ -125,7 +125,7 @@ Each entry matches either the full group JID (`123456789012345@g.us`) or the JID
 ```toml
 [channels.whatsapp.myaccount]
 enabled = true
-session_path = "/var/lib/zeroclaw/wa.db"
+session_path = "/var/lib/ox1337claw/wa.db"
 # Only operate in these two groups; all other groups are dropped.
 allowed_groups = ["120363012345678901@g.us", "120363098765432109"]
 ```
@@ -303,9 +303,9 @@ After configuring one mode, start the channel runner:
 #### sh
 
 ```sh
-zeroclaw channel start
+ox1337claw channel start
 ```
 
 </div>
 
-Use `zeroclaw channel doctor` for a first check. For Web mode, also confirm the binary was built with `whatsapp-web`; for Cloud API mode, confirm the webhook tunnel and Meta verify token agree.
+Use `ox1337claw channel doctor` for a first check. For Web mode, also confirm the binary was built with `whatsapp-web`; for Cloud API mode, confirm the webhook tunnel and Meta verify token agree.

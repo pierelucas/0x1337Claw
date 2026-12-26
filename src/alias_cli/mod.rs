@@ -1,12 +1,12 @@
-//! CLI for alias CRUD: `zeroclaw {agents,providers,channels}
+//! CLI for alias CRUD: `ox1337claw {agents,providers,channels}
 //! {create,list,rename,delete}`.
 
 use anyhow::{Context, Result, bail};
-use zeroclaw::{AgentsCommands, ChannelsCommands, ProvidersCommands};
-use zeroclaw_config::alias_refs::{
+use ox1337claw::{AgentsCommands, ChannelsCommands, ProvidersCommands};
+use ox1337claw_config::alias_refs::{
     self, AliasKind, CascadeError, CascadePolicy, ProviderCategory, RenameError,
 };
-use zeroclaw_config::schema::Config;
+use ox1337claw_config::schema::Config;
 
 mod export;
 
@@ -17,7 +17,7 @@ mod export;
 fn mt(key: &str, fallback: &str) -> String {
     #[cfg(feature = "agent-runtime")]
     {
-        zeroclaw_runtime::i18n::get_required_cli_string(key)
+        ox1337claw_runtime::i18n::get_required_cli_string(key)
     }
     #[cfg(not(feature = "agent-runtime"))]
     {
@@ -30,7 +30,7 @@ fn mt(key: &str, fallback: &str) -> String {
 fn mta(key: &str, args: &[(&str, &str)], fallback: &str) -> String {
     #[cfg(feature = "agent-runtime")]
     {
-        zeroclaw_runtime::i18n::get_required_cli_string_with_args(key, args)
+        ox1337claw_runtime::i18n::get_required_cli_string_with_args(key, args)
     }
     #[cfg(not(feature = "agent-runtime"))]
     {
@@ -358,7 +358,7 @@ async fn save(config: &mut Config) -> Result<()> {
 #[cfg(feature = "agent-runtime")]
 pub(crate) enum AgentMutationRoute {
     Daemon(serde_json::Value),
-    Offline(zeroclaw_runtime::live_config_authority::ConfigOwnershipGuard),
+    Offline(ox1337claw_runtime::live_config_authority::ConfigOwnershipGuard),
 }
 
 #[cfg(feature = "agent-runtime")]
@@ -367,16 +367,16 @@ pub(crate) async fn route_agent_mutation(
     method: &str,
     params: serde_json::Value,
 ) -> Result<AgentMutationRoute> {
-    match zeroclaw_runtime::rpc::local::call_local(config, method, params).await {
+    match ox1337claw_runtime::rpc::local::call_local(config, method, params).await {
         Ok(result) => Ok(AgentMutationRoute::Daemon(result)),
-        Err(zeroclaw_runtime::rpc::local::LocalRpcCallError::Unavailable { path, source })
+        Err(ox1337claw_runtime::rpc::local::LocalRpcCallError::Unavailable { path, source })
             if matches!(
                 source.kind(),
                 std::io::ErrorKind::NotFound | std::io::ErrorKind::ConnectionRefused
             ) =>
         {
             let ownership =
-                zeroclaw_runtime::live_config_authority::ConfigOwnershipGuard::acquire(
+                ox1337claw_runtime::live_config_authority::ConfigOwnershipGuard::acquire(
                     &config.data_dir,
                 )
                 .map_err(|error| {
@@ -406,7 +406,7 @@ pub(crate) async fn route_agent_mutation(
 
 #[cfg(feature = "agent-runtime")]
 fn print_daemon_create(value: serde_json::Value) -> Result<()> {
-    let result: zeroclaw_runtime::rpc::types::ConfigMapKeyCreateResult =
+    let result: ox1337claw_runtime::rpc::types::ConfigMapKeyCreateResult =
         serde_json::from_value(value).context("decode daemon agent-create response")?;
     if result.created {
         println!(
@@ -438,7 +438,7 @@ fn print_daemon_create(value: serde_json::Value) -> Result<()> {
 
 #[cfg(feature = "agent-runtime")]
 fn print_daemon_rename(value: serde_json::Value) -> Result<()> {
-    let result: zeroclaw_runtime::rpc::types::ConfigMapKeyRenameResult =
+    let result: ox1337claw_runtime::rpc::types::ConfigMapKeyRenameResult =
         serde_json::from_value(value).context("decode daemon agent-rename response")?;
     let count = result.rewritten.to_string();
     println!(
@@ -469,7 +469,7 @@ fn print_daemon_rename(value: serde_json::Value) -> Result<()> {
 
 #[cfg(feature = "agent-runtime")]
 fn print_daemon_delete_preview(value: serde_json::Value) -> Result<()> {
-    let result: zeroclaw_runtime::rpc::types::AgentDeletePreviewResult =
+    let result: ox1337claw_runtime::rpc::types::AgentDeletePreviewResult =
         serde_json::from_value(value).context("decode daemon agent-delete preview")?;
     if result.allowed {
         let count = result.scrubs.len().to_string();
@@ -525,7 +525,7 @@ fn print_daemon_delete_preview(value: serde_json::Value) -> Result<()> {
 
 #[cfg(feature = "agent-runtime")]
 fn print_daemon_delete(value: serde_json::Value) -> Result<()> {
-    let result: zeroclaw_runtime::rpc::types::AgentDeleteResult =
+    let result: ox1337claw_runtime::rpc::types::AgentDeleteResult =
         serde_json::from_value(value).context("decode daemon agent-delete response")?;
     if !result.deleted {
         bail!(
@@ -685,8 +685,8 @@ pub async fn handle_agents(cmd: AgentsCommands, config: &mut Config) -> Result<(
 /// owned-state cascade.
 #[cfg(feature = "agent-runtime")]
 type OwnedStateHandles = (
-    std::sync::Arc<dyn zeroclaw_memory::Memory>,
-    Option<std::sync::Arc<dyn zeroclaw_infra::session_backend::SessionBackend>>,
+    std::sync::Arc<dyn ox1337claw_memory::Memory>,
+    Option<std::sync::Arc<dyn ox1337claw_infra::session_backend::SessionBackend>>,
 );
 
 #[cfg(not(feature = "agent-runtime"))]
@@ -695,17 +695,17 @@ type OwnedStateHandles = ();
 #[cfg(feature = "agent-runtime")]
 fn build_owned_state_handles(config: &Config) -> Result<OwnedStateHandles> {
     use std::sync::Arc;
-    let mem: Arc<dyn zeroclaw_memory::Memory> = if config.agents.is_empty() {
-        Arc::new(zeroclaw_memory::NoneMemory::new("none"))
+    let mem: Arc<dyn ox1337claw_memory::Memory> = if config.agents.is_empty() {
+        Arc::new(ox1337claw_memory::NoneMemory::new("none"))
     } else {
         Arc::from(
-            zeroclaw_memory::create_memory_from_config(config, None)
+            ox1337claw_memory::create_memory_from_config(config, None)
                 .context("open memory backend for the owned-state cascade")?,
         )
     };
     let session_backend = if config.gateway.session_persistence {
         Some(
-            zeroclaw_infra::make_session_backend(
+            ox1337claw_infra::make_session_backend(
                 &config.data_dir,
                 &config.channels.session_backend,
             )
@@ -726,7 +726,7 @@ fn build_owned_state_handles(_config: &Config) -> Result<OwnedStateHandles> {
 fn agent_delete_precheck(config: &Config, alias: &str) -> Result<()> {
     // Fail closed: refuse if live ACP sessions exist, or if the store can't be
     // read to verify (mirrors the gateway delete gate).
-    let live = zeroclaw_runtime::agent_lifecycle::live_acp_session_count(config, alias)
+    let live = ox1337claw_runtime::agent_lifecycle::live_acp_session_count(config, alias)
         .context("could not verify live ACP sessions")?;
     if live > 0 {
         let count = live.to_string();
@@ -755,7 +755,7 @@ async fn agent_delete_owned_state(
     (mem, session_backend): OwnedStateHandles,
 ) -> Result<()> {
     let archive =
-        zeroclaw_runtime::agent_lifecycle::archive_agent_workspace(config, alias, workspace).await;
+        ox1337claw_runtime::agent_lifecycle::archive_agent_workspace(config, alias, workspace).await;
     for warning in archive.warnings {
         eprintln!(
             "{}",
@@ -767,7 +767,7 @@ async fn agent_delete_owned_state(
         );
     }
     let archive_dir = archive.archive_dir;
-    let report = zeroclaw_runtime::agent_lifecycle::cascade_owned_state(
+    let report = ox1337claw_runtime::agent_lifecycle::cascade_owned_state(
         config,
         &mem,
         session_backend.as_ref(),
@@ -845,7 +845,7 @@ async fn agent_rename_owned_state(
         }
     }
     let (mem, session_backend) = build_owned_state_handles(config)?;
-    let report = zeroclaw_runtime::agent_lifecycle::cascade_rename_agent(
+    let report = ox1337claw_runtime::agent_lifecycle::cascade_rename_agent(
         config,
         Some(&mem),
         session_backend.as_ref(),
@@ -999,7 +999,7 @@ pub async fn handle_channels(cmd: ChannelsCommands, config: &mut Config) -> Resu
             // no filter we walk the canonical channel-type list.
             let types: Vec<String> = match channel_type {
                 Some(t) => vec![t],
-                None => zeroclaw_config::schema::v2::V3_CHANNEL_TYPES
+                None => ox1337claw_config::schema::v2::V3_CHANNEL_TYPES
                     .iter()
                     .map(|s| (*s).to_string())
                     .collect(),
@@ -1102,7 +1102,7 @@ mod tests {
             data_dir: temp.path().join("data"),
             ..Config::default()
         };
-        let _owner = zeroclaw_runtime::LiveConfigAuthority::new_owned(config.clone()).unwrap();
+        let _owner = ox1337claw_runtime::LiveConfigAuthority::new_owned(config.clone()).unwrap();
 
         let error = route_agent_mutation(
             &mut config,
@@ -1125,7 +1125,7 @@ mod tests {
     #[tokio::test]
     async fn final_agent_delete_retains_the_predelete_memory_backend_for_cleanup() {
         use std::sync::Arc;
-        use zeroclaw_api::memory_traits::{Memory, MemoryCategory};
+        use ox1337claw_api::memory_traits::{Memory, MemoryCategory};
 
         let temp = tempfile::TempDir::new().unwrap();
         let mut config = Config {
@@ -1136,7 +1136,7 @@ mod tests {
         config.memory.backend = "sqlite".to_string();
         config.agents.insert(
             "victim".to_string(),
-            zeroclaw_config::schema::AliasedAgentConfig::default(),
+            ox1337claw_config::schema::AliasedAgentConfig::default(),
         );
 
         let workspace = config.agent_workspace_dir("victim");
@@ -1180,7 +1180,7 @@ mod tests {
             ..Config::default()
         };
         std::fs::create_dir_all(&config.data_dir).unwrap();
-        zeroclaw_infra::acp_session_store::AcpSessionStore::new(&config.data_dir)
+        ox1337claw_infra::acp_session_store::AcpSessionStore::new(&config.data_dir)
             .unwrap()
             .create_session("live-session", "busy", "/ws/busy", None)
             .unwrap();
@@ -1203,11 +1203,11 @@ mod tests {
         };
         config.agents.insert(
             "victim".to_string(),
-            zeroclaw_config::schema::AliasedAgentConfig::default(),
+            ox1337claw_config::schema::AliasedAgentConfig::default(),
         );
         std::fs::create_dir_all(&config.data_dir).unwrap();
         let store =
-            zeroclaw_infra::acp_session_store::AcpSessionStore::new(&config.data_dir).unwrap();
+            ox1337claw_infra::acp_session_store::AcpSessionStore::new(&config.data_dir).unwrap();
         store
             .create_session("ended-session", "victim", "/ws/victim", None)
             .unwrap();

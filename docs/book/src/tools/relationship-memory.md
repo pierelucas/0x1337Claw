@@ -2,7 +2,7 @@
 
 Relationship memory is the opt-in graph side of the `knowledge` tool. Use it when an agent needs to remember how things connect, not only which text snippet matches a query.
 
-This is separate from ordinary long-term memory. The `knowledge` tool is backed by the `zeroclaw-memory` knowledge graph, while ordinary memory remains the `Memory` backend surfaced through `memory_*` tools.
+This is separate from ordinary long-term memory. The `knowledge` tool is backed by the `ox1337claw-memory` knowledge graph, while ordinary memory remains the `Memory` backend surfaced through `memory_*` tools.
 
 Ordinary long-term memory answers questions like "what do we know about this topic?" Structured relationship memory answers questions like "which nodes are connected to this thing?", "who manages this client?", or "which skill workflows use this capability?"
 

@@ -1,7 +1,7 @@
 use tempfile::TempDir;
-use zeroclaw::config::Config;
-use zeroclaw::config::schema::{AliasedAgentConfig, CronJobDecl, CronScheduleDecl};
-use zeroclaw::cron::{JobType, Schedule, get_job, list_jobs};
+use ox1337claw::config::Config;
+use ox1337claw::config::schema::{AliasedAgentConfig, CronJobDecl, CronScheduleDecl};
+use ox1337claw::cron::{JobType, Schedule, get_job, list_jobs};
 
 const CONTROL_JOB: &str = "control-job";
 
@@ -41,7 +41,7 @@ async fn start_scheduler(config: &Config) {
     // Startup reconciles jobs before entering the polling loop.
     let cancel = tokio_util::sync::CancellationToken::new();
     cancel.cancel();
-    zeroclaw_runtime::cron::scheduler::run(config.clone(), None, cancel)
+    ox1337claw_runtime::cron::scheduler::run(config.clone(), None, cancel)
         .await
         .unwrap();
 }

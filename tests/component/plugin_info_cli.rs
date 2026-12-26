@@ -1,4 +1,4 @@
-//! Exit-code contract of `zeroclaw plugin info` and `plugin list --verify`,
+//! Exit-code contract of `ox1337claw plugin info` and `plugin list --verify`,
 //! through the real binary.
 //!
 //! A script that asks about a plugin must be able to branch on the exit code:
@@ -14,13 +14,13 @@
 use std::process::{Command, Output};
 
 fn run_zeroclaw(config_dir: &std::path::Path, args: &[&str]) -> Output {
-    let bin = env!("CARGO_BIN_EXE_zeroclaw");
+    let bin = env!("CARGO_BIN_EXE_0x1337claw");
     Command::new(bin)
         .env("ZEROCLAW_CONFIG_DIR", config_dir)
         .env("RUST_LOG", "off")
         .args(args)
         .output()
-        .expect("run zeroclaw")
+        .expect("run ox1337claw")
 }
 
 fn throwaway_config_dir() -> tempfile::TempDir {
@@ -67,13 +67,13 @@ fn plugin_list_with_nothing_installed_still_exits_zero() {
 /// The instance key of `package`'s default tool binding, derived the way the
 /// host derives it.
 fn tool_instance_key(package: &str) -> String {
-    let manifest: zeroclaw::plugins::PluginManifest = toml::from_str(&format!(
+    let manifest: ox1337claw::plugins::PluginManifest = toml::from_str(&format!(
         "name = \"{package}\"\nversion = \"1.0.0\"\ncapabilities = [\"tool\"]\n"
     ))
     .expect("manifest");
-    zeroclaw::plugins::instance::PluginInstanceScope::for_package_binding(
+    ox1337claw::plugins::instance::PluginInstanceScope::for_package_binding(
         &manifest,
-        zeroclaw::plugins::PluginCapability::Tool,
+        ox1337claw::plugins::PluginCapability::Tool,
         std::iter::empty(),
     )
     .expect("scope")
@@ -416,10 +416,10 @@ mod refused_configuration {
                 let status = std::process::Command::new(env!("CARGO"))
                     .current_dir(
                         Path::new(env!("CARGO_MANIFEST_DIR"))
-                            .join("crates/zeroclaw-plugins/tests/fixtures/tool-fixture"),
+                            .join("crates/ox1337claw-plugins/tests/fixtures/tool-fixture"),
                     )
                     .args(["build", "--locked", "--quiet", "--package"])
-                    .args(["zeroclaw-tool-plugin-fixture", "--target", "wasm32-wasip2"])
+                    .args(["ox1337claw-tool-plugin-fixture", "--target", "wasm32-wasip2"])
                     .arg("--target-dir")
                     .arg(&target_dir)
                     .status()
@@ -428,7 +428,7 @@ mod refused_configuration {
                     status.success(),
                     "tool fixture must build; install the wasm32-wasip2 target"
                 );
-                let wasm = target_dir.join("wasm32-wasip2/debug/zeroclaw_tool_plugin_fixture.wasm");
+                let wasm = target_dir.join("wasm32-wasip2/debug/ox1337claw_tool_plugin_fixture.wasm");
                 assert!(wasm.is_file(), "tool fixture WASM was not produced");
                 wasm
             })
@@ -437,11 +437,11 @@ mod refused_configuration {
 
     /// The key of the package's tool row, derived the way the host derives it.
     fn tool_row_key() -> String {
-        let manifest: zeroclaw::plugins::PluginManifest =
+        let manifest: ox1337claw::plugins::PluginManifest =
             toml::from_str(MANIFEST).expect("manifest");
-        zeroclaw::plugins::instance::PluginInstanceScope::for_package_binding(
+        ox1337claw::plugins::instance::PluginInstanceScope::for_package_binding(
             &manifest,
-            zeroclaw::plugins::PluginCapability::Tool,
+            ox1337claw::plugins::PluginCapability::Tool,
             std::iter::empty(),
         )
         .expect("scope")
