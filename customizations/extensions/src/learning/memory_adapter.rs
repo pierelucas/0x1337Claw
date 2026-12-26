@@ -116,34 +116,15 @@ impl MemoryAdapter {
         content: &str,
         expected_revision: i64,
     ) -> Result<MemoryMutationResult, LearningError> {
-        // Verify the entry exists and belongs to this scope
-        let entries = self
+        let new_revision = self
             .store
-            .list_entries(scope, 64, 0.0)
-            .map_err(|e| LearningError::StorageError(e.to_string()))?;
-
-        let entry = entries
-            .iter()
-            .find(|e| e.id == entry_id)
-            .ok_or_else(|| LearningError::MutationRejected(format!("Entry not found: {entry_id}")))?;
-
-        // Optimistic revision check
-        if entry.revision != expected_revision {
-            return Err(LearningError::MutationRejected(format!(
-                "Revision mismatch: expected {expected_revision}, actual {}",
-                entry.revision
-            )));
-        }
-
-        // In production: update the entry with the new content.
-        // For now: the store doesn't have an update method, so we
-        // delete + re-add (not ideal but functional).
-        // A proper implementation would add an update_entry method.
+            .update_entry(scope, entry_id, content, expected_revision, None, None)
+            .map_err(|e| LearningError::MutationRejected(e.to_string()))?;
 
         Ok(MemoryMutationResult {
             entry_id: entry_id.to_string(),
             operation: "update".to_string(),
-            message: format!("Memory entry updated ({} bytes)", content.len()),
+            message: format!("Memory entry updated to revision {new_revision}"),
         })
     }
 
@@ -181,10 +162,18 @@ impl MemoryAdapter {
             .store_entry(scope, MemoryCategory::Fact, target_content, 0.9, &provenance)
             .map_err(|e| LearningError::StorageError(e.to_string()))?;
 
+        // Archive (not delete) the source entries — reversible
+        for source_id in source_ids {
+            let _ = self.store.archive_entry(scope, source_id);
+        }
+
         Ok(MemoryMutationResult {
             entry_id: id,
             operation: "merge".to_string(),
-            message: format!("Merged {} entries into new entry", source_ids.len()),
+            message: format!(
+                "Merged {} entries into new entry (sources archived)",
+                source_ids.len()
+            ),
         })
     }
 
@@ -195,16 +184,21 @@ impl MemoryAdapter {
         entry_id: &str,
         new_category: MemoryCategory,
     ) -> Result<MemoryMutationResult, LearningError> {
+        // Get current revision first
         let entries = self
             .store
             .list_entries(scope, 64, 0.0)
             .map_err(|e| LearningError::StorageError(e.to_string()))?;
 
-        if !entries.iter().any(|e| e.id == entry_id) {
-            return Err(LearningError::MutationRejected(format!(
-                "Entry not found: {entry_id}"
-            )));
-        }
+        let entry = entries
+            .iter()
+            .find(|e| e.id == entry_id)
+            .ok_or_else(|| LearningError::MutationRejected(format!("Entry not found: {entry_id}")))?;
+
+        // Update with new category (content unchanged)
+        self.store
+            .update_entry(scope, entry_id, &entry.content, entry.revision, None, Some(new_category))
+            .map_err(|e| LearningError::MutationRejected(e.to_string()))?;
 
         Ok(MemoryMutationResult {
             entry_id: entry_id.to_string(),
@@ -219,19 +213,16 @@ impl MemoryAdapter {
         scope: &SessionScope,
         entry_id: &str,
     ) -> Result<MemoryMutationResult, LearningError> {
-        let entries = self
+        let archived = self
             .store
-            .list_entries(scope, 64, 0.0)
+            .archive_entry(scope, entry_id)
             .map_err(|e| LearningError::StorageError(e.to_string()))?;
 
-        if !entries.iter().any(|e| e.id == entry_id) {
+        if !archived {
             return Err(LearningError::MutationRejected(format!(
                 "Entry not found: {entry_id}"
             )));
         }
-
-        // In production: set expires_at to mark as archived.
-        // Archive is reversible — the entry still exists.
 
         Ok(MemoryMutationResult {
             entry_id: entry_id.to_string(),

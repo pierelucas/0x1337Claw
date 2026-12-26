@@ -21,6 +21,7 @@ mod memory_adapter;
 mod scheduler;
 mod skill_adapter;
 mod storage;
+mod utility_client;
 mod validation;
 
 pub use budget::LearningBudget;
@@ -34,4 +35,5 @@ pub use memory_adapter::MemoryAdapter;
 pub use scheduler::LearningScheduler;
 pub use skill_adapter::SkillAdapter;
 pub use storage::LearningStore;
+pub use utility_client::{UtilityClient, UtilityResponse};
 pub use validation::{ValidatedOperation, validate_model_response};

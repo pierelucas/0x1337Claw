@@ -39,7 +39,11 @@ use std::sync::Arc;
 /// Returns `Ok(false)` if extensions are disabled (no config file or all
 /// extensions disabled). Returns `Ok(true)` if extensions were initialized.
 /// Returns `Err` if the config is malformed.
-pub async fn init_extensions(config_dir: &Path, data_dir: &Path) -> anyhow::Result<bool> {
+pub async fn init_extensions(
+    config_dir: &Path,
+    data_dir: &Path,
+    zeroclaw_config: Option<&zeroclaw_config::schema::Config>,
+) -> anyhow::Result<bool> {
     let Some(ext_config) = config::load_extensions_config(config_dir)? else {
         return Ok(false);
     };
@@ -79,14 +83,37 @@ pub async fn init_extensions(config_dir: &Path, data_dir: &Path) -> anyhow::Resu
         None
     };
 
+    // Create utility model client if learning is enabled and config is available
+    let utility_client = if ext_config.learning.enabled {
+        zeroclaw_config.and_then(|zc| {
+            let timeout = std::time::Duration::from_secs(ext_config.learning.rem.timeout_seconds);
+            match learning::UtilityClient::from_config(
+                zc,
+                &ext_config.learning.model,
+                timeout,
+                ext_config.learning.rem.max_input_tokens,
+                ext_config.learning.rem.max_output_tokens,
+            ) {
+                Ok(client) => Some(Arc::new(client)),
+                Err(e) => {
+                    tracing::warn!("Utility model unavailable, learning will use NOOP: {e}");
+                    None
+                }
+            }
+        })
+    } else {
+        None
+    };
+
     // Initialize learning coordinator if enabled
     let learning_coordinator = if ext_config.learning.enabled {
         let learning_path = data_dir.join("customizations/extensions.sqlite3");
         match learning::LearningStore::open(&learning_path) {
             Ok(learning_store) => {
-                let coordinator = Arc::new(learning::LearningCoordinator::new(
+                let coordinator = Arc::new(learning::LearningCoordinator::with_utility_client(
                     ext_config.learning.clone(),
                     Arc::new(learning_store),
+                    utility_client,
                 ));
                 // Start the coordinator
                 if let Err(e) = coordinator.start().await {

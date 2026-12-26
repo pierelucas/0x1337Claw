@@ -7411,6 +7411,7 @@ dependencies = [
  "uuid",
  "zeroclaw-api",
  "zeroclaw-config",
+ "zeroclaw-providers",
 ]
 
 [[package]]

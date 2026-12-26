@@ -85,6 +85,10 @@ impl SkillAdapter {
     }
 
     /// Create a new skill from validated content.
+    ///
+    /// Writes SKILL.md atomically (temp file + rename) and creates the
+    /// skill directory structure. The content should already include
+    /// proper YAML frontmatter.
     fn create_skill(&self, name: &str, content: &str) -> Result<SkillMutationResult, LearningError> {
         // Validate skill name (kebab-case, no path traversal)
         if !is_valid_skill_name(name) {
@@ -93,26 +97,49 @@ impl SkillAdapter {
             )));
         }
 
-        let skill_dir = self.workspace_dir.join("skills").join(name);
+        let skills_root = self.workspace_dir.join("skills");
+        let skill_dir = skills_root.join(name);
         if skill_dir.exists() {
             return Err(LearningError::MutationRejected(format!(
                 "Skill already exists: {name}"
             )));
         }
 
-        // In production: delegate to SkillCreator or write SKILL.md directly
-        // with proper frontmatter validation and audit logging.
-        // For now: validate and return success (placeholder for native integration).
+        // Ensure the skills root exists
+        std::fs::create_dir_all(&skills_root).map_err(|e| {
+            LearningError::MutationRejected(format!("Failed to create skills dir: {e}"))
+        })?;
+
+        // Create the skill directory
+        std::fs::create_dir_all(&skill_dir).map_err(|e| {
+            LearningError::MutationRejected(format!("Failed to create skill dir: {e}"))
+        })?;
+
+        // Write SKILL.md atomically (temp file + rename)
+        let skill_path = skill_dir.join("SKILL.md");
+        let temp_path = skill_dir.join(".SKILL.md.tmp");
+
+        std::fs::write(&temp_path, content).map_err(|e| {
+            LearningError::MutationRejected(format!("Failed to write temp file: {e}"))
+        })?;
+
+        std::fs::rename(&temp_path, &skill_path).map_err(|e| {
+            let _ = std::fs::remove_file(&temp_path);
+            LearningError::MutationRejected(format!("Failed to rename skill file: {e}"))
+        })?;
 
         Ok(SkillMutationResult {
             skill_name: name.to_string(),
             operation: "create".to_string(),
             new_revision: Some(1),
-            message: format!("Skill '{name}' staged for creation ({} bytes)", content.len()),
+            message: format!("Skill '{name}' created ({} bytes)", content.len()),
         })
     }
 
     /// Patch an existing skill with optimistic revision check.
+    ///
+    /// Reads the current SKILL.md, verifies the revision, applies changes,
+    /// and writes atomically. Manual/built-in skills are protected.
     fn patch_skill(
         &self,
         name: &str,
@@ -139,19 +166,46 @@ impl SkillAdapter {
             )));
         }
 
-        // In production: read current revision, compare with expected_version,
-        // apply changes, write atomically, invalidate cache.
-        // For now: validate and return success.
+        // Read current content
+        let current_content = std::fs::read_to_string(&skill_path).map_err(|e| {
+            LearningError::MutationRejected(format!("Failed to read skill: {e}"))
+        })?;
+
+        // Check current revision
+        let current_revision = extract_revision(&current_content).unwrap_or(1);
+        if current_revision != expected_version {
+            return Err(LearningError::MutationRejected(format!(
+                "Revision mismatch: expected v{expected_version}, actual v{current_revision}"
+            )));
+        }
+
+        // Apply changes to the content
+        let new_content = apply_skill_changes(&current_content, changes)?;
+
+        // Bump revision in frontmatter
+        let new_revision = expected_version + 1;
+        let new_content = bump_revision(&new_content, new_revision);
+
+        // Write atomically (temp file + rename)
+        let temp_path = skill_path.with_extension("md.tmp");
+        std::fs::write(&temp_path, &new_content).map_err(|e| {
+            LearningError::MutationRejected(format!("Failed to write temp file: {e}"))
+        })?;
+
+        std::fs::rename(&temp_path, &skill_path).map_err(|e| {
+            let _ = std::fs::remove_file(&temp_path);
+            LearningError::MutationRejected(format!("Failed to rename skill file: {e}"))
+        })?;
 
         Ok(SkillMutationResult {
             skill_name: name.to_string(),
             operation: "patch".to_string(),
-            new_revision: Some(expected_version + 1),
+            new_revision: Some(new_revision),
             message: format!(
-                "Skill '{name}' staged for patch ({} changes, v{} -> v{})",
+                "Skill '{name}' patched ({} changes, v{} -> v{})",
                 changes.len(),
                 expected_version,
-                expected_version + 1
+                new_revision
             ),
         })
     }
@@ -164,21 +218,45 @@ impl SkillAdapter {
             )));
         }
 
-        let skill_dir = self.workspace_dir.join("skills").join(name);
+        let skills_root = self.workspace_dir.join("skills");
+        let skill_dir = skills_root.join(name);
         if !skill_dir.exists() {
             return Err(LearningError::MutationRejected(format!(
                 "Skill not found: {name}"
             )));
         }
 
-        // In production: delegate to skill_manage archive operation.
-        // Archive is reversible — moves to .archive/ directory.
+        // Check if protected
+        let skill_path = skill_dir.join("SKILL.md");
+        if self.protect_manual_skills && is_protected_skill(&skill_path) {
+            return Err(LearningError::MutationRejected(format!(
+                "Skill '{name}' is protected (manual or built-in)"
+            )));
+        }
+
+        // Create archive directory if needed
+        let archive_dir = skills_root.join(".archive");
+        std::fs::create_dir_all(&archive_dir).map_err(|e| {
+            LearningError::MutationRejected(format!("Failed to create archive dir: {e}"))
+        })?;
+
+        // Move skill directory to archive (reversible)
+        let archived_path = archive_dir.join(name);
+        if archived_path.exists() {
+            return Err(LearningError::MutationRejected(format!(
+                "Skill '{name}' already archived"
+            )));
+        }
+
+        std::fs::rename(&skill_dir, &archived_path).map_err(|e| {
+            LearningError::MutationRejected(format!("Failed to archive skill: {e}"))
+        })?;
 
         Ok(SkillMutationResult {
             skill_name: name.to_string(),
             operation: "archive".to_string(),
             new_revision: None,
-            message: format!("Skill '{name}' staged for archival (reversible)"),
+            message: format!("Skill '{name}' archived (reversible)"),
         })
     }
 
@@ -231,6 +309,128 @@ fn extract_revision(content: &str) -> Option<u32> {
         }
     }
     None
+}
+
+/// Apply a list of changes to skill content.
+fn apply_skill_changes(
+    content: &str,
+    changes: &[super::validation::SkillChange],
+) -> Result<String, LearningError> {
+    let mut result = content.to_string();
+
+    for change in changes {
+        result = match change.action {
+            super::validation::ChangeAction::Append => {
+                format!("{}\n\n## {}\n\n{}", result.trim_end(), change.section, change.content)
+            }
+            super::validation::ChangeAction::Prepend => {
+                format!("## {}\n\n{}\n\n{}", change.section, change.content, result)
+            }
+            super::validation::ChangeAction::Replace => {
+                // Replace the section content
+                replace_section(&result, &change.section, &change.content)
+            }
+            super::validation::ChangeAction::Remove => {
+                remove_section(&result, &change.section)
+            }
+        };
+    }
+
+    Ok(result)
+}
+
+/// Replace a section's content in markdown.
+fn replace_section(content: &str, section: &str, new_content: &str) -> String {
+    let header = format!("## {section}");
+    let mut result = String::new();
+    let mut in_section = false;
+    let mut section_replaced = false;
+
+    for line in content.lines() {
+        if line.starts_with("## ") {
+            if in_section && !section_replaced {
+                // Write the replacement before the next section
+                result.push_str(new_content);
+                result.push('\n');
+                section_replaced = true;
+            }
+            in_section = line.trim() == header;
+            if in_section {
+                result.push_str(line);
+                result.push('\n');
+                result.push_str(new_content);
+                result.push('\n');
+                section_replaced = true;
+                continue;
+            }
+        }
+        if !in_section || section_replaced {
+            if !(in_section && section_replaced) {
+                result.push_str(line);
+                result.push('\n');
+            }
+        }
+    }
+
+    result
+}
+
+/// Remove a section from markdown.
+fn remove_section(content: &str, section: &str) -> String {
+    let header = format!("## {section}");
+    let mut result = String::new();
+    let mut in_section = false;
+
+    for line in content.lines() {
+        if line.starts_with("## ") {
+            in_section = line.trim() == header;
+            if in_section {
+                continue;
+            }
+        }
+        if !in_section {
+            result.push_str(line);
+            result.push('\n');
+        }
+    }
+
+    result
+}
+
+/// Bump the revision number in SKILL.md frontmatter.
+fn bump_revision(content: &str, new_revision: u32) -> String {
+    let mut result = String::new();
+    let mut in_frontmatter = false;
+    let mut revision_updated = false;
+
+    for line in content.lines() {
+        if line.trim() == "---" {
+            in_frontmatter = !in_frontmatter;
+            result.push_str(line);
+            result.push('\n');
+            continue;
+        }
+
+        if in_frontmatter && line.starts_with("revision:") && !revision_updated {
+            result.push_str(&format!("revision: {new_revision}\n"));
+            revision_updated = true;
+            continue;
+        }
+
+        result.push_str(line);
+        result.push('\n');
+    }
+
+    // If no revision field existed, add one before the closing ---
+    if !revision_updated && content.starts_with("---") {
+        // Find the closing --- and insert revision before it
+        let parts: Vec<&str> = content.splitn(3, "---").collect();
+        if parts.len() >= 3 {
+            return format!("---{}revision: {}\n---{}", parts[1], new_revision, parts[2]);
+        }
+    }
+
+    result
 }
 
 #[cfg(test)]

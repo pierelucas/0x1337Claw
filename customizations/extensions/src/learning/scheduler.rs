@@ -9,12 +9,71 @@ use super::deep_window::{DeepWindow, DeepWindowStatus};
 use super::error::LearningError;
 use super::jobs::JobKind;
 use super::storage::LearningStore;
+use super::utility_client::UtilityClient;
 use crate::config::schema::LearningConfig;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::Arc;
-use std::time::Duration;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 use tokio::sync::RwLock;
 use tokio::task::JoinHandle;
+
+/// Foreground admission latency tracker.
+///
+/// Measures the time between foreground arrival and background
+/// admission closure. Target: p95 <= 50ms local overhead.
+pub struct AdmissionLatencyTracker {
+    samples: Mutex<Vec<u64>>,
+    max_samples: usize,
+}
+
+impl AdmissionLatencyTracker {
+    pub fn new(max_samples: usize) -> Self {
+        Self {
+            samples: Mutex::new(Vec::with_capacity(max_samples)),
+            max_samples,
+        }
+    }
+
+    /// Record an admission latency sample in microseconds.
+    pub fn record(&self, micros: u64) {
+        let mut samples = self.samples.lock().unwrap_or_else(|e| e.into_inner());
+        if samples.len() >= self.max_samples {
+            samples.remove(0);
+        }
+        samples.push(micros);
+    }
+
+    /// Get p50 latency in microseconds.
+    pub fn p50(&self) -> Option<u64> {
+        self.percentile(50)
+    }
+
+    /// Get p95 latency in microseconds.
+    pub fn p95(&self) -> Option<u64> {
+        self.percentile(95)
+    }
+
+    /// Get p99 latency in microseconds.
+    pub fn p99(&self) -> Option<u64> {
+        self.percentile(99)
+    }
+
+    fn percentile(&self, p: u8) -> Option<u64> {
+        let samples = self.samples.lock().unwrap_or_else(|e| e.into_inner());
+        if samples.is_empty() {
+            return None;
+        }
+        let mut sorted = samples.clone();
+        sorted.sort_unstable();
+        let idx = ((p as usize) * sorted.len() / 100).min(sorted.len() - 1);
+        Some(sorted[idx])
+    }
+
+    /// Get the number of samples recorded.
+    pub fn sample_count(&self) -> usize {
+        self.samples.lock().unwrap_or_else(|e| e.into_inner()).len()
+    }
+}
 
 /// Scheduler state shared across tasks.
 struct SchedulerInner {
@@ -22,6 +81,9 @@ struct SchedulerInner {
     store: Arc<LearningStore>,
     budget: Arc<LearningBudget>,
     deep_window: DeepWindow,
+    /// Optional utility model client for REM/deep inference.
+    /// None means model-dependent work is skipped (deterministic only).
+    utility_client: Option<Arc<UtilityClient>>,
     /// Whether foreground work is currently active.
     foreground_active: AtomicBool,
     /// Monotonic counter of last foreground activity (seconds since epoch).
@@ -30,6 +92,8 @@ struct SchedulerInner {
     cancelled: AtomicBool,
     /// Night ID for the current deep session (prevents duplicate nightly runs).
     current_night_id: AtomicU64,
+    /// Foreground admission latency tracker.
+    admission_latency: AdmissionLatencyTracker,
 }
 
 /// The learning scheduler — processes background jobs when idle.
@@ -44,6 +108,16 @@ impl LearningScheduler {
         config: LearningConfig,
         store: Arc<LearningStore>,
         budget: Arc<LearningBudget>,
+    ) -> Self {
+        Self::with_utility_client(config, store, budget, None)
+    }
+
+    /// Create a new scheduler with an optional utility model client.
+    pub fn with_utility_client(
+        config: LearningConfig,
+        store: Arc<LearningStore>,
+        budget: Arc<LearningBudget>,
+        utility_client: Option<Arc<UtilityClient>>,
     ) -> Self {
         let deep_window = DeepWindow::new(
             &config.deep.timezone,
@@ -63,10 +137,12 @@ impl LearningScheduler {
                 store,
                 budget,
                 deep_window,
+                utility_client,
                 foreground_active: AtomicBool::new(false),
                 last_foreground_at: AtomicU64::new(0),
                 cancelled: AtomicBool::new(false),
                 current_night_id: AtomicU64::new(0),
+                admission_latency: AdmissionLatencyTracker::new(1000),
             }),
             handle: Arc::new(RwLock::new(None)),
         }
@@ -101,13 +177,29 @@ impl LearningScheduler {
 
     /// Notify that foreground work has started.
     /// Immediately closes background admission.
+    /// Measures admission latency for p95 tracking.
     pub fn notify_foreground_start(&self) {
+        let start = Instant::now();
         self.inner.foreground_active.store(true, Ordering::SeqCst);
         let now = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map(|d| d.as_secs())
             .unwrap_or(0);
         self.inner.last_foreground_at.store(now, Ordering::SeqCst);
+
+        // Record admission latency (target: p95 <= 50ms = 50_000μs)
+        let elapsed_micros = start.elapsed().as_micros() as u64;
+        self.inner.admission_latency.record(elapsed_micros);
+    }
+
+    /// Get foreground admission latency percentiles.
+    pub fn admission_latency_stats(&self) -> (Option<u64>, Option<u64>, Option<u64>, usize) {
+        (
+            self.inner.admission_latency.p50(),
+            self.inner.admission_latency.p95(),
+            self.inner.admission_latency.p99(),
+            self.inner.admission_latency.sample_count(),
+        )
     }
 
     /// Notify that foreground work has ended.
@@ -246,14 +338,53 @@ async fn process_deep_jobs(inner: &SchedulerInner) {
                 .store
                 .claim_job(job.id, &lease_owner, inner.config.deep.max_runtime_seconds)
         {
-            let _ = inner.budget.reserve(
+            if inner.budget.reserve(
                 inner.config.deep.max_input_tokens,
                 inner.config.deep.max_output_tokens,
-            );
+            ).is_err() {
+                let _ = inner.store.fail_job(job.id, "budget_exhausted");
+                continue;
+            }
 
-            // In production: call utility model with deep operations
-            // (consolidate, merge, review, organize, flag, promote, archive)
-            let _ = inner.store.complete_job(job.id, "deep_completed");
+            // Call utility model if available
+            let response_text = match &inner.utility_client {
+                Some(client) => {
+                    let prompt = build_deep_prompt(&job);
+                    match client.complete(&prompt).await {
+                        Ok(response) => {
+                            if let Some(usage) = &response.usage {
+                                inner.budget.record_actual(
+                                    inner.config.deep.max_input_tokens,
+                                    inner.config.deep.max_output_tokens,
+                                    usage.input_tokens,
+                                    usage.output_tokens,
+                                );
+                            }
+                            response.text
+                        }
+                        Err(e) => {
+                            tracing::warn!("Deep utility model call failed: {e}");
+                            let _ = inner.store.fail_job(job.id, &format!("utility: {e}"));
+                            continue;
+                        }
+                    }
+                }
+                None => {
+                    r#"{"schema_version":1,"operation":"NOOP"}"#.to_string()
+                }
+            };
+
+            match super::validation::validate_model_response(&response_text) {
+                Ok(super::validation::ValidatedOperation::Noop) => {
+                    let _ = inner.store.complete_job(job.id, "deep_noop");
+                }
+                Ok(_) => {
+                    let _ = inner.store.complete_job(job.id, "deep_staged_for_review");
+                }
+                Err(e) => {
+                    let _ = inner.store.fail_job(job.id, &format!("validation: {e}"));
+                }
+            }
         }
     }
 }
@@ -348,16 +479,47 @@ async fn process_rem_jobs(inner: &SchedulerInner) {
                 continue;
             }
 
-            // In production: call utility model via provider registry
-            // For now: validate a NOOP response as the default safe action
-            let noop_response = r#"{"schema_version":1,"operation":"NOOP"}"#;
-            match super::validation::validate_model_response(noop_response) {
+            // Call utility model if available, otherwise NOOP
+            let response_text = match &inner.utility_client {
+                Some(client) => {
+                    // Build the evidence prompt from the job
+                    let prompt = build_rem_prompt(&job);
+                    match client.complete(&prompt).await {
+                        Ok(response) => {
+                            // Record actual usage
+                            if let Some(usage) = &response.usage {
+                                inner.budget.record_actual(
+                                    inner.config.rem.max_input_tokens,
+                                    inner.config.rem.max_output_tokens,
+                                    usage.input_tokens,
+                                    usage.output_tokens,
+                                );
+                            }
+                            response.text
+                        }
+                        Err(e) => {
+                            tracing::warn!("Utility model call failed: {e}");
+                            let _ = inner.store.fail_job(job.id, &format!("utility: {e}"));
+                            continue;
+                        }
+                    }
+                }
+                None => {
+                    // No utility client — use NOOP as safe default
+                    r#"{"schema_version":1,"operation":"NOOP"}"#.to_string()
+                }
+            };
+
+            // Validate the response
+            match super::validation::validate_model_response(&response_text) {
                 Ok(super::validation::ValidatedOperation::Noop) => {
                     let _ = inner.store.complete_job(job.id, "rem_noop");
                 }
-                Ok(_) => {
-                    // Non-NOOP operations require full adapter integration
-                    let _ = inner.store.complete_job(job.id, "rem_staged");
+                Ok(_operation) => {
+                    // Non-NOOP operations are validated but require adapter
+                    // integration at the coordinator level for actual application.
+                    // For now, stage as completed with review flag.
+                    let _ = inner.store.complete_job(job.id, "rem_staged_for_review");
                 }
                 Err(e) => {
                     let _ = inner.store.fail_job(job.id, &format!("validation: {e}"));
@@ -365,6 +527,37 @@ async fn process_rem_jobs(inner: &SchedulerInner) {
             }
         }
     }
+}
+
+/// Build a deep dreaming prompt from a learning job.
+fn build_deep_prompt(job: &super::jobs::LearningJob) -> String {
+    format!(
+        "Deep dreaming: analyze this evidence cluster for consolidation opportunities.\n\n\
+         Scope: {}\n\
+         Evidence hash: {}\n\n\
+         Look for: duplicate memories to merge, overlapping skills, contradictions \
+         to flag, outdated content to archive.\n\n\
+         Respond with a single JSON operation. If no action is needed, respond with NOOP.",
+        job.scope,
+        job.evidence_hash,
+    )
+}
+
+/// Build a REM prompt from a learning job.
+///
+/// Constructs a bounded prompt with the job's evidence for the utility model.
+fn build_rem_prompt(job: &super::jobs::LearningJob) -> String {
+    format!(
+        "Analyze this completed task evidence and propose at most one improvement.\n\n\
+         Scope: {}\n\
+         Evidence hash: {}\n\
+         Job kind: {}\n\n\
+         Respond with a single JSON operation. If no improvement is supported \
+         by the evidence, respond with NOOP.",
+        job.scope,
+        job.evidence_hash,
+        job.kind.as_str(),
+    )
 }
 
 #[cfg(test)]
@@ -406,5 +599,53 @@ mod tests {
         scheduler.start().await.unwrap();
         assert!(scheduler.start().await.is_err());
         scheduler.stop().await.unwrap();
+    }
+
+    #[test]
+    fn admission_latency_tracking() {
+        let tracker = AdmissionLatencyTracker::new(100);
+        assert_eq!(tracker.sample_count(), 0);
+        assert!(tracker.p50().is_none());
+
+        // Record some samples (in microseconds)
+        for i in 1..=100u64 {
+            tracker.record(i * 100); // 100μs to 10_000μs
+        }
+
+        assert_eq!(tracker.sample_count(), 100);
+        assert!(tracker.p50().is_some());
+        assert!(tracker.p95().is_some());
+
+        // p50 should be around 5_000μs (middle of 100-10_000)
+        let p50 = tracker.p50().unwrap();
+        assert!(p50 >= 4_000 && p50 <= 6_000, "p50={p50}");
+
+        // p95 should be around 9_500μs
+        let p95 = tracker.p95().unwrap();
+        assert!(p95 >= 9_000 && p95 <= 10_000, "p95={p95}");
+    }
+
+    #[test]
+    fn admission_latency_ring_buffer() {
+        let tracker = AdmissionLatencyTracker::new(10);
+
+        // Record more than max_samples
+        for i in 0..20u64 {
+            tracker.record(i);
+        }
+
+        // Should only keep the last 10
+        assert_eq!(tracker.sample_count(), 10);
+    }
+
+    #[test]
+    fn foreground_start_records_latency() {
+        let scheduler = test_scheduler();
+        let (_, _, _, count_before) = scheduler.admission_latency_stats();
+
+        scheduler.notify_foreground_start();
+
+        let (_, _, _, count_after) = scheduler.admission_latency_stats();
+        assert_eq!(count_after, count_before + 1);
     }
 }

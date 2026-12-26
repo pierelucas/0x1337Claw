@@ -8,6 +8,7 @@ use super::error::LearningError;
 use super::jobs::JobKind;
 use super::scheduler::LearningScheduler;
 use super::storage::LearningStore;
+use super::utility_client::UtilityClient;
 use crate::config::schema::LearningConfig;
 use std::sync::Arc;
 use tokio::sync::RwLock;
@@ -25,6 +26,7 @@ pub struct LearningCoordinator {
     config: LearningConfig,
     store: Arc<LearningStore>,
     budget: Arc<LearningBudget>,
+    utility_client: Option<Arc<UtilityClient>>,
     scheduler: Arc<RwLock<Option<LearningScheduler>>>,
     state: Arc<RwLock<CoordinatorState>>,
 }
@@ -32,11 +34,21 @@ pub struct LearningCoordinator {
 impl LearningCoordinator {
     /// Create a new learning coordinator.
     pub fn new(config: LearningConfig, store: Arc<LearningStore>) -> Self {
+        Self::with_utility_client(config, store, None)
+    }
+
+    /// Create a new learning coordinator with an optional utility model client.
+    pub fn with_utility_client(
+        config: LearningConfig,
+        store: Arc<LearningStore>,
+        utility_client: Option<Arc<UtilityClient>>,
+    ) -> Self {
         let budget = Arc::new(LearningBudget::new(config.clone()));
         Self {
             config,
             store,
             budget,
+            utility_client,
             scheduler: Arc::new(RwLock::new(None)),
             state: Arc::new(RwLock::new(CoordinatorState::Stopped)),
         }
@@ -57,10 +69,11 @@ impl LearningCoordinator {
         self.store.recover_expired_leases()?;
 
         // Create and start the scheduler
-        let scheduler = LearningScheduler::new(
+        let scheduler = LearningScheduler::with_utility_client(
             self.config.clone(),
             Arc::clone(&self.store),
             Arc::clone(&self.budget),
+            self.utility_client.clone(),
         );
         scheduler.start().await?;
 

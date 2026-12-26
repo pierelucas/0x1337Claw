@@ -94,37 +94,49 @@ impl DeepWindow {
     }
 
     /// Calculate the next window start in UTC.
+    ///
+    /// Handles DST gaps: when the wall clock time doesn't exist (spring forward),
+    /// uses the first valid instant after the gap.
     fn next_window_start(&self, now: DateTime<Utc>) -> DateTime<Utc> {
         let local_now = now.with_timezone(&self.timezone);
 
-        // Try today's window start
-        let today_start = local_now
-            .date_naive()
-            .and_hms_opt(self.window_start_hour, self.window_start_minute, 0);
+        // Try today's window start, then tomorrow's
+        for day_offset in 0..3 {
+            let date = local_now.date_naive() + chrono::Duration::days(day_offset);
+            let Some(wall_start) =
+                date.and_hms_opt(self.window_start_hour, self.window_start_minute, 0)
+            else {
+                continue;
+            };
 
-        if let Some(today_start) = today_start {
-            let today_start_local = self
-                .timezone
-                .from_local_datetime(&today_start)
-                .earliest();
-
-            if let Some(today_start_local) = today_start_local {
-                let today_start_utc = today_start_local.with_timezone(&Utc);
-                if today_start_utc > now {
-                    return today_start_utc;
+            // Resolve the local wall-clock time to UTC, handling DST gaps
+            let resolved = match self.timezone.from_local_datetime(&wall_start) {
+                chrono::LocalResult::Single(dt) => Some(dt),
+                chrono::LocalResult::Ambiguous(dt, _) => Some(dt), // Use first occurrence
+                chrono::LocalResult::None => {
+                    // DST gap — the wall clock time doesn't exist.
+                    // Find the first valid instant after the gap by trying
+                    // progressively later times.
+                    let mut probe = wall_start;
+                    let mut found = None;
+                    for _ in 0..120 {
+                        probe += chrono::Duration::minutes(1);
+                        if let chrono::LocalResult::Single(dt) =
+                            self.timezone.from_local_datetime(&probe)
+                        {
+                            found = Some(dt);
+                            break;
+                        }
+                    }
+                    found
                 }
-            }
-        }
+            };
 
-        // Otherwise, tomorrow's window start
-        let tomorrow = local_now.date_naive() + chrono::Duration::days(1);
-        if let Some(tomorrow_start) =
-            tomorrow.and_hms_opt(self.window_start_hour, self.window_start_minute, 0)
-        {
-            if let Some(tomorrow_start_local) =
-                self.timezone.from_local_datetime(&tomorrow_start).earliest()
-            {
-                return tomorrow_start_local.with_timezone(&Utc);
+            if let Some(local_dt) = resolved {
+                let utc_dt = local_dt.with_timezone(&Utc);
+                if utc_dt > now {
+                    return utc_dt;
+                }
             }
         }
 
@@ -224,5 +236,105 @@ mod tests {
         {
             assert_eq!(id1, id2, "Night ID should be stable within the same night");
         }
+    }
+
+    // ── DST Transition Tests ────────────────────────────────────────────────
+
+    #[test]
+    fn dst_spring_forward_gap() {
+        // Europe/Berlin springs forward on last Sunday of March.
+        // In 2026: March 29, 02:00 CET -> 03:00 CEST (02:00-02:59 doesn't exist)
+        // A window at 02:00-05:00 should still work — 02:00 CET = 01:00 UTC
+        let window = DeepWindow::new("Europe/Berlin", "02:00", "05:00", true).unwrap();
+
+        // 2026-03-29 01:00 UTC = 02:00 CET (before spring forward)
+        let before_gap = Utc.with_ymd_and_hms(2026, 3, 29, 0, 30, 0).unwrap();
+        let status = window.check(before_gap);
+        // 01:30 CET is before 02:00 window start — should be outside
+        assert!(matches!(status, DeepWindowStatus::Outside { .. }));
+
+        // 2026-03-29 01:30 UTC = 03:30 CEST (after spring forward, gap skipped)
+        let after_gap = Utc.with_ymd_and_hms(2026, 3, 29, 1, 30, 0).unwrap();
+        let status = window.check(after_gap);
+        // 03:30 CEST is inside 02:00-05:00 window
+        assert!(matches!(status, DeepWindowStatus::Inside { .. }));
+    }
+
+    #[test]
+    fn dst_autumn_fall_back_repeated_hour() {
+        // Europe/Berlin falls back on last Sunday of October.
+        // In 2026: October 25, 03:00 CEST -> 02:00 CET (02:00-02:59 happens twice)
+        // A window at 02:00-05:00 should have a stable night ID across both occurrences.
+        let window = DeepWindow::new("Europe/Berlin", "02:00", "05:00", true).unwrap();
+
+        // 2026-10-25 00:30 UTC = 02:30 CEST (first occurrence of 02:00-02:59)
+        let first_occurrence = Utc.with_ymd_and_hms(2026, 10, 25, 0, 30, 0).unwrap();
+        let status1 = window.check(first_occurrence);
+
+        // 2026-10-25 01:30 UTC = 02:30 CET (second occurrence of 02:00-02:59)
+        let second_occurrence = Utc.with_ymd_and_hms(2026, 10, 25, 1, 30, 0).unwrap();
+        let status2 = window.check(second_occurrence);
+
+        // Both should be inside the window
+        assert!(matches!(status1, DeepWindowStatus::Inside { .. }));
+        assert!(matches!(status2, DeepWindowStatus::Inside { .. }));
+
+        // Both should share the same night ID (same local date)
+        if let (DeepWindowStatus::Inside { night_id: id1 }, DeepWindowStatus::Inside { night_id: id2 }) =
+            (status1, status2)
+        {
+            assert_eq!(id1, id2, "Repeated hour should share night ID");
+        }
+    }
+
+    #[test]
+    fn dst_midnight_crossing_with_dst() {
+        // Test a midnight-crossing window during DST transition
+        let window = DeepWindow::new("Europe/Berlin", "22:00", "02:00", true).unwrap();
+
+        // Summer time (CEST): 22:00 CEST = 20:00 UTC
+        let summer_evening = Utc.with_ymd_and_hms(2026, 6, 15, 20, 30, 0).unwrap();
+        let status = window.check(summer_evening);
+        assert!(matches!(status, DeepWindowStatus::Inside { .. }));
+
+        // Winter time (CET): 22:00 CET = 21:00 UTC
+        let winter_evening = Utc.with_ymd_and_hms(2026, 12, 15, 21, 30, 0).unwrap();
+        let status = window.check(winter_evening);
+        assert!(matches!(status, DeepWindowStatus::Inside { .. }));
+    }
+
+    #[test]
+    fn next_window_start_after_dst_change() {
+        let window = DeepWindow::new("Europe/Berlin", "02:00", "05:00", true).unwrap();
+
+        // Day before spring forward (Saturday March 28, 2026)
+        // 12:00 UTC = 13:00 CET — outside window
+        let now = Utc.with_ymd_and_hms(2026, 3, 28, 12, 0, 0).unwrap();
+        let status = window.check(now);
+
+        if let DeepWindowStatus::Outside { next_start_utc } = status {
+            // Next start should be around 01:00 UTC (02:00 CET) on March 29
+            // But March 29 is DST change day, so 02:00 CET = 01:00 UTC
+            let hours_until = (next_start_utc - now).num_hours();
+            // Should be roughly 13 hours away (12:00 UTC -> 01:00 UTC next day)
+            assert!(hours_until >= 12 && hours_until <= 14,
+                "Next start should be ~13h away, got {hours_until}h");
+        } else {
+            panic!("Expected Outside status");
+        }
+    }
+
+    #[test]
+    fn utc_timezone_no_dst() {
+        // UTC has no DST — window should be consistent year-round
+        let window = DeepWindow::new("UTC", "02:00", "05:00", true).unwrap();
+
+        // Summer
+        let summer = Utc.with_ymd_and_hms(2026, 6, 15, 3, 0, 0).unwrap();
+        assert!(matches!(window.check(summer), DeepWindowStatus::Inside { .. }));
+
+        // Winter
+        let winter = Utc.with_ymd_and_hms(2026, 12, 15, 3, 0, 0).unwrap();
+        assert!(matches!(window.check(winter), DeepWindowStatus::Inside { .. }));
     }
 }

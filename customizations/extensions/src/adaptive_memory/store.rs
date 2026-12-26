@@ -191,6 +191,78 @@ impl AdaptiveMemoryStore {
         Ok(id)
     }
 
+    /// Update an existing memory entry with optimistic revision check.
+    ///
+    /// Returns the new revision number on success.
+    /// Returns error if entry not found, scope mismatch, or revision mismatch.
+    pub fn update_entry(
+        &self,
+        scope: &SessionScope,
+        entry_id: &str,
+        content: &str,
+        expected_revision: i64,
+        new_confidence: Option<f64>,
+        new_category: Option<MemoryCategory>,
+    ) -> Result<i64, MemoryError> {
+        let conn = self.conn.lock().unwrap_or_else(|e| e.into_inner());
+
+        // First, verify the entry exists and belongs to this scope
+        let current: Option<(i64, String)> = conn
+            .query_row(
+                "SELECT revision, content FROM adaptive_memory_entries WHERE id = ?1 AND session_key = ?2",
+                rusqlite::params![entry_id, scope.key()],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .optional()
+            .map_err(|e| MemoryError::StorageError(e.to_string()))?;
+
+        let (current_revision, _old_content) = current.ok_or_else(|| {
+            MemoryError::EntryNotFound(entry_id.to_string())
+        })?;
+
+        // Optimistic revision check
+        if current_revision != expected_revision {
+            return Err(MemoryError::InvalidOperation(format!(
+                "Revision mismatch: expected {expected_revision}, actual {current_revision}"
+            )));
+        }
+
+        let new_revision = current_revision + 1;
+        let content_hash = {
+            use std::hash::{Hash, Hasher};
+            let mut hasher = std::collections::hash_map::DefaultHasher::new();
+            content.hash(&mut hasher);
+            format!("{:x}", hasher.finish())
+        };
+
+        // Build the UPDATE query dynamically based on which fields are provided
+        let new_confidence = new_confidence.unwrap_or(-1.0); // -1 means "don't update"
+        let new_category_str = new_category.map(|c| c.as_str().to_string());
+
+        conn.execute(
+            "UPDATE adaptive_memory_entries
+             SET content = ?3,
+                 content_hash = ?4,
+                 confidence = CASE WHEN ?5 >= 0.0 THEN ?5 ELSE confidence END,
+                 category = COALESCE(?6, category),
+                 updated_at = datetime('now'),
+                 revision = ?7
+             WHERE id = ?1 AND session_key = ?2",
+            rusqlite::params![
+                entry_id,
+                scope.key(),
+                content,
+                content_hash,
+                new_confidence,
+                new_category_str,
+                new_revision,
+            ],
+        )
+        .map_err(|e| MemoryError::StorageError(e.to_string()))?;
+
+        Ok(new_revision)
+    }
+
     /// Get entries for a session, ordered by confidence descending.
     pub fn list_entries(
         &self,
@@ -234,6 +306,50 @@ impl AdaptiveMemoryStore {
 
         rows.collect::<Result<Vec<_>, _>>()
             .map_err(|e| MemoryError::StorageError(e.to_string()))
+    }
+
+    /// Archive a memory entry (reversible — sets expiry far in the future).
+    ///
+    /// Unlike forget_entry, the entry is preserved and can be restored.
+    pub fn archive_entry(
+        &self,
+        scope: &SessionScope,
+        entry_id: &str,
+    ) -> Result<bool, MemoryError> {
+        let conn = self.conn.lock().unwrap_or_else(|e| e.into_inner());
+
+        let changed = conn
+            .execute(
+                "UPDATE adaptive_memory_entries
+                 SET expires_at = datetime('now', '+100 years'),
+                     updated_at = datetime('now')
+                 WHERE id = ?1 AND session_key = ?2",
+                rusqlite::params![entry_id, scope.key()],
+            )
+            .map_err(|e| MemoryError::StorageError(e.to_string()))?;
+
+        Ok(changed > 0)
+    }
+
+    /// Restore an archived memory entry (clear expiry).
+    pub fn restore_entry(
+        &self,
+        scope: &SessionScope,
+        entry_id: &str,
+    ) -> Result<bool, MemoryError> {
+        let conn = self.conn.lock().unwrap_or_else(|e| e.into_inner());
+
+        let changed = conn
+            .execute(
+                "UPDATE adaptive_memory_entries
+                 SET expires_at = NULL,
+                     updated_at = datetime('now')
+                 WHERE id = ?1 AND session_key = ?2",
+                rusqlite::params![entry_id, scope.key()],
+            )
+            .map_err(|e| MemoryError::StorageError(e.to_string()))?;
+
+        Ok(changed > 0)
     }
 
     /// Forget (delete) a memory entry by ID.
