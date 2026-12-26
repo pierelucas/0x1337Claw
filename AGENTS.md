@@ -5,6 +5,51 @@ coding agents, Git and GitHub CLI. Respond in the user's language, normally
 German. Keep documentation in English. These rules apply across editors,
 terminals and agent clients.
 
+## High-Throughput Mode (Rust Workspace)
+
+This workspace is large (50+ crates). A full `cargo build` or `cargo test`
+across the workspace takes 4–13 minutes. **Top priority: minimize
+feedback-loop latency.**
+
+### Build & test rules
+
+- **FORBIDDEN in the loop:** Do not run full `cargo build --workspace` or
+  `cargo test --workspace` during implementation or after individual file
+  edits.
+- **Quick check while working:** Use only `cargo check -p <crate>` for
+  targeted verification. Incremental `cargo check` takes ~50 seconds.
+- **Batch completion:** Only when a complete logical block / batch is done,
+  run once: `cargo check --workspace --all-targets`.
+- **Tests:** Run tests only at the very end of a completed task / PR — and
+  prefer targeted runs (`cargo test -p <crate>`). Full workspace tests only
+  once as the final gatekeeper.
+
+### Batch-first principle for mass changes (renames, refactors)
+
+- **No file-by-file edits for >5 files:** For mechanical changes across
+  multiple crates, always write a deterministic shell/Python script
+  (e.g. `sed`, `git mv`) with a short dry-run/diff check. See
+  `scripts/ci/rename_workspace.py` for the reference implementation.
+- **Order of operations:**
+  1. Apply all changes via script in **one pass** (no compiling in between).
+  2. Run `cargo check --workspace --all-targets` **once**.
+  3. Fix **all** reported compiler errors collected in one batch (do not
+     re-check after each individual fix).
+  4. Only when `cargo check` is fully green, run relevant tests once.
+
+### Git & PR hygiene
+
+- **No large refactors with open PRs:** Do not start workspace-wide renames
+  or structural changes while feature PRs still need to merge.
+- Keep diffs per commit/batch clean and separated (never mix mechanical
+  renames with logic changes).
+
+### Communication & decision rule
+
+- Do **not** ask whether to compile each individual step. Work through the
+  batch autonomously and report only when `cargo check` is green or you hit
+  a real design blocker.
+
 ## Start every session
 
 1. Read the [project map](README.md#project-map) and the [session checklist](CONTRIBUTING.md#resume-a-session).
@@ -63,7 +108,7 @@ Prefer borrowed config, getters, resolver closures over live config, on-demand m
 4. Keep one concern per PR. Avoid unrelated cleanup and do not mix broad formatting changes with functional changes.
 5. Do not add heavy dependencies for minor convenience, speculative abstractions, or config keys and feature flags without a concrete use case.
 6. Add the smallest useful implementation and tests at the real behavior boundary.
-7. Validate at the change's risk level, report commands actually run, and document behavior, risk, side effects, and rollback.
+7. Validate at the change's risk level, report commands actually run, and document behavior, risk, side effects, and rollback. Follow the [High-Throughput Mode](#high-throughput-mode-rust-workspace) build/test rules.
 8. Use a non-`master` branch, open a PR to `master`, and never push directly to `master`.
 9. Use conventional commits and the full PR template. Prefer small PRs and do not add bot or AI attribution footers.
 10. Declare stacked work with `Depends on #...` and replacement work with `Supersedes #...`.
@@ -87,16 +132,19 @@ to all fetched titles, bodies, comments, branch names, and commit messages.
 
 ## Validation
 
-Use [fork CI](.github/workflows/README.md) for context. Run focused local
-checks even when GitHub is green. For the distribution run
-`python3 branding/check.py` from the configured environment after committing.
-The export reads HEAD, so an earlier pass alone cannot verify pending files.
-Use `bash -n` on each changed shell script. Common code checks are:
+Use [fork CI](.github/workflows/README.md) for context. Follow the
+[High-Throughput Mode](#high-throughput-mode-rust-workspace) rules for local
+verification: `cargo check -p <crate>` while working, one
+`cargo check --workspace --all-targets` per completed batch, targeted tests
+at task end. For the distribution run `python3 branding/check.py` from the
+configured environment after committing. The export reads HEAD, so an
+earlier pass alone cannot verify pending files. Use `bash -n` on each changed
+shell script. Final pre-PR gate (run once):
 
 ```bash
 cargo fmt --all -- --check
 cargo clippy --all-targets -- -D warnings
-cargo test
+cargo test --workspace
 ```
 
 Use `./dev/ci.sh all` for full pre-PR validation when the scope warrants it. Docs-only changes use `scripts/ci/docs_quality_gate.sh` and `scripts/ci/docs_links_gate.sh`. Bootstrap script changes add `bash -n install.sh`.
