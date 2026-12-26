@@ -32,8 +32,8 @@ tracing = "0.1"
 
 # Utilities
 chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
+uuid = { version = "1.22", features = ["v4"] }
 
 [dev-dependencies]
 tokio = { version = "1.50", features = ["full"] }
 tempfile = "3.26"
-uuid = { version = "1.22", features = ["v4"] }

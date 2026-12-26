@@ -9,14 +9,18 @@
 //!
 //! All modules are disabled by default. Missing configuration means disabled.
 
+pub mod adaptive_memory;
 pub mod commands;
 pub mod config;
+pub mod mcp_manager;
 pub mod model_registry;
 pub mod session;
 pub mod storage;
 
+pub use adaptive_memory::{AdaptiveMemoryStore, MemoryExtractor, MemoryRetrieval};
 pub use commands::Ox1337CommandHandler;
 pub use config::ExtensionsConfig;
+pub use mcp_manager::{McpCatalog, McpProfileManager};
 pub use model_registry::{ModelRegistry, ModelResolution, ResolvedModel};
 pub use session::SessionScope;
 pub use storage::ExtensionsStore;
