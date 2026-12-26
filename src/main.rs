@@ -11555,7 +11555,7 @@ async fn async_main_inner(command: clap::Command) -> Result<()> {
             // No-op when extensions are disabled (missing config file).
             // Runs once at daemon startup, before the reload loop.
             if let Some(config_dir) = config.config_path.parent() {
-                if let Err(e) = ox1337_extensions::init_extensions(config_dir, &config.data_dir) {
+                if let Err(e) = ox1337_extensions::init_extensions(config_dir, &config.data_dir).await {
                     ::zeroclaw_log::record!(
                         WARN,
                         ::zeroclaw_log::Event::new(module_path!(), ::zeroclaw_log::Action::Note)
@@ -13276,7 +13276,7 @@ Add pricing to the active provider profile or supply a catalog entry."
                 // Initialize 0x1337Claw extensions (model registry, MCP presets, adaptive memory).
                 // No-op when extensions are disabled (missing config file).
                 if let Some(config_dir) = config.config_path.parent() {
-                    if let Err(e) = ox1337_extensions::init_extensions(config_dir, &config.data_dir) {
+                    if let Err(e) = ox1337_extensions::init_extensions(config_dir, &config.data_dir).await {
                         ::zeroclaw_log::record!(
                             WARN,
                             ::zeroclaw_log::Event::new(module_path!(), ::zeroclaw_log::Action::Note)

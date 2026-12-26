@@ -535,6 +535,7 @@ channel-telegram-cmd-uc-desc = Toggle uncensored mode (extension)
 channel-telegram-cmd-mcp-desc = Manage MCP presets (extension)
 channel-telegram-cmd-memory-desc = Show adaptive memory entries (extension)
 channel-telegram-cmd-forget-desc = Delete a memory entry (extension)
+channel-telegram-cmd-dreaming-desc = Manage autonomous learning (extension)
 
 # ── Telegram: unauthorized-sender notice ──
 # Sent to a sender who is not on this channel's allowlist. Two variants: the
