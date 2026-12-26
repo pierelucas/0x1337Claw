@@ -161,7 +161,7 @@ are proposed regressions unless explicitly marked existing.
 | Done | Order and branch | Requires | Exit evidence |
 | --- | --- | --- | --- |
 | [x] | 01 `test/rebrand-baseline` | Merge verified | Inventory and runnable fixtures — commit `cdcbd9ee9`: `scripts/ci/identity_audit_gate.py` + 17 self-tests green, `scripts/ci/rebrand_baseline.json`, `.github/workflows/rebrand-baseline.yml`, `crates/zeroclaw-config/tests/rebrand_fixtures.rs` (3 tests green), docs updated. Audit on real tree: 0 unexplained of 49,171 matches. |
-| [x] | 02 `fix/native-lifecycle` | 01 | Startup, reload and isolation — commit `feeb13a35`: keyed service registry (canonical root), `shutdown()` releases slot, `ForegroundTurn` holds `Arc<LearningCoordinator>` instead of `&'static`, 6 lifecycle tests green. |
+| [x] | 02 `fix/native-lifecycle` | 01 | Startup, reload and isolation — commit `e5364c601`: keyed service registry (canonical root), `shutdown()` releases slot, `ForegroundTurn` holds `Arc<LearningCoordinator>` instead of `&'static`, 6 lifecycle tests green. |
 | [ ] | 03 `fix/native-settings-import` | 01, 02 | Strict, repeatable import |
 | [ ] | 04 `fix/learning-storage` | 02, 03 | Recovery, accounting and deletion invariants |
 | [ ] | 05 `feat/offline-state-migration` | 03, 04 | Verified staged copy and rollback |
@@ -844,7 +844,7 @@ issues are closed.
   runs on PRs to master.
 - **Remaining:** none for this row. Next: step 02 `fix/native-lifecycle`.
 
-### Step 02 — `fix/native-lifecycle` — commit `feeb13a35` (2026-12-26)
+### Step 02 — `fix/native-lifecycle` — commit `e5364c601` (2026-12-26)
 
 - **Revision:** base `cdcbd9ee9` (step 01), branch `fix/native-lifecycle`.
 - **Scope:** `crates/zeroclaw-kernel/src/native/mod.rs` — replaced unkeyed
