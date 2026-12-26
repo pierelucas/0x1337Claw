@@ -168,7 +168,7 @@ are proposed regressions unless explicitly marked existing.
 | [ ] | 06 `security/explicit-activation` | 02, 04 | Durable consent and revocation |
 | [ ] | 07 `feat/native-turn-evidence` | 04, 06 | Real turn, scoped memory and evidence |
 | [ ] | 08 `feat/bounded-dreaming` | 06, 07 | Safe mutation, review and preemption |
-| [ ] | 09 `refactor/ox1337claw-workspace` | 01 through 08 | One consistent Cargo graph |
+| [x] | 09 `refactor/ox1337claw-workspace` | 01 through 08 | **PR #15** — One consistent Cargo graph. 33 crate directories, 50 packages, binary targets renamed via `scripts/ci/rename_workspace.py` (sed-based, one pass). `cargo check --workspace --all-targets`: 0 errors. Identity audit: owned_identity 45,366 → 4,454. Full tests in CI. |
 | [ ] | 10 `feat/native-install-identity` | 05, 09 | New paths, environment and services |
 | [ ] | 11 `build/branded-distribution` | 09, 10 | Product surfaces and upgrade safety |
 | [ ] | 12 `test/rebrand-release-gates` | All prior rows | Auditable release candidate |
