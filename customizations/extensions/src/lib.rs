@@ -49,8 +49,41 @@ pub fn init_extensions(config_dir: &Path, data_dir: &Path) -> anyhow::Result<boo
     // Open the persistence store
     let store = Arc::new(ExtensionsStore::open_from_data_dir(data_dir)?);
 
+    // Initialize MCP manager if enabled
+    let mcp_manager = if ext_config.mcp.enabled {
+        let registry_path = config_dir.join(&ext_config.mcp.registry);
+        match mcp_manager::McpCatalog::load(&registry_path) {
+            Ok(catalog) => Some(Arc::new(mcp_manager::McpProfileManager::new(Arc::new(catalog)))),
+            Err(e) => {
+                tracing::warn!("Failed to load MCP catalog: {e}");
+                None
+            }
+        }
+    } else {
+        None
+    };
+
+    // Initialize adaptive memory store if enabled
+    let memory_store = if ext_config.memory.enabled {
+        let memory_path = data_dir.join("customizations/extensions.sqlite3");
+        match adaptive_memory::AdaptiveMemoryStore::open(&memory_path) {
+            Ok(store) => Some(Arc::new(store)),
+            Err(e) => {
+                tracing::warn!("Failed to open adaptive memory store: {e}");
+                None
+            }
+        }
+    } else {
+        None
+    };
+
     // Create and register the command handler
-    let handler = Arc::new(Ox1337CommandHandler::new(ext_config, store));
+    let handler = Arc::new(Ox1337CommandHandler::with_managers(
+        ext_config,
+        store,
+        mcp_manager,
+        memory_store,
+    ));
     handler.register();
 
     Ok(true)

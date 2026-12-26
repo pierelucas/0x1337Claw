@@ -532,6 +532,9 @@ channel-telegram-cmd-model-desc = Show or switch the current model
 channel-telegram-cmd-models-desc = List available model_providers or switch model_provider
 channel-telegram-cmd-config-desc = Show current configuration
 channel-telegram-cmd-uc-desc = Toggle uncensored mode (extension)
+channel-telegram-cmd-mcp-desc = Manage MCP presets (extension)
+channel-telegram-cmd-memory-desc = Show adaptive memory entries (extension)
+channel-telegram-cmd-forget-desc = Delete a memory entry (extension)
 
 # ── Telegram: unauthorized-sender notice ──
 # Sent to a sender who is not on this channel's allowlist. Two variants: the

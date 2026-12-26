@@ -567,6 +567,12 @@ enum ChannelRuntimeCommand {
     ShowUncensored,
     /// `/uc on|off` or `/uncensored on|off` — toggle uncensored mode.
     SetUncensored(bool),
+    /// `/mcp` — MCP preset manager commands (extension).
+    McpCommand(String),
+    /// `/memory` — adaptive memory commands (extension).
+    MemoryCommand(String),
+    /// `/forget <id>` — delete a memory entry (extension).
+    ForgetMemory(String),
 }
 
 // ModelCacheState / ModelCacheEntry are defined in zeroclaw-config::schema
@@ -3238,6 +3244,20 @@ fn parse_runtime_command(channel_name: &str, content: &str) -> Option<ChannelRun
                 }
             }
         }
+        // MCP preset manager — extension-gated.
+        "/mcp" if supports_runtime_model_switch(channel_name) => {
+            let args: Vec<&str> = parts.collect();
+            Some(ChannelRuntimeCommand::McpCommand(args.join(" ")))
+        }
+        // Adaptive memory — extension-gated.
+        "/memory" if supports_runtime_model_switch(channel_name) => {
+            let args: Vec<&str> = parts.collect();
+            Some(ChannelRuntimeCommand::MemoryCommand(args.join(" ")))
+        }
+        "/forget" if supports_runtime_model_switch(channel_name) => {
+            let args: Vec<&str> = parts.collect();
+            Some(ChannelRuntimeCommand::ForgetMemory(args.join(" ")))
+        }
         _ => None,
     }
 }
@@ -3639,13 +3659,37 @@ fn get_route_selection_with_scope(
     if let Some(route) = scope_override_lookup(ctx, msg) {
         return (route, true);
     }
-    (
+
+    // Check in-memory override first
+    let in_memory = ctx
+        .route_overrides
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .get(sender_key)
+        .cloned();
+
+    if let Some(route) = in_memory {
+        return (route, false);
+    }
+
+    // Cache miss — check extension persistence layer
+    if let Some(persisted) = zeroclaw_api::extensions::load_persisted_route(sender_key) {
+        let route = ChannelRouteSelection {
+            model_provider: persisted.model_provider,
+            model: persisted.model,
+            automatic: persisted.automatic,
+            api_key: persisted.api_key,
+        };
+        // Hydrate the in-memory cache
         ctx.route_overrides
             .lock()
             .unwrap_or_else(|e| e.into_inner())
-            .get(sender_key)
-            .cloned()
-            .unwrap_or_else(|| default_route_selection_from_snapshot(defaults_snapshot)),
+            .insert(sender_key.to_string(), route.clone());
+        return (route, false);
+    }
+
+    (
+        default_route_selection_from_snapshot(defaults_snapshot),
         false,
     )
 }
@@ -3663,8 +3707,20 @@ fn set_route_selection(
         .unwrap_or_else(|e| e.into_inner());
     if next == default_route {
         routes.remove(sender_key);
+        // Notify extensions that the route was cleared (back to default)
+        zeroclaw_api::extensions::notify_route_cleared(sender_key);
     } else {
-        routes.insert(sender_key.to_string(), next);
+        routes.insert(sender_key.to_string(), next.clone());
+        // Notify extensions to persist this route selection
+        zeroclaw_api::extensions::notify_route_set(
+            sender_key,
+            &zeroclaw_api::extensions::PersistedRouteSelection {
+                model_provider: next.model_provider.clone(),
+                model: next.model.clone(),
+                api_key: next.api_key.clone(),
+                automatic: next.automatic,
+            },
+        );
     }
 }
 
@@ -6533,6 +6589,15 @@ async fn handle_runtime_command_for_delivery(
         ChannelRuntimeCommand::SetUncensored(enabled) => {
             let arg = if enabled { "on" } else { "off" };
             handle_extension_command(ctx, msg, &sender_key, "uc", arg)
+        }
+        ChannelRuntimeCommand::McpCommand(args) => {
+            handle_extension_command(ctx, msg, &sender_key, "mcp", &args)
+        }
+        ChannelRuntimeCommand::MemoryCommand(args) => {
+            handle_extension_command(ctx, msg, &sender_key, "memory", &args)
+        }
+        ChannelRuntimeCommand::ForgetMemory(args) => {
+            handle_extension_command(ctx, msg, &sender_key, "forget", &args)
         }
     };
 

@@ -64,6 +64,12 @@ pub fn is_strict_session_prompt_approval(request: &crate::channel::ChannelApprov
 }
 
 tokio::task_local! {
+    /// Strict routing flag — when true, the reliable provider must not
+    /// fall back to alternate providers or models. Set by the extension
+    /// when a strict model selection is active for the current turn.
+    /// Read by ReliableModelProvider before advancing to a fallback entry.
+    pub static STRICT_ROUTING_ACTIVE: bool;
+
     /// Current thread/sender ID for per-sender rate limiting.
     /// Set by the agent loop, read by SecurityPolicy.
     pub static TOOL_LOOP_THREAD_ID: Option<String>;
@@ -119,6 +125,14 @@ tokio::task_local! {
     /// their configured `reasoning_effort`, under the same model eligibility
     /// rules.
     pub static REASONING_EFFORT_OVERRIDE: Option<&'static str>;
+}
+
+/// Whether strict routing is active for the current turn.
+///
+/// When true, the reliable provider must not fall back to alternate
+/// providers or models. Returns false outside a turn scope.
+pub fn is_strict_routing_active() -> bool {
+    STRICT_ROUTING_ACTIVE.try_with(|strict| *strict).unwrap_or(false)
 }
 
 /// The current turn's [`REASONING_EFFORT_OVERRIDE`]; `None` outside a scope.
