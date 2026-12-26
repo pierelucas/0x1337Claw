@@ -1,7 +1,6 @@
 [workspace]
 members = [
   ".",
-  "customizations/extensions",
   "crates/zeroclaw-api",
   "crates/zeroclaw-gemini-live",
   "crates/zeroclaw-buildinfo",
@@ -69,7 +68,6 @@ homepage = "https://www.zeroclaw.com"
 rust-version = "1.96.0"
 
 [workspace.dependencies]
-ox1337-extensions = { path = "customizations/extensions", version = "0.1.0" }
 chacha20poly1305 = { version = "0.11", default-features = false, features = ["alloc", "zeroize"] }
 # A vendored client for someone else's API, published under the ZeroClaw name
 # because the plain `gemini-live` name on crates.io belongs to an unrelated
@@ -166,7 +164,6 @@ zeroclaw-buildinfo.workspace = true
 zeroclaw-api.workspace = true
 zeroclaw-spawn.workspace = true
 zeroclaw-infra.workspace = true
-ox1337-extensions.workspace = true
 zeroclaw-i18n = { workspace = true, optional = true }
 zeroclaw-config = { workspace = true, features = ["clap"] }
 zeroclaw-log.workspace = true

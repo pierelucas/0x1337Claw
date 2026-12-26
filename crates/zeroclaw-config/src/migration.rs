@@ -2320,14 +2320,33 @@ fn channel_alias_is_invalid(chan_type: &str, alias_value: &toml::Value) -> bool 
 }
 
 pub fn migrate_file_in_place(path: &Path) -> Result<Option<MigrateReport>> {
+    migrate_file_with_import(path, false, false)
+}
+
+/// Import legacy settings using the same backup and validation as schema migration.
+/// A dry run performs all parsing and validation before the first filesystem write.
+pub fn migrate_file_with_import(
+    path: &Path,
+    import_extensions: bool,
+    dry_run: bool,
+) -> Result<Option<MigrateReport>> {
     let _attribution = ::zeroclaw_log::attribution_span!(&ConfigLoadAttribution).entered();
     let raw = std::fs::read_to_string(path)
         .with_context(|| format!("failed to read config at {}", path.display()))?;
-    let (migrated, notices) = match migrate_file_with_notices(&raw)? {
+    let (mut migrated, notices) = match migrate_file_with_notices(&raw)? {
         Some(migrated) => migrated,
+        None if import_extensions => (raw.clone(), Vec::new()),
         None => return Ok(None),
     };
+    if import_extensions {
+        let source = path.with_file_name("customizations").join("extensions.toml");
+        let legacy = std::fs::read_to_string(source).context("Cannot read legacy settings")?;
+        migrated = crate::native_import::merge(&migrated, &legacy)?;
+    }
     validate_migrated_at_path(&migrated, path)?;
+    if dry_run || migrated == raw {
+        return Ok(None);
+    }
     // The `.backup` slot below is replaced by every migration, including a
     // later retirement-only one of a current file. Keep the pre-upgrade
     // original as well, once per version, where nothing replaces it.

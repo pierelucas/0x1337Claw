@@ -5,7 +5,7 @@
 <h1 align="center">0x1337Claw</h1>
 
 <p align="center">
-  <strong>My personal ZeroClaw fork for terminal-first AI workflows.</strong>
+  <strong>A Rust agent framework for terminal-first AI workflows.</strong>
 </p>
 
 <p align="center">
@@ -16,17 +16,19 @@
   <a href="#security">Security</a>
 </p>
 
-I want an agent I can run from a shell, point at a model I choose, and give just enough access for the task at hand. **0x1337Claw** is where I adapt [ZeroClaw](https://github.com/zeroclaw-labs/zeroclaw) to that setup.
-
-The [distribution build](branding/README.md) applies my branding to an isolated copy of the committed source. The Rust core, command syntax, workspace format and configuration keys stay compatible with ZeroClaw.
+**0x1337Claw** builds on [ZeroClaw](https://github.com/zeroclaw-labs/zeroclaw).
+The agent runtime includes model selection, MCP preset management, adaptive
+memory, skill learning and dreaming. External servers still require configuration.
+See [native settings and migration](customizations/README.md) before upgrading
+an existing installation.
 
 ## Project map
 
 | Area | Purpose |
 | --- | --- |
-| [ZeroClaw core](docs/book/src/contributing/architecture-map.md) | Runtime, protocols, configuration and upstream updates |
+| [Runtime architecture](docs/book/src/contributing/architecture-map.md) | Runtime, protocols, configuration and upstream updates |
 | [Branding](branding/README.md) | Product identity, Linux launcher, icons and distribution build |
-| [Customizations](customizations/README.md) | Optional personal integrations and workflows |
+| [Native settings](customizations/README.md) | Import legacy configuration and review operational limits |
 
 For development on Linux, open the repository root in your editor and start
 with the [short Git workflow](CONTRIBUTING.md). Coding agents should read
@@ -57,7 +59,7 @@ Run the [setup wizard](docs/book/src/getting-started/quickstart.md) to choose a 
 0x1337claw agent -a assistant -m "Explain the difference between a shell alias and a function."
 ```
 
-For an interactive session, omit `-m` and the message. A plain `cargo build` still builds the original ZeroClaw interface.
+For an interactive session, omit `-m` and the message. The Cargo binary is still named `zeroclaw` for compatibility during the transition.
 
 ## Make it yours
 

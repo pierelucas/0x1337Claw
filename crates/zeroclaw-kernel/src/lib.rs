@@ -38,3 +38,6 @@ pub mod subagent;
 pub mod tools;
 
 pub use live_config_authority::{AgentExecutionCapability, LiveConfigAuthority};
+
+pub mod learning;
+pub mod native;

@@ -1172,13 +1172,13 @@ enum EstopLevelArg {
 /// `--version` and `status` name the commit this binary was built from.
 const VERSION: &str = env!("ZEROCLAW_VERSION");
 
-/// `ZeroClaw` - Zero overhead. Zero compromise. 100% Rust.
+/// 0x1337Claw agent framework.
 #[derive(Parser, Debug)]
-#[command(name = "zeroclaw")]
+#[command(name = "0x1337claw", bin_name = "0x1337claw")]
 #[command(author = "theonlyhennygod")]
 #[command(version = VERSION)]
 // i18n-exempt: clap derive help — framework requires a compile-time literal
-#[command(about = "The fastest, smallest AI assistant.", long_about = None)]
+#[command(about = "0x1337Claw agent framework for local and connected AI workflows.", long_about = None)]
 struct Cli {
     #[arg(long, global = true)]
     config_dir: Option<String>,
@@ -1732,7 +1732,7 @@ Examples:
   zeroclaw config schema                                # print JSON Schema to stdout
   zeroclaw config schema > schema.json
 
-Property path tab completion is included automatically in `zeroclaw completions <shell>`.")]
+Property path tab completion is included automatically in `0x1337claw completions <shell>`.")]
     Config {
         #[command(subcommand)]
         config_command: ConfigCommands,
@@ -1818,18 +1818,18 @@ Examples:
     /// Generate shell completion script to stdout
     // i18n-exempt: clap derive help — framework requires a compile-time literal
     #[command(long_about = "\
-Generate shell completion scripts for `zeroclaw`.
+Generate shell completion scripts for `0x1337claw`.
 
 The script is printed to stdout so it can be sourced directly:
 
 Examples (Unix shells):
-  source <(zeroclaw completions bash)
-  zeroclaw completions zsh > ~/.zfunc/_zeroclaw
-  zeroclaw completions fish > ~/.config/fish/completions/zeroclaw.fish
+  source <(0x1337claw completions bash)
+  0x1337claw completions zsh > ~/.zfunc/_0x1337claw
+  0x1337claw completions fish > ~/.config/fish/completions/0x1337claw.fish
 
 Examples (Windows PowerShell):
-  zeroclaw completions powershell | Out-String | Invoke-Expression
-  zeroclaw completions powershell > $PROFILE.CurrentUserAllHosts")]
+  0x1337claw completions powershell | Out-String | Invoke-Expression
+  0x1337claw completions powershell > $PROFILE.CurrentUserAllHosts")]
     Completions {
         /// Target shell
         #[arg(value_enum)]
@@ -8018,6 +8018,12 @@ enum ConfigCommands {
     },
     /// Migrate the on-disk config to the current schema version (preserves comments)
     Migrate {
+        /// Import version-one customizations/extensions.toml into native settings.
+        #[arg(long)]
+        extensions: bool,
+        /// Validate the import without publishing it.
+        #[arg(long, requires = "extensions")]
+        dry_run: bool,
         /// Emit a structured JSON envelope ({migrated, backup_path?, schema_version, valid?, error?}) instead of plain text.
         #[arg(long)]
         json: bool,
@@ -11551,20 +11557,7 @@ async fn async_main_inner(command: clap::Command) -> Result<()> {
             zeroclaw_runtime::restart::record_launch();
             own_process_tree();
 
-            // Initialize 0x1337Claw extensions (model registry, MCP presets, adaptive memory).
-            // No-op when extensions are disabled (missing config file).
-            // Runs once at daemon startup, before the reload loop.
-            if let Some(config_dir) = config.config_path.parent() {
-                if let Err(e) = ox1337_extensions::init_extensions(config_dir, &config.data_dir, Some(&config)).await {
-                    ::zeroclaw_log::record!(
-                        WARN,
-                        ::zeroclaw_log::Event::new(module_path!(), ::zeroclaw_log::Action::Note)
-                            .with_outcome(::zeroclaw_log::EventOutcome::Failure)
-                            .with_attrs(::serde_json::json!({"error": e.to_string()})),
-                        "Failed to initialize extensions"
-                    );
-                }
-            }
+            zeroclaw_runtime::native::initialize(&config).await?;
 
             // Reload loop. `daemon::run` returns DaemonExit::Shutdown on
             // SIGINT/SIGTERM (loop ends) or DaemonExit::Reload after a
@@ -13273,19 +13266,7 @@ Add pricing to the active provider profile or supply a catalog entry."
                 // Standalone channel mode owns the live-pricing refresher.
                 zeroclaw_runtime::daemon::spawn_pricing_refresher(&config);
 
-                // Initialize 0x1337Claw extensions (model registry, MCP presets, adaptive memory).
-                // No-op when extensions are disabled (missing config file).
-                if let Some(config_dir) = config.config_path.parent() {
-                    if let Err(e) = ox1337_extensions::init_extensions(config_dir, &config.data_dir, Some(&config)).await {
-                        ::zeroclaw_log::record!(
-                            WARN,
-                            ::zeroclaw_log::Event::new(module_path!(), ::zeroclaw_log::Action::Note)
-                                .with_outcome(::zeroclaw_log::EventOutcome::Failure)
-                                .with_attrs(::serde_json::json!({"error": e.to_string()})),
-                            "Failed to initialize extensions"
-                        );
-                    }
-                }
+                zeroclaw_runtime::native::initialize(&config).await?;
 
                 let channels = Box::pin(channels::start_channels_with_authority(
                     authority,
@@ -14228,7 +14209,7 @@ Add pricing to the active provider profile or supply a catalog entry."
                 }
                 Ok(())
             }
-            ConfigCommands::Migrate { json } => {
+            ConfigCommands::Migrate { json, extensions, dry_run } => {
                 // Load-time notices that do not change the file (retired
                 // ZEROCLAW_* env overrides) are skipped by the startup
                 // `reports_own_migration` gate. Surface them here so
@@ -14239,7 +14220,18 @@ Add pricing to the active provider profile or supply a catalog entry."
                     .filter(|notice| !notice.changes_file())
                     .cloned()
                     .collect();
-                match crate::config::migration::migrate_file_in_place(&config.config_path)? {
+                let report = zeroclaw_config::migration::migrate_file_with_import(
+                    &config.config_path, extensions, dry_run,
+                )?;
+                if dry_run {
+                    if json {
+                        println!("{}", serde_json::json!({"migrated": false, "valid": true, "dry_run": true}));
+                    } else {
+                        println!("{}", t("cli-native-import-valid", "Native settings import validated."));
+                    }
+                    return Ok(());
+                }
+                match report {
                     Some(report) => {
                         let to = report.to_version;
                         let mut notices = report.notices;
@@ -15383,22 +15375,22 @@ fn write_shell_completion<W: Write>(shell: CompletionShell, writer: &mut W) -> R
     match shell {
         CompletionShell::Bash => {
             generate(shells::Bash, &mut cmd, bin_name.clone(), writer);
-            // Wrap clap's _zeroclaw to inject dynamic config path completion
+            // Wrap clap's _0x1337claw to inject dynamic config path completion
             writeln!(
                 writer,
                 r#"
-# Dynamic completion for zeroclaw config get/set paths
-if type _zeroclaw &>/dev/null; then
+# Dynamic completion for 0x1337claw config get/set paths
+if type _0x1337claw &>/dev/null; then
     # Capture the original clap-generated function body so the wrapper
     # can fall back to it without entering an infinite recursion loop.
-    eval "$(declare -f _zeroclaw | sed '1s/_zeroclaw/_zeroclaw_clap_orig/')"
-    _zeroclaw() {{
+    eval "$(declare -f _0x1337claw | sed '1s/_0x1337claw/_0x1337claw_clap_orig/')"
+    _0x1337claw() {{
         local cur="${{COMP_WORDS[COMP_CWORD]}}"
         if [[ "${{COMP_WORDS[*]}}" =~ "config "(get|set)" " ]]; then
-            COMPREPLY=($(compgen -W "$(zeroclaw config complete "$cur" 2>/dev/null)" -- "$cur"))
+            COMPREPLY=($(compgen -W "$(0x1337claw config complete "$cur" 2>/dev/null)" -- "$cur"))
             return
         fi
-        _zeroclaw_clap_orig "$@"
+        _0x1337claw_clap_orig "$@"
     }}
 fi"#
             )?;
@@ -15408,28 +15400,28 @@ fi"#
             writeln!(
                 writer,
                 r#"
-# Dynamic completion for zeroclaw config get/set paths
-complete -c zeroclaw -n '__fish_seen_subcommand_from config; and __fish_seen_subcommand_from get set' \
-    -a '(zeroclaw config complete (commandline -ct) 2>/dev/null)' -f"#
+# Dynamic completion for 0x1337claw config get/set paths
+complete -c 0x1337claw -n '__fish_seen_subcommand_from config; and __fish_seen_subcommand_from get set' \
+    -a '(0x1337claw config complete (commandline -ct) 2>/dev/null)' -f"#
             )?;
         }
         CompletionShell::Zsh => {
             generate(shells::Zsh, &mut cmd, bin_name.clone(), writer);
-            // Wrap clap's _zeroclaw to inject dynamic config path completion
+            // Wrap clap's _0x1337claw to inject dynamic config path completion
             writeln!(
                 writer,
                 r#"
-# Dynamic completion for zeroclaw config get/set paths
-if (( $+functions[_zeroclaw] )); then
-    functions[_zeroclaw_clap_orig]=$functions[_zeroclaw]
-    _zeroclaw() {{
+# Dynamic completion for 0x1337claw config get/set paths
+if (( $+functions[_0x1337claw] )); then
+    functions[_0x1337claw_clap_orig]=$functions[_0x1337claw]
+    _0x1337claw() {{
         if [[ "${{words[*]}}" == *"config "(get|set)* ]] && (( CURRENT > 3 )); then
             local -a props
-            props=(${{(f)"$(zeroclaw config complete "$words[CURRENT]" 2>/dev/null)"}})
+            props=(${{(f)"$(0x1337claw config complete "$words[CURRENT]" 2>/dev/null)"}})
             compadd -a props
             return
         fi
-        _zeroclaw_clap_orig "$@"
+        _0x1337claw_clap_orig "$@"
     }}
 fi"#
             )?;
@@ -20786,7 +20778,7 @@ mod tests {
             .expect("completion generation should succeed");
         let script = String::from_utf8(output).expect("completion output should be valid utf-8");
         assert!(
-            script.contains("zeroclaw"),
+            script.contains("0x1337claw"),
             "completion script should reference binary name"
         );
     }
@@ -20799,15 +20791,15 @@ mod tests {
             .expect("completion generation should succeed");
         let script = String::from_utf8(output).expect("completion output should be valid utf-8");
         // The wrapper must capture the original clap-generated function body
-        // (via declare -f) rather than calling _zeroclaw by name, which would
-        // create an infinite recursion loop after _zeroclaw is redefined.
+        // (via declare -f) rather than calling _0x1337claw by name, which would
+        // create an infinite recursion loop after _0x1337claw is redefined.
         assert!(
-            script.contains("declare -f _zeroclaw"),
-            "bash completion should use declare -f to capture the original _zeroclaw function body"
+            script.contains("declare -f _0x1337claw"),
+            "bash completion should use declare -f to capture the original _0x1337claw function body"
         );
         assert!(
-            !script.contains("_zeroclaw_clap_orig() { _zeroclaw \"$@\"; }"),
-            "bash completion must not define _zeroclaw_clap_orig as a simple forwarder to _zeroclaw"
+            !script.contains("_0x1337claw_clap_orig() { _0x1337claw \"$@\"; }"),
+            "bash completion must not define _0x1337claw_clap_orig as a simple forwarder to _0x1337claw"
         );
     }
 
