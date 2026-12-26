@@ -11551,6 +11551,21 @@ async fn async_main_inner(command: clap::Command) -> Result<()> {
             zeroclaw_runtime::restart::record_launch();
             own_process_tree();
 
+            // Initialize 0x1337Claw extensions (model registry, MCP presets, adaptive memory).
+            // No-op when extensions are disabled (missing config file).
+            // Runs once at daemon startup, before the reload loop.
+            if let Some(config_dir) = config.config_path.parent() {
+                if let Err(e) = ox1337_extensions::init_extensions(config_dir, &config.data_dir) {
+                    ::zeroclaw_log::record!(
+                        WARN,
+                        ::zeroclaw_log::Event::new(module_path!(), ::zeroclaw_log::Action::Note)
+                            .with_outcome(::zeroclaw_log::EventOutcome::Failure)
+                            .with_attrs(::serde_json::json!({"error": e.to_string()})),
+                        "Failed to initialize extensions"
+                    );
+                }
+            }
+
             // Reload loop. `daemon::run` returns DaemonExit::Shutdown on
             // SIGINT/SIGTERM (loop ends) or DaemonExit::Reload after a
             // `POST /admin/reload` request (loop re-reads config from disk and

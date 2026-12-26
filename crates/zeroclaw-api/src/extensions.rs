@@ -101,3 +101,95 @@ pub fn clear_extension_handlers() {
         .unwrap_or_else(|e| e.into_inner());
     registry.clear();
 }
+
+// ── Route selection persistence hooks ──────────────────────────────────────
+
+/// A persisted route selection returned by an extension.
+#[derive(Debug, Clone)]
+pub struct PersistedRouteSelection {
+    /// Dotted provider profile reference.
+    pub model_provider: String,
+    /// Provider-local model identifier.
+    pub model: String,
+    /// Optional route-specific API key override.
+    pub api_key: Option<String>,
+    /// Whether this is an automatic (config-default) selection.
+    pub automatic: bool,
+}
+
+/// Trait for extension route selection persistence.
+///
+/// Implementations are registered at startup by the extension crate.
+/// The orchestrator calls these hooks when route selections change
+/// or are loaded, allowing extensions to persist overrides across restarts.
+pub trait ExtensionRoutePersistence: Send + Sync {
+    /// Called when a route selection is set for a session.
+    /// The extension should persist this selection.
+    fn on_route_set(
+        &self,
+        session_key: &str,
+        selection: &PersistedRouteSelection,
+    );
+
+    /// Called when a route selection is cleared for a session.
+    fn on_route_cleared(&self, session_key: &str);
+
+    /// Called when loading a route selection for a session.
+    /// Returns a persisted selection if one exists, or None.
+    fn load_route(&self, session_key: &str) -> Option<PersistedRouteSelection>;
+}
+
+/// Global registry of extension route persistence handlers.
+static ROUTE_PERSISTENCE_HANDLERS: LazyLock<Mutex<Vec<Arc<dyn ExtensionRoutePersistence>>>> =
+    LazyLock::new(|| Mutex::new(Vec::new()));
+
+/// Register an extension route persistence handler.
+pub fn register_route_persistence(handler: Arc<dyn ExtensionRoutePersistence>) {
+    let mut registry = ROUTE_PERSISTENCE_HANDLERS
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
+    registry.push(handler);
+}
+
+/// Notify all registered handlers that a route was set.
+pub fn notify_route_set(session_key: &str, selection: &PersistedRouteSelection) {
+    let registry = ROUTE_PERSISTENCE_HANDLERS
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
+    for handler in registry.iter() {
+        handler.on_route_set(session_key, selection);
+    }
+}
+
+/// Notify all registered handlers that a route was cleared.
+pub fn notify_route_cleared(session_key: &str) {
+    let registry = ROUTE_PERSISTENCE_HANDLERS
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
+    for handler in registry.iter() {
+        handler.on_route_cleared(session_key);
+    }
+}
+
+/// Load a persisted route selection from all registered handlers.
+/// Returns the first non-None result.
+pub fn load_persisted_route(session_key: &str) -> Option<PersistedRouteSelection> {
+    let registry = ROUTE_PERSISTENCE_HANDLERS
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
+    for handler in registry.iter() {
+        if let Some(selection) = handler.load_route(session_key) {
+            return Some(selection);
+        }
+    }
+    None
+}
+
+/// Clear all registered route persistence handlers (for testing).
+#[cfg(test)]
+pub fn clear_route_persistence_handlers() {
+    let mut registry = ROUTE_PERSISTENCE_HANDLERS
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
+    registry.clear();
+}
