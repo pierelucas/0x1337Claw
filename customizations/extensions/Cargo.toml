@@ -10,8 +10,10 @@ publish = false
 # Workspace crates — reuse existing infrastructure
 zeroclaw-api = { path = "../../crates/zeroclaw-api" }
 zeroclaw-config = { path = "../../crates/zeroclaw-config" }
+zeroclaw-infra = { path = "../../crates/zeroclaw-infra" }
 zeroclaw-memory = { path = "../../crates/zeroclaw-memory" }
 zeroclaw-providers = { path = "../../crates/zeroclaw-providers" }
+zeroclaw-tools = { path = "../../crates/zeroclaw-tools" }
 
 # Async runtime (reuse workspace version)
 tokio = { version = "1.50", default-features = false, features = ["rt-multi-thread", "macros", "time", "sync"] }

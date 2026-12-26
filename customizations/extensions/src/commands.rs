@@ -5,7 +5,7 @@
 
 use crate::config::schema::ExtensionsConfig;
 use zeroclaw_api::session_scope::SessionScope;
-use crate::storage::ExtensionsStore;
+use zeroclaw_infra::extensions_store::ExtensionsStore;
 use std::sync::Arc;
 use zeroclaw_api::extensions::{
     ExtensionCommandContext, ExtensionCommandHandler, ExtensionCommandResult,
@@ -16,7 +16,7 @@ use zeroclaw_api::extensions::{
 pub struct Ox1337CommandHandler {
     extensions_config: ExtensionsConfig,
     store: Arc<ExtensionsStore>,
-    mcp_manager: Option<Arc<crate::mcp_manager::McpProfileManager>>,
+    mcp_manager: Option<Arc<zeroclaw_tools::mcp_manager::McpProfileManager>>,
     memory_store: Option<Arc<zeroclaw_memory::adaptive_memory::AdaptiveMemoryStore>>,
 }
 
@@ -38,7 +38,7 @@ impl Ox1337CommandHandler {
     pub fn with_managers(
         extensions_config: ExtensionsConfig,
         store: Arc<ExtensionsStore>,
-        mcp_manager: Option<Arc<crate::mcp_manager::McpProfileManager>>,
+        mcp_manager: Option<Arc<zeroclaw_tools::mcp_manager::McpProfileManager>>,
         memory_store: Option<Arc<zeroclaw_memory::adaptive_memory::AdaptiveMemoryStore>>,
     ) -> Self {
         Self {

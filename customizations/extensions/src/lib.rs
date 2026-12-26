@@ -5,6 +5,7 @@
 //!
 //! - `model_registry`: Named model aliases and persistent per-session overrides
 //! - `mcp_manager`: MCP preset catalog and lazy lifecycle management
+//!   (re-exported from `zeroclaw_tools::mcp_manager`)
 //! - `adaptive_memory`: Post-turn memory extraction and scoped retrieval
 //!   (re-exported from `zeroclaw_memory::adaptive_memory`)
 //!
@@ -13,18 +14,16 @@
 pub mod commands;
 pub mod config;
 pub mod learning;
-pub mod mcp_manager;
 pub mod model_registry;
-pub mod storage;
 
 pub use zeroclaw_memory::adaptive_memory::{AdaptiveMemoryStore, MemoryExtractor, MemoryRetrieval};
 pub use commands::Ox1337CommandHandler;
 pub use config::ExtensionsConfig;
 pub use learning::{LearningCoordinator, LearningStore};
-pub use mcp_manager::{McpCatalog, McpProfileManager};
 pub use model_registry::{ModelRegistry, ModelResolution, ResolvedModel};
 pub use zeroclaw_api::session_scope::SessionScope;
-pub use storage::ExtensionsStore;
+pub use zeroclaw_infra::extensions_store::ExtensionsStore;
+pub use zeroclaw_tools::mcp_manager::{McpCatalog, McpProfileManager};
 
 use std::path::Path;
 use std::sync::Arc;
@@ -52,13 +51,13 @@ pub async fn init_extensions(
     }
 
     // Open the persistence store
-    let store = Arc::new(ExtensionsStore::open_from_data_dir(data_dir)?);
+    let store = Arc::new(zeroclaw_infra::extensions_store::ExtensionsStore::open_from_data_dir(data_dir)?);
 
     // Initialize MCP manager if enabled
     let mcp_manager = if ext_config.mcp.enabled {
         let registry_path = config_dir.join(&ext_config.mcp.registry);
-        match mcp_manager::McpCatalog::load(&registry_path) {
-            Ok(catalog) => Some(Arc::new(mcp_manager::McpProfileManager::new(Arc::new(catalog)))),
+        match zeroclaw_tools::mcp_manager::McpCatalog::load(&registry_path) {
+            Ok(catalog) => Some(Arc::new(zeroclaw_tools::mcp_manager::McpProfileManager::new(Arc::new(catalog)))),
             Err(e) => {
                 tracing::warn!("Failed to load MCP catalog: {e}");
                 None
