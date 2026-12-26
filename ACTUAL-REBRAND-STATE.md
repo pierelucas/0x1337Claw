@@ -160,15 +160,15 @@ are proposed regressions unless explicitly marked existing.
 
 | Done | Order and branch | Requires | Exit evidence |
 | --- | --- | --- | --- |
-| [x] | 01 `test/rebrand-baseline` | Merge verified | Inventory and runnable fixtures — commit `cdcbd9ee9`: `scripts/ci/identity_audit_gate.py` + 17 self-tests green, `scripts/ci/rebrand_baseline.json`, `.github/workflows/rebrand-baseline.yml`, `crates/zeroclaw-config/tests/rebrand_fixtures.rs` (3 tests green), docs updated. Audit on real tree: 0 unexplained of 49,171 matches. |
-| [x] | 02 `fix/native-lifecycle` | 01 | Startup, reload and isolation — commit `e5364c601`: keyed service registry (canonical root), `shutdown()` releases slot, `ForegroundTurn` holds `Arc<LearningCoordinator>` instead of `&'static`, 6 lifecycle tests green. |
-| [x] | 03 `fix/native-settings-import` | 01, 02 | Strict, repeatable import — commit `0a5b1dfe4`: nested key validation with full key paths, 11 importer tests green. Module rename, dry-run audit, dormant-settings reporting and startup visibility still open. |
-| [x] | 04 `fix/learning-storage` | 02, 03 | Recovery, accounting and deletion invariants — commits `8565415ec` + `0728d26bc`: enqueue_job idempotency fix (ON CONFLICT RETURNING) + lease generation on terminal transitions, 9 storage tests green incl. stale-generation regression. Budget ledger, forget tombstones still open. |
+| [x] | 01 `test/rebrand-baseline` | Merge verified | **Merged as PR #10** (merge `edd2cf90e`). Identity audit gate + 17 self-tests, baseline JSON, CI workflow, fixtures (3 tests), docs. |
+| [x] | 02 `fix/native-lifecycle` | 01 | **Merged as PR #11** (merge `3a6fc6bb8`). Keyed service registry, `shutdown()`, `ForegroundTurn` with `Arc` — 6 tests. Items 3–6 (policy resolution, feature audit, canonical IDs, route reconciliation) still open. |
+| [x] | 03 `fix/native-settings-import` | 01, 02 | **Merged as PR #12** (merge `5292d0854`). Nested key validation with full paths — 11 tests. Module rename, dry-run audit, dormant-settings, startup visibility still open. |
+| [x] | 04 `fix/learning-storage` | 02, 03 | **Merged as PR #13** (merge `821ed2899`). enqueue_job idempotency + lease generations — 9 tests. Budget ledger, forget tombstones still open. |
 | [ ] | 05 `feat/offline-state-migration` | 03, 04 | Verified staged copy and rollback |
 | [ ] | 06 `security/explicit-activation` | 02, 04 | Durable consent and revocation |
 | [ ] | 07 `feat/native-turn-evidence` | 04, 06 | Real turn, scoped memory and evidence |
 | [ ] | 08 `feat/bounded-dreaming` | 06, 07 | Safe mutation, review and preemption |
-| [ ] | 09 `refactor/ox1337claw-workspace` | 01 through 08 | One consistent Cargo graph |
+| [~] | 09 `refactor/ox1337claw-workspace` | 01 through 08 | One consistent Cargo graph — optimized sed-based rename script ready (commit `bfd64c3fd`, branch `refactor/ox1337claw-workspace-v2`). Apply + `cargo check --workspace --all-targets` verification pending. |
 | [ ] | 10 `feat/native-install-identity` | 05, 09 | New paths, environment and services |
 | [ ] | 11 `build/branded-distribution` | 09, 10 | Product surfaces and upgrade safety |
 | [ ] | 12 `test/rebrand-release-gates` | All prior rows | Auditable release candidate |
