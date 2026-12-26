@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "presets": {
+    "filesystem": {
+      "name": "filesystem",
+      "description": "Filesystem access MCP server",
+      "transport": "stdio",
+      "command": "mcp-server-filesystem",
+      "args": ["--root", "${WORKSPACE}"],
+      "pinned_version": "1.0.0",
+      "required_env": [],
+      "capabilities": ["tools", "resources"],
+      "timeout_secs": 30,
+      "requires_approval": true,
+      "approved": false
+    }
+  },
+  "profiles": {
+    "default": {
+      "name": "default",
+      "description": "Default MCP preset profile",
+      "presets": []
+    },
+    "development": {
+      "name": "development",
+      "description": "Development tools profile",
+      "presets": ["filesystem"]
+    }
+  }
+}

@@ -531,6 +531,7 @@ channel-telegram-cmd-stop-desc = Cancel the current in-flight task
 channel-telegram-cmd-model-desc = Show or switch the current model
 channel-telegram-cmd-models-desc = List available model_providers or switch model_provider
 channel-telegram-cmd-config-desc = Show current configuration
+channel-telegram-cmd-uc-desc = Toggle uncensored mode (extension)
 
 # ── Telegram: unauthorized-sender notice ──
 # Sent to a sender who is not on this channel's allowlist. Two variants: the
@@ -1720,6 +1721,8 @@ channel-runtime-thinking-default =
     Thinking is already using agent default `{ $default }` for this sender session.
     Use `/thinking high`, `/thinking max`, or `/thinking off` to override it.
 channel-runtime-thinking-invalid = Unknown thinking level `{ $raw }`. Use `/thinking off|minimal|low|medium|high|max`, `/thinking on`, or `/thinking reset`.
+channel-runtime-extension-not-enabled = This command requires an extension that is not enabled. See `customizations/extensions.toml`.
+channel-runtime-extension-error = Extension command failed: { $error }
 channel-runtime-provider-turn-init-failed =
     ⚠️ Failed to initialize model_provider `{ $provider }`. Please run `/models` to choose another model_provider.
     Details: { $error }
