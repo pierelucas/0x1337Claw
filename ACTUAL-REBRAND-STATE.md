@@ -161,7 +161,7 @@ are proposed regressions unless explicitly marked existing.
 | Done | Order and branch | Requires | Exit evidence |
 | --- | --- | --- | --- |
 | [x] | 01 `test/rebrand-baseline` | Merge verified | Inventory and runnable fixtures — commit `cdcbd9ee9`: `scripts/ci/identity_audit_gate.py` + 17 self-tests green, `scripts/ci/rebrand_baseline.json`, `.github/workflows/rebrand-baseline.yml`, `crates/zeroclaw-config/tests/rebrand_fixtures.rs` (3 tests green), docs updated. Audit on real tree: 0 unexplained of 49,171 matches. |
-| [ ] | 02 `fix/native-lifecycle` | 01 | Startup, reload and isolation |
+| [x] | 02 `fix/native-lifecycle` | 01 | Startup, reload and isolation — commit `feeb13a35`: keyed service registry (canonical root), `shutdown()` releases slot, `ForegroundTurn` holds `Arc<LearningCoordinator>` instead of `&'static`, 6 lifecycle tests green. |
 | [ ] | 03 `fix/native-settings-import` | 01, 02 | Strict, repeatable import |
 | [ ] | 04 `fix/learning-storage` | 02, 03 | Recovery, accounting and deletion invariants |
 | [ ] | 05 `feat/offline-state-migration` | 03, 04 | Verified staged copy and rollback |
@@ -843,3 +843,30 @@ issues are closed.
 - **Behavior:** no user-visible changes. New CI workflow `rebrand-baseline`
   runs on PRs to master.
 - **Remaining:** none for this row. Next: step 02 `fix/native-lifecycle`.
+
+### Step 02 — `fix/native-lifecycle` — commit `feeb13a35` (2026-12-26)
+
+- **Revision:** base `cdcbd9ee9` (step 01), branch `fix/native-lifecycle`.
+- **Scope:** `crates/zeroclaw-kernel/src/native/mod.rs` — replaced unkeyed
+  `static SERVICES: OnceCell<Services>` with a keyed registry
+  (`OnceLock<Mutex<Option<Arc<Services>>>>`) keyed by canonical config root.
+  Added `shutdown()` that stops the coordinator and releases the slot.
+  `ForegroundTurn` now holds `Arc<LearningCoordinator>` instead of
+  `&'static LearningScheduler`. Same-root reinitialize reuses services;
+  different-root initialize is rejected while live.
+- **Proof:**
+  - `cargo test -p zeroclaw-kernel --lib native::tests` → 6/6 tests OK:
+    same-root reuse, different-root rejection, shutdown releases slot,
+    foreground turn none without services, foreground admission close/reopen,
+    dispatch without services returns NotHandled.
+  - `cargo check -p zeroclaw-kernel --lib` → OK.
+  - `cargo check -p zeroclaw-channels -p zeroclaw-runtime` → OK (callers).
+  - `cargo check -p zeroclaw --bin zeroclaw` → OK.
+  - `python3 scripts/ci/identity_audit_gate.py` → exit 0, 0 unexplained.
+- **Behavior:** no user-visible change. Daemon reload can now call
+  `shutdown()` + `initialize()` to cycle native services. A second
+  initialization for a different config root fails fast instead of silently
+  reusing the wrong store.
+- **Remaining:** policy is still cloned into the coordinator at build time
+  (plan item 02.3 — resolve at decision boundary from live config). Route
+  resolution reconciliation (plan item 02.6) not yet done. Next: step 03.
