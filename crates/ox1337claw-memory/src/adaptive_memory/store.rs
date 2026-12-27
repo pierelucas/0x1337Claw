@@ -93,7 +93,8 @@ impl AdaptiveMemoryStore {
         })
     }
 
-    /// Run migration 003: create adaptive memory tables.
+    /// Run migrations: create adaptive memory tables (003) and add
+    /// tombstone column for forget_entry (004).
     fn run_migrations(conn: &Connection) -> anyhow::Result<()> {
         conn.execute_batch(
             "CREATE TABLE IF NOT EXISTS adaptive_memory_entries (
@@ -109,9 +110,23 @@ impl AdaptiveMemoryStore {
                 last_accessed TEXT,
                 hit_count INTEGER NOT NULL DEFAULT 0,
                 revision INTEGER NOT NULL DEFAULT 1,
-                expires_at TEXT
+                expires_at TEXT,
+                forgotten_at TEXT
             )",
         )?;
+
+        // Migration 004: add forgotten_at column to existing databases.
+        let has_forgotten_at: bool = conn
+            .prepare("SELECT COUNT(*) FROM pragma_table_info('adaptive_memory_entries') WHERE name = 'forgotten_at'")
+            .and_then(|mut stmt| stmt.query_row([], |row| row.get::<_, i64>(0)))
+            .map(|count| count > 0)
+            .unwrap_or(false);
+
+        if !has_forgotten_at {
+            conn.execute_batch(
+                "ALTER TABLE adaptive_memory_entries ADD COLUMN forgotten_at TEXT",
+            )?;
+        }
 
         conn.execute_batch(
             "CREATE INDEX IF NOT EXISTS idx_adaptive_memory_scope
@@ -160,7 +175,7 @@ impl AdaptiveMemoryStore {
         // Check for duplicate
         let existing: Option<String> = conn
             .query_row(
-                "SELECT id FROM adaptive_memory_entries WHERE session_key = ?1 AND content_hash = ?2",
+                "SELECT id FROM adaptive_memory_entries WHERE session_key = ?1 AND content_hash = ?2 AND forgotten_at IS NULL",
                 rusqlite::params![scope.key(), content_hash],
                 |row| row.get(0),
             )
@@ -209,7 +224,7 @@ impl AdaptiveMemoryStore {
         // First, verify the entry exists and belongs to this scope
         let current: Option<(i64, String)> = conn
             .query_row(
-                "SELECT revision, content FROM adaptive_memory_entries WHERE id = ?1 AND session_key = ?2",
+                "SELECT revision, content FROM adaptive_memory_entries WHERE id = ?1 AND session_key = ?2 AND forgotten_at IS NULL",
                 rusqlite::params![entry_id, scope.key()],
                 |row| Ok((row.get(0)?, row.get(1)?)),
             )
@@ -247,7 +262,7 @@ impl AdaptiveMemoryStore {
                  category = COALESCE(?6, category),
                  updated_at = datetime('now'),
                  revision = ?7
-             WHERE id = ?1 AND session_key = ?2",
+             WHERE id = ?1 AND session_key = ?2 AND forgotten_at IS NULL",
             rusqlite::params![
                 entry_id,
                 scope.key(),
@@ -278,6 +293,7 @@ impl AdaptiveMemoryStore {
                         created_at, updated_at, last_accessed, hit_count, revision, expires_at
                  FROM adaptive_memory_entries
                  WHERE session_key = ?1 AND confidence >= ?2
+                   AND forgotten_at IS NULL
                    AND (expires_at IS NULL OR expires_at > datetime('now'))
                  ORDER BY confidence DESC, updated_at DESC
                  LIMIT ?3",
@@ -323,7 +339,7 @@ impl AdaptiveMemoryStore {
                 "UPDATE adaptive_memory_entries
                  SET expires_at = datetime('now', '+100 years'),
                      updated_at = datetime('now')
-                 WHERE id = ?1 AND session_key = ?2",
+                 WHERE id = ?1 AND session_key = ?2 AND forgotten_at IS NULL",
                 rusqlite::params![entry_id, scope.key()],
             )
             .map_err(|e| MemoryError::StorageError(e.to_string()))?;
@@ -344,7 +360,7 @@ impl AdaptiveMemoryStore {
                 "UPDATE adaptive_memory_entries
                  SET expires_at = NULL,
                      updated_at = datetime('now')
-                 WHERE id = ?1 AND session_key = ?2",
+                 WHERE id = ?1 AND session_key = ?2 AND forgotten_at IS NULL",
                 rusqlite::params![entry_id, scope.key()],
             )
             .map_err(|e| MemoryError::StorageError(e.to_string()))?;
@@ -352,9 +368,16 @@ impl AdaptiveMemoryStore {
         Ok(changed > 0)
     }
 
-    /// Forget (delete) a memory entry by ID.
+    /// Forget a memory entry by ID (tombstone-based revocation).
     ///
-    /// Only deletes if the entry belongs to the given scope.
+    /// The entry's content and content_hash are irreversibly cleared and a
+    /// `forgotten_at` timestamp is set. The row remains as a tombstone so
+    /// that queued evidence, index entries, or cached snippets cannot
+    /// replay the forgotten content. Revocation is permanent: `restore_entry`
+    /// and `archive_entry` refuse to touch forgotten rows.
+    ///
+    /// Only applies if the entry belongs to the given scope and is not
+    /// already forgotten.
     pub fn forget_entry(
         &self,
         scope: &SessionScope,
@@ -364,7 +387,12 @@ impl AdaptiveMemoryStore {
 
         let changed = conn
             .execute(
-                "DELETE FROM adaptive_memory_entries WHERE id = ?1 AND session_key = ?2",
+                "UPDATE adaptive_memory_entries
+                 SET forgotten_at = datetime('now'),
+                     content = '',
+                     content_hash = 'forgotten:' || id,
+                     updated_at = datetime('now')
+                 WHERE id = ?1 AND session_key = ?2 AND forgotten_at IS NULL",
                 rusqlite::params![entry_id, scope.key()],
             )
             .map_err(|e| MemoryError::StorageError(e.to_string()))?;
@@ -380,7 +408,7 @@ impl AdaptiveMemoryStore {
             "UPDATE adaptive_memory_entries
              SET hit_count = hit_count + 1,
                  last_accessed = datetime('now')
-             WHERE id = ?1",
+             WHERE id = ?1 AND forgotten_at IS NULL",
             rusqlite::params![entry_id],
         )
         .map_err(|e| MemoryError::StorageError(e.to_string()))?;
