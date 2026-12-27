@@ -48,7 +48,9 @@ jobs:
           restore-keys: |
             pr-check-${{ runner.os }}-
       - name: cargo check --workspace --all-targets
-        run: cargo check --locked --workspace --all-targets
+        # Exclude ox1337claw-desktop: pulls glib-sys on Linux; the runner does
+        # not install GTK libs. Same exclusion as ci.yml rustdoc gate.
+        run: cargo check --locked --workspace --exclude ox1337claw-desktop --all-targets
         env:
           CARGO_BUILD_JOBS: 4
 
@@ -76,6 +78,8 @@ jobs:
             pr-clippy-${{ runner.os }}-
             pr-check-${{ runner.os }}-
       - name: cargo clippy
-        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+        # Exclude ox1337claw-desktop: pulls glib-sys on Linux; the runner does
+        # not install GTK libs. Same exclusion as ci.yml rustdoc gate.
+        run: cargo clippy --locked --workspace --exclude ox1337claw-desktop --all-targets -- -D warnings
         env:
           CARGO_BUILD_JOBS: 4
