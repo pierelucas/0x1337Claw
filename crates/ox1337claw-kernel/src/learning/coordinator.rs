@@ -22,8 +22,11 @@ pub enum CoordinatorState {
 }
 
 /// The Learning Coordinator — central entry point for all learning operations.
+///
+/// Owns the canonical `Arc<LearningConfig>` shared with the budget and
+/// scheduler so all components resolve policy from the same source.
 pub struct LearningCoordinator {
-    config: LearningConfig,
+    config: Arc<LearningConfig>,
     store: Arc<LearningStore>,
     budget: Arc<LearningBudget>,
     pub(crate) scheduler: LearningScheduler,
@@ -42,9 +45,10 @@ impl LearningCoordinator {
         store: Arc<LearningStore>,
         utility_client: Option<Arc<UtilityClient>>,
     ) -> Self {
-        let budget = Arc::new(LearningBudget::new(config.clone()));
+        let config = Arc::new(config);
+        let budget = Arc::new(LearningBudget::new(Arc::clone(&config)));
         let scheduler = LearningScheduler::with_utility_client(
-            config.clone(),
+            Arc::clone(&config),
             store.clone(),
             budget.clone(),
             utility_client,
@@ -153,7 +157,7 @@ impl LearningCoordinator {
 
     /// Get the configuration.
     pub fn config(&self) -> &LearningConfig {
-        &self.config
+        self.config.as_ref()
     }
 }
 

@@ -17,14 +17,17 @@ pub struct BudgetUsage {
 }
 
 /// Learning budget tracker — enforces rate limits across all modes.
+///
+/// Shares the canonical `LearningConfig` via `Arc` so all learning
+/// components resolve policy from the same source.
 pub struct LearningBudget {
-    config: LearningConfig,
+    config: Arc<LearningConfig>,
     usage: Arc<Mutex<BudgetUsage>>,
 }
 
 impl LearningBudget {
     /// Create a new budget tracker.
-    pub fn new(config: LearningConfig) -> Self {
+    pub fn new(config: Arc<LearningConfig>) -> Self {
         Self {
             config,
             usage: Arc::new(Mutex::new(BudgetUsage::default())),
@@ -172,14 +175,14 @@ mod tests {
     use ox1337claw_config::extension_settings::LearningConfig;
 
     fn test_budget() -> LearningBudget {
-        let config = LearningConfig {
+        let config = Arc::new(LearningConfig {
             auto_start: true,
             max_model_calls_per_hour: 2,
             max_model_calls_per_day: 5,
             max_input_tokens_per_day: 1000,
             max_output_tokens_per_day: 500,
             ..Default::default()
-        };
+        });
         LearningBudget::new(config)
     }
 
@@ -244,14 +247,14 @@ mod tests {
         use std::sync::Arc;
         use std::thread;
 
-        let config = LearningConfig {
+        let config = Arc::new(LearningConfig {
             auto_start: true,
             max_model_calls_per_hour: 100,
             max_model_calls_per_day: 100,
             max_input_tokens_per_day: 1000,
             max_output_tokens_per_day: 500,
             ..Default::default()
-        };
+        });
         let budget = Arc::new(LearningBudget::new(config));
 
         // Each reserve tries 600 input tokens; only 1 fits (1000 limit)
