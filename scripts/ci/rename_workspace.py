@@ -150,6 +150,9 @@ def should_transform_content(rel: str) -> bool:
     path = Path(rel)
     if path.name in CONTENT_FILENAMES:
         return True
+    # Dockerfile.* variants (Dockerfile.debian, Dockerfile.alpine, ...)
+    if path.name.startswith("Dockerfile."):
+        return True
     return path.suffix in CONTENT_EXTENSIONS
 
 
