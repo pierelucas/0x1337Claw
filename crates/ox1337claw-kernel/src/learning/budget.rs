@@ -230,7 +230,8 @@ mod tests {
 
         let succeeded = handles
             .into_iter()
-            .filter(|h| h.join().unwrap())
+            .map(|h| h.join().unwrap())
+            .filter(|&success| success)
             .count();
 
         // Exactly 2 should succeed (the hourly limit), no more
@@ -263,7 +264,8 @@ mod tests {
 
         let succeeded = handles
             .into_iter()
-            .filter(|h| h.join().unwrap())
+            .map(|h| h.join().unwrap())
+            .filter(|&success| success)
             .count();
 
         assert_eq!(succeeded, 1);
