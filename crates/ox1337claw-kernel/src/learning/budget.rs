@@ -31,7 +31,11 @@ impl LearningBudget {
         }
     }
 
-    /// Check if a model call is allowed under current budgets.
+    /// Check if a model call is allowed under current budgets (read-only preview).
+    ///
+    /// This does not reserve budget. Use `reserve` for atomic check-and-increment.
+    /// Callers must not rely on this check alone for enforcement — another
+    /// thread may reserve between this check and a subsequent `reserve` call.
     pub fn check_call_allowed(
         &self,
         estimated_input_tokens: u64,
@@ -75,10 +79,46 @@ impl LearningBudget {
         Ok(())
     }
 
-    /// Reserve budget before a model call.
+    /// Reserve budget before a model call (atomic check-and-increment).
+    ///
+    /// The budget check and the usage increment happen under a single lock
+    /// acquisition, so concurrent callers cannot both pass the check and
+    /// collectively exceed the budget.
     pub fn reserve(&self, input_tokens: u64, output_tokens: u64) -> Result<(), LearningError> {
-        self.check_call_allowed(input_tokens, output_tokens)?;
         let mut usage = self.usage.lock().unwrap_or_else(|e| e.into_inner());
+
+        if usage.calls_hour >= self.config.max_model_calls_per_hour {
+            return Err(LearningError::BudgetExhausted(format!(
+                "hourly call limit reached: {}/{}",
+                usage.calls_hour, self.config.max_model_calls_per_hour
+            )));
+        }
+
+        if usage.calls_day >= self.config.max_model_calls_per_day {
+            return Err(LearningError::BudgetExhausted(format!(
+                "daily call limit reached: {}/{}",
+                usage.calls_day, self.config.max_model_calls_per_day
+            )));
+        }
+
+        if usage.input_tokens_day + input_tokens > self.config.max_input_tokens_per_day {
+            return Err(LearningError::BudgetExhausted(format!(
+                "daily input token limit would be exceeded: {}+{} > {}",
+                usage.input_tokens_day,
+                input_tokens,
+                self.config.max_input_tokens_per_day
+            )));
+        }
+
+        if usage.output_tokens_day + output_tokens > self.config.max_output_tokens_per_day {
+            return Err(LearningError::BudgetExhausted(format!(
+                "daily output token limit would be exceeded: {}+{} > {}",
+                usage.output_tokens_day,
+                output_tokens,
+                self.config.max_output_tokens_per_day
+            )));
+        }
+
         usage.calls_hour += 1;
         usage.calls_day += 1;
         usage.input_tokens_day += input_tokens;
@@ -172,5 +212,61 @@ mod tests {
         let usage = budget.usage();
         assert_eq!(usage.input_tokens_day, 150);
         assert_eq!(usage.output_tokens_day, 80);
+    }
+
+    #[test]
+    fn concurrent_reserve_never_exceeds_hourly_limit() {
+        use std::sync::Arc;
+        use std::thread;
+
+        let budget = Arc::new(test_budget());
+        // max_model_calls_per_hour = 2 in test_budget()
+        let handles: Vec<_> = (0..10)
+            .map(|_| {
+                let b = Arc::clone(&budget);
+                thread::spawn(move || b.reserve(10, 5).is_ok())
+            })
+            .collect();
+
+        let succeeded = handles
+            .into_iter()
+            .filter(|h| h.join().unwrap())
+            .count();
+
+        // Exactly 2 should succeed (the hourly limit), no more
+        assert_eq!(succeeded, 2);
+        assert_eq!(budget.usage().calls_hour, 2);
+    }
+
+    #[test]
+    fn concurrent_reserve_never_exceeds_token_limit() {
+        use std::sync::Arc;
+        use std::thread;
+
+        let config = LearningConfig {
+            auto_start: true,
+            max_model_calls_per_hour: 100,
+            max_model_calls_per_day: 100,
+            max_input_tokens_per_day: 1000,
+            max_output_tokens_per_day: 500,
+            ..Default::default()
+        };
+        let budget = Arc::new(LearningBudget::new(config));
+
+        // Each reserve tries 600 input tokens; only 1 fits (1000 limit)
+        let handles: Vec<_> = (0..10)
+            .map(|_| {
+                let b = Arc::clone(&budget);
+                thread::spawn(move || b.reserve(600, 10).is_ok())
+            })
+            .collect();
+
+        let succeeded = handles
+            .into_iter()
+            .filter(|h| h.join().unwrap())
+            .count();
+
+        assert_eq!(succeeded, 1);
+        assert_eq!(budget.usage().input_tokens_day, 600);
     }
 }
