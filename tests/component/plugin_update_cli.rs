@@ -1,4 +1,4 @@
-//! `zeroclaw plugin update` through the real binary, against a local registry.
+//! `ox1337claw plugin update` through the real binary, against a local registry.
 //!
 //! The package is the in-tree tool fixture, a real component, so an update
 //! here runs the same load check the daemon runs at startup: a successful
@@ -14,7 +14,7 @@ use std::sync::OnceLock;
 use sha2::{Digest, Sha256};
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
-use zeroclaw_config::migration::CURRENT_SCHEMA_VERSION;
+use ox1337claw_config::migration::CURRENT_SCHEMA_VERSION;
 
 const PACKAGE: &str = "fixture-tool";
 
@@ -26,7 +26,7 @@ fn fixture() -> PathBuf {
     FIXTURE
         .get_or_init(|| {
             let fixture_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                .join("crates/zeroclaw-plugins/tests/fixtures/tool-fixture");
+                .join("crates/ox1337claw-plugins/tests/fixtures/tool-fixture");
             let target_dir =
                 PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("plugin-update-fixture");
             let status = Command::new(env!("CARGO"))
@@ -36,7 +36,7 @@ fn fixture() -> PathBuf {
                     "--locked",
                     "--quiet",
                     "--package",
-                    "zeroclaw-tool-plugin-fixture",
+                    "ox1337claw-tool-plugin-fixture",
                     "--target",
                     "wasm32-wasip2",
                     "--target-dir",
@@ -48,7 +48,7 @@ fn fixture() -> PathBuf {
                 status.success(),
                 "tool fixture must build; install the wasm32-wasip2 target"
             );
-            let wasm = target_dir.join("wasm32-wasip2/debug/zeroclaw_tool_plugin_fixture.wasm");
+            let wasm = target_dir.join("wasm32-wasip2/debug/ox1337claw_tool_plugin_fixture.wasm");
             assert!(wasm.is_file(), "tool fixture WASM was not produced");
             wasm
         })
@@ -99,11 +99,11 @@ fn config_dir_with_package(manifest_toml: &str, config_extra: &str) -> tempfile:
 /// The `[[plugins.entries]]` key of the fixture's tool instance: package,
 /// capability and binding, never the version.
 fn tool_instance_key() -> String {
-    let manifest: zeroclaw_plugins::PluginManifest =
+    let manifest: ox1337claw_plugins::PluginManifest =
         toml::from_str(&manifest("1.0.0", "")).expect("parse the fixture manifest");
-    zeroclaw_plugins::instance::PluginInstanceScope::for_package_binding(
+    ox1337claw_plugins::instance::PluginInstanceScope::for_package_binding(
         &manifest,
-        zeroclaw_plugins::PluginCapability::Tool,
+        ox1337claw_plugins::PluginCapability::Tool,
         std::iter::empty(),
     )
     .expect("tool scope")
@@ -203,27 +203,27 @@ async fn serve_registry_at(
         .await;
 }
 
-/// Run `zeroclaw plugin <args>` against `config_dir` on its own thread, so the
+/// Run `ox1337claw plugin <args>` against `config_dir` on its own thread, so the
 /// registry fixture keeps serving while the binary blocks on it.
 fn run_plugin(config_dir: &Path, args: &[&str]) -> Output {
     let config_dir = config_dir.to_path_buf();
     let args: Vec<String> = args.iter().map(|arg| (*arg).to_string()).collect();
     std::thread::spawn(move || {
-        Command::new(env!("CARGO_BIN_EXE_zeroclaw"))
+        Command::new(env!("CARGO_BIN_EXE_0x1337claw"))
             .env("ZEROCLAW_CONFIG_DIR", &config_dir)
             .env("RUST_LOG", "off")
             .arg("plugin")
             .args(&args)
             .output()
-            .expect("run zeroclaw plugin")
+            .expect("run ox1337claw plugin")
     })
     .join()
-    .expect("the zeroclaw process must not panic")
+    .expect("the ox1337claw process must not panic")
 }
 
 /// Set registry configuration on the child only, not this test process.
 fn run_plugin_with_registries(config_dir: &Path, selection: &str, args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_zeroclaw"))
+    Command::new(env!("CARGO_BIN_EXE_0x1337claw"))
         .env("ZEROCLAW_CONFIG_DIR", config_dir)
         .env("ZEROCLAW_PLUGIN_REGISTRY_URL", selection)
         .env("RUST_LOG", "off")
@@ -438,7 +438,7 @@ async fn successful_union_search_shows_distinct_private_origin_labels_not_creden
     assert!(output.status.success(), "{text}");
     for origin in [&first, &second] {
         assert!(
-            text.contains(&zeroclaw_plugins::registry::registry_origin_label(origin)),
+            text.contains(&ox1337claw_plugins::registry::registry_origin_label(origin)),
             "{text}"
         );
     }
@@ -449,13 +449,13 @@ async fn successful_union_search_shows_distinct_private_origin_labels_not_creden
     let catalog = combined(&cached);
     assert!(cached.status.success(), "{catalog}");
     for origin in [&first, &second] {
-        assert!(catalog.contains(&zeroclaw_plugins::registry::registry_origin_label(origin)));
+        assert!(catalog.contains(&ox1337claw_plugins::registry::registry_origin_label(origin)));
     }
     assert!(!catalog.contains("token=") && !catalog.contains("password-"));
     let default = run_plugin_with_registries(config_dir.path(), "  ", &["list"]);
     assert!(default.status.success());
     assert!(
-        !combined(&default).contains(&zeroclaw_plugins::registry::registry_origin_label(&first))
+        !combined(&default).contains(&ox1337claw_plugins::registry::registry_origin_label(&first))
     );
     assert_eq!(server.received_requests().await.unwrap().len(), 2);
     server.verify().await;
@@ -501,7 +501,7 @@ async fn update_replaces_the_installed_package_with_the_registry_version() {
                 .to_string_lossy()
                 .into_owned()
         })
-        .filter(|name| name.starts_with('.') && name != ".zeroclaw-package-lock-v1")
+        .filter(|name| name.starts_with('.') && name != ".ox1337claw-package-lock-v1")
         .collect();
     assert!(
         hidden.is_empty(),
@@ -888,7 +888,7 @@ fn all_points_at_a_displaced_package_instead_of_putting_it_back() {
         .and_then(|name| name.to_str())
         .expect("utf-8 temp dir name");
     // The binary quotes the name for the shell of the host it runs on.
-    let target = zeroclaw::plugins::egress_ceremony::ShellDialect::host().quote_literal(PACKAGE);
+    let target = ox1337claw::plugins::egress_ceremony::ShellDialect::host().quote_literal(PACKAGE);
     // The note's two commands, the ones in backticks, when `text` has it.
     let commands = |text: &str| -> Option<(String, String)> {
         text.lines().find_map(|line| {
@@ -930,7 +930,7 @@ fn all_points_at_a_displaced_package_instead_of_putting_it_back() {
     // note built from anything but the loaded configuration names another
     // directory.
     let home = tempfile::tempdir().expect("empty home");
-    let list = Command::new(env!("CARGO_BIN_EXE_zeroclaw"))
+    let list = Command::new(env!("CARGO_BIN_EXE_0x1337claw"))
         .env_remove("ZEROCLAW_CONFIG_DIR")
         .env_remove("ZEROCLAW_WORKSPACE")
         .env("ZEROCLAW_DATA_DIR", config_dir.path())
@@ -938,7 +938,7 @@ fn all_points_at_a_displaced_package_instead_of_putting_it_back() {
         .env("RUST_LOG", "off")
         .args(["plugin", "list"])
         .output()
-        .expect("run zeroclaw plugin list");
+        .expect("run ox1337claw plugin list");
     let listed = combined(&list);
     let (registry_command, local_command) =
         commands(&listed).unwrap_or_else(|| panic!("`plugin list` names both commands: {listed}"));
@@ -1027,12 +1027,12 @@ async fn duplicate_target_cannot_publish_rows_left_by_a_failed_save() {
         path: config_path.clone(),
     };
     let before_manifest = installed_manifest(config_dir.path());
-    let old: zeroclaw_plugins::PluginManifest =
+    let old: ox1337claw_plugins::PluginManifest =
         toml::from_str(&before_manifest).expect("installed manifest");
     let candidate = manifest("2.0.0", CONFIG_SCHEMA);
-    let new: zeroclaw_plugins::PluginManifest =
+    let new: ox1337claw_plugins::PluginManifest =
         toml::from_str(&candidate).expect("replacement manifest");
-    assert!(zeroclaw::plugins::update::authority_increase(&old, &new).is_empty());
+    assert!(ox1337claw::plugins::update::authority_increase(&old, &new).is_empty());
     let key = tool_instance_key();
     let before: toml::Table =
         toml::from_str(std::str::from_utf8(&restore.bytes).expect("UTF-8 config"))
@@ -1283,10 +1283,10 @@ fn signed_manifest(
 ) -> String {
     let unsigned = format!(
         "name = \"{PACKAGE}\"\nversion = \"{version}\"\nwasm_path = \"plugin.wasm\"\nwasm_sha256 = \"{}\"\ncapabilities = [\"tool\"]\n",
-        zeroclaw_plugins::signature::sha256_hex(component)
+        ox1337claw_plugins::signature::sha256_hex(component)
     );
     let signature =
-        zeroclaw_plugins::signature::sign_manifest(&unsigned, private_key).expect("sign manifest");
+        ox1337claw_plugins::signature::sign_manifest(&unsigned, private_key).expect("sign manifest");
     unsigned.replacen(
         "wasm_path = \"plugin.wasm\"",
         &format!(
@@ -1304,7 +1304,7 @@ fn signed_manifest(
 async fn update_applies_the_configured_signature_policy() {
     let component = std::fs::read(fixture()).expect("read fixture");
     let (private_key, public_key) =
-        zeroclaw_plugins::signature::generate_signing_key().expect("signing key");
+        ox1337claw_plugins::signature::generate_signing_key().expect("signing key");
     let config_dir = config_dir_with_package(
         &signed_manifest("1.0.0", &component, &private_key, &public_key),
         &format!(
@@ -1560,7 +1560,7 @@ fn local_update_rejects_incomplete_materialized_skill_and_preserves_config() {
     .unwrap();
     let source_arg = source.path().to_str().unwrap();
     let host =
-        zeroclaw_plugins::host::PluginHost::from_plugins_dir(&config_dir.path().join("plugins"))
+        ox1337claw_plugins::host::PluginHost::from_plugins_dir(&config_dir.path().join("plugins"))
             .unwrap();
     host.admit_update(PACKAGE, source_arg)
         .expect("valid source admission must reach the materialization boundary");
@@ -1599,7 +1599,7 @@ fn local_update_rejects_incomplete_materialized_skill_and_preserves_config() {
     let entries: Vec<String> = std::fs::read_dir(config_dir.path().join("plugins"))
         .unwrap()
         .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
-        .filter(|name| name != ".zeroclaw-package-lock-v1")
+        .filter(|name| name != ".ox1337claw-package-lock-v1")
         .collect();
     assert_eq!(entries, [PACKAGE], "no claimed or staged package remains");
     let info = run_plugin(config_dir.path(), &["info", PACKAGE]);

@@ -25,9 +25,9 @@ COPY . .
 RUN mkdir -p apps/tauri/src \
     && echo "fn main() {}" > apps/tauri/src/main.rs \
     && echo "fn main() {}" > apps/tauri/build.rs
-RUN --mount=type=cache,id=zeroclaw-cargo-registry-alpine,target=/usr/local/cargo/registry,sharing=locked \
-    --mount=type=cache,id=zeroclaw-cargo-git-alpine,target=/usr/local/cargo/git,sharing=locked \
-    --mount=type=cache,id=zeroclaw-web-target-alpine,target=/app/target,sharing=locked \
+RUN --mount=type=cache,id=ox1337claw-cargo-registry-alpine,target=/usr/local/cargo/registry,sharing=locked \
+    --mount=type=cache,id=ox1337claw-cargo-git-alpine,target=/usr/local/cargo/git,sharing=locked \
+    --mount=type=cache,id=ox1337claw-web-target-alpine,target=/app/target,sharing=locked \
     cargo web build
 
 FROM --platform=$BUILDPLATFORM ${ZEROCLAW_BASE_RUST_ALPINE} AS builder
@@ -57,7 +57,7 @@ COPY wit/ wit/
 COPY --parents crates/*/Cargo.toml ./
 COPY --parents crates/*/tests/fixtures/*/Cargo.toml ./
 COPY --parents tests/fixtures/*/Cargo.toml ./
-COPY --parents crates/zeroclaw-macros/src/ ./
+COPY --parents crates/ox1337claw-macros/src/ ./
 COPY apps/tauri/Cargo.toml apps/tauri/Cargo.toml
 COPY apps/zerocode/Cargo.toml apps/zerocode/Cargo.toml
 # apps/zerorelay: workspace member with lib+bin targets; not shipped in the
@@ -69,7 +69,7 @@ COPY xtask/mcp-echo-fixture/Cargo.toml xtask/mcp-echo-fixture/Cargo.toml
 RUN mkdir -p src src/bin benches apps/tauri/src apps/zerocode/src apps/zerorelay/src tools/fill-translations/src xtask/src/bin \
     && echo "fn main() {}" > src/main.rs \
     && echo "" > src/lib.rs \
-    && echo "fn main() {}" > src/bin/zeroclaw-acp-bridge.rs \
+    && echo "fn main() {}" > src/bin/0x1337claw-acp-bridge.rs \
     && echo "fn main() {}" > benches/agent_benchmarks.rs \
     && echo "fn main() {}" > apps/tauri/src/main.rs \
     && echo "fn main() {}" > apps/tauri/build.rs \
@@ -84,10 +84,10 @@ RUN mkdir -p src src/bin benches apps/tauri/src apps/zerocode/src apps/zerorelay
     && echo "fn main() {}" > xtask/src/bin/mdbook.rs \
     && echo "fn main() {}" > xtask/src/bin/fluent.rs \
     && echo "fn main() {}" > xtask/src/bin/web.rs \
-    && mkdir -p crates/zeroclaw-hardware/examples \
-    && echo "fn main() {}" > crates/zeroclaw-hardware/examples/esp32_sim.rs \
-    && mkdir -p crates/zeroclaw-plugins/examples \
-    && echo "fn main() {}" > crates/zeroclaw-plugins/examples/sign_manifest.rs \
+    && mkdir -p crates/ox1337claw-hardware/examples \
+    && echo "fn main() {}" > crates/ox1337claw-hardware/examples/esp32_sim.rs \
+    && mkdir -p crates/ox1337claw-plugins/examples \
+    && echo "fn main() {}" > crates/ox1337claw-plugins/examples/sign_manifest.rs \
     && for d in crates/*/tests/fixtures/*/; do \
         [ -f "${d}Cargo.toml" ] || continue; \
         mkdir -p "${d}src"; \
@@ -98,17 +98,17 @@ RUN mkdir -p src src/bin benches apps/tauri/src apps/zerocode/src apps/zerorelay
         mkdir -p "${d}src"; \
         printf '' > "${d}src/lib.rs"; \
     done \
-    && echo "fn main() {}" > crates/zeroclaw-log/tests/fixtures/attribution-macro-consumer/src/main.rs \
+    && echo "fn main() {}" > crates/ox1337claw-log/tests/fixtures/attribution-macro-consumer/src/main.rs \
     && for d in crates/*/; do \
-        [ "$d" = "crates/zeroclaw-macros/" ] && continue; \
+        [ "$d" = "crates/ox1337claw-macros/" ] && continue; \
         mkdir -p "${d}src"; \
         printf '' > "${d}src/lib.rs"; \
     done \
-    && mkdir -p crates/zeroclaw-infra/benches \
-    && printf 'fn main() {}' > crates/zeroclaw-infra/benches/session_sqlite.rs
-RUN --mount=type=cache,id=zeroclaw-cargo-registry-alpine-${TARGETARCH},target=/usr/local/cargo/registry,sharing=locked \
-    --mount=type=cache,id=zeroclaw-cargo-git-alpine-${TARGETARCH},target=/usr/local/cargo/git,sharing=locked \
-    --mount=type=cache,id=zeroclaw-target-alpine-${TARGETARCH},target=/app/target,sharing=locked \
+    && mkdir -p crates/ox1337claw-infra/benches \
+    && printf 'fn main() {}' > crates/ox1337claw-infra/benches/session_sqlite.rs
+RUN --mount=type=cache,id=ox1337claw-cargo-registry-alpine-${TARGETARCH},target=/usr/local/cargo/registry,sharing=locked \
+    --mount=type=cache,id=ox1337claw-cargo-git-alpine-${TARGETARCH},target=/usr/local/cargo/git,sharing=locked \
+    --mount=type=cache,id=ox1337claw-target-alpine-${TARGETARCH},target=/app/target,sharing=locked \
     case "$TARGETARCH" in \
       arm64) RUST_TARGET=aarch64-unknown-linux-musl ;; \
       amd64) RUST_TARGET=x86_64-unknown-linux-musl ;; \
@@ -116,9 +116,9 @@ RUN --mount=type=cache,id=zeroclaw-cargo-registry-alpine-${TARGETARCH},target=/u
     esac \
     && rustup target add "$RUST_TARGET" \
     && if [ -n "$ZEROCLAW_CARGO_FLAGS" ]; then \
-         cargo zigbuild --release --locked --target "$RUST_TARGET" -p zeroclaw -p zerocode $ZEROCLAW_CARGO_FLAGS; \
+         cargo zigbuild --release --locked --target "$RUST_TARGET" -p ox1337claw -p zerocode $ZEROCLAW_CARGO_FLAGS; \
        else \
-         cargo zigbuild --release --locked --target "$RUST_TARGET" -p zeroclaw -p zerocode; \
+         cargo zigbuild --release --locked --target "$RUST_TARGET" -p ox1337claw -p zerocode; \
        fi
 RUN rm -rf src benches crates xtask tools/fill-translations
 
@@ -134,9 +134,9 @@ COPY *.rs .
 RUN touch src/main.rs apps/zerocode/src/main.rs
 # Let Cargo invalidate workspace stubs in both the host and target layouts.
 # Metadata covers new workspace members; package selectors retain third-party caches.
-RUN --mount=type=cache,id=zeroclaw-cargo-registry-alpine-${TARGETARCH},target=/usr/local/cargo/registry,sharing=locked \
-    --mount=type=cache,id=zeroclaw-cargo-git-alpine-${TARGETARCH},target=/usr/local/cargo/git,sharing=locked \
-    --mount=type=cache,id=zeroclaw-target-alpine-${TARGETARCH},target=/app/target,sharing=locked \
+RUN --mount=type=cache,id=ox1337claw-cargo-registry-alpine-${TARGETARCH},target=/usr/local/cargo/registry,sharing=locked \
+    --mount=type=cache,id=ox1337claw-cargo-git-alpine-${TARGETARCH},target=/usr/local/cargo/git,sharing=locked \
+    --mount=type=cache,id=ox1337claw-target-alpine-${TARGETARCH},target=/app/target,sharing=locked \
     case "$TARGETARCH" in \
       arm64) RUST_TARGET=aarch64-unknown-linux-musl ;; \
       amd64) RUST_TARGET=x86_64-unknown-linux-musl ;; \
@@ -149,13 +149,13 @@ RUN --mount=type=cache,id=zeroclaw-cargo-registry-alpine-${TARGETARCH},target=/u
     && test "$#" -gt 0 \
     && cargo clean --release --target "$RUST_TARGET" "$@" \
     && if [ -n "$ZEROCLAW_CARGO_FLAGS" ]; then \
-         cargo zigbuild --release --locked --target "$RUST_TARGET" -p zeroclaw -p zerocode $ZEROCLAW_CARGO_FLAGS; \
+         cargo zigbuild --release --locked --target "$RUST_TARGET" -p ox1337claw -p zerocode $ZEROCLAW_CARGO_FLAGS; \
        else \
-         cargo zigbuild --release --locked --target "$RUST_TARGET" -p zeroclaw -p zerocode; \
+         cargo zigbuild --release --locked --target "$RUST_TARGET" -p ox1337claw -p zerocode; \
        fi \
-    && cp target/"$RUST_TARGET"/release/zeroclaw /app/zeroclaw \
+    && cp target/"$RUST_TARGET"/release/ox1337claw /app/ox1337claw \
     && cp target/"$RUST_TARGET"/release/zerocode /app/zerocode
-RUN for binary in zeroclaw zerocode; do \
+RUN for binary in ox1337claw zerocode; do \
       size=$(stat -c%s "/app/$binary"); \
       if [ "$size" -lt 1000000 ]; then \
         echo "ERROR: $binary is only ${size} bytes" >&2; \
@@ -166,22 +166,22 @@ RUN for binary in zeroclaw zerocode; do \
 FROM ${ZEROCLAW_BASE_ALPINE} AS runtime
 
 RUN apk add --no-cache bash 'ca-certificates>=20261020-r0' curl git tzdata \
-    && mkdir -p /zeroclaw-data/.zeroclaw /zeroclaw-data/data
-COPY --from=builder /app/zeroclaw /usr/local/bin/zeroclaw
+    && mkdir -p /ox1337claw-data/.ox1337claw /ox1337claw-data/data
+COPY --from=builder /app/ox1337claw /usr/local/bin/ox1337claw
 COPY --from=builder /app/zerocode /usr/local/bin/zerocode
 COPY --from=web-builder /app/web/dist /usr/share/zeroclawlabs/web/dist
-COPY dev/config.template.toml /zeroclaw-data/.zeroclaw/config.toml
-RUN chown -R 65534:65534 /zeroclaw-data
+COPY dev/config.template.toml /ox1337claw-data/.ox1337claw/config.toml
+RUN chown -R 65534:65534 /ox1337claw-data
 
 ENV LANG=C.UTF-8
-ENV ZEROCLAW_DATA_DIR=/zeroclaw-data/data
-ENV HOME=/zeroclaw-data
+ENV ZEROCLAW_DATA_DIR=/ox1337claw-data/data
+ENV HOME=/ox1337claw-data
 ENV ZEROCLAW_gateway__port=42617
 
-WORKDIR /zeroclaw-data
+WORKDIR /ox1337claw-data
 USER 65534:65534
 EXPOSE 42617
 HEALTHCHECK --interval=60s --timeout=10s --retries=3 --start-period=10s \
-    CMD ["zeroclaw", "status", "--format=exit-code"]
-ENTRYPOINT ["zeroclaw"]
+    CMD ["ox1337claw", "status", "--format=exit-code"]
+ENTRYPOINT ["ox1337claw"]
 CMD ["daemon"]

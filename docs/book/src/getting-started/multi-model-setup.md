@@ -39,7 +39,7 @@ A streaming call selects the first eligible, non-cooling entry that supports the
 
 ## API key rotation limitation
 
-Do not rely on `reliability.api_keys` for credential failover. On a retryable rate limit, the reliable wrapper selects and logs an alternate key, but the `ModelProvider` trait cannot apply it to the already constructed provider. The retry still uses the original credential. [Issue #9190](https://github.com/zeroclaw-labs/zeroclaw/issues/9190) tracks this limitation.
+Do not rely on `reliability.api_keys` for credential failover. On a retryable rate limit, the reliable wrapper selects and logs an alternate key, but the `ModelProvider` trait cannot apply it to the already constructed provider. The retry still uses the original credential. [Issue #9190](https://github.com/ox1337claw-labs/ox1337claw/issues/9190) tracks this limitation.
 
 Use separate provider profiles with their own credentials, or an external routing service, when credential-level failover is required.
 
@@ -98,7 +98,7 @@ the server's context window.
 ### 3. Verify the selected configuration
 
 After confirming setup, run the configured agent with
-`zeroclaw agent -a local` (replace `local` with your agent alias).
+`ox1337claw agent -a local` (replace `local` with your agent alias).
 First check that it can answer a simple prompt. Then ask it to use an
 allowed tool, for example to read a small, non-sensitive file in its
 workspace and summarize the contents. Keep the configured approval and
@@ -130,7 +130,7 @@ that specific gap with the sanitized recipe and observed failure.
 
 Run a local-Ollama agent and a hosted-provider agent side by side; route each channel to whichever you want it to use.
 
-The `dev` agent runs from the CLI (no channel binding required, `zeroclaw agent -a dev` is enough). When Ollama is down, the dev agent fails fast and surfaces the error. The prod channels are unaffected.
+The `dev` agent runs from the CLI (no channel binding required, `ox1337claw agent -a dev` is enough). When Ollama is down, the dev agent fails fast and surfaces the error. The prod channels are unaffected.
 
 ## Local-small no-text-fallback profile
 
@@ -175,7 +175,7 @@ memory_recall_limit      = 3
 
 This profile composes existing primitives:
 
-- `compact_context` keeps startup context small by capping each workspace bootstrap file at 6000 characters on agent-loop and channel turns, before `max_system_prompt_chars` applies; `zeroclaw doctor` warns when a file is over the cap.
+- `compact_context` keeps startup context small by capping each workspace bootstrap file at 6000 characters on agent-loop and channel turns, before `max_system_prompt_chars` applies; `ox1337claw doctor` warns when a file is over the cap.
 - `prompt_injection_mode = "compact"` keeps skill metadata inline and loads full instructions on demand when `read_skill` is available; providers without that loader retain the existing full-injection fallback.
 - `strict_tool_parsing` treats XML/JSON-looking fallback text as assistant text unless the provider returns native tool calls.
 - `max_tool_iterations`, `max_system_prompt_chars`, and `max_tool_result_chars` bound runaway loops and oversized prompt/tool context. `max_context_tokens` remains the absolute proactive-trim budget; set `context_compact_ratio` explicitly to opt into a model-relative threshold. Every positive effective threshold is capped by the selected model's configured context capacity; `max_context_tokens = 0` remains the proactive-trimming disable sentinel.
@@ -216,9 +216,9 @@ Persisted logs (`"rolling"` is the default) capture retry, cooldown, and fallbac
 #### sh
 
 ```sh
-zeroclaw doctor traces --contains "retry"
-zeroclaw doctor traces --contains "429"
-zeroclaw doctor traces --contains "model_provider"
+ox1337claw doctor traces --contains "retry"
+ox1337claw doctor traces --contains "429"
+ox1337claw doctor traces --contains "model_provider"
 ```
 
 </div>
@@ -228,8 +228,8 @@ zeroclaw doctor traces --contains "model_provider"
 1. **One agent per routing intent.** If two channels need different model behavior, name two agents.
 2. **Give fallback profiles explicit ownership.** Keep each endpoint, credential, model, and capability override on the profile that serves it.
 3. **Treat OpenRouter as an optional routing layer.** Use it when server-side vendor selection is useful; use ZeroClaw fallback profiles when the runtime should own the order.
-4. **Do not rely on `reliability.api_keys`.** Use separately constructed profiles until [issue #9190](https://github.com/zeroclaw-labs/zeroclaw/issues/9190) is fixed.
-5. **Smoke-test each agent in isolation.** `zeroclaw agent -a <alias>` runs an agent without channel plumbing in the way.
+4. **Do not rely on `reliability.api_keys`.** Use separately constructed profiles until [issue #9190](https://github.com/ox1337claw-labs/ox1337claw/issues/9190) is fixed.
+5. **Smoke-test each agent in isolation.** `ox1337claw agent -a <alias>` runs an agent without channel plumbing in the way.
 6. **Document agent intent.** Add `# comment` lines explaining which channels each agent serves and why.
 7. **Inject secrets via env, not inline.** `ZEROCLAW_providers__models__<type>__<alias>__api_key=...` sets `api_key` at startup; see [Environment variables](../reference/env-vars.md).
 8. **Separate dev and prod agents.** Each environment gets its own `[agents.<alias>]` entry bound to its own channels.
@@ -239,7 +239,7 @@ zeroclaw doctor traces --contains "model_provider"
 Each provider entry resolves credentials in this order:
 
 1. **Inline `api_key`** on the provider entry.
-2. **Secrets store** at `~/.zeroclaw/secrets`.
+2. **Secrets store** at `~/.ox1337claw/secrets`.
 3. **Generic env override**: `ZEROCLAW_providers__models__<type>__<alias>__api_key=...` at startup. If your shell already exports `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`, or a similar vendor-default name, bridge it into this schema-mirror variable before startup unless the provider family explicitly documents a native runtime env bridge. See [Environment variables](../reference/env-vars.md) for the full grammar and bridge examples.
 
 Credentials are not shared between provider profiles; set them per profile. A route-level `model_routes[].api_key` is a higher-precedence override when its routed target is constructed. Route targets are deduplicated by `model_provider`, so the first matching route credential can construct the provider shared by several hints. Prefer profile-owned credentials when routes share a target.

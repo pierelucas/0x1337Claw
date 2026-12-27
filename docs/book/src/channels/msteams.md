@@ -53,7 +53,7 @@ does not make that sender an admin.
    endpoint** in Azure. With Docker Compose, publish host port `3978` to the
    container's `port`.
 5. Restart the daemon so the listener binds on its port (`docker compose
-   restart zeroclaw` or equivalent) and confirm `zeroclaw status` shows
+   restart ox1337claw` or equivalent) and confirm `ox1337claw status` shows
    Microsoft Teams as configured.
 6. DM the bot or @-mention it in a team channel.
 
@@ -111,7 +111,7 @@ carry `channel-msteams`, and it publishes the gateway port only:
 
 ```yaml
 services:
-  zeroclaw:
+  ox1337claw:
     # Replaces the `image:` line, building the binary here with the feature
     # added to the default set. Swapping that line for the published
     # `all-features` tag works too; this route is for keeping the rest of the
@@ -338,7 +338,7 @@ Operator-side, all in the Azure portal:
    in memory for this.
 5. The bot's identity (`28:…` ID and display name) is learned from the first
    inbound activity.
-6. `zeroclaw channel doctor` checks the credentials: it reports the channel
+6. `ox1337claw channel doctor` checks the credentials: it reports the channel
    healthy when `app_id`, `tenant_id` and `app_password` are set and Entra
    issues a Connector token for them. It does not check that the listener is
    reachable from Teams; a wrong messaging endpoint shows up as no inbound

@@ -1,55 +1,55 @@
 [workspace]
 members = [
   ".",
-  "crates/zeroclaw-api",
-  "crates/zeroclaw-gemini-live",
-  "crates/zeroclaw-buildinfo",
-  "crates/zeroclaw-rpc-proto",
-  "crates/zeroclaw-rpc-client",
-  "crates/zeroclaw-infra",
-  "crates/zeroclaw-observability",
-  "crates/zeroclaw-security",
-  "crates/zeroclaw-service",
-  "crates/zeroclaw-tunnel",
-  "crates/zeroclaw-i18n",
-  "crates/zeroclaw-config",
-  "crates/zeroclaw-dist",
-  "crates/zeroclaw-log",
-  "crates/zeroclaw-log/tests/fixtures/attribution-macro-support",
-  "crates/zeroclaw-log/tests/fixtures/attribution-macro-consumer",
-  "crates/zeroclaw-tls",
-  "crates/zeroclaw-relay-proto",
+  "crates/ox1337claw-api",
+  "crates/ox1337claw-gemini-live",
+  "crates/ox1337claw-buildinfo",
+  "crates/ox1337claw-rpc-proto",
+  "crates/ox1337claw-rpc-client",
+  "crates/ox1337claw-infra",
+  "crates/ox1337claw-observability",
+  "crates/ox1337claw-security",
+  "crates/ox1337claw-service",
+  "crates/ox1337claw-tunnel",
+  "crates/ox1337claw-i18n",
+  "crates/ox1337claw-config",
+  "crates/ox1337claw-dist",
+  "crates/ox1337claw-log",
+  "crates/ox1337claw-log/tests/fixtures/attribution-macro-support",
+  "crates/ox1337claw-log/tests/fixtures/attribution-macro-consumer",
+  "crates/ox1337claw-tls",
+  "crates/ox1337claw-relay-proto",
   "apps/zerorelay",
-  "crates/zeroclaw-spawn",
-  "crates/zeroclaw-commands",
-  "crates/zeroclaw-providers",
-  "crates/zeroclaw-memory",
-  "crates/zeroclaw-channels",
-  "crates/zeroclaw-tools",
-  "crates/zeroclaw-sop-graph",
-  "crates/zeroclaw-kernel",
-  "crates/zeroclaw-runtime",
-  "crates/zeroclaw-goal",
-  "crates/zeroclaw-eval",
+  "crates/ox1337claw-spawn",
+  "crates/ox1337claw-commands",
+  "crates/ox1337claw-providers",
+  "crates/ox1337claw-memory",
+  "crates/ox1337claw-channels",
+  "crates/ox1337claw-tools",
+  "crates/ox1337claw-sop-graph",
+  "crates/ox1337claw-kernel",
+  "crates/ox1337claw-runtime",
+  "crates/ox1337claw-goal",
+  "crates/ox1337claw-eval",
   "apps/zerocode",
-  "crates/zeroclaw-plugins",
-  "crates/zeroclaw-plugins/tests/fixtures/channel-fixture",
-  "crates/zeroclaw-plugins/tests/fixtures/channel-egress-fixture",
-  "crates/zeroclaw-plugins/tests/fixtures/channel-open-request-fixture",
-  "crates/zeroclaw-plugins/tests/fixtures/channel-websocket-fixture",
-  "crates/zeroclaw-plugins/tests/fixtures/egress-fixture",
-  "crates/zeroclaw-plugins/tests/fixtures/memory-fixture",
-  "crates/zeroclaw-plugins/tests/fixtures/tool-fixture",
-  "crates/zeroclaw-plugins/tests/fixtures/tool-timeout-fixture",
-  "crates/zeroclaw-plugins/tests/fixtures/tool-sequential-fixture",
-  "crates/zeroclaw-plugins/tests/fixtures/tool-secret-fixture",
-  "crates/zeroclaw-plugins/tests/fixtures/tool-socket-fixture",
-  "crates/zeroclaw-plugins/tests/fixtures/tool-dispatch-fixture",
-  "crates/zeroclaw-plugins/tests/fixtures/tool-websocket-fixture",
-  "crates/zeroclaw-gateway",
-  "crates/zeroclaw-hardware",
-  "crates/zeroclaw-tool-call-parser",
-  "crates/zeroclaw-macros",
+  "crates/ox1337claw-plugins",
+  "crates/ox1337claw-plugins/tests/fixtures/channel-fixture",
+  "crates/ox1337claw-plugins/tests/fixtures/channel-egress-fixture",
+  "crates/ox1337claw-plugins/tests/fixtures/channel-open-request-fixture",
+  "crates/ox1337claw-plugins/tests/fixtures/channel-websocket-fixture",
+  "crates/ox1337claw-plugins/tests/fixtures/egress-fixture",
+  "crates/ox1337claw-plugins/tests/fixtures/memory-fixture",
+  "crates/ox1337claw-plugins/tests/fixtures/tool-fixture",
+  "crates/ox1337claw-plugins/tests/fixtures/tool-timeout-fixture",
+  "crates/ox1337claw-plugins/tests/fixtures/tool-sequential-fixture",
+  "crates/ox1337claw-plugins/tests/fixtures/tool-secret-fixture",
+  "crates/ox1337claw-plugins/tests/fixtures/tool-socket-fixture",
+  "crates/ox1337claw-plugins/tests/fixtures/tool-dispatch-fixture",
+  "crates/ox1337claw-plugins/tests/fixtures/tool-websocket-fixture",
+  "crates/ox1337claw-gateway",
+  "crates/ox1337claw-hardware",
+  "crates/ox1337claw-tool-call-parser",
+  "crates/ox1337claw-macros",
   "apps/tauri",
   "tools/fill-translations",
   "xtask",
@@ -63,52 +63,52 @@ resolver = "2"
 version = "0.9.1"
 edition = "2024"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/zeroclaw-labs/zeroclaw"
-homepage = "https://www.zeroclaw.com"
+repository = "https://github.com/ox1337claw-labs/ox1337claw"
+homepage = "https://www.ox1337claw.com"
 rust-version = "1.96.0"
 
 [workspace.dependencies]
 chacha20poly1305 = { version = "0.11", default-features = false, features = ["alloc", "zeroize"] }
 # A vendored client for someone else's API, published under the ZeroClaw name
 # because the plain `gemini-live` name on crates.io belongs to an unrelated
-# implementation. The version requirement is what keeps `zeroclaw-channels`
+# implementation. The version requirement is what keeps `ox1337claw-channels`
 # packageable — cargo refuses a path-only dependency when publishing, optional
 # or not — and the workspace version is what puts the client in the
 # coordinated release ahead of the channel that uses it.
-zeroclaw-gemini-live = { path = "crates/zeroclaw-gemini-live", version = "0.9.1" }
-zeroclaw-api = { path = "crates/zeroclaw-api", version = "0.9.1" }
-zeroclaw-buildinfo = { path = "crates/zeroclaw-buildinfo", version = "0.9.1" }
-zeroclaw-infra = { path = "crates/zeroclaw-infra", version = "0.9.1" }
-zeroclaw-i18n = { path = "crates/zeroclaw-i18n", version = "0.9.1" }
-zeroclaw-observability = { path = "crates/zeroclaw-observability", version = "0.9.1" }
-zeroclaw-security = { path = "crates/zeroclaw-security", version = "0.9.1" }
-zeroclaw-service = { path = "crates/zeroclaw-service", version = "0.9.1" }
-zeroclaw-tunnel = { path = "crates/zeroclaw-tunnel", version = "0.9.1" }
-zeroclaw-config = { path = "crates/zeroclaw-config", version = "0.9.1", default-features = false }
-zeroclaw-dist = { path = "crates/zeroclaw-dist", version = "0.9.1" }
-zeroclaw-log = { path = "crates/zeroclaw-log", version = "0.9.1" }
-zeroclaw-tls = { path = "crates/zeroclaw-tls", version = "0.9.1" }
-zeroclaw-relay-proto = { path = "crates/zeroclaw-relay-proto", version = "0.9.1" }
-zeroclaw-rpc-proto = { path = "crates/zeroclaw-rpc-proto", version = "0.9.1" }
-zeroclaw-rpc-client = { path = "crates/zeroclaw-rpc-client", version = "0.9.1" }
+ox1337claw-gemini-live = { path = "crates/ox1337claw-gemini-live", version = "0.9.1" }
+ox1337claw-api = { path = "crates/ox1337claw-api", version = "0.9.1" }
+ox1337claw-buildinfo = { path = "crates/ox1337claw-buildinfo", version = "0.9.1" }
+ox1337claw-infra = { path = "crates/ox1337claw-infra", version = "0.9.1" }
+ox1337claw-i18n = { path = "crates/ox1337claw-i18n", version = "0.9.1" }
+ox1337claw-observability = { path = "crates/ox1337claw-observability", version = "0.9.1" }
+ox1337claw-security = { path = "crates/ox1337claw-security", version = "0.9.1" }
+ox1337claw-service = { path = "crates/ox1337claw-service", version = "0.9.1" }
+ox1337claw-tunnel = { path = "crates/ox1337claw-tunnel", version = "0.9.1" }
+ox1337claw-config = { path = "crates/ox1337claw-config", version = "0.9.1", default-features = false }
+ox1337claw-dist = { path = "crates/ox1337claw-dist", version = "0.9.1" }
+ox1337claw-log = { path = "crates/ox1337claw-log", version = "0.9.1" }
+ox1337claw-tls = { path = "crates/ox1337claw-tls", version = "0.9.1" }
+ox1337claw-relay-proto = { path = "crates/ox1337claw-relay-proto", version = "0.9.1" }
+ox1337claw-rpc-proto = { path = "crates/ox1337claw-rpc-proto", version = "0.9.1" }
+ox1337claw-rpc-client = { path = "crates/ox1337claw-rpc-client", version = "0.9.1" }
 zerorelay = { path = "apps/zerorelay", version = "0.9.1" }
-zeroclaw-spawn = { path = "crates/zeroclaw-spawn", version = "0.9.1" }
-zeroclaw-commands = { path = "crates/zeroclaw-commands", version = "0.9.1" }
-zeroclaw-providers = { path = "crates/zeroclaw-providers", version = "0.9.1" }
-zeroclaw-memory = { path = "crates/zeroclaw-memory", version = "0.9.1" }
-zeroclaw-channels = { path = "crates/zeroclaw-channels", version = "0.9.1", default-features = false }
-zeroclaw-tools = { path = "crates/zeroclaw-tools", version = "0.9.1" }
-zeroclaw-a2a = { path = "crates/zeroclaw-a2a", version = "0.9.1" }
-zeroclaw-sop-graph = { path = "crates/zeroclaw-sop-graph", version = "0.9.1", default-features = false }
-zeroclaw-kernel = { path = "crates/zeroclaw-kernel", version = "0.9.1", default-features = false }
-zeroclaw-runtime = { path = "crates/zeroclaw-runtime", version = "0.9.1", default-features = false }
-zeroclaw-eval = { path = "crates/zeroclaw-eval", version = "0.9.1" }
-zeroclaw-plugins = { path = "crates/zeroclaw-plugins", version = "0.9.1" }
-zeroclaw-gateway = { path = "crates/zeroclaw-gateway", version = "0.9.1" }
-zeroclaw-goal = { path = "crates/zeroclaw-goal", version = "0.9.1" }
-zeroclaw-hardware = { path = "crates/zeroclaw-hardware", version = "0.9.1" }
-zeroclaw-tool-call-parser = { path = "crates/zeroclaw-tool-call-parser", version = "0.9.1" }
-zeroclaw-macros = { path = "crates/zeroclaw-macros", version = "0.9.1" }
+ox1337claw-spawn = { path = "crates/ox1337claw-spawn", version = "0.9.1" }
+ox1337claw-commands = { path = "crates/ox1337claw-commands", version = "0.9.1" }
+ox1337claw-providers = { path = "crates/ox1337claw-providers", version = "0.9.1" }
+ox1337claw-memory = { path = "crates/ox1337claw-memory", version = "0.9.1" }
+ox1337claw-channels = { path = "crates/ox1337claw-channels", version = "0.9.1", default-features = false }
+ox1337claw-tools = { path = "crates/ox1337claw-tools", version = "0.9.1" }
+ox1337claw-a2a = { path = "crates/ox1337claw-a2a", version = "0.9.1" }
+ox1337claw-sop-graph = { path = "crates/ox1337claw-sop-graph", version = "0.9.1", default-features = false }
+ox1337claw-kernel = { path = "crates/ox1337claw-kernel", version = "0.9.1", default-features = false }
+ox1337claw-runtime = { path = "crates/ox1337claw-runtime", version = "0.9.1", default-features = false }
+ox1337claw-eval = { path = "crates/ox1337claw-eval", version = "0.9.1" }
+ox1337claw-plugins = { path = "crates/ox1337claw-plugins", version = "0.9.1" }
+ox1337claw-gateway = { path = "crates/ox1337claw-gateway", version = "0.9.1" }
+ox1337claw-goal = { path = "crates/ox1337claw-goal", version = "0.9.1" }
+ox1337claw-hardware = { path = "crates/ox1337claw-hardware", version = "0.9.1" }
+ox1337claw-tool-call-parser = { path = "crates/ox1337claw-tool-call-parser", version = "0.9.1" }
+ox1337claw-macros = { path = "crates/ox1337claw-macros", version = "0.9.1" }
 zerocode = { path = "apps/zerocode", version = "0.9.1" }
 directories = "6.0"
 sys-locale = "0.3"
@@ -116,10 +116,10 @@ hmac = "0.12"
 zeroize = "1.8"
 
 [package]
-name = "zeroclaw"
+name = "ox1337claw"
 # Workspace crates are publish = false during microkernel transition.
 publish = true
-default-run = "zeroclaw"
+default-run = "0x1337claw"
 version.workspace = true
 edition.workspace = true
 authors = ["theonlyhennygod"]
@@ -127,7 +127,7 @@ license.workspace = true
 description = "Zero overhead. Zero compromise. 100% Rust. The fastest, smallest AI assistant."
 repository.workspace = true
 homepage.workspace = true
-documentation = "https://docs.zeroclaw.com"
+documentation = "https://docs.ox1337claw.com"
 readme = "README.md"
 keywords = ["ai", "agent", "cli", "assistant", "chatbot"]
 categories = ["command-line-utilities", "api-bindings"]
@@ -144,41 +144,41 @@ include = [
 ]
 
 [[bin]]
-name = "zeroclaw"
+name = "0x1337claw"
 path = "src/main.rs"
 
 [[bin]]
-name = "zeroclaw-acp-bridge"
-path = "src/bin/zeroclaw-acp-bridge.rs"
+name = "0x1337claw-acp-bridge"
+path = "src/bin/0x1337claw-acp-bridge.rs"
 required-features = ["acp-bridge"]
 
 [lib]
-name = "zeroclaw"
+name = "ox1337claw"
 path = "src/lib.rs"
 
 [build-dependencies]
-zeroclaw-buildinfo.workspace = true
+ox1337claw-buildinfo.workspace = true
 
 [dependencies]
 # Internal workspace crates — versions and paths declared once in [workspace.dependencies]
-zeroclaw-api.workspace = true
-zeroclaw-spawn.workspace = true
-zeroclaw-infra.workspace = true
-zeroclaw-i18n = { workspace = true, optional = true }
-zeroclaw-config = { workspace = true, features = ["clap"] }
-zeroclaw-log.workspace = true
-zeroclaw-providers.workspace = true
-zeroclaw-memory.workspace = true
-zeroclaw-channels = { workspace = true, optional = true }
-zeroclaw-tools = { workspace = true, optional = true }
-zeroclaw-runtime = { workspace = true, optional = true }
-zeroclaw-tls = { workspace = true }
-zeroclaw-eval = { workspace = true, optional = true }
-zeroclaw-plugins = { workspace = true, optional = true }
-zeroclaw-gateway = { workspace = true, optional = true }
-zeroclaw-hardware = { workspace = true, optional = true }
-zeroclaw-tool-call-parser.workspace = true
-zeroclaw-macros.workspace = true
+ox1337claw-api.workspace = true
+ox1337claw-spawn.workspace = true
+ox1337claw-infra.workspace = true
+ox1337claw-i18n = { workspace = true, optional = true }
+ox1337claw-config = { workspace = true, features = ["clap"] }
+ox1337claw-log.workspace = true
+ox1337claw-providers.workspace = true
+ox1337claw-memory.workspace = true
+ox1337claw-channels = { workspace = true, optional = true }
+ox1337claw-tools = { workspace = true, optional = true }
+ox1337claw-runtime = { workspace = true, optional = true }
+ox1337claw-tls = { workspace = true }
+ox1337claw-eval = { workspace = true, optional = true }
+ox1337claw-plugins = { workspace = true, optional = true }
+ox1337claw-gateway = { workspace = true, optional = true }
+ox1337claw-hardware = { workspace = true, optional = true }
+ox1337claw-tool-call-parser.workspace = true
+ox1337claw-macros.workspace = true
 # CLI - minimal and fast
 clap = { version = "4.5", features = ["derive"] }
 clap_complete = "4.5"
@@ -219,7 +219,7 @@ tempfile = "3.26"
 
 # Capability-scoped directory handles (beneath/no-follow). Used by the agent-bundle
 # export to walk a live, agent-writable workspace without re-opening paths by name.
-# Already built through zeroclaw-runtime and zeroclaw-tools, which bind their
+# Already built through ox1337claw-runtime and ox1337claw-tools, which bind their
 # workspace reads the same way — zero added compile/binary cost for default builds.
 cap-std = "4"
 # `follow(FollowSymlinks::No)` and `open_dir_nofollow`, which cap-std itself does not
@@ -294,7 +294,7 @@ libc = "0.2"
 # identical single cross-crate refs but one is meta and one is a real row), so
 # it lives here in the canonical registry. install.sh and `cargo cmd convert`
 # both read this; neither shadows it with its own list.
-[package.metadata.zeroclaw]
+[package.metadata.ox1337claw]
 # Published CLI archives use this selection across the release target matrix.
 # Every archive carries adapters for both runtime tool settings; no second archive.
 release_distributions = ["dist"]
@@ -366,7 +366,7 @@ cli_excluded_features = [
 # plugin host at all rather than one nobody has run. The experimental Android
 # archive stays out until it is a required release asset with a smoke leg of
 # its own.
-[package.metadata.zeroclaw.dist_target_exclusions]
+[package.metadata.ox1337claw.dist_target_exclusions]
 aarch64-linux-android = ["whatsapp-web", "plugins-wasm-cranelift"]
 arm-unknown-linux-gnueabihf = ["observability-prometheus", "plugins-wasm-cranelift"]
 armv7-unknown-linux-gnueabihf = ["observability-prometheus", "plugins-wasm-cranelift"]
@@ -386,8 +386,8 @@ default = [
 # Channels are opt-in via the lean `default-channels` bundle, `channels-full`,
 # or individual `channel-*` features.
 agent-runtime = [
-    "dep:zeroclaw-i18n", "dep:similar", "dep:zeroize",
-    "dep:zeroclaw-runtime", "dep:zeroclaw-eval", "dep:zeroclaw-channels", "dep:zeroclaw-tools",
+    "dep:ox1337claw-i18n", "dep:similar", "dep:zeroize",
+    "dep:ox1337claw-runtime", "dep:ox1337claw-eval", "dep:ox1337claw-channels", "dep:ox1337claw-tools",
     "dep:rusqlite",
     "dep:which",
     "dep:shell-words",
@@ -411,7 +411,7 @@ default-channels = [
 
 # Historical broad channel bundle. Preserves the older default channel surface.
 channels-full = [
-    "default-channels", "zeroclaw-channels/channels-full", "channel-lark",
+    "default-channels", "ox1337claw-channels/channels-full", "channel-lark",
     "channel-line",
     "channel-slack", "channel-signal",
     "channel-mattermost", "channel-msteams", "channel-xmpp", "channel-zulip", "channel-imessage",
@@ -424,7 +424,7 @@ channels-full = [
 
 # Native adapters are opt-in for Cargo-default source builds. Standard
 # distributions carry their implementations for minimal/full runtime selection.
-tools-external = ["zeroclaw-runtime/tools-external", "zeroclaw-tools/tools-external"]
+tools-external = ["ox1337claw-runtime/tools-external", "ox1337claw-tools/tools-external"]
 # Standard/source adapter bundle; registration still requires [tools].optional.
 tools-compat = ["tools-saas", "tools-coding-cli", "tools-external"]
 tools-saas = [
@@ -445,105 +445,105 @@ tools-coding-cli = [
     "tool-opencode-cli",
 ]
 
-# Tools — each forwards to zeroclaw-runtime, which registers it.
-tool-jira = ["zeroclaw-runtime/tool-jira"]
-tool-notion = ["zeroclaw-runtime/tool-notion"]
-tool-linkedin = ["zeroclaw-runtime/tool-linkedin"]
-tool-composio = ["zeroclaw-runtime/tool-composio"]
-tool-google-workspace = ["zeroclaw-runtime/tool-google-workspace"]
-tool-microsoft365 = ["zeroclaw-runtime/tool-microsoft365"]
-tool-project-intel = ["zeroclaw-runtime/tool-project-intel"]
-tool-claude-code = ["zeroclaw-runtime/tool-claude-code"]
-tool-claude-code-runner = ["zeroclaw-runtime/tool-claude-code-runner", "zeroclaw-gateway?/tool-claude-code-runner"]
-tool-codex-cli = ["zeroclaw-runtime/tool-codex-cli"]
+# Tools — each forwards to ox1337claw-runtime, which registers it.
+tool-jira = ["ox1337claw-runtime/tool-jira"]
+tool-notion = ["ox1337claw-runtime/tool-notion"]
+tool-linkedin = ["ox1337claw-runtime/tool-linkedin"]
+tool-composio = ["ox1337claw-runtime/tool-composio"]
+tool-google-workspace = ["ox1337claw-runtime/tool-google-workspace"]
+tool-microsoft365 = ["ox1337claw-runtime/tool-microsoft365"]
+tool-project-intel = ["ox1337claw-runtime/tool-project-intel"]
+tool-claude-code = ["ox1337claw-runtime/tool-claude-code"]
+tool-claude-code-runner = ["ox1337claw-runtime/tool-claude-code-runner", "ox1337claw-gateway?/tool-claude-code-runner"]
+tool-codex-cli = ["ox1337claw-runtime/tool-codex-cli"]
 # Deprecated: the `gemini_cli` tool was removed because Google retired Gemini
 # CLI for consumer accounts. The feature is kept, empty, so existing build
 # commands still work; build.rs warns when it is enabled. Remove it after one
 # release.
 tool-gemini-cli = []
-tool-opencode-cli = ["zeroclaw-runtime/tool-opencode-cli"]
+tool-opencode-cli = ["ox1337claw-runtime/tool-opencode-cli"]
 
 # Major subsystems — each forwards to exactly ONE crate
 gateway = [
-    "dep:zeroclaw-gateway",
+    "dep:ox1337claw-gateway",
     "dep:axum", "dep:tower",
 ]
-schema-export = ["dep:schemars", "zeroclaw-config/schema-export"]
+schema-export = ["dep:schemars", "ox1337claw-config/schema-export"]
 acp-bridge = ["dep:tokio-tungstenite"]
 
-# Channels — each forwards to zeroclaw-channels.
-channel-email = ["zeroclaw-channels/channel-email", "zeroclaw-gateway?/channel-email"]
-channel-telegram = ["zeroclaw-channels/channel-telegram"]
-channel-lark = ["zeroclaw-channels/channel-lark"]
-channel-nostr = ["zeroclaw-channels/channel-nostr"]
-channel-matrix = ["zeroclaw-channels/channel-matrix"]
-channel-discord = ["zeroclaw-channels/channel-discord"]
-channel-slack = ["zeroclaw-channels/channel-slack"]
-channel-signal = ["zeroclaw-channels/channel-signal"]
-channel-mattermost = ["zeroclaw-channels/channel-mattermost"]
-channel-msteams = ["zeroclaw-channels/channel-msteams"]
-channel-xmpp = ["zeroclaw-channels/channel-xmpp"]
-channel-zulip = ["zeroclaw-channels/channel-zulip"]
-channel-imessage = ["zeroclaw-channels/channel-imessage"]
-channel-dingtalk = ["zeroclaw-channels/channel-dingtalk"]
-channel-qq = ["zeroclaw-channels/channel-qq"]
-channel-bluesky = ["zeroclaw-channels/channel-bluesky"]
-channel-git = ["zeroclaw-channels/channel-git"]
-provider-github = ["zeroclaw-channels/provider-github"]
-provider-gitea = ["zeroclaw-channels/provider-gitea"]
-channel-twitter = ["zeroclaw-channels/channel-twitter"]
-channel-reddit = ["zeroclaw-channels/channel-reddit"]
-channel-notion = ["zeroclaw-channels/channel-notion"]
-channel-mqtt = ["zeroclaw-channels/channel-mqtt"]
-channel-filesystem = ["zeroclaw-channels/channel-filesystem"]
-channel-amqp = ["zeroclaw-channels/channel-amqp"]
-channel-linq = ["zeroclaw-channels/channel-linq", "zeroclaw-gateway?/channel-linq"]
-channel-sendblue = ["zeroclaw-channels/channel-sendblue", "zeroclaw-gateway?/channel-sendblue"]
-channel-nextcloud = ["zeroclaw-channels/channel-nextcloud", "zeroclaw-gateway?/channel-nextcloud"]
-channel-mochat = ["zeroclaw-channels/channel-mochat"]
-channel-wechat = ["zeroclaw-channels/channel-wechat", "zeroclaw-gateway?/channel-wechat"]
-channel-wecom = ["zeroclaw-channels/channel-wecom"]
-channel-wecom-ws = ["zeroclaw-channels/channel-wecom-ws"]
-channel-clawdtalk = ["zeroclaw-channels/channel-clawdtalk"]
-channel-webhook = ["zeroclaw-channels/channel-webhook"]
-channel-acp-server = ["zeroclaw-channels/channel-acp-server", "zeroclaw-gateway?/channel-acp-server"]
-channel-whatsapp-cloud = ["zeroclaw-channels/channel-whatsapp-cloud", "zeroclaw-gateway?/channel-whatsapp-cloud"]
-channel-voice-call = ["zeroclaw-channels/channel-voice-call"]
-channel-speech-to-speech = ["zeroclaw-channels/channel-speech-to-speech"]
-channel-line = ["zeroclaw-channels/channel-line"]
+# Channels — each forwards to ox1337claw-channels.
+channel-email = ["ox1337claw-channels/channel-email", "ox1337claw-gateway?/channel-email"]
+channel-telegram = ["ox1337claw-channels/channel-telegram"]
+channel-lark = ["ox1337claw-channels/channel-lark"]
+channel-nostr = ["ox1337claw-channels/channel-nostr"]
+channel-matrix = ["ox1337claw-channels/channel-matrix"]
+channel-discord = ["ox1337claw-channels/channel-discord"]
+channel-slack = ["ox1337claw-channels/channel-slack"]
+channel-signal = ["ox1337claw-channels/channel-signal"]
+channel-mattermost = ["ox1337claw-channels/channel-mattermost"]
+channel-msteams = ["ox1337claw-channels/channel-msteams"]
+channel-xmpp = ["ox1337claw-channels/channel-xmpp"]
+channel-zulip = ["ox1337claw-channels/channel-zulip"]
+channel-imessage = ["ox1337claw-channels/channel-imessage"]
+channel-dingtalk = ["ox1337claw-channels/channel-dingtalk"]
+channel-qq = ["ox1337claw-channels/channel-qq"]
+channel-bluesky = ["ox1337claw-channels/channel-bluesky"]
+channel-git = ["ox1337claw-channels/channel-git"]
+provider-github = ["ox1337claw-channels/provider-github"]
+provider-gitea = ["ox1337claw-channels/provider-gitea"]
+channel-twitter = ["ox1337claw-channels/channel-twitter"]
+channel-reddit = ["ox1337claw-channels/channel-reddit"]
+channel-notion = ["ox1337claw-channels/channel-notion"]
+channel-mqtt = ["ox1337claw-channels/channel-mqtt"]
+channel-filesystem = ["ox1337claw-channels/channel-filesystem"]
+channel-amqp = ["ox1337claw-channels/channel-amqp"]
+channel-linq = ["ox1337claw-channels/channel-linq", "ox1337claw-gateway?/channel-linq"]
+channel-sendblue = ["ox1337claw-channels/channel-sendblue", "ox1337claw-gateway?/channel-sendblue"]
+channel-nextcloud = ["ox1337claw-channels/channel-nextcloud", "ox1337claw-gateway?/channel-nextcloud"]
+channel-mochat = ["ox1337claw-channels/channel-mochat"]
+channel-wechat = ["ox1337claw-channels/channel-wechat", "ox1337claw-gateway?/channel-wechat"]
+channel-wecom = ["ox1337claw-channels/channel-wecom"]
+channel-wecom-ws = ["ox1337claw-channels/channel-wecom-ws"]
+channel-clawdtalk = ["ox1337claw-channels/channel-clawdtalk"]
+channel-webhook = ["ox1337claw-channels/channel-webhook"]
+channel-acp-server = ["ox1337claw-channels/channel-acp-server", "ox1337claw-gateway?/channel-acp-server"]
+channel-whatsapp-cloud = ["ox1337claw-channels/channel-whatsapp-cloud", "ox1337claw-gateway?/channel-whatsapp-cloud"]
+channel-voice-call = ["ox1337claw-channels/channel-voice-call"]
+channel-speech-to-speech = ["ox1337claw-channels/channel-speech-to-speech"]
+channel-line = ["ox1337claw-channels/channel-line"]
 # Feishu uses the same channel implementation as Lark; `use_feishu = true`
 # selects Feishu endpoints at runtime.
 channel-feishu = ["channel-lark"]
-whatsapp-web = ["zeroclaw-channels/whatsapp-web", "zeroclaw-gateway?/whatsapp-web"]
-voice-wake = ["zeroclaw-channels/voice-wake"]
-memory-postgres = ["zeroclaw-memory/memory-postgres"]
-memory-mariadb = ["zeroclaw-memory/memory-mariadb"]
+whatsapp-web = ["ox1337claw-channels/whatsapp-web", "ox1337claw-gateway?/whatsapp-web"]
+voice-wake = ["ox1337claw-channels/voice-wake"]
+memory-postgres = ["ox1337claw-memory/memory-postgres"]
+memory-mariadb = ["ox1337claw-memory/memory-mariadb"]
 
 # Backends and platform flags — each forwards to ONE crate
 observability-prometheus = [
-    "zeroclaw-runtime/observability-prometheus",
-    "zeroclaw-gateway?/observability-prometheus",
+    "ox1337claw-runtime/observability-prometheus",
+    "ox1337claw-gateway?/observability-prometheus",
 ]
-observability-otel = ["zeroclaw-runtime/observability-otel"]
-hardware = ["dep:zeroclaw-hardware", "zeroclaw-hardware/hardware"]
-peripheral-rpi = ["dep:zeroclaw-hardware", "zeroclaw-hardware/peripheral-rpi"]
-# Forwards `zeroclaw-hardware/dev-sim`: extends the serial allow-list with
+observability-otel = ["ox1337claw-runtime/observability-otel"]
+hardware = ["dep:ox1337claw-hardware", "ox1337claw-hardware/hardware"]
+peripheral-rpi = ["dep:ox1337claw-hardware", "ox1337claw-hardware/peripheral-rpi"]
+# Forwards `ox1337claw-hardware/dev-sim`: extends the serial allow-list with
 # `/tmp/zc-sim-*` for hardware-free simulation. Off by default; opt-in for the
 # simulator and demo.
-dev-sim = ["dep:zeroclaw-hardware", "zeroclaw-hardware/dev-sim"]
-sandbox-landlock = ["zeroclaw-runtime/sandbox-landlock"]
-sandbox-bubblewrap = ["zeroclaw-runtime/sandbox-bubblewrap"]
-browser-native = ["tools-external", "zeroclaw-tools/browser-native"]
+dev-sim = ["dep:ox1337claw-hardware", "ox1337claw-hardware/dev-sim"]
+sandbox-landlock = ["ox1337claw-runtime/sandbox-landlock"]
+sandbox-bubblewrap = ["ox1337claw-runtime/sandbox-bubblewrap"]
+browser-native = ["tools-external", "ox1337claw-tools/browser-native"]
 plugins-wasm = [
-    "dep:zeroclaw-plugins", "dep:zeroclaw-tools",
+    "dep:ox1337claw-plugins", "dep:ox1337claw-tools",
     "dep:semver",
-    "zeroclaw-runtime/plugins-wasm",
-    "zeroclaw-gateway?/plugins-wasm",
+    "ox1337claw-runtime/plugins-wasm",
+    "ox1337claw-gateway?/plugins-wasm",
 ]
-probe = ["dep:zeroclaw-hardware", "zeroclaw-hardware/probe"]
-webauthn = ["zeroclaw-runtime/webauthn", "zeroclaw-gateway?/webauthn"]
+probe = ["dep:ox1337claw-hardware", "ox1337claw-hardware/probe"]
+webauthn = ["ox1337claw-runtime/webauthn", "ox1337claw-gateway?/webauthn"]
 # Embeds web/dist in the gateway; it has no effect unless `gateway` is enabled.
-embedded-web = ["zeroclaw-gateway?/embedded-web"]
+embedded-web = ["ox1337claw-gateway?/embedded-web"]
 
 # Backward-compatible aliases
 fantoccini = ["browser-native"]
@@ -583,9 +583,9 @@ metrics = ["observability-prometheus"]
 #   host-native `.cwasm` files, and with `plugins-wasm-cranelift` it compiles
 #   native code. On hosts without a native backend, wasmtime targets Pulley
 #   whether or not this feature is set. Pulley runs slower than native code.
-plugins-wasm-runtime-only = ["plugins-wasm", "zeroclaw-plugins/plugins-wasmtime"]
-plugins-wasm-cranelift    = ["plugins-wasm", "zeroclaw-plugins/plugins-wasm-cranelift", "zeroclaw-runtime/plugins-wasm-cranelift"]
-plugins-wasm-pulley       = ["plugins-wasm", "zeroclaw-plugins/plugins-wasm-pulley"]
+plugins-wasm-runtime-only = ["plugins-wasm", "ox1337claw-plugins/plugins-wasmtime"]
+plugins-wasm-cranelift    = ["plugins-wasm", "ox1337claw-plugins/plugins-wasm-cranelift", "ox1337claw-runtime/plugins-wasm-cranelift"]
+plugins-wasm-pulley       = ["plugins-wasm", "ox1337claw-plugins/plugins-wasm-pulley"]
 
 # CI meta-feature
 ci-all = [
@@ -636,7 +636,7 @@ panic = "abort"
 # so this package's integration-test helpers can mint the now-sealed engine tool
 # registry. dev-dependency only: resolver v2 keeps `test-util` out of the shipped
 # binary build, so the assemble()-only seal holds in production.
-zeroclaw-runtime = { workspace = true, features = ["test-util"] }
+ox1337claw-runtime = { workspace = true, features = ["test-util"] }
 tempfile = "3.26"
 # The channel WebSocket lifecycle e2e serves a loopback WebSocket peer. The
 # normal dependency is optional, so the test names its own.

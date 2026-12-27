@@ -1,0 +1,117 @@
+[package]
+name = "ox1337claw-kernel"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Core ZeroClaw agent loop, runtime composition, control plane, hooks, live config authority, and core tools."
+repository.workspace = true
+homepage.workspace = true
+publish = true
+
+[dependencies]
+ox1337claw-api.workspace = true
+ox1337claw-spawn.workspace = true
+ox1337claw-infra.workspace = true
+ox1337claw-i18n.workspace = true
+ox1337claw-observability.workspace = true
+ox1337claw-security.workspace = true
+ox1337claw-service.workspace = true
+ox1337claw-config.workspace = true
+ox1337claw-goal.workspace = true
+ox1337claw-rpc-proto.workspace = true
+ox1337claw-log.workspace = true
+ox1337claw-providers.workspace = true
+ox1337claw-memory.workspace = true
+ox1337claw-tools.workspace = true
+ox1337claw-plugins = { workspace = true, optional = true }
+ox1337claw-tool-call-parser.workspace = true
+anyhow = "1.0"
+async-trait = "0.1"
+base64 = "0.22"
+cap-std = "4"
+chrono-tz = "0.10"
+tracing = "0.1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
+directories = "6.0"
+futures-util = { version = "0.3", default-features = false, features = ["sink"] }
+glob = "0.3"
+hex = "0.4"
+hmac = "0.12"
+hostname = "0.4.2"
+mime_guess = "2"
+parking_lot = "0.12"
+rand = "0.10"
+regex = "1.10"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls-webpki-roots-no-provider", "__rustls-ring", "blocking", "multipart", "stream", "socks"] }
+ring = "0.17"
+rusqlite = { version = "0.41", features = ["bundled", "fallible_uint"] }
+schemars = { version = "1.2", optional = true }
+serde = { version = "1.0", default-features = false, features = ["derive"] }
+serde_json = { version = "1.0", default-features = false, features = ["std"] }
+sha2 = "0.10"
+sysinfo = { version = "0.36", default-features = false, features = ["system"] }
+tempfile = "3.26"
+thiserror = "2.0"
+tokio = { version = "1.50", default-features = false, features = ["rt-multi-thread", "macros", "time", "net", "io-util", "sync", "process", "io-std", "fs", "signal"] }
+tokio-util = { version = "0.7", default-features = false }
+toml = "1.0"
+uuid = { version = "1.22", default-features = false, features = ["v4", "std"] }
+which = "8.0"
+zeroize = { version = "1.8", features = ["alloc"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_System_ProcessStatus", "Win32_System_Console", "Win32_Globalization"] }
+process-wrap = { version = "=9.0.0", default-features = false, features = ["job-object", "kill-on-drop", "tokio1"] }
+
+[features]
+default = ["observability-prometheus", "schema-export"]
+observability-prometheus = ["ox1337claw-observability/observability-prometheus"]
+observability-otel = ["ox1337claw-observability/observability-otel"]
+sandbox-landlock = ["ox1337claw-security/sandbox-landlock"]
+schema-export = [
+    "dep:schemars",
+    "ox1337claw-config/schema-export",
+    "ox1337claw-i18n/schema-export",
+    "ox1337claw-infra/schema-export",
+    "ox1337claw-observability/schema-export",
+    "ox1337claw-rpc-proto/schema-export",
+]
+browser-native = []
+plugins-wasm = ["dep:ox1337claw-plugins", "ox1337claw-plugins/plugins-wasmtime"]
+plugins-wasm-cranelift = ["plugins-wasm", "ox1337claw-plugins/plugins-wasm-cranelift"]
+webauthn = ["ox1337claw-security/webauthn"]
+tools-external = ["ox1337claw-tools/tools-external"]
+tool-jira = ["ox1337claw-tools/tool-jira"]
+tool-notion = ["ox1337claw-tools/tool-notion"]
+tool-linkedin = ["ox1337claw-tools/tool-linkedin"]
+tool-composio = ["ox1337claw-tools/tool-composio"]
+tool-google-workspace = ["ox1337claw-tools/tool-google-workspace"]
+tool-microsoft365 = ["ox1337claw-tools/tool-microsoft365"]
+tool-project-intel = ["ox1337claw-tools/tool-project-intel"]
+tool-claude-code = ["ox1337claw-tools/tool-claude-code"]
+tool-claude-code-runner = ["ox1337claw-tools/tool-claude-code-runner"]
+tool-codex-cli = ["ox1337claw-tools/tool-codex-cli"]
+tool-opencode-cli = ["ox1337claw-tools/tool-opencode-cli"]
+sandbox-bubblewrap = ["ox1337claw-security/sandbox-bubblewrap"]
+test-util = []
+
+[dev-dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
+rcgen = "0.14"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
+rustls-pemfile = "2"
+futures-util = "0.3"
+tempfile = "3.26"
+tokio = { version = "1.50", features = ["rt-multi-thread", "macros", "test-util"] }
+tokio-rustls = { version = "0.26.4", default-features = false, features = ["logging", "tls12", "ring"] }
+scopeguard = "1.2"
+wiremock = "0.6"
+ox1337claw-tools = { workspace = true, features = ["test-helpers"] }
+ox1337claw-config = { workspace = true, features = ["test-helpers"] }
+ox1337claw-security = { workspace = true, features = ["test-util"] }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(zeroclaw_root_crate)'] }

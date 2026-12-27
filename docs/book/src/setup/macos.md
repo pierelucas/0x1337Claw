@@ -16,7 +16,7 @@ That is the whole install. Run it from a clone, or pipe it from `curl`:
 
 <!-- >>> generated:unix-fast-command by `cargo generate installers` - do not edit <<< -->
 ```sh
-curl -fsSL https://raw.githubusercontent.com/zeroclaw-labs/zeroclaw/master/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/ox1337claw-labs/ox1337claw/master/install.sh | sh
 ```
 <!-- >>> end generated:unix-fast-command <<< -->
 
@@ -31,12 +31,12 @@ The [canonical installation paths](../getting-started/quickstart.md#install) exp
 #### sh
 
 ```sh
-brew install zeroclaw
+brew install ox1337claw
 ```
 
 </div>
 
-Gets you `brew services` integration. Binary lives at `$HOMEBREW_PREFIX/bin/zeroclaw`.
+Gets you `brew services` integration. Binary lives at `$HOMEBREW_PREFIX/bin/ox1337claw`.
 
 The Homebrew service uses the data directory under the Homebrew prefix.
 To point an interactive ZeroClaw CLI at the same directory:
@@ -46,7 +46,7 @@ To point an interactive ZeroClaw CLI at the same directory:
 #### sh
 
 ```sh
-export ZEROCLAW_DATA_DIR="$(brew --prefix)/var/zeroclaw"
+export ZEROCLAW_DATA_DIR="$(brew --prefix)/var/ox1337claw"
 ```
 
 </div>
@@ -71,21 +71,21 @@ Most features work with a stock macOS install. Optional extras:
 #### sh
 
 ```sh
-zeroclaw service install   # writes ~/Library/LaunchAgents/com.zeroclaw.daemon.plist
-zeroclaw service start
-zeroclaw service status
+ox1337claw service install   # writes ~/Library/LaunchAgents/com.ox1337claw.daemon.plist
+ox1337claw service start
+ox1337claw service status
 ```
 
 </div>
 
-Logs go to `~/.zeroclaw/logs/` (Homebrew installs: `$HOMEBREW_PREFIX/var/zeroclaw/logs/`):
+Logs go to `~/.ox1337claw/logs/` (Homebrew installs: `$HOMEBREW_PREFIX/var/ox1337claw/logs/`):
 
 <div class="os-tabs-src">
 
 #### sh
 
 ```sh
-tail -f ~/.zeroclaw/logs/daemon.stdout.log
+tail -f ~/.ox1337claw/logs/daemon.stdout.log
 ```
 
 </div>
@@ -97,8 +97,8 @@ For Homebrew installs, prefer:
 #### sh
 
 ```sh
-brew services start zeroclaw
-brew services info zeroclaw
+brew services start ox1337claw
+brew services info ox1337claw
 ```
 
 </div>
@@ -126,8 +126,8 @@ Re-run the installer, it detects the existing install and upgrades in place:
 #### sh
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/zeroclaw-labs/zeroclaw/master/install.sh | sh -s -- --skip-quickstart
-zeroclaw service restart
+curl -fsSL https://raw.githubusercontent.com/ox1337claw-labs/ox1337claw/master/install.sh | sh -s -- --skip-quickstart
+ox1337claw service restart
 ```
 
 </div>
@@ -139,10 +139,10 @@ Or from a clone:
 #### sh
 
 ```sh
-cd /path/to/zeroclaw
+cd /path/to/ox1337claw
 git pull
 ./install.sh --skip-quickstart
-zeroclaw service restart
+ox1337claw service restart
 ```
 
 </div>
@@ -154,8 +154,8 @@ If installed via Homebrew instead:
 #### sh
 
 ```sh
-brew update && brew upgrade zeroclaw
-brew services restart zeroclaw
+brew update && brew upgrade ox1337claw
+brew services restart ox1337claw
 ```
 
 </div>
@@ -168,14 +168,14 @@ brew services restart zeroclaw
 
 ```sh
 # stop and unregister the service
-zeroclaw service stop
-zeroclaw service uninstall
+ox1337claw service stop
+ox1337claw service uninstall
 
 # Homebrew
-brew uninstall zeroclaw
+brew uninstall ox1337claw
 
 # bootstrap / cargo
-rm ~/.cargo/bin/zeroclaw
+rm ~/.cargo/bin/ox1337claw
 ```
 
 </div>
@@ -188,17 +188,17 @@ Remove config and workspace (optional: this deletes conversation history):
 
 ```sh
 # Homebrew workspace
-rm -rf "$HOMEBREW_PREFIX/var/zeroclaw"
+rm -rf "$HOMEBREW_PREFIX/var/ox1337claw"
 
-# Default workspace (includes logs at ~/.zeroclaw/logs)
-rm -rf ~/.zeroclaw ~/.config/zeroclaw
+# Default workspace (includes logs at ~/.ox1337claw/logs)
+rm -rf ~/.ox1337claw ~/.config/ox1337claw
 ```
 
 </div>
 
 ## Gotchas
 
-- **Homebrew config path mismatch.** The `brew services` daemon reads config from `$HOMEBREW_PREFIX/var/zeroclaw/`, not `~/.zeroclaw/`. If your service is reading stale config, check which one the daemon sees and set `ZEROCLAW_DATA_DIR` accordingly.
+- **Homebrew config path mismatch.** The `brew services` daemon reads config from `$HOMEBREW_PREFIX/var/ox1337claw/`, not `~/.ox1337claw/`. If your service is reading stale config, check which one the daemon sees and set `ZEROCLAW_DATA_DIR` accordingly.
 - **First launch of the browser tool** downloads Chromium (~150 MB) via Playwright.
 - **Apple Silicon and Intel:** the bootstrap script detects the architecture and uses a matching prebuilt release artifact when one is available. If the release has no matching artifact, the installer stops. Use `--source` to compile locally. Homebrew selects the appropriate package for the host.
 

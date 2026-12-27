@@ -85,12 +85,12 @@ class QualificationDownload(unittest.TestCase):
     def fixture(self, windows=False, corrupt_receipt=False):
         target = "x86_64-pc-windows-msvc" if windows else "aarch64-unknown-linux-gnu"
         self.env.update(TARGET=target, RUNNER_OS="Windows" if windows else "Linux")
-        main = self.root / ("zeroclaw.exe" if windows else "zeroclaw")
+        main = self.root / ("ox1337claw.exe" if windows else "ox1337claw")
         main.write_bytes(b"test payload")
         web = self.root / "web/dist"
         web.mkdir(parents=True)
         (web / "index.html").write_bytes(b"dashboard")
-        archive = self.root / ("zeroclaw-" + target + (".zip" if windows else ".tar.gz"))
+        archive = self.root / ("ox1337claw-" + target + (".zip" if windows else ".tar.gz"))
         if windows:
             with zipfile.ZipFile(archive, "w") as z:
                 z.write(main, main.name)

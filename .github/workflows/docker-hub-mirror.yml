@@ -54,7 +54,7 @@ permissions:
 jobs:
   mirror:
     name: Copy ${{ inputs.release_ref }} to Docker Hub
-    if: github.repository == 'zeroclaw-labs/zeroclaw'
+    if: github.repository == 'ox1337claw-labs/ox1337claw'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     # Every run that copies shares this one group, whatever release it is for
@@ -69,7 +69,7 @@ jobs:
       queue: max
     environment:
       name: docker-hub
-      url: https://hub.docker.com/r/zeroclawlabs/zeroclaw
+      url: https://hub.docker.com/r/zeroclawlabs/ox1337claw
     env:
       DOCKERHUB_NAMESPACE: zeroclawlabs
     steps:

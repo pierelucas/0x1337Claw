@@ -11,7 +11,7 @@ import tempfile
 import time
 
 
-REPOSITORY = "zeroclaw-labs/zeroclaw"
+REPOSITORY = "ox1337claw-labs/ox1337claw"
 ENVIRONMENT = "core-benchmarks"
 SHA = re.compile("[0-9a-f]{40}")
 SUITES = ("models", "resources", "listeners", "endurance", "size", "permissions")
@@ -108,13 +108,13 @@ def build(src, harness, dest, suite, env):
     cargo = ["cargo", "+1.98.0", "build", "--release", "--locked", "-j", "3"]
     if suite == "permissions":
         binary = "zc_live_checks"
-        probe = src / "crates/zeroclaw-config/src/bin" / binary
+        probe = src / "crates/ox1337claw-config/src/bin" / binary
         probe.mkdir(parents=True, exist_ok=False)
         for name in ("main.rs", "acl.rs"):
             shutil.copyfile(harness / "findings/v4-live-checks" / name, probe / name)
-        cargo += ["-p", "zeroclaw-config", "--bin", binary]
+        cargo += ["-p", "ox1337claw-config", "--bin", binary]
     else:
-        binary = "zeroclaw"
+        binary = "ox1337claw"
         cargo += ["-p", binary, "--bin", binary, "--no-default-features",
                   "--features", "agent-runtime,gateway,channel-filesystem,channel-telegram,channel-slack"]
     subprocess.run(cargo, cwd=src, env=env, check=True)

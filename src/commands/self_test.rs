@@ -1,8 +1,8 @@
-//! `zeroclaw self-test` — quick and full diagnostic checks.
+//! `ox1337claw self-test` — quick and full diagnostic checks.
 
 use anyhow::Result;
 use std::path::Path;
-use zeroclaw_runtime::i18n::get_required_cli_string_with_args;
+use ox1337claw_runtime::i18n::get_required_cli_string_with_args;
 
 /// Result of a single diagnostic check.
 pub struct CheckResult {
@@ -217,9 +217,9 @@ fn check_tool_registry(config: &crate::config::Config) -> CheckResult {
 }
 
 fn check_channel_config(config: &crate::config::Config) -> CheckResult {
-    let channels = zeroclaw_channels::listing::compiled_channels(&config.channels);
+    let channels = ox1337claw_channels::listing::compiled_channels(&config.channels);
     let configured = channels.iter().filter(|e| e.configured).count();
-    let uncompiled = zeroclaw_channels::listing::configured_uncompiled_channels(&config.channels);
+    let uncompiled = ox1337claw_channels::listing::configured_uncompiled_channels(&config.channels);
     if !uncompiled.is_empty() {
         let names = uncompiled
             .iter()
@@ -298,23 +298,23 @@ fn check_web_dist_dir(config: &crate::config::Config) -> CheckResult {
     match config.gateway.web_dist_dir.as_deref() {
         None => CheckResult::pass(
             name,
-            zeroclaw_runtime::i18n::get_required_cli_string(
+            ox1337claw_runtime::i18n::get_required_cli_string(
                 "cli-self-test-web-dist-dir-pass-unset",
             ),
         ),
         Some(value) => match web_dist_dir_expansion_reason_key(value) {
             None => CheckResult::pass(
                 name,
-                zeroclaw_runtime::i18n::get_required_cli_string_with_args(
+                ox1337claw_runtime::i18n::get_required_cli_string_with_args(
                     "cli-self-test-web-dist-dir-pass-literal",
                     &[("path", value)],
                 ),
             ),
             Some(reason_key) => {
-                let reason = zeroclaw_runtime::i18n::get_required_cli_string(reason_key);
+                let reason = ox1337claw_runtime::i18n::get_required_cli_string(reason_key);
                 CheckResult::fail(
                     name,
-                    zeroclaw_runtime::i18n::get_required_cli_string_with_args(
+                    ox1337claw_runtime::i18n::get_required_cli_string_with_args(
                         "cli-self-test-web-dist-dir-fail-expansion",
                         &[("path", value), ("reason", reason.as_str())],
                     ),
@@ -333,7 +333,7 @@ fn web_dist_dir_check_name() -> &'static str {
     static CACHED: OnceLock<&'static str> = OnceLock::new();
     CACHED.get_or_init(|| {
         let resolved =
-            zeroclaw_runtime::i18n::get_required_cli_string("cli-self-test-web-dist-dir-name");
+            ox1337claw_runtime::i18n::get_required_cli_string("cli-self-test-web-dist-dir-name");
         Box::leak(resolved.into_boxed_str())
     })
 }
@@ -378,7 +378,7 @@ async fn check_gateway_health(config: &crate::config::Config) -> CheckResult {
     if !cfg!(feature = "gateway") {
         return CheckResult::pass(
             "gateway",
-            zeroclaw_runtime::i18n::get_required_cli_string("cli-self-test-gateway-not-in-build"),
+            ox1337claw_runtime::i18n::get_required_cli_string("cli-self-test-gateway-not-in-build"),
         );
     }
     let port = config.gateway.port;
@@ -541,7 +541,7 @@ mod tests {
     use super::{build_websocket_probe_url, resolve_gateway_bearer_token};
     use super::{format_probe_url, resolve_probe_host, web_dist_dir_expansion_reason_key};
     #[cfg(feature = "gateway")]
-    use zeroclaw_config::schema::Config;
+    use ox1337claw_config::schema::Config;
 
     #[test]
     fn web_dist_dir_with_tilde_resolves_to_tilde_reason_key() {
@@ -573,7 +573,7 @@ mod tests {
             Some("cli-web-dist-dir-reason-dollar")
         );
         // Absolute and relative literal paths must NOT be flagged.
-        assert!(web_dist_dir_expansion_reason_key("/srv/zeroclaw/web-dist").is_none());
+        assert!(web_dist_dir_expansion_reason_key("/srv/ox1337claw/web-dist").is_none());
         assert!(web_dist_dir_expansion_reason_key("./dist").is_none());
     }
 
@@ -589,29 +589,29 @@ mod tests {
         assert!(!result.passed, "tilde path must fail the check");
 
         let expected_reason =
-            zeroclaw_runtime::i18n::get_required_cli_string("cli-web-dist-dir-reason-tilde");
-        let expected_detail = zeroclaw_runtime::i18n::get_required_cli_string_with_args(
+            ox1337claw_runtime::i18n::get_required_cli_string("cli-web-dist-dir-reason-tilde");
+        let expected_detail = ox1337claw_runtime::i18n::get_required_cli_string_with_args(
             "cli-self-test-web-dist-dir-fail-expansion",
             &[("path", "~/web-dist"), ("reason", expected_reason.as_str())],
         );
         assert_eq!(result.detail, expected_detail);
 
         let expected_name =
-            zeroclaw_runtime::i18n::get_required_cli_string("cli-self-test-web-dist-dir-name");
+            ox1337claw_runtime::i18n::get_required_cli_string("cli-self-test-web-dist-dir-name");
         assert_eq!(result.name, expected_name.as_str());
     }
 
     #[test]
     fn check_web_dist_dir_emits_localized_pass_for_literal() {
         let mut config = crate::config::Config::default();
-        config.gateway.web_dist_dir = Some("/srv/zeroclaw/web-dist".to_string());
+        config.gateway.web_dist_dir = Some("/srv/ox1337claw/web-dist".to_string());
 
         let result = super::check_web_dist_dir(&config);
         assert!(result.passed);
 
-        let expected_detail = zeroclaw_runtime::i18n::get_required_cli_string_with_args(
+        let expected_detail = ox1337claw_runtime::i18n::get_required_cli_string_with_args(
             "cli-self-test-web-dist-dir-pass-literal",
-            &[("path", "/srv/zeroclaw/web-dist")],
+            &[("path", "/srv/ox1337claw/web-dist")],
         );
         assert_eq!(result.detail, expected_detail);
     }
@@ -622,7 +622,7 @@ mod tests {
         let result = super::check_web_dist_dir(&config);
         assert!(result.passed);
 
-        let expected_detail = zeroclaw_runtime::i18n::get_required_cli_string(
+        let expected_detail = ox1337claw_runtime::i18n::get_required_cli_string(
             "cli-self-test-web-dist-dir-pass-unset",
         );
         assert_eq!(result.detail, expected_detail);
@@ -743,11 +743,11 @@ mod tests {
     #[cfg(not(feature = "gateway"))]
     #[tokio::test]
     async fn gateway_check_reports_the_gateway_as_not_in_this_build() {
-        let config = zeroclaw_config::schema::Config::default();
+        let config = ox1337claw_config::schema::Config::default();
         let result = super::check_gateway_health(&config).await;
         assert!(result.passed, "{}", result.detail);
         let expected_detail =
-            zeroclaw_runtime::i18n::get_required_cli_string("cli-self-test-gateway-not-in-build");
+            ox1337claw_runtime::i18n::get_required_cli_string("cli-self-test-gateway-not-in-build");
         assert_eq!(result.detail, expected_detail);
         assert!(result.detail.contains("not included in this build"));
     }

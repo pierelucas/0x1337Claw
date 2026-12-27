@@ -25,10 +25,10 @@ use syn::visit::{self, Visit};
 /// crate that builds one must be added here.
 const SCAN_ROOTS: &[&str] = &[
     "src",
-    "crates/zeroclaw-channels/src",
-    "crates/zeroclaw-config/src",
-    "crates/zeroclaw-gateway/src",
-    "crates/zeroclaw-runtime/src",
+    "crates/ox1337claw-channels/src",
+    "crates/ox1337claw-config/src",
+    "crates/ox1337claw-gateway/src",
+    "crates/ox1337claw-runtime/src",
 ];
 
 #[test]
@@ -78,7 +78,7 @@ fn detector_flags_a_production_call_and_skips_test_items() {
     let skipped = "#[cfg(test)]
     mod tests {
         fn guard(config: &Config) -> PairingGuard {
-            zeroclaw_config::pairing::PairingGuard::new(true, &config.gateway.paired_tokens, p)
+            ox1337claw_config::pairing::PairingGuard::new(true, &config.gateway.paired_tokens, p)
         }
     }
     fn channel() -> PairingGuard { PairingGuard::new(true, &[], p) }

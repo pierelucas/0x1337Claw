@@ -36,9 +36,9 @@ one.
 1. **Gate.** If `[plugins] enabled` is false, the loader does nothing. This is
    the first and cheapest check.
 2. **Discover.** The loader scans the resolved plugins directory
-   (`[plugins] plugins_dir`, default `~/.zeroclaw/plugins/`) for subdirectories
+   (`[plugins] plugins_dir`, default `~/.ox1337claw/plugins/`) for subdirectories
    containing a `manifest.toml`. It skips dot-prefixed directories, including
-   the hidden staging directory `zeroclaw plugin install` builds a package in
+   the hidden staging directory `ox1337claw plugin install` builds a package in
    before renaming it into place, so a half-written install is never loaded.
 3. **Validate shape.** Each manifest must declare at least one capability, and
    a non-skill plugin must name a confined relative `wasm_path`. Traversal and
@@ -69,7 +69,7 @@ one.
    enumeration happens only when `[plugins] auto_discover = true` (default
    `false`, fail-closed): with `enabled = true` but `auto_discover = false`, no
    plugin tools or skills load, though channels you declare under
-   `[channels.plugin.<alias>]`, by hand or with `zeroclaw plugin bind`, still
+   `[channels.plugin.<alias>]`, by hand or with `ox1337claw plugin bind`, still
    activate. The skill loader applies the same `auto_discover` gate.
 
 The signature stage is the one most easily misconfigured, so it is worth
@@ -77,7 +77,7 @@ understanding on its own.
 
 ## Recovering legacy installations
 
-Run `zeroclaw plugin migrate` to relocate legacy package directories into
+Run `ox1337claw plugin migrate` to relocate legacy package directories into
 `[plugins] plugins_dir`. Automatic recovery searches the configured data root's
 `plugins/`, the unsplit `<install>/workspace/plugins`, and the actual V2
 producer's `<install>/data/plugins` destination even if the data field differs.
@@ -127,7 +127,7 @@ does not authorize directory-wide adoption. Inspect each package you intend to
 adopt, then select its individual directory with the existing install command:
 
 ```sh
-zeroclaw --config-dir '/operator/install' plugin install \
+ox1337claw --config-dir '/operator/install' plugin install \
   '/operator/install/agents/default/workspace/plugins/package-name'
 ```
 
@@ -180,8 +180,8 @@ host that loads plugins from anywhere you do not control should run `strict`.
 This policy is enforced uniformly: the same check that the host applies when you
 list plugins is the check the agent runtime applies when it builds the tool set,
 so a plugin discovery refuses in `strict` mode is also a plugin the agent cannot
-call. Such a package is still installed, and `zeroclaw plugin info` and
-`zeroclaw plugin list --verify` report it with its refusal reason rather than as
+call. Such a package is still installed, and `ox1337claw plugin info` and
+`ox1337claw plugin list --verify` report it with its refusal reason rather than as
 missing; the repeated discovery each subsystem runs at startup logs its skip
 warning once per unchanged package, not once per subsystem.
 
@@ -255,20 +255,20 @@ config surface (zerocode, the gateway, or the CLI):
 
 ```bash
 # Master switch. Nothing loads while this is false.
-zeroclaw config set plugins.enabled true
+ox1337claw config set plugins.enabled true
 
 # Load auto-discovered tool and skill plugins at runtime (default: false).
 # Without this, `enabled = true` activates only explicitly-declared channels.
-zeroclaw config set plugins.auto_discover true
+ox1337claw config set plugins.auto_discover true
 
-# Where plugins are discovered (default: ~/.zeroclaw/plugins).
-zeroclaw config set plugins.plugins_dir ~/.zeroclaw/plugins
+# Where plugins are discovered (default: ~/.ox1337claw/plugins).
+ox1337claw config set plugins.plugins_dir ~/.ox1337claw/plugins
 
 # disabled | permissive | strict
-zeroclaw config set plugins.security.signature_mode strict
+ox1337claw config set plugins.security.signature_mode strict
 
 # Hex-encoded Ed25519 public keys allowed to publish plugins under strict mode.
-zeroclaw config set plugins.security.trusted_publisher_keys '["a1b2c3d4e5f6..."]'
+ox1337claw config set plugins.security.trusted_publisher_keys '["a1b2c3d4e5f6..."]'
 ```
 
 A host meant to load third-party plugins should set `enabled = true`,
@@ -280,7 +280,7 @@ host that runs only plugins you build yourself can leave `signature_mode` at its
 `disabled` default during development and tighten it before the host is shared.
 
 A channel binding lives outside `plugins.*`, under `[channels.plugin.<alias>]`.
-You can write that table by hand, or let `zeroclaw plugin bind <package>
+You can write that table by hand, or let `ox1337claw plugin bind <package>
 --channel-alias <alias>` write it for an installed channel package. The command
 also seeds the instance's `[[plugins.entries]]` row, requires an explicit
 `--egress declared` or `--egress none` flag before it creates that row from a
@@ -305,19 +305,19 @@ defaults carry no plugin host; the
 lists every artifact. Running a plugin on a release binary takes four operator
 decisions, each of them off by default:
 
-1. **Install the package.** `zeroclaw plugin install <directory>` for a local
-   package, or `zeroclaw plugin install <name>` for one from the plugin
+1. **Install the package.** `ox1337claw plugin install <directory>` for a local
+   package, or `ox1337claw plugin install <name>` for one from the plugin
    registry. Install validates the manifest, runs the signature policy, checks
    the payload digest when the manifest declares one, and instantiates the
    component against this host's WIT (skipped with `--no-verify`); a package
    that fails any of these is not installed. Install (unless `--no-verify`),
-   `zeroclaw plugin info <name>`, and `zeroclaw plugin list --verify` compile
+   `ox1337claw plugin info <name>`, and `ox1337claw plugin list --verify` compile
    and instantiate the component whether or not the plugin system is enabled.
    Instantiation calls none of its exports, but it does run any start function
    the component's core modules carry, in a store with no files, no network,
    and the per-call fuel, memory, and time limits.
-2. **Turn the plugin system on.** `zeroclaw config set plugins.enabled true`,
-   then `zeroclaw config set plugins.auto_discover true` so tool and skill
+2. **Turn the plugin system on.** `ox1337claw config set plugins.enabled true`,
+   then `ox1337claw config set plugins.auto_discover true` so tool and skill
    plugins are enumerated. An installed tool or skill package contributes
    nothing until both are set. Once they are, every build of the tool
    registry compiles and instantiates each admitted tool component and asks
@@ -335,7 +335,7 @@ decisions, each of them off by default:
    channels send their approval card. To let an agent call a plugin tool
    unattended, add the tool to that agent's risk profile `auto_approve` list,
    for example
-   `zeroclaw config set risk_profiles.default.auto_approve '["<tool-name>"]'`.
+   `ox1337claw config set risk_profiles.default.auto_approve '["<tool-name>"]'`.
    `config set` replaces the whole list: the built-in defaults are merged back
    into `risk_profiles.default` when the config loads, but any entry you added
    yourself must be repeated, and a profile with another name keeps only what
@@ -356,10 +356,10 @@ written. A host that forbids that, such as a systemd unit with
 load because the compiler cannot map code as executable; the rest of the
 daemon needs no such mappings and keeps running.
 
-To roll back, remove the package with `zeroclaw plugin remove <name>`, or set
+To roll back, remove the package with `ox1337claw plugin remove <name>`, or set
 `plugins.enabled = false` to stop loading any plugin without uninstalling. To
 return to a release without the plugin host, pin the binary with
-`zeroclaw update --version <previous> --force`; without `--force` the updater
+`ox1337claw update --version <previous> --force`; without `--force` the updater
 refuses to move to an older version. The updater resolves Linux musl hosts to
 the glibc archive, so a musl install, like one that came from a package
 manager, rolls back by reinstalling the previous archive or package.

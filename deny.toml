@@ -19,10 +19,10 @@ ignore = [
     # advisory lists a patched release, so no version satisfies this check.
     # chrono 0.4.45 is a direct dependency of 11 workspace crates and also comes
     # in through async-imap 0.11.3, cron 0.15.0, oauth2 5.0.0 and chrono-tz.
-    # chrono-tz 0.10.4 is used only by zeroclaw-runtime. A temporary waiver, not
+    # chrono-tz 0.10.4 is used only by ox1337claw-runtime. A temporary waiver, not
     # a fix: drop both entries when the replacement tracked in #12505 lands.
     { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained, all versions affected, no patched release; direct dependency of 11 workspace crates, also via async-imap, cron, oauth2 and chrono-tz; temporary until the replacement lands, tracked in #12505" },
-    { id = "RUSTSEC-2026-0555", reason = "chrono-tz unmaintained, all versions affected, no patched release; used only by zeroclaw-runtime; temporary until the replacement lands, tracked in #12505" },
+    { id = "RUSTSEC-2026-0555", reason = "chrono-tz unmaintained, all versions affected, no patched release; used only by ox1337claw-runtime; temporary until the replacement lands, tracked in #12505" },
 ]
 
 [licenses]
@@ -87,7 +87,7 @@ version = "=1.3.2"
 
 # The four entries below arrived with the matrix-sdk 0.19 bump: vodozemac
 # 0.11 pulls the RustCrypto 0.12 generation (aead 0.6, chacha20poly1305
-# 0.11, cipher 0.5, digest 0.11), while zeroclaw-config still encrypts with
+# 0.11, cipher 0.5, digest 0.11), while ox1337claw-config still encrypts with
 # chacha20poly1305 0.10 on the older generation. Same split as the existing
 # `chacha20 =0.9.1` skip. They go away when this repository's own crypto
 # deps move to the newer generation.
@@ -150,14 +150,14 @@ name = "mio"
 version = "=0.8.11"
 
 # zip 9.0.3 (root crate, macOS and BSD only) requires nix 0.31, while
-# zeroclaw-providers' unix dependency and process-wrap =9.0.0 (a Windows-only
+# ox1337claw-providers' unix dependency and process-wrap =9.0.0 (a Windows-only
 # dependency whose nix edge is cfg(unix)) still require nix 0.30. Remove this
-# skip when zeroclaw-providers moves to nix 0.31 and process-wrap moves to
+# skip when ox1337claw-providers moves to nix 0.31 and process-wrap moves to
 # 9.0.3 or later, which also needs the workspace's `windows` crates on 0.62.
 [[bans.skip]]
 name = "nix"
 version = "=0.30.1"
-reason = "zip 9.0.3 requires nix 0.31; zeroclaw-providers and process-wrap =9.0.0 still require nix 0.30"
+reason = "zip 9.0.3 requires nix 0.31; ox1337claw-providers and process-wrap =9.0.0 still require nix 0.30"
 
 [[bans.skip]]
 name = "nom"

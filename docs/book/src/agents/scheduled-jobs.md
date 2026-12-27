@@ -1,6 +1,6 @@
 # Scheduled jobs (cron)
 
-The scheduler inside `zeroclaw daemon` runs jobs on a schedule. A job is either
+The scheduler inside `ox1337claw daemon` runs jobs on a schedule. A job is either
 a shell command or an agent prompt, and every job runs as one configured agent:
 that agent's risk profile gates the job's shell commands, and an agent job runs
 as a turn of that agent.
@@ -81,7 +81,7 @@ cron_jobs = ["morning-digest"]
 | `schedule` | (required) | `{ kind = "cron", expr = "...", tz = "..." }` for a five-field cron expression with an optional IANA timezone, `{ kind = "every", every_ms = 3600000 }` for a fixed interval, or `{ kind = "at", at = "2030-01-01T09:00:00Z" }` for a run at an RFC 3339 time. A declarative `at` job can run again after a restart; see [One-time jobs in config](#one-time-jobs-in-config). |
 | `command` | | Shell command. Required for a shell job. |
 | `prompt` | | Agent prompt. Required for an agent job. |
-| `name` | | Human-readable name, shown in the dashboard's job list and in the agent prompt prefix. `zeroclaw cron list` does not print it. |
+| `name` | | Human-readable name, shown in the dashboard's job list and in the agent prompt prefix. `ox1337claw cron list` does not print it. |
 | `enabled` | `true` | A disabled job stays defined but does not run on schedule. It can still be [run by hand](#running-a-job-by-hand). |
 | `model` | | Model override for an agent job. See [Choosing the model](#choosing-the-model). |
 | `allowed_tools` | | Tool allowlist for an agent job. See [Tools](#tools). |
@@ -116,12 +116,12 @@ kept, and the next time the scheduler starts, the reconciliation creates it
 again from the config entry with the same time. That
 time is now in the past, so with `catch_up_on_startup` on, which is the default,
 the job runs again, once for every daemon start. Remove the entry from config
-after it has run, or create one-time jobs at runtime with `zeroclaw cron once`
-or `zeroclaw cron add-at`: those have no config entry to be created from again.
+after it has run, or create one-time jobs at runtime with `ox1337claw cron once`
+or `ox1337claw cron add-at`: those have no config entry to be created from again.
 
 ## Jobs created at runtime
 
-The `zeroclaw cron` commands create and manage stored jobs. The commands that
+The `ox1337claw cron` commands create and manage stored jobs. The commands that
 create or update a job name its owning agent with `--agent`, which is required.
 Without `--prompt`, the job argument is a shell command:
 
@@ -130,15 +130,15 @@ Without `--prompt`, the job argument is a shell command:
 #### sh
 
 ```sh
-zeroclaw cron add '0 9 * * 1-5' 'Summarize open issues' --agent digest --prompt --tz America/New_York
-zeroclaw cron add-every 3600000 'df -h .' --agent ops
-zeroclaw cron once 30m 'Check the deploy finished' --agent ops --prompt
-zeroclaw cron add-at 2030-01-01T09:00:00Z 'Send the monthly report' --agent digest --prompt
-zeroclaw cron list
-zeroclaw cron update <id> --agent digest --expression '0 8 * * 1-5'
-zeroclaw cron pause <id>
-zeroclaw cron resume <id>
-zeroclaw cron remove <id>
+ox1337claw cron add '0 9 * * 1-5' 'Summarize open issues' --agent digest --prompt --tz America/New_York
+ox1337claw cron add-every 3600000 'df -h .' --agent ops
+ox1337claw cron once 30m 'Check the deploy finished' --agent ops --prompt
+ox1337claw cron add-at 2030-01-01T09:00:00Z 'Send the monthly report' --agent digest --prompt
+ox1337claw cron list
+ox1337claw cron update <id> --agent digest --expression '0 8 * * 1-5'
+ox1337claw cron pause <id>
+ox1337claw cron resume <id>
+ox1337claw cron remove <id>
 ```
 
 </div>
@@ -280,7 +280,7 @@ a one-time job.
 
 ## When a job does not run
 
-- Confirm `zeroclaw daemon` is running and `[scheduler] enabled` was not `false`
+- Confirm `ox1337claw daemon` is running and `[scheduler] enabled` was not `false`
   when it last started or reloaded.
 - For a declarative job, confirm its owning agent is enabled. A job that is new,
   or whose stored owner is disabled or no longer configured, needs exactly one

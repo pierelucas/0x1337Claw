@@ -15,7 +15,7 @@ mock_port="${ZEROCLAW_NO_SHELL_SMOKE_MOCK_PORT:-43871}"
 # Name by which the container reaches the stand-in provider on the host.
 mock_host="${ZEROCLAW_NO_SHELL_SMOKE_MOCK_HOST:-host.docker.internal}"
 reply_text="pong-from-smoke-provider"
-container_name="zeroclaw-no-shell-smoke-$$"
+container_name="ox1337claw-no-shell-smoke-$$"
 work_dir="$(mktemp -d)"
 mock_pid=""
 
@@ -42,8 +42,8 @@ fail() {
 
 # 1. The image must run, and must not contain a shell.
 docker image inspect "$image" >/dev/null 2>&1 || fail "image $image is not loaded"
-docker run --rm --entrypoint zeroclaw "$image" --version >/dev/null 2>&1 \
-  || fail "the image does not run 'zeroclaw --version'; cannot tell a missing shell from a broken image"
+docker run --rm --entrypoint ox1337claw "$image" --version >/dev/null 2>&1 \
+  || fail "the image does not run 'ox1337claw --version'; cannot tell a missing shell from a broken image"
 for shell_path in /bin/sh /usr/bin/sh /bin/bash /usr/bin/bash /busybox/sh; do
   if docker run --rm --entrypoint "$shell_path" "$image" -c true >/dev/null 2>&1; then
     fail "the image contains a shell at $shell_path, so this smoke would not exercise the shell-free path"
@@ -94,7 +94,7 @@ chmod 0644 "$config_file"
 docker run --detach --name "$container_name" \
   --add-host "host.docker.internal:host-gateway" \
   --publish "127.0.0.1:${host_port}:42617" \
-  --volume "$config_file:/zeroclaw-data/.zeroclaw/config.toml:ro" \
+  --volume "$config_file:/ox1337claw-data/.ox1337claw/config.toml:ro" \
   "$image" >/dev/null || fail "could not start the container"
 
 for _attempt in $(seq 1 60); do

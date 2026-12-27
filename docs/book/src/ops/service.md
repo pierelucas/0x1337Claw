@@ -25,18 +25,18 @@ Without lingering, a user-scope systemd service stops when the last session clos
 
 ## Restart behaviour
 
-The installed systemd user unit (`~/.config/systemd/user/zeroclaw.service`) uses:
+The installed systemd user unit (`~/.config/systemd/user/ox1337claw.service`) uses:
 
 ```ini
 Restart=always
 RestartSec=3
 ```
 
-systemd restarts the daemon on any exit with a 3-second backoff. There is no exit-code allowlist, so a daemon that fails fast on a bad config will flap; fix the config and `systemctl --user restart zeroclaw` rather than relying on the service to give up.
+systemd restarts the daemon on any exit with a 3-second backoff. There is no exit-code allowlist, so a daemon that fails fast on a bad config will flap; fix the config and `systemctl --user restart ox1337claw` rather than relying on the service to give up.
 
-On macOS, the LaunchAgent (`~/Library/LaunchAgents/com.zeroclaw.daemon.plist`) sets `RunAtLoad` and `KeepAlive` to `true`, so launchd keeps the daemon running and relaunches it whenever it exits.
+On macOS, the LaunchAgent (`~/Library/LaunchAgents/com.ox1337claw.daemon.plist`) sets `RunAtLoad` and `KeepAlive` to `true`, so launchd keeps the daemon running and relaunches it whenever it exits.
 
-On Windows, `zeroclaw service install` registers a Task Scheduler task triggered `ONLOGON` at the `LIMITED` run level. It starts the daemon at logon; it does not add an automatic restart-on-failure policy.
+On Windows, `ox1337claw service install` registers a Task Scheduler task triggered `ONLOGON` at the `LIMITED` run level. It starts the daemon at logon; it does not add an automatic restart-on-failure policy.
 
 ## Graceful shutdown
 
@@ -62,7 +62,7 @@ A stop request does not cut gateway work off. After `SIGINT` or `SIGTERM` the da
 - OpenRC: the init script sets `retry="TERM/600/KILL/5"`.
 - launchd: not changed. The LaunchAgent runs the daemon under a wrapper that forwards the signal and kills the daemon 10 seconds later, so a long turn is still lost on macOS.
 
-When the budget runs out the service manager sends `SIGKILL`, and the in-flight turn is lost as described above. The cost of the larger budget is that a turn which never finishes delays a stop or restart by up to ten minutes, and `zeroclaw service stop` waits with it; an idle daemon stops as quickly as before. A service installed by an earlier version keeps its old settings until you run `zeroclaw service install` again, or, on systemd, add a drop-in with the values you want. The wait covers turns admitted through the gateway; channel turns follow the channel server's own teardown.
+When the budget runs out the service manager sends `SIGKILL`, and the in-flight turn is lost as described above. The cost of the larger budget is that a turn which never finishes delays a stop or restart by up to ten minutes, and `ox1337claw service stop` waits with it; an idle daemon stops as quickly as before. A service installed by an earlier version keeps its old settings until you run `ox1337claw service install` again, or, on systemd, add a drop-in with the values you want. The wait covers turns admitted through the gateway; channel turns follow the channel server's own teardown.
 
 ## Service control during an agent request
 
@@ -94,13 +94,13 @@ Skip the service and run the daemon directly:
 #### sh
 
 ```sh
-zeroclaw service stop     # free the gateway port if the service is running
-zeroclaw daemon
+ox1337claw service stop     # free the gateway port if the service is running
+ox1337claw daemon
 ```
 
 </div>
 
-`zeroclaw daemon` runs in the foreground, logs to stderr, and is the same process the service runs, just without the service harness. Useful when:
+`ox1337claw daemon` runs in the foreground, logs to stderr, and is the same process the service runs, just without the service harness. Useful when:
 
 - Diagnosing startup failures that the service swallows
 - Running under `gdb` / `lldb`
@@ -119,7 +119,7 @@ Add to a drop-in:
 #### sh
 
 ```sh
-systemctl --user edit zeroclaw.service
+systemctl --user edit ox1337claw.service
 ```
 
 </div>
@@ -139,14 +139,14 @@ Reload and restart:
 
 ```sh
 systemctl --user daemon-reload
-systemctl --user restart zeroclaw
+systemctl --user restart ox1337claw
 ```
 
 </div>
 
 ### macOS: launchd
 
-Edit `~/Library/LaunchAgents/com.zeroclaw.daemon.plist`:
+Edit `~/Library/LaunchAgents/com.ox1337claw.daemon.plist`:
 
 ```xml
 <key>SoftResourceLimits</key>
@@ -163,8 +163,8 @@ Unload + load the plist to apply:
 #### sh
 
 ```sh
-launchctl unload ~/Library/LaunchAgents/com.zeroclaw.daemon.plist
-launchctl load ~/Library/LaunchAgents/com.zeroclaw.daemon.plist
+launchctl unload ~/Library/LaunchAgents/com.ox1337claw.daemon.plist
+launchctl load ~/Library/LaunchAgents/com.ox1337claw.daemon.plist
 ```
 
 </div>
@@ -175,8 +175,8 @@ Compose:
 
 ```yaml
 services:
-  zeroclaw:
-    image: ghcr.io/zeroclaw-labs/zeroclaw:latest
+  ox1337claw:
+    image: ghcr.io/ox1337claw-labs/ox1337claw:latest
     mem_limit: 2g
     cpus: 2.0
     ulimits:
@@ -192,15 +192,15 @@ Each ZeroClaw daemon owns one config directory (which contains its `data/` dir).
 #### sh
 
 ```sh
-zeroclaw --config-dir ~/.zeroclaw-home daemon
-zeroclaw --config-dir ~/.zeroclaw-work daemon
+ox1337claw --config-dir ~/.ox1337claw-home daemon
+ox1337claw --config-dir ~/.ox1337claw-work daemon
 ```
 
 </div>
 
 Each instance reads its own config, its own `data/` (memory, sessions), its own gateway port (set per config), and its own channel bindings. Memory stays separate; a Telegram bot in one config dir doesn't know about the other.
 
-`zeroclaw service install` always installs a single unit pointed at the default config directory; it has no flag to name or parameterize instances. To run more than one as a persistent service, hand-author a second unit file (copy `~/.config/systemd/user/zeroclaw.service` to a new name) whose `ExecStart` passes `--config-dir <dir>`, then enable it separately.
+`ox1337claw service install` always installs a single unit pointed at the default config directory; it has no flag to name or parameterize instances. To run more than one as a persistent service, hand-author a second unit file (copy `~/.config/systemd/user/ox1337claw.service` to a new name) whose `ExecStart` passes `--config-dir <dir>`, then enable it separately.
 
 Don't point two daemons at the same config directory. SQLite is single-writer; the second will fail on startup.
 
@@ -212,10 +212,10 @@ Don't point two daemons at the same config directory. SQLite is single-writer; t
 
 ```sh
 # Linux
-journalctl --user -u zeroclaw --since "1 day ago" | grep -E 'Started|Stopped|failed'
+journalctl --user -u ox1337claw --since "1 day ago" | grep -E 'Started|Stopped|failed'
 
 # macOS
-log show --predicate 'process == "zeroclaw"' --last 1d | grep -E 'start|stop|error'
+log show --predicate 'process == "ox1337claw"' --last 1d | grep -E 'start|stop|error'
 ```
 
 </div>

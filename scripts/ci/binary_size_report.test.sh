@@ -90,14 +90,14 @@ pathlib.Path(destination).write_text(json.dumps(report, indent=2, sort_keys=True
 PY
 }
 
-# The zeroclaw policy profiles the fake cargo builds, as id|mode|features|selection|bytes.
+# The ox1337claw policy profiles the fake cargo builds, as id|mode|features|selection|bytes.
 # A selection row lists the sorted features that the fake xtask resolves for it.
 fake_profiles="$test_root/fake-profiles.txt"
 cat >"$fake_profiles" <<'TXT'
 agent-runtime|features|agent-runtime||2000
 ci-all|features|ci-all||5000
 foundation|no-default-features|||1000
-hardware-probe|features|agent-runtime,probe,zeroclaw-tools/probe||6000
+hardware-probe|features|agent-runtime,probe,ox1337claw-tools/probe||6000
 root-default|defaults|||3000
 standard-distribution|selection|agent-runtime,channel-matrix|dist|4000
 TXT
@@ -111,14 +111,14 @@ policy = tomllib.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
 expected = {
     profile["id"]: (profile["mode"], ",".join(sorted(profile.get("features", []))), profile.get("selection", ""))
     for profile in policy["profiles"]
-    if profile["package"] == "zeroclaw"
+    if profile["package"] == "ox1337claw"
 }
 known = {}
 for line in pathlib.Path(sys.argv[2]).read_text(encoding="utf-8").splitlines():
     profile_id, mode, features, selection, _size = line.split("|")
     known[profile_id] = (mode, "" if mode == "selection" else features, selection)
 if expected != known:
-    print("FAIL: the zeroclaw policy profiles in dev/ci/dependency-footprint.toml no longer match", file=sys.stderr)
+    print("FAIL: the ox1337claw policy profiles in dev/ci/dependency-footprint.toml no longer match", file=sys.stderr)
     print("the fake cargo table (fake_profiles) in scripts/ci/binary_size_report.test.sh:", file=sys.stderr)
     for profile_id in sorted(set(expected) | set(known)):
         if expected.get(profile_id) != known.get(profile_id):
@@ -182,7 +182,7 @@ while [[ "$#" -gt 0 ]]; do
     esac
 done
 [[ "$release" == true && "$locked" == true && "$json" == true ]] || exit 94
-[[ "$package" == zeroclaw && "$bin" == zeroclaw && -n "$target_dir" ]] || exit 94
+[[ "$package" == ox1337claw && "$bin" == ox1337claw && -n "$target_dir" ]] || exit 94
 [[ "$target" == "${FAKE_EXPECT_TARGET:-}" ]] || exit 95
 # Each policy profile builds in its own directory, so the directory names the
 # profile; its features must be the profile's, or for a selection profile the
@@ -218,9 +218,9 @@ if [[ -n "$effective_target" ]]; then
     out_dir="$out_dir/$effective_target"
 fi
 out_dir="$out_dir/release"
-name=zeroclaw
+name=ox1337claw
 if [[ "$effective_target" == *-windows-* ]]; then
-    name=zeroclaw.exe
+    name=ox1337claw.exe
 fi
 if [[ "$profile" != "${FAKE_CARGO_SKIP_PROFILE:-}" ]]; then
     mkdir -p "$out_dir"
@@ -239,7 +239,7 @@ executable, requested, no_default, profile = sys.argv[1:]
 enabled = requested.split(",") if requested else []
 if no_default == "false":
     enabled = os.environ.get("FAKE_CARGO_DEFAULT_FEATURES", "default,fixture-default").split(",")
-package = "path+" + pathlib.Path.cwd().as_uri() + "#zeroclaw@" + os.environ.get("FAKE_CARGO_WORKSPACE_VERSION", "0.8.5")
+package = "path+" + pathlib.Path.cwd().as_uri() + "#ox1337claw@" + os.environ.get("FAKE_CARGO_WORKSPACE_VERSION", "0.8.5")
 dependency_source = os.environ.get("FAKE_CARGO_DEPENDENCY_SOURCE", "registry+https://example.invalid/index")
 dependency_version = os.environ.get("FAKE_CARGO_DEPENDENCY_VERSION", "1.0.0")
 dependency = dependency_source + "#fixture-dependency@" + dependency_version
@@ -264,17 +264,17 @@ if os.environ.get("FAKE_CARGO_EXTRA_DEPENDENCY_SOURCE"):
     emit(other, "fixture_dependency", "lib", dependency_features, None)
 if os.environ.get("FAKE_CARGO_HOST_TARGET_VARIANT"):
     emit(dependency, "fixture_dependency", "lib", ["host-variant"], None)
-emit(package, "zeroclaw", "lib", enabled, None)
+emit(package, "ox1337claw", "lib", enabled, None)
 print("a line that is not JSON")
 if profile != os.environ.get("FAKE_CARGO_UNREPORTED_PROFILE"):
-    emit(package, "zeroclaw", "bin", enabled, executable)
+    emit(package, "ox1337claw", "bin", enabled, executable)
 PY
 if [[ "$profile" == "${FAKE_CARGO_EXTRA_BINARY_PROFILE:-}" ]]; then
-    printf '{"reason":"compiler-artifact","target":{"kind":["bin"],"name":"zeroclaw"},"executable":"%s","fresh":false}\n' \
+    printf '{"reason":"compiler-artifact","target":{"kind":["bin"],"name":"ox1337claw"},"executable":"%s","fresh":false}\n' \
         "$out_dir/other-$name"
 fi
 if [[ "$profile" == "${FAKE_CARGO_PATHLESS_PROFILE:-}" ]]; then
-    printf '%s\n' '{"reason":"compiler-artifact","target":{"kind":["bin"],"name":"zeroclaw"},"executable":null,"fresh":false}'
+    printf '%s\n' '{"reason":"compiler-artifact","target":{"kind":["bin"],"name":"ox1337claw"},"executable":null,"fresh":false}'
 fi
 if [[ "$profile" == "${FAKE_CARGO_DEEP_LINE_PROFILE:-}" ]]; then
     printf '%*s' 1000000 '' | tr ' ' '['
@@ -482,7 +482,7 @@ host="$(rustc --version --verbose | sed -n 's/^host: //p')"
 [[ -n "$host" ]] || fail "could not read the rustc host triple"
 host_key="$(printf '%s' "$host" | tr 'a-z.-' 'A-Z__')"
 
-# A default run measures every zeroclaw policy profile with the release Cargo profile.
+# A default run measures every ox1337claw policy profile with the release Cargo profile.
 target_a="$test_root/target-a"
 run_measure "$test_root/report-a.json" "$target_a" >"$test_root/measure-a.out"
 python3 - "$test_root/report-a.json" "$repo_root" "$target_a" "$test_root/measure-a.out" "$fake_profiles" <<'PY'
@@ -515,7 +515,7 @@ assert report["policy"] == {
     "edge_kinds": ["normal", "build"],
 }
 assert report["cargo_profile"] == {"name": "release", "settings": release}
-assert report["bin"] == "zeroclaw"
+assert report["bin"] == "ox1337claw"
 context = report["context"]
 assert context["cargo_version"] == "cargo 1.90.0 (fixture)"
 assert context["target"] == context["rustc_host"]
@@ -529,9 +529,9 @@ for item in report["measurements"]:
     size = sizes[item["id"]]
     assert item["bytes"] == size, item
     assert item["sha256"] == zeros_digest(size), item
-    assert item["path"] == f"{item['id']}/release/zeroclaw", item
+    assert item["path"] == f"{item['id']}/release/ox1337claw", item
     assert (target_dir / item["path"]).stat().st_size == size, item
-    assert item["package"] == "zeroclaw", item
+    assert item["package"] == "ox1337claw", item
     assert item["target_triple"] == context["target"], item
 measurements = {item["id"]: item for item in report["measurements"]}
 assert measurements["standard-distribution"]["resolved_inputs"] == {
@@ -552,7 +552,7 @@ assert rows["profile"] == ["profile", "bytes", "MiB", "sha256"], rows["profile"]
 assert rows["foundation"] == ["foundation", "1000", "0.00", zeros_digest(1000)[:12]], rows["foundation"]
 assert sorted(rows) == sorted([*sizes, "profile"]), sorted(rows)
 PY
-build_prefix='build --release --locked --message-format=json-render-diagnostics -p zeroclaw --bin zeroclaw'
+build_prefix='build --release --locked --message-format=json-render-diagnostics -p ox1337claw --bin ox1337claw'
 assert_line "$test_root/fake-cargo.log" \
     "${build_prefix} --target-dir ${target_a}/standard-distribution --no-default-features --features agent-runtime,channel-matrix"
 assert_line "$test_root/fake-cargo.log" "${build_prefix} --target-dir ${target_a}/root-default"
@@ -592,7 +592,7 @@ assert delta["schema_version"] == 2
 assert delta["kind"] == "binary_size_comparison"
 assert delta["context"]["changed_fields"] == []
 assert delta["context"]["before"] == delta["context"]["after"]
-assert delta["bin"] == "zeroclaw"
+assert delta["bin"] == "ox1337claw"
 assert delta["cargo_profile"]["name"] == "release"
 rows = {row["id"]: row for row in delta["measurements"]}
 assert [row["id"] for row in delta["measurements"]] == sorted(rows)
@@ -745,7 +745,7 @@ expect_invalid edge-kinds 'report["policy"]["edge_kinds"] = ["normal"]' \
     'before report.policy.edge_kinds: incompatible edge kinds'
 expect_invalid policy-digest 'report["policy"]["digest_sha256"] = "0" * 64' \
     'before report.policy.digest_sha256: does not match the supplied policy'
-expect_invalid other-bin 'report["bin"] = "zerocode"' "before report.bin: expected 'zeroclaw'"
+expect_invalid other-bin 'report["bin"] = "zerocode"' "before report.bin: expected 'ox1337claw'"
 expect_invalid other-cargo-profile 'report["cargo_profile"]["name"] = "release-fast"' \
     "before report.cargo_profile.name: expected 'release'"
 expect_invalid settings-float 'report["cargo_profile"]["settings"]["opt-level"] = 1.5' \
@@ -769,7 +769,7 @@ expect_invalid build-env-value 'report["context"]["build_env"]["RUSTFLAGS"] = 1'
     'before report.context.build_env.RUSTFLAGS: expected a string'
 expect_invalid target-triple 'report["measurements"][0]["target_triple"] = "x86_64-unknown-linux-gnu/x"' \
     'before report.measurements[0].target_triple: does not match context.target'
-expect_invalid measurement-package 'report["measurements"][0]["package"] = "zeroclaw-channels"' \
+expect_invalid measurement-package 'report["measurements"][0]["package"] = "ox1337claw-channels"' \
     'before report.measurements[0].package: does not match the supplied policy'
 expect_invalid measurement-mode '
 item = next(item for item in report["measurements"] if item["id"] == "foundation")
@@ -790,15 +790,15 @@ item["resolved_inputs"]["features"] = ["agent-runtime"]
 expect_invalid foreign-package-measurement '
 report["measurements"].append({
     "id": "channels-minimal",
-    "package": "zeroclaw-channels",
+    "package": "ox1337claw-channels",
     "resolved_inputs": {"mode": "no-default-features", "no_default_features": True, "features": [], "selection": None},
     "target_triple": report["context"]["target"],
-    "path": "channels-minimal/release/zeroclaw",
+    "path": "channels-minimal/release/ox1337claw",
     "bytes": 1,
     "sha256": "0" * 64,
 })
 report["measurements"].sort(key=lambda item: item["id"])
-' "policy profile 'channels-minimal' builds package 'zeroclaw-channels', not 'zeroclaw'"
+' "policy profile 'channels-minimal' builds package 'ox1337claw-channels', not 'ox1337claw'"
 expect_invalid boolean-bytes 'report["measurements"][0]["bytes"] = True' \
     'before report.measurements[0].bytes: expected an integer from 0 to 9223372036854775807'
 expect_invalid negative-bytes 'report["measurements"][0]["bytes"] = -1' \
@@ -812,8 +812,8 @@ expect_invalid duplicate-measurements 'report["measurements"].insert(0, dict(rep
 expect_invalid uppercase-digest \
     'report["measurements"][0]["sha256"] = report["measurements"][0]["sha256"].upper()' \
     'before report.measurements[0].sha256: malformed digest'
-expect_invalid wrong-path 'report["measurements"][0]["path"] = "foundation/release/zeroclaw"' \
-    'before report.measurements[0].path: does not match the policy profile, target, and zeroclaw binary'
+expect_invalid wrong-path 'report["measurements"][0]["path"] = "foundation/release/ox1337claw"' \
+    'before report.measurements[0].path: does not match the policy profile, target, and ox1337claw binary'
 expect_invalid unused-selection 'report["context"]["resolved_selections"]["extra"] = ["synthetic-feature"]' \
     'selection(s) not used by any measured policy profile: extra'
 edit_report "$test_root/report-a.json" "$test_root/largest-bytes.json" '
@@ -837,15 +837,15 @@ FAKE_CARGO_SKIP_PROFILE=root-default expect_failure missing-binary \
     run_measure "$test_root/missing.json" "$test_root/target-missing"
 [[ ! -e "$test_root/missing.json" ]] || fail "a measurement with a missing binary wrote a report"
 FAKE_CARGO_UNREPORTED_PROFILE=root-default expect_failure unreported-binary \
-    'policy profile root-default: cargo did not report a zeroclaw binary' \
+    'policy profile root-default: cargo did not report a ox1337claw binary' \
     run_measure "$test_root/unreported.json" "$test_root/target-unreported"
 [[ ! -e "$test_root/unreported.json" ]] || fail "a measurement without a reported binary wrote a report"
 FAKE_CARGO_EXTRA_BINARY_PROFILE=root-default expect_failure several-binaries \
-    'policy profile root-default: cargo reported several zeroclaw binaries' \
+    'policy profile root-default: cargo reported several ox1337claw binaries' \
     run_measure "$test_root/several.json" "$test_root/target-several"
 [[ ! -e "$test_root/several.json" ]] || fail "a measurement with several reported binaries wrote a report"
 FAKE_CARGO_PATHLESS_PROFILE=root-default expect_failure pathless-binary \
-    'policy profile root-default: cargo reported the zeroclaw binary without an executable path' \
+    'policy profile root-default: cargo reported the ox1337claw binary without an executable path' \
     run_measure "$test_root/pathless.json" "$test_root/target-pathless"
 [[ ! -e "$test_root/pathless.json" ]] || fail "a measurement with a pathless binary message wrote a report"
 FAKE_CARGO_DEEP_LINE_PROFILE=foundation run_measure "$test_root/deep-line.json" "$test_root/target-deep-line" \
@@ -857,7 +857,7 @@ FAKE_CARGO_FAIL_PROFILE=agent-runtime expect_failure build-failure \
 [[ ! -e "$test_root/build-failure.json" ]] || fail "a failed build wrote a report"
 configured_dir="$test_root/target-configured/foundation"
 CARGO_BUILD_TARGET=x86_64-unknown-linux-gnu expect_failure configured-build-target \
-    "cargo built zeroclaw at ${configured_dir}/x86_64-unknown-linux-gnu/release/zeroclaw, expected ${configured_dir}/release/zeroclaw" \
+    "cargo built ox1337claw at ${configured_dir}/x86_64-unknown-linux-gnu/release/ox1337claw, expected ${configured_dir}/release/ox1337claw" \
     run_measure "$test_root/configured.json" "$test_root/target-configured" --profile foundation
 [[ ! -e "$test_root/configured.json" ]] || fail "a binary at an unexpected path was measured"
 
@@ -873,14 +873,14 @@ CARGO_PROFILE_RELEASE_LTO=thin expect_failure release-profile-env \
     'environment overrides the release Cargo profile (CARGO_PROFILE_RELEASE_LTO)' \
     run_measure "$test_root/refused.json" "$test_root/target-refused" --profile foundation
 expect_failure foreign-policy-profile \
-    'build the zeroclaw binary; refusing channels-minimal (package zeroclaw-channels)' \
+    'build the ox1337claw binary; refusing channels-minimal (package ox1337claw-channels)' \
     run_measure "$test_root/refused.json" "$test_root/target-refused" --profile channels-minimal
 expect_failure unknown-policy-profile 'unknown policy profile id(s) for the supplied policy: missing-profile' \
     run_measure "$test_root/refused.json" "$test_root/target-refused" --profile missing-profile
 expect_failure duplicate-policy-profile 'duplicate policy profile id(s): foundation' \
     run_measure "$test_root/refused.json" "$test_root/target-refused" --profile foundation --profile foundation
-expect_failure removed-bin-option 'unrecognized arguments: --bin zeroclaw' \
-    run_measure "$test_root/refused.json" "$test_root/target-refused" --bin zeroclaw
+expect_failure removed-bin-option 'unrecognized arguments: --bin ox1337claw' \
+    run_measure "$test_root/refused.json" "$test_root/target-refused" --bin ox1337claw
 expect_failure removed-cargo-profile-option 'unrecognized arguments: --cargo-profile release' \
     run_measure "$test_root/refused.json" "$test_root/target-refused" --cargo-profile release
 unset FAKE_CARGO_LOG
@@ -914,13 +914,13 @@ assert report["context"]["resolved_selections"] == {"dist": ["agent-runtime", "c
 assert [item["id"] for item in report["measurements"]] == ["foundation", "standard-distribution"]
 for item in report["measurements"]:
     assert item["target_triple"] == "x86_64-pc-windows-msvc", item
-    assert item["path"] == f"{item['id']}/x86_64-pc-windows-msvc/release/zeroclaw.exe", item
+    assert item["path"] == f"{item['id']}/x86_64-pc-windows-msvc/release/ox1337claw.exe", item
     assert (target_dir / item["path"]).is_file(), item
 PY
 assert_contains "$test_root/fake-cargo.log" 'features --selection dist --target x86_64-pc-windows-msvc'
 expect_failure target-mismatch 'incompatible toolchain or target context (differing: target)' \
     run_compare "$test_root/report-a.json" "$test_root/report-windows.json"
-expect_invalid non-host-target-path 'report["measurements"][0]["path"] = "foundation/release/zeroclaw.exe"' \
+expect_invalid non-host-target-path 'report["measurements"][0]["path"] = "foundation/release/ox1337claw.exe"' \
     'before report.measurements[0].path: does not match the policy profile' "$test_root/report-windows.json"
 
 # Without --target, distribution features are resolved for the host, so a native
@@ -939,7 +939,7 @@ assert report["context"]["target"] == "armv7-unknown-linux-gnueabihf", report["c
 assert report["context"]["resolved_selections"] == {"dist": ["agent-runtime"]}, report["context"]
 [item] = report["measurements"]
 assert item["resolved_inputs"]["features"] == ["agent-runtime"], item
-assert item["path"] == "standard-distribution/release/zeroclaw", item
+assert item["path"] == "standard-distribution/release/ox1337claw", item
 PY
 assert_line "$test_root/arm-host.log" \
     'run --locked --quiet -p xtask --bin generate -- features --selection dist --target armv7-unknown-linux-gnueabihf'
@@ -961,12 +961,12 @@ import sys
 host = sys.argv[2]
 assert row["comparable"] is False
 assert row["changed_inputs"] == {
-    "path": {"before": "foundation/release/zeroclaw", "after": f"foundation/{host}/release/zeroclaw"}
+    "path": {"before": "foundation/release/ox1337claw", "after": f"foundation/{host}/release/ox1337claw"}
 }, row["changed_inputs"]
 assert row["delta_bytes"] is None and row["delta_percent"] is None
 PY
 assert_contains "$test_root/host-target-delta.out" \
-    "not comparable: path foundation/release/zeroclaw -> foundation/${host}/release/zeroclaw"
+    "not comparable: path foundation/release/ox1337claw -> foundation/${host}/release/ox1337claw"
 
 # The source identity is re-checked after the builds, and in-repo target directories must be ignored.
 source_repo="$test_root/source-repo"

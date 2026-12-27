@@ -55,7 +55,7 @@ The most common hardware target. A minimal setup:
 
 <!-- >>> generated:unix-fast-command by `cargo generate installers` - do not edit <<< -->
 ```sh
-curl -fsSL https://raw.githubusercontent.com/zeroclaw-labs/zeroclaw/master/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/ox1337claw-labs/ox1337claw/master/install.sh | sh
 ```
 <!-- >>> end generated:unix-fast-command <<< -->
 
@@ -64,7 +64,7 @@ curl -fsSL https://raw.githubusercontent.com/zeroclaw-labs/zeroclaw/master/insta
 sudo usermod -aG gpio,spi,i2c $USER
 
 # install as user service (ensures hardware group membership is inherited)
-zeroclaw service install
+ox1337claw service install
 ```
 
 </div>

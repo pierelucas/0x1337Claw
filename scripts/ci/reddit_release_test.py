@@ -15,8 +15,8 @@ import reddit_release as reddit
 
 WORKFLOWS = Path(__file__).resolve().parents[2] / ".github" / "workflows"
 TAG = "v1.2.3"
-URL = f"https://github.com/zeroclaw-labs/zeroclaw/releases/tag/{TAG}"
-COMPARE = f"https://github.com/zeroclaw-labs/zeroclaw/compare/v1.2.2...{TAG}"
+URL = f"https://github.com/ox1337claw-labs/ox1337claw/releases/tag/{TAG}"
+COMPARE = f"https://github.com/ox1337claw-labs/ox1337claw/compare/v1.2.2...{TAG}"
 CHANGELOG = f"## Full Changelog\n\n{COMPARE}\n"
 LATEST = {"tag_name": TAG, "html_url": URL, "draft": False, "prerelease": False,
           "published_at": "2026-01-01T00:00:00Z"}
@@ -40,14 +40,14 @@ class RedditReleaseTest(unittest.TestCase):
         self.connect = network.start()
         self.addCleanup(network.stop)
         self.connect.side_effect = AssertionError("unexpected HTTP connection")
-        self.data = reddit.announcement(TAG, "zeroclaw", "")
+        self.data = reddit.announcement(TAG, "ox1337claw", "")
         self.env = dict(APP, REDDIT_RELEASE_ENABLED="true", REDDIT_APP_USERNAME="fixture_bot")
 
     def test_preview_without_credentials_or_network(self):
         with tempfile.TemporaryDirectory() as directory:
             notes = Path(directory) / "notes.md"
             notes.write_text(CHANGELOG)
-            for community, url in [("zeroclaw", URL), ("zeroclawlabs", COMPARE)]:
+            for community, url in [("ox1337claw", URL), ("zeroclawlabs", COMPARE)]:
                 summary = Path(directory) / community
                 env = {"RELEASE_TAG": TAG, "GITHUB_STEP_SUMMARY": str(summary)}
                 argv = ["preview", "--changelog", str(Path(directory) / "unused")]
@@ -91,9 +91,9 @@ class RedditReleaseTest(unittest.TestCase):
     def test_rejects_invalid_inputs_before_posting(self):
         for tag in ("1.2.3", "v1.2.3-beta", "v01.2.3", "v1.2.3\n", "v1.2.3/path"):
             with self.subTest(tag=tag), self.assertRaises(reddit.ReleaseError):
-                reddit.announcement(tag, "zeroclaw", "")
-        for community, flair in [("r/zeroclaw", ""), ("other", ""), ("ZeroClaw", ""),
-                                 ("", ""), ("zeroclaw", "no-flair")]:
+                reddit.announcement(tag, "ox1337claw", "")
+        for community, flair in [("r/ox1337claw", ""), ("other", ""), ("ZeroClaw", ""),
+                                 ("", ""), ("ox1337claw", "no-flair")]:
             with self.subTest(community=community), self.assertRaises(reddit.ReleaseError):
                 reddit.announcement(TAG, community, flair)
         for key in [*APP, "REDDIT_APP_USERNAME", "REDDIT_RELEASE_ENABLED"]:
@@ -118,7 +118,7 @@ class RedditReleaseTest(unittest.TestCase):
                 self.connect.reset_mock()
                 token, post = connection(TOKEN), connection(POSTED)
                 self.connect.side_effect = [token, post]
-                data = reddit.announcement(TAG, "zeroclaw", flair)
+                data = reddit.announcement(TAG, "ox1337claw", flair)
                 receipt = reddit.submit(TAG, data, LATEST, self.env)
                 self.assertIn("https://redd.it/abc123", receipt)
                 self.assertEqual([c.args[0] for c in self.connect.call_args_list],
@@ -136,7 +136,7 @@ class RedditReleaseTest(unittest.TestCase):
                 self.assertEqual(headers["Authorization"], "Bearer fixture-access")
                 self.assertIn("/u/fixture_bot", headers["User-Agent"])
                 expected = {"kind": "link", "title": f"ZeroClaw {TAG} released", "url": URL,
-                            "sr": "zeroclaw", "api_type": "json", "resubmit": "false",
+                            "sr": "ox1337claw", "api_type": "json", "resubmit": "false",
                             "sendreplies": "false"}
                 if flair:
                     expected["flair_id"] = flair
@@ -191,13 +191,13 @@ class WorkflowTest(unittest.TestCase):
         self.assertIn("uses: ./.github/workflows/reddit-release.yml", caller)
         self.assertRegex(caller, r"needs: *\[[^\]]*\bpublish\b")
         for guard in ("!cancelled()", "needs.publish.result == 'success'",
-                      "github.repository == 'zeroclaw-labs/zeroclaw'"):
+                      "github.repository == 'ox1337claw-labs/ox1337claw'"):
             self.assertIn(guard, caller)
         self.assertIn("vars.REDDIT_ZEROCLAW_ENABLED == 'true' || "
                       "vars.REDDIT_ZEROCLAWLABS_ENABLED == 'true'", " ".join(caller.split()))
         self.assertIn("dry_run: false", caller)
         self.assertIn("fail-fast: false", caller)
-        self.assertRegex(caller, r"community:\s*\[zeroclaw,\s*zeroclawlabs\]")
+        self.assertRegex(caller, r"community:\s*\[ox1337claw,\s*zeroclawlabs\]")
         self.assertIn("community: ${{ matrix.community }}", caller)
         self.assertIn("release_tag: ${{ needs.validate.outputs.tag }}", caller)
         self.assertNotIn("secrets: inherit", caller)
@@ -213,13 +213,13 @@ class WorkflowTest(unittest.TestCase):
         self.assertCountEqual(re.findall(r"(?m)^ +([A-Z_]+):", call), APP.keys())
         dispatch = workflow.split("  workflow_dispatch:", 1)[1].split("\npermissions:", 1)[0]
         self.assertRegex(dispatch, r"(?s)community:.*type: choice")
-        self.assertRegex(dispatch, r"default: zeroclaw\b")
-        self.assertRegex(dispatch, r"options:\s*\[zeroclaw,\s*zeroclawlabs\]")
+        self.assertRegex(dispatch, r"default: ox1337claw\b")
+        self.assertRegex(dispatch, r"options:\s*\[ox1337claw,\s*zeroclawlabs\]")
         self.assertRegex(workflow, r"(?s)workflow_dispatch:.*dry_run:.*default: true")
         self.assertIn("contents: read", workflow)
         self.assertNotIn(": write", workflow)
         self.assertIn("persist-credentials: false", workflow)
-        self.assertIn("github.repository == 'zeroclaw-labs/zeroclaw'", workflow)
+        self.assertIn("github.repository == 'ox1337claw-labs/ox1337claw'", workflow)
         self.assertIn("refs/heads/master", workflow)
         self.assertIn("refs/tags/{0}", workflow)
         self.assertRegex(workflow, r"group: .*inputs\.community.*inputs\.release_tag")
@@ -239,11 +239,11 @@ class WorkflowTest(unittest.TestCase):
         for step in [latest, live]:
             self.assertRegex(step, r"(?m)^ +if:\s*\$\{\{\s*!inputs\.dry_run\s*}}\s*$")
         self.assertIn("--changelog", live)
-        self.assertIn("vars[inputs.community == 'zeroclaw' && 'REDDIT_ZEROCLAW_ENABLED' "
+        self.assertIn("vars[inputs.community == 'ox1337claw' && 'REDDIT_ZEROCLAW_ENABLED' "
                       "|| 'REDDIT_ZEROCLAWLABS_ENABLED']", live)
-        self.assertIn("vars[inputs.community == 'zeroclaw' && 'REDDIT_ZEROCLAW_FLAIR_ID' "
+        self.assertIn("vars[inputs.community == 'ox1337claw' && 'REDDIT_ZEROCLAW_FLAIR_ID' "
                       "|| 'REDDIT_ZEROCLAWLABS_FLAIR_ID']", steps[0])
-        for community in ["zeroclaw", "zeroclawlabs"]:
+        for community in ["ox1337claw", "zeroclawlabs"]:
             self.assertIn(f"inputs.community == '{community}' && "
                           f"vars.REDDIT_{community.upper()}_ENABLED == 'true'", steps[0])
         self.assertCountEqual(re.findall(r"secrets\.(\w+)", workflow), APP.keys())

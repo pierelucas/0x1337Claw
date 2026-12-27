@@ -1,0 +1,148 @@
+[package]
+name = "ox1337claw-gateway"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "HTTP/WebSocket gateway for ZeroClaw — REST API, web dashboard, webhooks."
+repository.workspace = true
+homepage.workspace = true
+publish = true
+
+[dependencies]
+# Internal workspace crates
+ox1337claw-api.workspace = true
+ox1337claw-rpc-client.workspace = true
+ox1337claw-rpc-proto.workspace = true
+ox1337claw-a2a = { workspace = true, features = ["a2a-server"] }
+ox1337claw-spawn.workspace = true
+ox1337claw-config.workspace = true
+ox1337claw-tls.workspace = true
+ox1337claw-infra.workspace = true
+ox1337claw-i18n.workspace = true
+ox1337claw-observability.workspace = true
+ox1337claw-security.workspace = true
+ox1337claw-tunnel.workspace = true
+ox1337claw-log.workspace = true
+ox1337claw-memory.workspace = true
+ox1337claw-providers.workspace = true
+ox1337claw-channels = { workspace = true, default-features = false, features = ["channel-acp-server"] }
+ox1337claw-runtime.workspace = true
+ox1337claw-tools.workspace = true
+ox1337claw-plugins = { workspace = true, optional = true }
+
+# HTTP server
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio", "query", "ws", "macros"] }
+hyper = { version = "1", features = ["http1", "server"] }
+hyper-util = { version = "0.1", features = ["tokio", "server-auto", "server-graceful"] }
+tower = { version = "0.5", default-features = false, features = ["util"] }
+tower-http = { version = "0.6", default-features = false, features = ["limit", "timeout", "fs"] }
+http-body-util = "0.1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+
+# TLS
+rustls = { version = "0.23", default-features = false, features = ["ring", "logging", "std", "tls12"] }
+tokio-rustls = { version = "0.26.4", default-features = false, features = ["logging", "tls12", "ring"] }
+
+# Capability-relative dashboard file opening, already used by runtime/tools.
+cap-std = "4"
+
+# Frontend asset MIME type detection (dashboard served from filesystem)
+mime_guess = "2"
+
+# Base64 encoding for binary file content in agent workspace `read` responses.
+base64 = "0.22"
+include_dir = { version = "0.7", optional = true }
+
+# Schemars JSON Schema generation for OPTIONS responses; matches the version
+# ox1337claw-config already pulls.
+schemars = { version = "1.2", optional = true }
+
+# Async runtime
+tokio = { version = "1.50", default-features = false, features = ["rt-multi-thread", "macros", "time", "net", "io-util", "sync", "signal", "process"] }
+tokio-stream = { version = "0.1.18", default-features = false, features = ["sync"] }
+tokio-util = { version = "0.7", default-features = false }
+futures-util = { version = "0.3", default-features = false, features = ["sink"] }
+
+# Serialization
+serde = { version = "1.0", default-features = false, features = ["derive"] }
+serde_json = { version = "1.0", default-features = false, features = ["std"] }
+socket2 = "0.6"
+
+# Error handling
+anyhow = "1.0"
+async-trait = "0.1"
+directories = "6.0"
+
+# Crypto
+hmac = "0.12"
+sha2 = "0.10"
+hex = "0.4"
+# Dashboard sign-in access tokens are wiped from memory when dropped.
+zeroize.workspace = true
+
+# Database (session queue)
+rusqlite = { version = "0.41", features = ["bundled", "fallible_uint"] }
+
+# Misc
+chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
+parking_lot = "0.12"
+toml = "1.0"
+toml_edit = "0.25"
+uuid = { version = "1.22", default-features = false, features = ["v4", "std"] }
+# Dashboard sign-in session and CSRF tokens.
+rand = "0.10"
+
+# Unix-only: self-signal SIGTERM to trigger the daemon's graceful shutdown for
+# supervised post-upgrade restart (version.rs).
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["json"] }
+# A plain HTTP/2 (h2c) client for the connection-drain tests.
+h2 = "0.4"
+ox1337claw-config = { workspace = true, features = ["test-helpers"] }
+rcgen = "0.14"
+tempfile = "3.26"
+# Enables deterministic clock and shared-authority helpers for gateway fixtures;
+# this feature is dev-only and is not part of the shipped gateway.
+ox1337claw-runtime = { workspace = true, features = ["test-util"] }
+tokio = { version = "1.50", features = ["rt-multi-thread", "macros", "test-util"] }
+ox1337claw-channels = { workspace = true, default-features = false, features = ["test-util"] }
+# Real WebSocket client used to drive the `/acp` route end-to-end in
+# acp::tests (front-door proof for the gateway ACP surface). A plain
+# non-TLS loopback connection needs only the `connect` feature, no TLS.
+tokio-tungstenite = { version = "0.29", default-features = false, features = ["connect"] }
+wiremock = "0.6"
+
+[features]
+default = ["schema-export", "a2a"]
+# A2A (Agent2Agent) discovery surface: well-known catalog card + per-alias
+# agent cards. Default-on; the runtime surface stays default-closed via
+# [a2a.server] enabled = false. Pure-serde cards on the existing axum stack,
+# no a2a-rs/protobuf footprint.
+a2a = []
+plugins-wasm = ["dep:ox1337claw-plugins"]
+webauthn = ["ox1337claw-runtime/webauthn", "ox1337claw-security/webauthn"]
+observability-prometheus = ["ox1337claw-runtime/observability-prometheus"]
+channel-acp-server = ["ox1337claw-channels/channel-acp-server"]
+channel-email = ["ox1337claw-channels/channel-email"]
+channel-linq = ["ox1337claw-channels/channel-linq"]
+channel-sendblue = ["ox1337claw-channels/channel-sendblue"]
+channel-nextcloud = ["ox1337claw-channels/channel-nextcloud"]
+channel-nostr = ["ox1337claw-channels/channel-nostr"]
+channel-wechat = ["ox1337claw-channels/channel-wechat"]
+channel-whatsapp-cloud = ["ox1337claw-channels/channel-whatsapp-cloud"]
+whatsapp-web = ["ox1337claw-channels/whatsapp-web"]
+# Serves the Claude Code runner's progress hooks at `/hooks/claude-code`.
+tool-claude-code-runner = ["ox1337claw-tools/tool-claude-code-runner"]
+# Enables OPTIONS /api/config* responses with the schemars-generated
+# JSON Schema body and the serde-side schemars derives transitively. Defaults
+# on; turning it off omits OPTIONS schema bodies (returns a small placeholder)
+# and saves a bit of build time. Mirrors ox1337claw-config's `schema-export`.
+schema-export = ["ox1337claw-config/schema-export", "ox1337claw-runtime/schema-export", "ox1337claw-observability/schema-export", "dep:schemars"]
+embedded-web = ["dep:include_dir"]
+
+[lints.clippy]
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"

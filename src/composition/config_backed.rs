@@ -3,7 +3,7 @@
 // This is the application layer's recipe. The runtime's compatibility
 // adapters call it through the factory `composition::install` registers, so
 // an adapter builds the same provider, memory and observer it did when this
-// module lived in `zeroclaw-runtime`. The native tool recipe stays in the
+// module lived in `ox1337claw-runtime`. The native tool recipe stays in the
 // runtime: tier-1 and tier-2 tools are still runtime-constructed, and
 // `NoSuppliedTools` selects that recipe instead of copying it.
 //
@@ -13,18 +13,18 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use zeroclaw_api::channel::Channel;
-use zeroclaw_api::memory_traits::Memory;
-use zeroclaw_api::model_provider::ModelProvider;
-use zeroclaw_api::tool::Tool;
-use zeroclaw_config::schema::Config;
-use zeroclaw_runtime::composition::{
+use ox1337claw_api::channel::Channel;
+use ox1337claw_api::memory_traits::Memory;
+use ox1337claw_api::model_provider::ModelProvider;
+use ox1337claw_api::tool::Tool;
+use ox1337claw_config::schema::Config;
+use ox1337claw_runtime::composition::{
     ChannelSource, MemoryRequest, MemorySource, NativeRegistryRecipe, ProviderRequest,
     ProviderSource, RuntimeCapabilities, ToolRequest, ToolSource,
 };
 
 pub fn capabilities_with_observer(
-    observer: Arc<dyn zeroclaw_api::observability_traits::Observer>,
+    observer: Arc<dyn ox1337claw_api::observability_traits::Observer>,
 ) -> RuntimeCapabilities {
     RuntimeCapabilities {
         providers: Arc::new(ConfigProviders),
@@ -36,13 +36,13 @@ pub fn capabilities_with_observer(
 }
 
 pub fn capabilities(config: &Config) -> RuntimeCapabilities {
-    capabilities_with_observer(Arc::from(zeroclaw_runtime::observability::create_observer(
+    capabilities_with_observer(Arc::from(ox1337claw_runtime::observability::create_observer(
         &config.observability,
     )))
 }
 
 pub fn unobserved_capabilities() -> RuntimeCapabilities {
-    capabilities_with_observer(Arc::new(zeroclaw_runtime::observability::NoopObserver))
+    capabilities_with_observer(Arc::new(ox1337claw_runtime::observability::NoopObserver))
 }
 
 /// Builds the routed, resilient provider the turn loop and the agent built,
@@ -97,16 +97,16 @@ impl ProviderSource for ConfigProviders {
 
         let agent_options = match agent_entry {
             Some((family, alias, _)) => {
-                zeroclaw_providers::provider_runtime_options_for_alias(config, family, alias)
+                ox1337claw_providers::provider_runtime_options_for_alias(config, family, alias)
             }
             None => {
-                zeroclaw_providers::provider_runtime_options_for_agent(config, request.agent_alias)
+                ox1337claw_providers::provider_runtime_options_for_agent(config, request.agent_alias)
             }
         };
         let options =
-            zeroclaw_providers::options_for_provider_ref(config, &provider_ref, &agent_options);
+            ox1337claw_providers::options_for_provider_ref(config, &provider_ref, &agent_options);
 
-        let provider = zeroclaw_providers::create_routed_model_provider_with_options(
+        let provider = ox1337claw_providers::create_routed_model_provider_with_options(
             config,
             &provider_ref,
             api_key,
@@ -131,7 +131,7 @@ impl ProviderSource for ConfigProviders {
         let (Some(provider_ref), Some(model)) = (request.provider_ref, request.model) else {
             return self.model_provider(request);
         };
-        let (provider, _resolver) = zeroclaw_runtime::agent::agent::config_switch_provider(
+        let (provider, _resolver) = ox1337claw_runtime::agent::agent::config_switch_provider(
             request.config,
             request.agent_alias,
             provider_ref,
@@ -150,7 +150,7 @@ impl ProviderSource for ConfigProviders {
         let Some(provider_ref) = request.provider_ref else {
             return self.model_provider(request);
         };
-        let resolved = zeroclaw_providers::create_model_provider_from_ref_with_model(
+        let resolved = ox1337claw_providers::create_model_provider_from_ref_with_model(
             request.config,
             provider_ref,
         )?;
@@ -169,7 +169,7 @@ impl MemorySource for ConfigMemory {
             .config
             .resolved_model_provider_for_agent(request.agent_alias)
             .and_then(|(_, _, entry)| entry.api_key.as_deref());
-        zeroclaw_memory::create_memory_for_agent(request.config, request.agent_alias, api_key).await
+        ox1337claw_memory::create_memory_for_agent(request.config, request.agent_alias, api_key).await
     }
 }
 
@@ -185,7 +185,7 @@ impl ToolSource for NoSuppliedTools {
         _request: &ToolRequest<'_>,
     ) -> anyhow::Result<Option<&'s NativeRegistryRecipe>> {
         Ok(Some(
-            &zeroclaw_runtime::composition::defaults::native_compat_registry,
+            &ox1337claw_runtime::composition::defaults::native_compat_registry,
         ))
     }
 
@@ -202,7 +202,7 @@ pub struct NoOutboundChannels;
 impl ChannelSource for NoOutboundChannels {
     fn channel(&self, alias: &str) -> Option<Arc<dyn Channel>> {
         (alias == "cli")
-            .then(|| zeroclaw_runtime::agent::loop_::CLI_CHANNEL_FN.get())
+            .then(|| ox1337claw_runtime::agent::loop_::CLI_CHANNEL_FN.get())
             .flatten()
             .map(|factory| Arc::from(factory()))
     }

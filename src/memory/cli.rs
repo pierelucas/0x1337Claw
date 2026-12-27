@@ -7,7 +7,7 @@ use crate::config::Config;
 use anyhow::{Result, bail};
 use console::style;
 #[cfg(feature = "agent-runtime")]
-use zeroclaw_runtime::i18n;
+use ox1337claw_runtime::i18n;
 
 /// Resolve a `cli-*` Fluent key for memory CLI output. Under `agent-runtime`
 /// (default, and what CI/release build) this routes through Fluent; without it
@@ -37,7 +37,7 @@ fn mt_args(key: &str, args: &[(&str, &str)], fallback: &str) -> String {
     }
 }
 
-/// Handle `zeroclaw memory <subcommand>` CLI commands.
+/// Handle `ox1337claw memory <subcommand>` CLI commands.
 pub async fn handle_command(command: crate::MemoryCommands, config: &Config) -> Result<()> {
     match command {
         crate::MemoryCommands::List {
@@ -88,7 +88,7 @@ async fn handle_reindex(config: &Config) -> Result<()> {
 }
 
 fn create_cli_memory(config: &Config) -> Result<Box<dyn Memory>> {
-    use zeroclaw_config::multi_agent::MemoryBackendKind as AgentBackend;
+    use ox1337claw_config::multi_agent::MemoryBackendKind as AgentBackend;
 
     validate_memory_backend_reference(&config.memory.backend)?;
 
@@ -576,7 +576,7 @@ mod tests {
         config.memory.hygiene_enabled = false;
         config.agents.clear();
         let agent = config.agents.entry(alias.into()).or_default();
-        agent.memory.backend = zeroclaw_config::multi_agent::MemoryBackendKind::Markdown;
+        agent.memory.backend = ox1337claw_config::multi_agent::MemoryBackendKind::Markdown;
         config
     }
 
@@ -586,7 +586,7 @@ mod tests {
 
         let tmp = TempDir::new()?;
         let config = markdown_config(&tmp, "default");
-        let agent = zeroclaw_memory::create_memory_for_agent(&config, "default", None).await?;
+        let agent = ox1337claw_memory::create_memory_for_agent(&config, "default", None).await?;
         agent
             .store("plan", "agent note", MemoryCategory::Core, None)
             .await?;
@@ -640,7 +640,7 @@ mod tests {
         assert_eq!(entries[0].content, "custom note");
 
         let agent = config.agents.entry("default".into()).or_default();
-        agent.memory.backend = zeroclaw_config::multi_agent::MemoryBackendKind::Markdown;
+        agent.memory.backend = ox1337claw_config::multi_agent::MemoryBackendKind::Markdown;
         let sibling = config.agent_workspace_dir("default");
         std::fs::create_dir_all(&sibling)?;
         std::fs::write(sibling.join("MEMORY.md"), "- sibling note\n")?;
@@ -656,7 +656,7 @@ mod tests {
     #[tokio::test]
     async fn list_does_not_run_hygiene_on_retention_protected_row() {
         use rusqlite::params;
-        use zeroclaw_memory::SqliteMemory;
+        use ox1337claw_memory::SqliteMemory;
 
         let tmp = TempDir::new().unwrap();
         let mut config = Config::default();
@@ -741,7 +741,7 @@ mod tests {
     #[cfg(feature = "agent-runtime")]
     async fn assert_conflicting_clear_is_rejected(key: &str) -> Result<()> {
         let tmp = TempDir::new()?;
-        let db = zeroclaw_memory::SqliteMemory::new("sqlite", tmp.path())?;
+        let db = ox1337claw_memory::SqliteMemory::new("sqlite", tmp.path())?;
         db.store("plan", "daily note", MemoryCategory::Daily, None)
             .await?;
         let mut config = Box::<Config>::default();
@@ -769,7 +769,7 @@ mod tests {
 
     #[tokio::test]
     async fn clear_by_category_keeps_peer_agent_rows_sharing_the_key() -> Result<()> {
-        use zeroclaw_memory::SqliteMemory;
+        use ox1337claw_memory::SqliteMemory;
 
         let tmp = TempDir::new()?;
         let db = SqliteMemory::new("sqlite", tmp.path())?;
@@ -799,7 +799,7 @@ mod tests {
 
     #[tokio::test]
     async fn clear_by_ambiguous_key_refuses_without_deleting() -> Result<()> {
-        use zeroclaw_memory::SqliteMemory;
+        use ox1337claw_memory::SqliteMemory;
 
         let tmp = TempDir::new()?;
         let db = SqliteMemory::new("sqlite", tmp.path())?;
@@ -835,7 +835,7 @@ mod tests {
     #[cfg(feature = "agent-runtime")]
     #[tokio::test]
     async fn clear_by_superseded_key_refuses_before_prefix_match() -> Result<()> {
-        use zeroclaw_memory::SqliteMemory;
+        use ox1337claw_memory::SqliteMemory;
 
         let tmp = TempDir::new()?;
         let db = SqliteMemory::new("sqlite", tmp.path())?;

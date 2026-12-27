@@ -77,9 +77,9 @@ For background-work changes, answer these before reviewer sign-off:
 
 ## Source pointers
 
-- Cron scheduler and persistence: `crates/zeroclaw-runtime/src/cron/scheduler.rs`, `crates/zeroclaw-runtime/src/cron/store.rs`
-- SOP engine and run stores: `crates/zeroclaw-runtime/src/sop/engine.rs`, `crates/zeroclaw-runtime/src/sop/store/`
-- Delegation and subagent behavior: [Delegation & SubAgents](../agents/delegation.md), `crates/zeroclaw-runtime/src/tools/delegate.rs`, `crates/zeroclaw-runtime/src/tools/spawn_subagent.rs`, `crates/zeroclaw-runtime/src/subagent/mod.rs`
-- Durable task control plane and recovery: `crates/zeroclaw-runtime/src/control_plane/`
+- Cron scheduler and persistence: `crates/ox1337claw-runtime/src/cron/scheduler.rs`, `crates/ox1337claw-runtime/src/cron/store.rs`
+- SOP engine and run stores: `crates/ox1337claw-runtime/src/sop/engine.rs`, `crates/ox1337claw-runtime/src/sop/store/`
+- Delegation and subagent behavior: [Delegation & SubAgents](../agents/delegation.md), `crates/ox1337claw-runtime/src/tools/delegate.rs`, `crates/ox1337claw-runtime/src/tools/spawn_subagent.rs`, `crates/ox1337claw-runtime/src/subagent/mod.rs`
+- Durable task control plane and recovery: `crates/ox1337claw-runtime/src/control_plane/`
 - Goal-mode decision: [ADR-008](./decisions/ADR-008-goal-mode-control-plane-and-usage-accounting.md)
 - SOP operator guide: [How SOPs run](../sop/how-it-works.md)

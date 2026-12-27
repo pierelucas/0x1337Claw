@@ -14,7 +14,7 @@ cargo build --release --features channel-xmpp
 The transport and legacy OMEMO implementation run in the Rust process. No
 Python interpreter, subprocess or Python OMEMO package is required at runtime.
 The optional cryptographic core is MIT licensed; its source attribution and
-license are retained in `crates/zeroclaw-channels/src/xmpp_omemo/`.
+license are retained in `crates/ox1337claw-channels/src/xmpp_omemo/`.
 The shared channel supervisor owns reconnection. The ordinary agent runtime
 owns sessions, commands, tools, memory, cost tracking and replies.
 
@@ -89,7 +89,7 @@ username = "bot@example.org"
 server = "xmpp.example.org"
 port = 5222
 protocol = "starttls" # Or direct_tls with the server's Direct TLS port.
-resource = "zeroclaw"
+resource = "ox1337claw"
 # Configure password via the secret-aware WebUI or CLI, not a shared file.
 omemo_enabled = false
 
@@ -214,15 +214,15 @@ It does not provide end-to-end encryption through a remote model provider.
 ## Validation
 
 ```sh
-cargo test --locked -p zeroclaw-config --test xmpp
-cargo test --locked -p zeroclaw-channels --no-default-features --features channel-xmpp --lib xmpp
-cargo test --locked -p zeroclaw-channels --no-default-features --features channel-xmpp native_ingress_
+cargo test --locked -p ox1337claw-config --test xmpp
+cargo test --locked -p ox1337claw-channels --no-default-features --features channel-xmpp --lib xmpp
+cargo test --locked -p ox1337claw-channels --no-default-features --features channel-xmpp native_ingress_
 ```
 
 The Linux-only ignored boundary test exercises the actual native listener and
 shared agent dispatcher with disposable accounts. Its synthetic Python peer is
 a development interoperability reference, never a runtime dependency. See
-`crates/zeroclaw-channels/tests/xmpp_native/README.md` for the opt-in fixture and
+`crates/ox1337claw-channels/tests/xmpp_native/README.md` for the opt-in fixture and
 commands. Both Direct TLS and STARTTLS cover existing sessions and first
 contact, encrypted replies, published prekey replenishment, live policy
 revocation, duplicate suppression, cancellation, encrypted ingress and
@@ -239,9 +239,9 @@ compiled with `channel-xmpp`, after stopping the owning daemon. Run as the same
 OS account that owns the vault and state directory:
 
 ```sh
-zeroclaw channel xmpp-inbox inspect VAULT_ROOT STATE_DIR ALIAS ACCOUNT PEER MESSAGE_ID
-zeroclaw channel xmpp-inbox release-returned VAULT_ROOT STATE_DIR ALIAS ACCOUNT PEER MESSAGE_ID REVIEW_TOKEN EVIDENCE_REFERENCE
-zeroclaw channel xmpp-inbox inspect-release VAULT_ROOT STATE_DIR ALIAS ACCOUNT PEER MESSAGE_ID
+ox1337claw channel xmpp-inbox inspect VAULT_ROOT STATE_DIR ALIAS ACCOUNT PEER MESSAGE_ID
+ox1337claw channel xmpp-inbox release-returned VAULT_ROOT STATE_DIR ALIAS ACCOUNT PEER MESSAGE_ID REVIEW_TOKEN EVIDENCE_REFERENCE
+ox1337claw channel xmpp-inbox inspect-release VAULT_ROOT STATE_DIR ALIAS ACCOUNT PEER MESSAGE_ID
 ```
 
 Use canonical absolute directory paths. `VAULT_ROOT` is the existing directory
@@ -287,8 +287,8 @@ Stop the owning daemon and run as the vault/state owner. Review the affected
 stanza against your transport evidence before retiring a reservation.
 
 ```sh
-zeroclaw channel xmpp-inbox inspect-outbox VAULT_ROOT STATE_DIR ALIAS ACCOUNT PEER STANZA_ID
-zeroclaw channel xmpp-inbox retire-outbox VAULT_ROOT STATE_DIR ALIAS ACCOUNT PEER STANZA_ID REVIEW_TOKEN EVIDENCE_REFERENCE
+ox1337claw channel xmpp-inbox inspect-outbox VAULT_ROOT STATE_DIR ALIAS ACCOUNT PEER STANZA_ID
+ox1337claw channel xmpp-inbox retire-outbox VAULT_ROOT STATE_DIR ALIAS ACCOUNT PEER STANZA_ID REVIEW_TOKEN EVIDENCE_REFERENCE
 ```
 
 The token binds the exact saved envelope and owning account. Retirement stores
@@ -305,8 +305,8 @@ daemon, run as the vault/state owner, and use the same canonical paths described
 above:
 
 ```sh
-zeroclaw channel xmpp-inbox inspect-session VAULT_ROOT STATE_DIR ALIAS ACCOUNT PEER DEVICE_ID
-zeroclaw channel xmpp-inbox reset-session VAULT_ROOT STATE_DIR ALIAS ACCOUNT PEER DEVICE_ID REVIEW_TOKEN EVIDENCE_REFERENCE
+ox1337claw channel xmpp-inbox inspect-session VAULT_ROOT STATE_DIR ALIAS ACCOUNT PEER DEVICE_ID
+ox1337claw channel xmpp-inbox reset-session VAULT_ROOT STATE_DIR ALIAS ACCOUNT PEER DEVICE_ID REVIEW_TOKEN EVIDENCE_REFERENCE
 ```
 
 Confirm the displayed fingerprint with the contact and review why the client

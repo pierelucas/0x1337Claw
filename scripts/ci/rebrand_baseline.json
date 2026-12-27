@@ -8,93 +8,93 @@
   "workspace": {
     "members": 56,
     "zeroclaw_packages": [
-      "zeroclaw",
-      "zeroclaw-a2a",
-      "zeroclaw-api",
-      "zeroclaw-buildinfo",
-      "zeroclaw-channel-egress-plugin-fixture",
-      "zeroclaw-channel-open-request-plugin-fixture",
-      "zeroclaw-channel-plugin-fixture",
-      "zeroclaw-channel-websocket-plugin-fixture",
-      "zeroclaw-channels",
-      "zeroclaw-commands",
-      "zeroclaw-config",
-      "zeroclaw-desktop",
-      "zeroclaw-dist",
-      "zeroclaw-egress-plugin-fixture",
-      "zeroclaw-eval",
-      "zeroclaw-gateway",
-      "zeroclaw-gemini-live",
-      "zeroclaw-goal",
-      "zeroclaw-hardware",
-      "zeroclaw-i18n",
-      "zeroclaw-infra",
-      "zeroclaw-kernel",
-      "zeroclaw-log",
-      "zeroclaw-log-attribution-macro-consumer",
-      "zeroclaw-log-attribution-macro-support",
-      "zeroclaw-macros",
-      "zeroclaw-memory",
-      "zeroclaw-memory-plugin-fixture",
-      "zeroclaw-observability",
-      "zeroclaw-plugins",
-      "zeroclaw-providers",
-      "zeroclaw-relay-proto",
-      "zeroclaw-rpc-client",
-      "zeroclaw-rpc-proto",
-      "zeroclaw-runtime",
-      "zeroclaw-security",
-      "zeroclaw-service",
-      "zeroclaw-sop-graph",
-      "zeroclaw-spawn",
-      "zeroclaw-tls",
-      "zeroclaw-tool-call-parser",
-      "zeroclaw-tool-dispatch-plugin-fixture",
-      "zeroclaw-tool-plugin-fixture",
-      "zeroclaw-tool-secret-plugin-fixture",
-      "zeroclaw-tool-sequential-fixture",
-      "zeroclaw-tool-socket-plugin-fixture",
-      "zeroclaw-tool-timeout-fixture",
-      "zeroclaw-tool-websocket-plugin-fixture",
-      "zeroclaw-tools",
-      "zeroclaw-tunnel"
+      "ox1337claw",
+      "ox1337claw-a2a",
+      "ox1337claw-api",
+      "ox1337claw-buildinfo",
+      "ox1337claw-channel-egress-plugin-fixture",
+      "ox1337claw-channel-open-request-plugin-fixture",
+      "ox1337claw-channel-plugin-fixture",
+      "ox1337claw-channel-websocket-plugin-fixture",
+      "ox1337claw-channels",
+      "ox1337claw-commands",
+      "ox1337claw-config",
+      "ox1337claw-desktop",
+      "ox1337claw-dist",
+      "ox1337claw-egress-plugin-fixture",
+      "ox1337claw-eval",
+      "ox1337claw-gateway",
+      "ox1337claw-gemini-live",
+      "ox1337claw-goal",
+      "ox1337claw-hardware",
+      "ox1337claw-i18n",
+      "ox1337claw-infra",
+      "ox1337claw-kernel",
+      "ox1337claw-log",
+      "ox1337claw-log-attribution-macro-consumer",
+      "ox1337claw-log-attribution-macro-support",
+      "ox1337claw-macros",
+      "ox1337claw-memory",
+      "ox1337claw-memory-plugin-fixture",
+      "ox1337claw-observability",
+      "ox1337claw-plugins",
+      "ox1337claw-providers",
+      "ox1337claw-relay-proto",
+      "ox1337claw-rpc-client",
+      "ox1337claw-rpc-proto",
+      "ox1337claw-runtime",
+      "ox1337claw-security",
+      "ox1337claw-service",
+      "ox1337claw-sop-graph",
+      "ox1337claw-spawn",
+      "ox1337claw-tls",
+      "ox1337claw-tool-call-parser",
+      "ox1337claw-tool-dispatch-plugin-fixture",
+      "ox1337claw-tool-plugin-fixture",
+      "ox1337claw-tool-secret-plugin-fixture",
+      "ox1337claw-tool-sequential-fixture",
+      "ox1337claw-tool-socket-plugin-fixture",
+      "ox1337claw-tool-timeout-fixture",
+      "ox1337claw-tool-websocket-plugin-fixture",
+      "ox1337claw-tools",
+      "ox1337claw-tunnel"
     ],
-    "root_package": "zeroclaw",
-    "root_lib": "zeroclaw",
+    "root_package": "ox1337claw",
+    "root_lib": "ox1337claw",
     "root_binaries": [
-      "zeroclaw",
-      "zeroclaw-acp-bridge"
+      "ox1337claw",
+      "0x1337claw-acp-bridge"
     ],
-    "root_default_run": "zeroclaw"
+    "root_default_run": "ox1337claw"
   },
   "binary_targets": [
     {
-      "package": "zeroclaw",
-      "target": "zeroclaw"
+      "package": "ox1337claw",
+      "target": "ox1337claw"
     },
     {
-      "package": "zeroclaw",
-      "target": "zeroclaw-acp-bridge"
+      "package": "ox1337claw",
+      "target": "0x1337claw-acp-bridge"
     },
     {
-      "package": "zeroclaw-tools",
-      "target": "zeroclaw-ssh-task"
+      "package": "ox1337claw-tools",
+      "target": "ox1337claw-ssh-task"
     },
     {
       "package": "zerorelay",
       "target": "zerorelay"
     },
     {
-      "package": "zeroclaw-log-attribution-macro-consumer",
-      "target": "zeroclaw-log-attribution-macro-consumer"
+      "package": "ox1337claw-log-attribution-macro-consumer",
+      "target": "ox1337claw-log-attribution-macro-consumer"
     },
     {
       "package": "zerocode",
       "target": "zerocode"
     },
     {
-      "package": "zeroclaw-desktop",
-      "target": "zeroclaw-desktop"
+      "package": "ox1337claw-desktop",
+      "target": "ox1337claw-desktop"
     },
     {
       "package": "fill-translations",

@@ -10,9 +10,9 @@ already in nixpkgs), and the hardening profile mirrors `services.atticd`
 (another Rust server in nixpkgs).
 
 This module pairs with the packaging work — the package gives you
-`pkgs.zeroclaw`, the module gives you `services.zeroclaw.instances.<name>`.
+`pkgs.ox1337claw`, the module gives you `services.ox1337claw.instances.<name>`.
 Either can land first; once both are merged a single-host user can write
-`services.zeroclaw.instances.me = { settings = { ... }; };` and have a
+`services.ox1337claw.instances.me = { settings = { ... }; };` and have a
 running daemon.
 
 ## Quick start (single instance)
@@ -22,19 +22,19 @@ instance:
 
 ```nix
 { config, pkgs, ... }: {
-  imports = [ ./path/to/zeroclaw/nix/module.nix ];
+  imports = [ ./path/to/ox1337claw/nix/module.nix ];
 
-  # If pkgs.zeroclaw isn't yet in nixpkgs, set the package explicitly:
-  # services.zeroclaw.instances.me.package = pkgs.callPackage ./zeroclaw.nix { };
+  # If pkgs.ox1337claw isn't yet in nixpkgs, set the package explicitly:
+  # services.ox1337claw.instances.me.package = pkgs.callPackage ./ox1337claw.nix { };
 
-  age.secrets.zeroclaw-bot-token.file = ./secrets/zeroclaw-bot-token.age;
+  age.secrets.ox1337claw-bot-token.file = ./secrets/ox1337claw-bot-token.age;
 
-  services.zeroclaw.instances.me = {
-    environmentFile = config.age.secrets.zeroclaw-bot-token.path;
-    # `settings` mirrors `~/.zeroclaw/config.toml` as a Nix attrset. The
+  services.ox1337claw.instances.me = {
+    environmentFile = config.age.secrets.ox1337claw-bot-token.path;
+    # `settings` mirrors `~/.ox1337claw/config.toml` as a Nix attrset. The
     # config schema (section headers, type/alias convention, required
     # fields) is documented at
-    # https://github.com/zeroclaw-labs/zeroclaw/blob/master/docs/book/src/providers/configuration.md
+    # https://github.com/ox1337claw-labs/ox1337claw/blob/master/docs/book/src/providers/configuration.md
     settings = {
       providers.models.anthropic.home = {           # type = anthropic; alias = home (you choose)
         model = "claude-sonnet-4-6";
@@ -54,7 +54,7 @@ instance:
         # The unit's ExecStartPre runs `envsubst` over the rendered
         # TOML. `$BOT_TOKEN` is read from the EnvironmentFile= and
         # written into ${dataDir}/config.toml (mode 0600, owner =
-        # zeroclaw-me). The world-readable copy in /nix/store keeps
+        # ox1337claw-me). The world-readable copy in /nix/store keeps
         # only the literal "$BOT_TOKEN" placeholder.
         bot_token = "$BOT_TOKEN";
         allowed_users = [ "12345" ];
@@ -66,14 +66,14 @@ instance:
 
 After a `nixos-rebuild switch`:
 
-- The unit `zeroclaw-me.service` is started and enabled.
-- `/var/lib/zeroclaw-me/` exists, owned by the per-instance user `zeroclaw-me`.
-- `/var/lib/zeroclaw-me/config.toml` contains the rendered TOML, mode `0600`.
-- ZeroClaw is invoked as `${pkgs.zeroclaw}/bin/zeroclaw daemon`.
+- The unit `ox1337claw-me.service` is started and enabled.
+- `/var/lib/ox1337claw-me/` exists, owned by the per-instance user `ox1337claw-me`.
+- `/var/lib/ox1337claw-me/config.toml` contains the rendered TOML, mode `0600`.
+- ZeroClaw is invoked as `${pkgs.ox1337claw}/bin/ox1337claw daemon`.
 
 ## Web dashboard bundle
 
-The flake exposes the dashboard as `packages.zeroclaw-web` (built from
+The flake exposes the dashboard as `packages.ox1337claw-web` (built from
 `web/` via `nix/web.nix`: a pure-Rust `openapi-spec` derivation feeds the
 `buildNpmPackage` bundle, so the TypeScript client always matches the
 gateway's `build_spec()` contract). The module consumes it through
@@ -82,26 +82,26 @@ gateway's `build_spec()` contract). The module consumes it through
 ```nix
 # flake.nix (consuming configuration):
 # {
-#   inputs.zeroclaw.url = "github:zeroclaw-labs/zeroclaw";
-#   outputs = { self, nixpkgs, zeroclaw, ... }: { ... };
+#   inputs.ox1337claw.url = "github:ox1337claw-labs/ox1337claw";
+#   outputs = { self, nixpkgs, ox1337claw, ... }: { ... };
 # }
-{ config, pkgs, zeroclaw, system, ... }: {
+{ config, pkgs, ox1337claw, system, ... }: {
   nixpkgs.overlays = [
     (final: prev: {
-      zeroclaw-web = zeroclaw.packages.${system}.zeroclaw-web;
+      ox1337claw-web = ox1337claw.packages.${system}.ox1337claw-web;
     })
   ];
 
-  services.zeroclaw.instances.me = {
+  services.ox1337claw.instances.me = {
     # ... settings, environmentFile ...
-    webUiPackage = pkgs.zeroclaw-web; # default when overlaid; null skips the package default
+    webUiPackage = pkgs.ox1337claw-web; # default when overlaid; null skips the package default
   };
 }
 ```
 
 When `webUiPackage` is set (and `settings.gateway.web_dist_dir` is unset),
 the module defaults `settings.gateway.web_dist_dir` to
-`${webUiPackage}/share/zeroclaw-web`. An explicit
+`${webUiPackage}/share/ox1337claw-web`. An explicit
 `settings.gateway.web_dist_dir` always wins over the bundle default;
 `webUiPackage = null` leaves the package-derived key unset (an explicit
 `web_dist_dir` still applies, and the gateway may still auto-detect existing
@@ -122,7 +122,7 @@ The module is `attrsOf submodule`-shaped, so multiple instances on one host
 look identical to one instance:
 
 ```nix
-services.zeroclaw.instances = {
+services.ox1337claw.instances = {
   alice = { environmentFile = "/run/secrets/alice/identity.env"; settings = { ... }; };
   bob   = { environmentFile = "/run/secrets/bob/identity.env";   settings = { ... }; };
 };
@@ -139,12 +139,12 @@ instance creates it and the others set `createUser = false`.
 
 | Option | Type | Default | Purpose |
 |---|---|---|---|
-| `package` | `package` | `pkgs.zeroclaw` (via `mkPackageOption`) | Override for out-of-tree builds. |
-| `webUiPackage` | `nullOr package` | `pkgs.zeroclaw-web` (or `null` without overlay) | Dashboard bundle. `null` skips the package-derived `web_dist_dir` default. |
-| `user` | `str` | `"zeroclaw-<name>"` | System user. |
-| `group` | `str` | `"zeroclaw-<name>"` | System group. |
+| `package` | `package` | `pkgs.ox1337claw` (via `mkPackageOption`) | Override for out-of-tree builds. |
+| `webUiPackage` | `nullOr package` | `pkgs.ox1337claw-web` (or `null` without overlay) | Dashboard bundle. `null` skips the package-derived `web_dist_dir` default. |
+| `user` | `str` | `"ox1337claw-<name>"` | System user. |
+| `group` | `str` | `"ox1337claw-<name>"` | System group. |
 | `createUser` | `bool` | `true` | Set `false` to bring your own user. |
-| `dataDir` | `path` | `"/var/lib/zeroclaw-<name>"` | State directory. Created via `systemd-tmpfiles` so any absolute path works (`/var/lib/...`, `/srv/...`, etc.). |
+| `dataDir` | `path` | `"/var/lib/ox1337claw-<name>"` | State directory. Created via `systemd-tmpfiles` so any absolute path works (`/var/lib/...`, `/srv/...`, etc.). |
 | `settings` | `submodule { freeformType = (pkgs.formats.toml { }).type; }` | `{}` | Rendered to `${dataDir}/config.toml`. |
 | `environmentFile` | `nullOr path` | `null` | systemd `EnvironmentFile=`. Substituted into `settings` strings at start. |
 | `extraConfig` | `lines` | `""` | Raw TOML parsed and deep-merged over rendered `settings` (escape hatch; wins on conflict). |
@@ -154,7 +154,7 @@ If you need to override a `serviceConfig` field (e.g. add `MemoryMax`),
 use the standard NixOS pattern rather than a module-level escape hatch:
 
 ```nix
-systemd.services."zeroclaw-me".serviceConfig.MemoryMax = lib.mkForce "1G";
+systemd.services."ox1337claw-me".serviceConfig.MemoryMax = lib.mkForce "1G";
 ```
 
 See `module.nix`'s inline option `description` blocks for the full
@@ -183,7 +183,7 @@ Nix store:
 2. **`environmentFile` + ZeroClaw-native env-var lookups** for any config
    keys ZeroClaw natively resolves from the environment (e.g.
    `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, `ZEROCLAW_PROVIDER`,
-   `ZEROCLAW_MODEL` — see `crates/zeroclaw-config/src/schema.rs`
+   `ZEROCLAW_MODEL` — see `crates/ox1337claw-config/src/schema.rs`
    upstream for the full list). Same end result — no secret in the
    rendered TOML — and you can omit the field from `settings` entirely.
 
@@ -239,8 +239,8 @@ plugin load fails with a memory-protection error while the rest of the daemon
 runs normally, which is the intended default: plugins are off unless the
 operator enables them. An instance that runs plugins must override the
 setting on its own unit, for example
-`systemd.services."zeroclaw-<name>".serviceConfig.MemoryDenyWriteExecute = lib.mkForce false;`
-for the instance `services.zeroclaw.instances.<name>`, and accepts the wider
+`systemd.services."ox1337claw-<name>".serviceConfig.MemoryDenyWriteExecute = lib.mkForce false;`
+for the instance `services.ox1337claw.instances.<name>`, and accepts the wider
 memory surface that comes with it.
 
 Resource caps (`MemoryMax`, `CPUQuota`, etc.) are intentionally **not** set
@@ -249,7 +249,7 @@ depending on workload, and per-host tuning belongs in the caller's config.
 To add them, override the generated unit directly:
 
 ```nix
-systemd.services."zeroclaw-me".serviceConfig = {
+systemd.services."ox1337claw-me".serviceConfig = {
   MemoryMax = "1G";
   CPUQuota = "200%";
 };

@@ -8,7 +8,7 @@ use crossterm::{
 };
 use std::io::{BufRead, Write};
 
-pub use zeroclaw_infra::cli_input::{TerminalUtf8EraseGuard, ensure_terminal_utf8_erase};
+pub use ox1337claw_infra::cli_input::{TerminalUtf8EraseGuard, ensure_terminal_utf8_erase};
 
 const SECRET_MASK_MAX: usize = 24;
 

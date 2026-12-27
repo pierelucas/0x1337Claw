@@ -64,7 +64,7 @@ fn reload_serves_the_saved_address_unless_the_command_line_sets_it() {
         save(first);
 
         let log = std::fs::File::create(dir.path().join("daemon.log")).unwrap();
-        let mut command = Command::new(env!("CARGO_BIN_EXE_zeroclaw"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_0x1337claw"));
         for (key, _) in std::env::vars_os() {
             if key.to_string_lossy().starts_with("ZEROCLAW_") {
                 command.env_remove(key);

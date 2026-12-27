@@ -5,7 +5,7 @@ last-reviewed: 2026-09-07
 relates-to:
   - FND-001
   - ADR-003
-  - crates/zeroclaw-plugins
+  - crates/ox1337claw-plugins
 ---
 
 # Plugin Protocol
@@ -17,7 +17,7 @@ plugin components.
 
 A plugin is a self-contained WebAssembly component that ZeroClaw loads at
 runtime to add a capability the core binary does not ship. It lives in its own
-directory under `~/.zeroclaw/plugins/`, alongside a manifest that names it and
+directory under `~/.ox1337claw/plugins/`, alongside a manifest that names it and
 declares what it provides. ZeroClaw discovers it on startup, verifies it, and
 wires its exported functions into the running agent so they behave like
 built-in capabilities: a tool plugin shows up to the model as just another
@@ -26,7 +26,7 @@ a channel plugin behaves as a messaging channel, a memory plugin as a storage
 backend.
 
 A plugin can provide one or more of the capabilities defined in
-`PluginCapability` (`crates/zeroclaw-plugins/src/lib.rs`): a callable tool, a
+`PluginCapability` (`crates/ox1337claw-plugins/src/lib.rs`): a callable tool, a
 messaging channel, a memory backend, an observability backend, or a bundle of
 markdown skills. The skill case is special: it ships no WASM at all, just a
 `skills/` directory of markdown, which is why it is the one capability that
@@ -108,12 +108,12 @@ before you design around a capability that is not there.
 ## Architecture
 
 ZeroClaw plugins are WebAssembly components defined by WIT interfaces under
-`wit/v0/` and hosted through direct `wasmtime` (`crates/zeroclaw-plugins`). A
+`wit/v0/` and hosted through direct `wasmtime` (`crates/ox1337claw-plugins`). A
 plugin is compiled to a WASI Preview 2 component (`wasm32-wasip2`) that exports
 one of the plugin worlds (`tool-plugin`, `channel-plugin`, `memory-plugin`) and
 imports the host interfaces declared by that world in `wit/v0/`.
 
-The host lives in `crates/zeroclaw-plugins/src/component.rs`. It holds one
+The host lives in `crates/ox1337claw-plugins/src/component.rs`. It holds one
 async-enabled `wasmtime::Engine`, generates the world bindings with
 `wasmtime::component::bindgen!` from `wit/v0`, and wires a sandboxed WASI p2
 surface into each world's linker. Per-store host state (`PluginState`) carries a
@@ -129,7 +129,7 @@ The three world bridges map each WIT world onto the runtime's native traits:
 
 | World | Bridge module | Runtime surface |
 |-------|---------------|-----------------|
-| `tool-plugin` | `runtime.rs`, `wasm_tool.rs` | `zeroclaw_api::tool::Tool` |
+| `tool-plugin` | `runtime.rs`, `wasm_tool.rs` | `ox1337claw_api::tool::Tool` |
 | `channel-plugin` | `wasm_channel.rs` | channel trait |
 | `memory-plugin` | `wasm_memory.rs` | memory backend trait |
 
@@ -146,7 +146,7 @@ to register. The runtime now resolves an explicitly declared
 `[channels.plugin.<alias>]` binding, constructs its `WasmChannel`, and registers
 it from the configured alias; that alias-aware construction and runtime config
 resolution landed in
-[#10146](https://github.com/zeroclaw-labs/zeroclaw/pull/10146). A channel can
+[#10146](https://github.com/ox1337claw-labs/ox1337claw/pull/10146). A channel can
 also opt into the generic gateway-owned POST webhook ingress described below;
 vendor tunnels, polling clients, and other transports remain follow-ups. The memory bridge
 (`WasmMemory`) is in the same position one step earlier: the adapter implements
@@ -164,7 +164,7 @@ my-plugin/
   plugin.wasm      # Compiled WASM module (optional for skill-only plugins)
 ```
 
-Plugins are discovered from `~/.zeroclaw/plugins/` (configurable via
+Plugins are discovered from `~/.ox1337claw/plugins/` (configurable via
 `plugins.plugins_dir` in config).
 
 ## Registry search and install
@@ -174,22 +174,22 @@ plugins. A registry is only a JSON index used at command time to discover and
 download a plugin archive:
 
 ```bash
-zeroclaw plugin search calendar
-zeroclaw plugin install team-calendar
-zeroclaw plugin install team-calendar@0.2.0
-zeroclaw plugin search calendar --registry https://example.invalid/registry.json
-zeroclaw plugin install team-calendar --registry https://example.invalid/registry.json
+ox1337claw plugin search calendar
+ox1337claw plugin install team-calendar
+ox1337claw plugin install team-calendar@0.2.0
+ox1337claw plugin search calendar --registry https://example.invalid/registry.json
+ox1337claw plugin install team-calendar --registry https://example.invalid/registry.json
 ```
 
-`zeroclaw plugin search` fetches registry metadata and matches the query against
+`ox1337claw plugin search` fetches registry metadata and matches the query against
 plugin names and descriptions. It does not install, enable, or execute plugin
 code.
 
-The fetched index is cached. `zeroclaw plugin list` reads that cache and shows
+The fetched index is cached. `ox1337claw plugin list` reads that cache and shows
 one package row alongside the host-admitted installed record, without fetching
 or treating registry metadata as proof that code was installed.
 
-`zeroclaw plugin install <name>` resolves the name from the registry, downloads
+`ox1337claw plugin install <name>` resolves the name from the registry, downloads
 the selected zip archive, verifies the optional SHA-256 digest, safely extracts
 the archive, and then hands the extracted plugin directory to the same
 admission path a local install uses. Admission (`PluginHost::admit_source`)
@@ -214,11 +214,11 @@ registry index, so registry publishers should order repeated names
 intentionally.
 
 ```bash
-zeroclaw plugin install ./my-plugin
-zeroclaw plugin install ./my-plugin/manifest.toml
+ox1337claw plugin install ./my-plugin
+ox1337claw plugin install ./my-plugin/manifest.toml
 ```
 
-`zeroclaw plugin update` replaces an installed package through the same
+`ox1337claw plugin update` replaces an installed package through the same
 admission (`PluginHost::admit_update`) with the identity decided the other way
 round: the named package must be installed, and the source must carry its
 name. The CLI refuses authority the new manifest adds unless `--allow` accepts
@@ -228,16 +228,16 @@ before renaming it into the installed package's place. The operator-facing
 contract is in [Updating a plugin](../plugins/index.md#updating-a-plugin).
 
 ```bash
-zeroclaw plugin update team-calendar
-zeroclaw plugin update team-calendar@0.2.0 --registry https://example.invalid/registry.json
-zeroclaw plugin update --all
-zeroclaw plugin update my-plugin --from ./my-plugin
+ox1337claw plugin update team-calendar
+ox1337claw plugin update team-calendar@0.2.0 --registry https://example.invalid/registry.json
+ox1337claw plugin update --all
+ox1337claw plugin update my-plugin --from ./my-plugin
 ```
 
 The default registry URL is:
 
 ```text
-https://raw.githubusercontent.com/zeroclaw-labs/zeroclaw-plugins/main/registry.json
+https://raw.githubusercontent.com/ox1337claw-labs/ox1337claw-plugins/main/registry.json
 ```
 
 For private or staged registries, use `--registry <url>` per command or set
@@ -274,7 +274,7 @@ host may take at most 10 seconds, and a response may go at most 30 seconds
 without delivering data, both before its headers arrive and between reads of
 its body. Fetching the index must finish within 30 seconds, and downloading an
 archive within 30 minutes. A stalled registry or archive host therefore fails
-`zeroclaw plugin search` or `zeroclaw plugin install` instead of leaving it
+`ox1337claw plugin search` or `ox1337claw plugin install` instead of leaving it
 waiting, while a slow archive download that keeps delivering data is limited
 only by the 30-minute bound.
 
@@ -318,7 +318,7 @@ skills and between bundles.
 ### Capabilities
 
 `capabilities` is a non-empty list of `PluginCapability` values, defined in
-`crates/zeroclaw-plugins/src/lib.rs` (serialized `snake_case`). Each value
+`crates/ox1337claw-plugins/src/lib.rs` (serialized `snake_case`). Each value
 selects the WIT world the plugin exports (`tool`, `channel`, `memory`), names an
 observability backend (`observer`), or marks a markdown-only skill bundle
 (`skill`). Read the enum for the canonical set; it is the source of truth and
@@ -332,7 +332,7 @@ bundle (`validate_manifest_shape` in `host.rs`).
 ### Permissions
 
 `permissions` is a list of `PluginPermission` values, also defined in
-`crates/zeroclaw-plugins/src/lib.rs`. Read the enum for the canonical set.
+`crates/ox1337claw-plugins/src/lib.rs`. Read the enum for the canonical set.
 
 Be aware of the gap between declared and enforced: in the component host today
 `config_read`, `http_client`, `socket_client`, `websocket_client`, `state_read`,
@@ -376,7 +376,7 @@ gate them (see Host imports below).
 ## WIT interfaces
 
 The plugin contract is the set of WIT files in `wit/v0/`, package
-`zeroclaw:plugin@0.1.0`. Every item is gated behind
+`ox1337claw:plugin@0.1.0`. Every item is gated behind
 `@unstable(feature = plugins-wit-v0)` until the package stabilizes; see
 `wit/VERSIONING.md` for the compatibility rules. The interfaces below are
 summarized for orientation; the `.wit` files are authoritative for the exact
@@ -470,7 +470,7 @@ plus exactly the host imports its grants and adapter opt-ins jointly enable.
 
 ZeroClaw-owned imports share a fixed safety budget per host-dispatched service
 frame. The canonical ceiling is `MAX_HOST_CALLS_PER_FRAME` in
-`crates/zeroclaw-plugins/src/component.rs`. On exhaustion, logging becomes a
+`crates/ox1337claw-plugins/src/component.rs`. On exhaustion, logging becomes a
 no-op, inbound polling reports empty, and public-config, secret, state, or
 dispatch calls return `unavailable`. A new frame resets the budget. This
 ceiling is fixed host policy, not duplicated operator configuration.
@@ -661,10 +661,10 @@ A full queue, an over-cap record, or an exhausted budget all drop the newest
 record; the drain thread reports the accumulated drop count after each write
 and on an idle wake, so the loss stays observable even when no accepted
 record ever follows the rejected ones. `plugin-action` and `plugin-outcome` mirror the closed
-`Action` / `EventOutcome` taxonomies in `zeroclaw-log`; there is no escape-hatch
+`Action` / `EventOutcome` taxonomies in `ox1337claw-log`; there is no escape-hatch
 variant on purpose. Do not call `wasi:logging` directly, plugin events would be
 formatted inconsistently and would not reach all of the destinations
-`zeroclaw_log` writes to.
+`ox1337claw_log` writes to.
 
 ### `config`
 
@@ -915,23 +915,23 @@ nothing. On this release the grant alone governs that check: the declaration is
 not additionally intersected with it at request time, so declaring a host
 neither grants it nor bounds a grant the operator authored. Intersecting the
 two is later rollout work under
-[#8850](https://github.com/zeroclaw-labs/zeroclaw/issues/8850).
+[#8850](https://github.com/ox1337claw-labs/ox1337claw/issues/8850).
 
-What the declaration buys is the install ceremony. `zeroclaw plugin install`
+What the declaration buys is the install ceremony. `ox1337claw plugin install`
 seeds it into the `[[plugins.entries]]` row it creates, so a first install of a
 plugin that declares its destinations works without the operator transcribing
 hosts, and the seeded values are printed. It never extends a row that already
 exists: an upgrade whose declaration grew prints the difference plus the exact
-`zeroclaw config set` command, and the operator applies it. `zeroclaw plugin
+`ox1337claw config set` command, and the operator applies it. `ox1337claw plugin
 update` seeds nothing at all, not even into a row it creates, and prints the
-same difference. `zeroclaw plugin list` reports the same gap as a standing
+same difference. `ox1337claw plugin list` reports the same gap as a standing
 diagnostic. Declare the destinations your code actually contacts, and treat a
 growing declaration as something every operator has to approve on every
 upgrade.
 
 A channel instance's row is created when an operator binds its alias, with
-`zeroclaw plugin bind <package> --channel-alias <alias>` or with
-`zeroclaw plugin install <source> --channel-alias <alias>`, and the declaration
+`ox1337claw plugin bind <package> --channel-alias <alias>` or with
+`ox1337claw plugin install <source> --channel-alias <alias>`, and the declaration
 is seeded into it only on an explicit `--egress declared`. `--egress none`
 binds with an empty grant instead, and a bind that would create the row with
 neither flag refuses and lists your declared hosts. For a channel instance the
@@ -951,7 +951,7 @@ reported as having lost destinations.
 
 ## WASI Component Host
 
-The host (`crates/zeroclaw-plugins/src/component.rs`) compiles and instantiates
+The host (`crates/ox1337claw-plugins/src/component.rs`) compiles and instantiates
 components against a single async `wasmtime::Engine`. How a `.wasm` file is
 loaded depends on the build's execution backend:
 
@@ -1041,7 +1041,7 @@ plugin boundary as 32-bit by construction.
 ## Signatures
 
 Plugin manifests may carry an Ed25519 signature
-(`crates/zeroclaw-plugins/src/signature.rs`). The signature is base64url-encoded
+(`crates/ox1337claw-plugins/src/signature.rs`). The signature is base64url-encoded
 over the canonical manifest bytes (the parsed TOML with only the exact root
 `signature` and `publisher_key` entries removed); the publisher's public key is
 hex-encoded. Nested schema properties with those names remain signed. The host
@@ -1087,7 +1087,7 @@ backend, precompile the component to a `.cwasm` with a matching wasmtime and shi
 that instead, since such a host deserializes rather than compiles on load.
 
 The host's tool-plugin tests do not depend on a published artifact:
-`crates/zeroclaw-plugins/tests/fixtures/tool-fixture` is an in-tree component
+`crates/ox1337claw-plugins/tests/fixtures/tool-fixture` is an in-tree component
 built from source at test time, and `reference_plugin.rs` and
 `reference_plugin_e2e.rs` drive it through the same `PluginHost`,
 `config_schema`, and config-resolution paths the daemon runs. If the fixture
@@ -1101,10 +1101,10 @@ cannot be built, those tests fail.
 
 ```sh
 # Copy to plugin directory
-zeroclaw plugin install /path/to/my-plugin/
+ox1337claw plugin install /path/to/my-plugin/
 
 # Or manually
-cp -r my-plugin/ ~/.zeroclaw/plugins/my-plugin/
+cp -r my-plugin/ ~/.ox1337claw/plugins/my-plugin/
 ```
 
 </div>
@@ -1112,15 +1112,15 @@ cp -r my-plugin/ ~/.zeroclaw/plugins/my-plugin/
 ## Configuration
 
 Operator values currently enter through generic string-map storage: edit
-`[[plugins.entries]]` in TOML, or use `zeroclaw config set` once the instance's
+`[[plugins.entries]]` in TOML, or use `ox1337claw config set` once the instance's
 entry exists. A tool install seeds its default-binding entry. A channel key
 depends on its configured alias, so a channel instance's entry is seeded when
-that alias is bound, by `zeroclaw plugin bind <package> --channel-alias <alias>`
-or by `zeroclaw plugin install <source> --channel-alias <alias>`. The
+that alias is bound, by `ox1337claw plugin bind <package> --channel-alias <alias>`
+or by `ox1337claw plugin install <source> --channel-alias <alias>`. The
 alias-aware construction that resolves a channel's typed config from that
 configured alias landed in
-[#10146](https://github.com/zeroclaw-labs/zeroclaw/pull/10146).
-`zeroclaw plugin info <package>` prints every key the package owns, for
+[#10146](https://github.com/ox1337claw-labs/ox1337claw/pull/10146).
+`ox1337claw plugin info <package>` prints every key the package owns, for
 migration and later edits: the tool binding's, and one per bound alias when the
 installed version owns instance state and an instance can be named by that
 alias. Each such bound alias also gets that instance's readiness, with or
@@ -1130,7 +1130,7 @@ Schema-driven forms and inline field help are not
 implemented yet. The current surfaces are:
 
 - **The CLI** handles plugin lifecycle with `list`, `search`, `install`,
-  `bind`, `remove`, `info`, and `migrate`. `zeroclaw config set` writes
+  `bind`, `remove`, `info`, and `migrate`. `ox1337claw config set` writes
   individual raw plugin values; it does not interpret the plugin's schema.
 - **zerocode** can edit ZeroClaw's static plugin-host settings, but does not yet
   generate per-plugin fields from `config_schema`.
@@ -1145,7 +1145,7 @@ implemented yet. The current surfaces are:
 
 The static config schema supplies the generic storage and secret-marking path,
 not a dynamic per-plugin editor. The plugin config types in
-`crates/zeroclaw-config/src/schema.rs` carry `#[prefix = "plugins"]`,
+`crates/ox1337claw-config/src/schema.rs` carry `#[prefix = "plugins"]`,
 `#[prefix = "plugins.entries"]`, and `#[prefix = "plugins.security"]`, and the
 `Configurable` derive turns each prefixed field into a generic config path.
 Secret fields (a plugin entry's `config` map is marked `#[secret]`) encrypt at
@@ -1180,7 +1180,7 @@ execution backend ships:
   native code. On hosts without a native backend, such as 32-bit ARM,
   wasmtime targets Pulley by itself.
 
-These delegate to the `zeroclaw-plugins` crate features
+These delegate to the `ox1337claw-plugins` crate features
 (`plugins-wasmtime`, `plugins-wasm-cranelift`, `plugins-wasm-pulley`) that wire
 up `wasmtime`. The load path keys off whether the Cranelift compiler is in the
 build, as described under WASI Component Host. Read the feature comments in the
@@ -1204,7 +1204,7 @@ artifact carries the host, and what proves it:
 | GHCR `all-features` image | Cranelift, Pulley, and runtime-only all compiled in | `.wasm` | none |
 | GHCR `minimal` and `default-features` images | none | none | |
 | Desktop bundles (dmg, deb, AppImage, msi, setup exe) | Cranelift: the standard sidecar build uses the target's generated `dist` features (plus `embedded-web` on macOS) | `.wasm` | source wiring in `scripts/desktop/prepare-kernel.sh`; desktop bundles have no plugin smoke gate |
-| `cargo install zeroclaw` and the `install.sh` source build | none by default; opt in with `--features plugins-wasm-cranelift` | `.wasm` with the opt-in | |
+| `cargo install ox1337claw` and the `install.sh` source build | none by default; opt in with `--features plugins-wasm-cranelift` | `.wasm` with the opt-in | |
 | Homebrew core | formula-owned, outside this repository | | |
 
 Limits that hold for every artifact with the host:
@@ -1237,7 +1237,7 @@ Limits that hold for every artifact with the host:
 
 ### Interrupted installation recovery
 
-`zeroclaw plugin remove <name>` can recover an unloaded, empty or structurally
+`ox1337claw plugin remove <name>` can recover an unloaded, empty or structurally
 incomplete package directory that holds only what an install writes: a
 manifest naming that package, the component file at `wasm_path` with the
 folders on its way, and, for a skill plugin, a `skills/` tree of folders and

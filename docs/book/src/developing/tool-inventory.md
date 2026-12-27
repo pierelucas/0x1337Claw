@@ -12,18 +12,18 @@ This is a classification map, not a removal plan. Do not remove or externalize a
 tool until the replacement preserves the operator contract: config, security
 policy, tool receipts, audit visibility, compatibility, and rollback. That rule
 is the accepted lighter-core policy from
-[RFC #6165](https://github.com/zeroclaw-labs/zeroclaw/issues/6165); see
+[RFC #6165](https://github.com/ox1337claw-labs/ox1337claw/issues/6165); see
 [Replacement-First Policy](#replacement-first-policy).
 
 The runtime registry source of truth is
-`crates/zeroclaw-runtime/src/tools/mod.rs`, especially `default_tools`,
+`crates/ox1337claw-runtime/src/tools/mod.rs`, especially `default_tools`,
 `all_tools_with_runtime`, and `register_skill_tools_with_context_and_runtime`.
-The shared tool implementations live primarily under `crates/zeroclaw-tools/`.
+The shared tool implementations live primarily under `crates/ox1337claw-tools/`.
 
 ## Default model-visible selection
 
 The canonical minimal selection is `CORE_TOOL_NAMES` in
-`crates/zeroclaw-config/src/builtin_tools.rs`: eleven built-ins, narrowed by
+`crates/ox1337claw-config/src/builtin_tools.rs`: eleven built-ins, narrowed by
 existing agent and caller policy. The default, `[tools].optional = ["*"]`, is
 full; under minimal, additional built-ins must be named in `[tools].optional`
 before construction. See [Minimal and full tools](../tools/overview.md#minimal-and-full-tools)
@@ -72,7 +72,7 @@ product integrations.
 | `TodoWrite` | Maintains the agent's structured task list inside the runtime tool surface; keep its stable tool name and lifecycle behavior in core. |
 | `read_skill` and skill-defined tools with `kind = "shell"`, `kind = "http"`, or `kind = "builtin"` | Skills are an intended extension surface, but the runtime bridge that turns installed skills into tools is core. |
 
-`model_routing_config upsert_agent` is a partial-update surface: omitted agent, risk-profile, and runtime-profile fields remain unchanged, and its dirty-path save preserves unrelated TOML values and comments. Explicit risk or runtime controls isolate the named agent's profile before mutation rather than changing a shared profile. Because same-risk automatic delegation compares profile names, isolating an explicit risk-profile change can remove that implicit relationship with former profile peers; configure the peers as explicit delegates when that reach should remain. The tool refuses to modify an older on-disk schema until `zeroclaw config migrate` updates it. The tool still writes outside config-commit admission, so runtime publication and same-path concurrent-writer coordination remain separate concerns.
+`model_routing_config upsert_agent` is a partial-update surface: omitted agent, risk-profile, and runtime-profile fields remain unchanged, and its dirty-path save preserves unrelated TOML values and comments. Explicit risk or runtime controls isolate the named agent's profile before mutation rather than changing a shared profile. Because same-risk automatic delegation compares profile names, isolating an explicit risk-profile change can remove that implicit relationship with former profile peers; configure the peers as explicit delegates when that reach should remain. The tool refuses to modify an older on-disk schema until `ox1337claw config migrate` updates it. The tool still writes outside config-commit admission, so runtime publication and same-path concurrent-writer coordination remain separate concerns.
 
 ## Feature-Gate Candidates
 
@@ -92,7 +92,7 @@ boundaries because they add platform, dependency, network, or UI surface area.
 | `screenshot`, `image_info`, `read_image`, `canvas` | Visual/UI tool surface. | Keep for now; classify with the visual/UI tool surface once plugin and dashboard boundaries settle. |
 | `llm_task` | Provider-dependent subtask execution. | Keep until provider-scoped subtask execution has a separate contract from delegation. |
 | `security_ops` | Config-gated security operations. | Keep gated; security operations need first-party policy visibility until a plugin can advertise equivalent permissions, receipts, and rollback. |
-| `verifiable_intent` | Config-gated trust policy. **The `vi_verify` tool is temporarily withheld from the model-visible registry.** | Keep gated and first-party; intent issuance and verification affect trust policy and should stay first-party until the credential boundary is stable. No chain verifier exists yet, so `vi_verify` is not registered even when `verifiable_intent.enabled = true`; enabling the section now only emits a warning naming that gap, traced at process startup, again on each daemon reload, and once more when a `zeroclaw config patch` turns the section from disabled to enabled, and reported by `zeroclaw doctor` and the config API as the `verifiable_intent_tool_withheld` validation warning so it survives `observability.log_persistence = "none"`. Withholding the tool does not remove the issuance and verification library paths, which remain available to embedders. Restore registration only behind a verify-and-evaluate path that consumes a verified chain result, retiring both channels in that same change. |
+| `verifiable_intent` | Config-gated trust policy. **The `vi_verify` tool is temporarily withheld from the model-visible registry.** | Keep gated and first-party; intent issuance and verification affect trust policy and should stay first-party until the credential boundary is stable. No chain verifier exists yet, so `vi_verify` is not registered even when `verifiable_intent.enabled = true`; enabling the section now only emits a warning naming that gap, traced at process startup, again on each daemon reload, and once more when a `ox1337claw config patch` turns the section from disabled to enabled, and reported by `ox1337claw doctor` and the config API as the `verifiable_intent_tool_withheld` validation warning so it survives `observability.log_persistence = "none"`. Withholding the tool does not remove the issuance and verification library paths, which remain available to embedders. Restore registration only behind a verify-and-evaluate path that consumes a verified chain result, retiring both channels in that same change. |
 | Hardware probes (`hardware_board_info`, `hardware_memory_map`, `hardware_memory_read`) | Peripheral-gated hardware access. | Keep first-party while hardware tools are added through the peripheral registry path and touch physical devices under ZeroClaw permission rules. |
 
 `web_fetch` is [tier 1](#tier-1-core) because FND-001 D5 lists it as core, and
@@ -147,7 +147,7 @@ evidence:
 
 A tier says where a built-in agent tool belongs under the runtime composition
 contract proposed in
-[PR #11090](https://github.com/zeroclaw-labs/zeroclaw/pull/11090): constructed
+[PR #11090](https://github.com/ox1337claw-labs/ox1337claw/pull/11090): constructed
 by the runtime, or a candidate for an application-owned tool source. The tier
 test is whether the tool can be built from that contract's `ToolRequest` alone,
 that is from `config`, `agent_alias`, the resolved `SecurityPolicy`, the
@@ -162,10 +162,10 @@ judgment calls. If the contract changes before it merges, update the tier test
 here to match.
 
 This classification is a proposal for
-[#10998](https://github.com/zeroclaw-labs/zeroclaw/issues/10998), which
+[#10998](https://github.com/ox1337claw-labs/ox1337claw/issues/10998), which
 requires the approved core set, and the rationale for any deviation, to be
 recorded on the runtime and gateway delivery tracker,
-[#7432](https://github.com/zeroclaw-labs/zeroclaw/issues/7432).
+[#7432](https://github.com/ox1337claw-labs/ox1337claw/issues/7432).
 
 Tiers record who constructs a tool under the composition contract; the buckets
 above record its long-term home, so a tool can be tier 2 and an
@@ -181,7 +181,7 @@ delete tools, which the agent registry does not register; and `skills_list`,
 registers.
 
 A test checks the three tier tables below against
-`crates/zeroclaw-tools/src/inventory.rs`, so edit both together.
+`crates/ox1337claw-tools/src/inventory.rs`, so edit both together.
 
 ### Tier 1: core
 
@@ -232,7 +232,7 @@ keeps constructing them.
 | Built outside the factory | `execute_pipeline`, `tool_search`, `mcp_resources`, `mcp_prompts` | Minted by the scoped registry assembly from the registry itself or from the MCP registry. |
 
 The shared memory tool name list is `MEMORY_TOOL_NAMES` in
-`crates/zeroclaw-tools/src/lib.rs`.
+`crates/ox1337claw-tools/src/lib.rs`.
 
 ### Tier 3: optional
 
@@ -305,7 +305,7 @@ move:
   registry.
 
 None of these changes is proposed.
-[PR #11090](https://github.com/zeroclaw-labs/zeroclaw/pull/11090) keeps these
+[PR #11090](https://github.com/ox1337claw-labs/ox1337claw/pull/11090) keeps these
 internals out of `ToolRequest` so that they do not become public contract, and
 a live config handle would cut across its rule that a request belongs to one
 config generation.
@@ -320,7 +320,7 @@ config generation.
 
 ## Replacement-First Policy
 
-[RFC #6165](https://github.com/zeroclaw-labs/zeroclaw/issues/6165) is the
+[RFC #6165](https://github.com/ox1337claw-labs/ox1337claw/issues/6165) is the
 accepted policy for moving working built-in integrations out of the core. Cite
 it in every removal, feature-gate, or migration review, and hold the proposal
 to these rules:
@@ -335,7 +335,7 @@ to these rules:
 - The RFC does not pre-approve any individual removal, feature gate, migration,
   or runtime behavior change.
 - Schema V4 cleanup is a separate decision under
-  [#8310](https://github.com/zeroclaw-labs/zeroclaw/issues/8310). It does not
+  [#8310](https://github.com/ox1337claw-labs/ox1337claw/issues/8310). It does not
   create a blanket exception for removing a working integration without a
   replacement path.
 

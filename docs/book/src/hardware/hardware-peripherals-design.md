@@ -132,7 +132,7 @@ ZeroClaw on Pi; GPIO via rppal or sysfs. No separate firmware.
 
 ## 5. CLI and Config
 
-See the [CLI reference](../reference/cli.md) for `zeroclaw hardware` / `zeroclaw peripheral` subcommands and the [Config reference](../reference/config.md) for the `[peripherals]` and `[[peripherals.boards]]` fields.
+See the [CLI reference](../reference/cli.md) for `ox1337claw hardware` / `ox1337claw peripheral` subcommands and the [Config reference](../reference/config.md) for the `[peripherals]` and `[[peripherals.boards]]` fields.
 
 ## 6. Architecture: Peripheral as Extension Point
 
@@ -199,7 +199,7 @@ Simple JSON over serial for boards without gRPC support:
 
 ## 8. Firmware (Separate Repo or Crate)
 
-- **zeroclaw-firmware** or **zeroclaw-peripheral**: a separate crate/workspace.
+- **ox1337claw-firmware** or **ox1337claw-peripheral**: a separate crate/workspace.
 - Targets: `thumbv7em-none-eabihf` (STM32), `armv7-unknown-linux-gnueabihf` (RPi), etc.
 - Uses `embassy` or Zephyr for STM32.
 - Implements the protocol above.
@@ -210,11 +210,11 @@ Simple JSON over serial for boards without gRPC support:
 The subsystem is built in layers; each is independently usable. Rather than
 tracking phase status here (which drifts as work lands), the layers are:
 
-- **Skeleton.** The `Peripheral` trait, config schema, and `zeroclaw peripheral`
+- **Skeleton.** The `Peripheral` trait, config schema, and `ox1337claw peripheral`
   CLI. The `--peripheral` flag wires a board into the agent.
-- **Host-mediated discovery.** `zeroclaw hardware discover` enumerates USB
+- **Host-mediated discovery.** `ox1337claw hardware discover` enumerates USB
   devices by VID/PID; the board registry maps them to architecture and name;
-  `zeroclaw hardware introspect <path>` reports the memory map and peripheral
+  `ox1337claw hardware introspect <path>` reports the memory map and peripheral
   list.
 - **Serial / probe transport.** `SerialPeripheral` carries the JSON protocol
   over USB CDC; the `probe` feature adds probe-rs SWD for flash, memory map, and
@@ -222,7 +222,7 @@ tracking phase status here (which drifts as work lands), the layers are:
 - **RAG pipeline.** Datasheets are indexed and injected into LLM context on
   hardware queries.
 
-  **Usage:** `zeroclaw config set peripherals.datasheet-dir docs/datasheets`.
+  **Usage:** `ox1337claw config set peripherals.datasheet-dir docs/datasheets`.
   Place `.md` or `.txt` files named by board (e.g. `nucleo-f401re.md`,
   `rpi-gpio.md`). Files in `_generic/` or named `generic.md` apply to all
   boards. Chunks are retrieved by keyword match and injected into the user

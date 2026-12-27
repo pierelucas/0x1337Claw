@@ -18,7 +18,7 @@ what matters is which machine the browser runs on. That fact drives Decision 1.
 ## Decision 1: where the redirect lands
 
 **Option A (recommended): CLI loopback listener, gateway untouched.**
-`zeroclaw oidc login <alias> --browser` binds an ephemeral one-shot listener on
+`ox1337claw oidc login <alias> --browser` binds an ephemeral one-shot listener on
 `http://127.0.0.1:<random port>/callback` (the RFC 8252 native-app pattern; the
 IdP client registers the loopback redirect, any port), opens the system browser,
 receives the code, exchanges it with the PKCE verifier, prints the token on
@@ -57,7 +57,7 @@ the code B needs anyway (same PKCE core), so nothing is thrown away.
 
 ## Decision 2: CLI shape
 
-**Option A (recommended): `--browser` flag on the existing `zeroclaw oidc login
+**Option A (recommended): `--browser` flag on the existing `ox1337claw oidc login
 <alias>`.** One verb for "sign in interactively", flag picks the mechanism;
 device grant stays the default (works everywhere, including over SSH). No
 silent auto-fallback in either direction: picking the mechanism stays explicit,
@@ -65,7 +65,7 @@ matching the provider-selection ethos, though each flow's failure message names
 the other as the alternative.
 - Tradeoff: flag semantics to document; `login` help text grows.
 
-**Option B: a new `zeroclaw oidc browser-login <alias>` subcommand.** More
+**Option B: a new `ox1337claw oidc browser-login <alias>` subcommand.** More
 discoverable in `--help`, but two verbs for one action, and scripts must know
 which one their IdP supports.
 
@@ -155,7 +155,7 @@ The listener binds `127.0.0.1` only, one random port, single request lifetime.
 
 ## Cross-surface enrollment API (added for decision 2's requirement)
 
-zerocode deliberately cannot depend on the zeroclaw crates (the
+zerocode deliberately cannot depend on the ox1337claw crates (the
 `zerocode_no_zeroclaw_dep_gate` enforces it), and neither zerocode nor the
 webGUI holds IdP client credentials. So the shared surface is the gateway: a
 small, unauthenticated-by-necessity, rate-limited enrollment API that proxies

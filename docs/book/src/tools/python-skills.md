@@ -104,7 +104,7 @@ Build it:
 #### sh
 
 ```sh
-docker build -f Dockerfile.skill-exec -t zeroclaw-python-skills:local .
+docker build -f Dockerfile.skill-exec -t ox1337claw-python-skills:local .
 ```
 
 </div>

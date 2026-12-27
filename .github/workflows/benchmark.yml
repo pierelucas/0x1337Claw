@@ -37,7 +37,7 @@ env:
 
 jobs:
   authorize:
-    if: github.repository == 'zeroclaw-labs/zeroclaw' && github.ref == 'refs/heads/master'
+    if: github.repository == 'ox1337claw-labs/ox1337claw' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -68,7 +68,7 @@ jobs:
       - name: Check out the reviewed benchmark harness
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
-          repository: zeroclaw-labs/zeroclaw-ab
+          repository: ox1337claw-labs/ox1337claw-ab
           ref: ${{ env.BENCH_HARNESS }}
           path: harness
           persist-credentials: false

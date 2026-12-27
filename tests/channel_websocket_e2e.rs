@@ -2,7 +2,7 @@
 //! socket, held by a channel plugin across many `poll-message` calls, through
 //! the whole activation path an operator exercises.
 //!
-//! `crates/zeroclaw-plugins/tests/websocket_plugin_e2e.rs` proves reach and
+//! `crates/ox1337claw-plugins/tests/websocket_plugin_e2e.rs` proves reach and
 //! denial for a tool component, which gets a fresh store per call. A channel
 //! keeps one warm store and one connection between calls, so reconnect after a
 //! server close, shutdown, and denial on that path are different claims. This
@@ -33,20 +33,20 @@ use tokio::task::JoinHandle;
 use tokio_tungstenite::tungstenite::Message;
 use tokio_tungstenite::tungstenite::protocol::CloseFrame;
 use tokio_tungstenite::tungstenite::protocol::frame::coding::CloseCode;
-use zeroclaw_api::channel::{Channel, ChannelMessage, SendMessage};
-use zeroclaw_config::multi_agent::{PeerGroupConfig, PeerUsername};
-use zeroclaw_config::providers::{ChannelRef, ModelProviderRef};
-use zeroclaw_config::schema::{
+use ox1337claw_api::channel::{Channel, ChannelMessage, SendMessage};
+use ox1337claw_config::multi_agent::{PeerGroupConfig, PeerUsername};
+use ox1337claw_config::providers::{ChannelRef, ModelProviderRef};
+use ox1337claw_config::schema::{
     AliasedAgentConfig, AnthropicModelProviderConfig, Config, PluginChannelConfig,
     PluginEntryConfig, RiskProfileConfig,
 };
-use zeroclaw_plugins::PluginCapability;
-use zeroclaw_plugins::host::PluginHost;
-use zeroclaw_plugins::instance::PluginInstanceScope;
+use ox1337claw_plugins::PluginCapability;
+use ox1337claw_plugins::host::PluginHost;
+use ox1337claw_plugins::instance::PluginInstanceScope;
 
 const PACKAGE: &str = "channel-websocket-fixture";
 const MANIFEST: &str =
-    "crates/zeroclaw-plugins/tests/fixtures/channel-websocket-fixture/plugin-manifest.toml";
+    "crates/ox1337claw-plugins/tests/fixtures/channel-websocket-fixture/plugin-manifest.toml";
 
 /// Upper bound on every wait for an event that must happen.
 const STEP: Duration = Duration::from_secs(10);
@@ -67,7 +67,7 @@ fn fixture() -> PathBuf {
     FIXTURE
         .get_or_init(|| {
             let fixture_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                .join("crates/zeroclaw-plugins/tests/fixtures/channel-websocket-fixture");
+                .join("crates/ox1337claw-plugins/tests/fixtures/channel-websocket-fixture");
             let target_dir =
                 PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("channel-websocket-fixture");
             let status = Command::new(env!("CARGO"))
@@ -77,7 +77,7 @@ fn fixture() -> PathBuf {
                     "--locked",
                     "--quiet",
                     "--package",
-                    "zeroclaw-channel-websocket-plugin-fixture",
+                    "ox1337claw-channel-websocket-plugin-fixture",
                     "--target",
                     "wasm32-wasip2",
                     "--target-dir",
@@ -91,7 +91,7 @@ fn fixture() -> PathBuf {
             );
 
             let wasm = target_dir
-                .join("wasm32-wasip2/debug/zeroclaw_channel_websocket_plugin_fixture.wasm");
+                .join("wasm32-wasip2/debug/ox1337claw_channel_websocket_plugin_fixture.wasm");
             assert!(
                 wasm.is_file(),
                 "channel WebSocket fixture WASM was not produced"
@@ -255,7 +255,7 @@ async fn construct(config: Config) -> Vec<Arc<dyn Channel>> {
     config
         .validate()
         .expect("the activation declaration is valid operator config");
-    zeroclaw_runtime::plugin_runtime::configured_plugin_channels(Arc::new(config), None).await
+    ox1337claw_runtime::plugin_runtime::configured_plugin_channels(Arc::new(config), None).await
 }
 
 async fn construct_one(config: Config) -> Arc<dyn Channel> {
@@ -279,7 +279,7 @@ struct Listening {
 fn listen(channel: &Arc<dyn Channel>) -> Listening {
     let (tx, messages) = mpsc::channel(8);
     let listener = Arc::clone(channel);
-    let task = zeroclaw_spawn::spawn!(async move {
+    let task = ox1337claw_spawn::spawn!(async move {
         listener
             .listen(tx)
             .await
@@ -361,7 +361,7 @@ impl Gateway {
             changed: Notify::new(),
         });
         let acceptor = Arc::clone(&shared);
-        zeroclaw_spawn::spawn!(async move {
+        ox1337claw_spawn::spawn!(async move {
             loop {
                 let Ok((stream, _)) = listener.accept().await else {
                     break;
@@ -369,7 +369,7 @@ impl Gateway {
                 acceptor.accepted.fetch_add(1, Ordering::SeqCst);
                 acceptor.changed.notify_waiters();
                 let peer = Arc::clone(&acceptor);
-                zeroclaw_spawn::spawn!(async move { serve(stream, peer).await });
+                ox1337claw_spawn::spawn!(async move { serve(stream, peer).await });
             }
         });
         Self { port, shared }

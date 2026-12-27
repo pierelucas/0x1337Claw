@@ -153,7 +153,7 @@ does not answer itself.
 
 WeChat personal iLink Bot uses QR-code login against the iLink Bot API for personal WeChat conversations. If you configure several WeChat aliases before the first CLI login and leave `state_dir` unset, each alias gets its own directory. You can scan the QR codes in any order.
 
-A single configured WeChat account can keep using an older login in `~/.zeroclaw/wechat/`. With multiple accounts, ZeroClaw uses the saved alias or a unique alias-specific grant to identify the owner. Scanning for one account leaves an unclaimed login untouched. If ownership is unclear, set `state_dir = "~/.zeroclaw/wechat"` on the original alias. Give each account a separate directory before clearing a shared login.
+A single configured WeChat account can keep using an older login in `~/.ox1337claw/wechat/`. With multiple accounts, ZeroClaw uses the saved alias or a unique alias-specific grant to identify the owner. Scanning for one account leaves an unclaimed login untouched. If ownership is unclear, set `state_dir = "~/.ox1337claw/wechat"` on the original alias. Give each account a separate directory before clearing a shared login.
 
 Configure it under an alias and bind that alias to an agent:
 
@@ -240,16 +240,16 @@ Tencent's consumer messenger. Bot API access requires developer registration; `[
 
 Inbound senders are the platform's opaque IDs: `user_openid` on single-chat messages, `member_openid` on group `@`-messages. Authorize them through a [peer group](./peer-groups.md) (`external_peers`); an empty peer set denies everyone, so a connected bot that never answers usually has no peer-group entry for the sender.
 
-Replies to an inbound message are passive (the triggering `msg_id` is echoed), so they need no extra permission. Sends that are not a reply (cron delivery, `zeroclaw channel send`) are active messages and draw on the bot's active-message quota. Address the instance as `qq.<alias>` and the destination as `user:<user_openid>` for a single chat or `group:<group_openid>` for a group, where the group ID comes from the message's `group_openid` rather than the sender's `member_openid`. A bare `--channel-id qq` resolves a `default` alias only.
+Replies to an inbound message are passive (the triggering `msg_id` is echoed), so they need no extra permission. Sends that are not a reply (cron delivery, `ox1337claw channel send`) are active messages and draw on the bot's active-message quota. Address the instance as `qq.<alias>` and the destination as `user:<user_openid>` for a single chat or `group:<group_openid>` for a group, where the group ID comes from the message's `group_openid` rather than the sender's `member_openid`. A bare `--channel-id qq` resolves a `default` alias only.
 
-`zeroclaw channel doctor` probes the bot's own identity (`GET /users/@me`) with the channel's credentials, so a healthy verdict means the API accepts the same token the send and listen paths use, not merely that the app secret still mints one. The probe cannot vet a recipient: the platform exposes no lookup for single-chat peer IDs, so an unusable address surfaces only when a send is attempted.
+`ox1337claw channel doctor` probes the bot's own identity (`GET /users/@me`) with the channel's credentials, so a healthy verdict means the API accepts the same token the send and listen paths use, not merely that the app secret still mints one. The probe cannot vet a recipient: the platform exposes no lookup for single-chat peer IDs, so an unusable address surfaces only when a send is attempted.
 
 ## IRC
 
 IRC is a [plugin channel](./overview.md#plugin-channels): install the `irc`
 package from the plugin registry instead of building it in. It connects over
 TLS, supports SASL PLAIN and EXTERNAL, NickServ, and multiple channels. See the
-[`irc` plugin guide](https://github.com/zeroclaw-labs/zeroclaw-plugins/tree/main/plugins/irc) for setup and for moving a former
+[`irc` plugin guide](https://github.com/ox1337claw-labs/ox1337claw-plugins/tree/main/plugins/irc) for setup and for moving a former
 `[channels.irc.<alias>]` instance.
 
 ## Mochat

@@ -86,10 +86,10 @@ and WebSocket connections. Bind address defaults to the values in \
 your config file (gateway.host / gateway.port).
 
 Examples:
-  zeroclaw gateway start              # use config defaults
-  zeroclaw gateway start -p 8080      # listen on port 8080
-  zeroclaw gateway start --host 0.0.0.0   # requires [gateway].allow_public_bind=true or a tunnel
-  zeroclaw gateway start -p 0         # random available port")]
+  ox1337claw gateway start              # use config defaults
+  ox1337claw gateway start -p 8080      # listen on port 8080
+  ox1337claw gateway start --host 0.0.0.0   # requires [gateway].allow_public_bind=true or a tunnel
+  ox1337claw gateway start -p 0         # random available port")]
     Start {
         /// Port to listen on (use 0 for random available port); defaults to config gateway.port
         #[arg(short, long)]
@@ -114,8 +114,8 @@ Stops the running gateway if present, then starts a new instance \
 with the current configuration.
 
 Examples:
-  zeroclaw gateway restart            # restart with config defaults
-  zeroclaw gateway restart -p 8080    # restart on port 8080")]
+  ox1337claw gateway restart            # restart with config defaults
+  ox1337claw gateway restart -p 8080    # restart on port 8080")]
     Restart {
         /// Port to listen on (use 0 for random available port); defaults to config gateway.port
         #[arg(short, long)]
@@ -162,12 +162,12 @@ token was already revoked; mint one with --new, adding --user NAME \
 for a roster user.
 
 Examples:
-  zeroclaw gateway get-paircode               # show current pairing code
-  zeroclaw gateway get-paircode --new         # add another client (no revocation)
-  zeroclaw gateway get-paircode --new --user alice  # code that pairs as roster user alice
-  zeroclaw gateway get-paircode --rotate      # revoke ALL tokens, then issue a code
-  zeroclaw gateway get-paircode --rotate-device dash-1  # revoke one device's token
-  zeroclaw gateway get-paircode --new --port 3001 # target alternate-port gateway")]
+  ox1337claw gateway get-paircode               # show current pairing code
+  ox1337claw gateway get-paircode --new         # add another client (no revocation)
+  ox1337claw gateway get-paircode --new --user alice  # code that pairs as roster user alice
+  ox1337claw gateway get-paircode --rotate      # revoke ALL tokens, then issue a code
+  ox1337claw gateway get-paircode --rotate-device dash-1  # revoke one device's token
+  ox1337claw gateway get-paircode --new --port 3001 # target alternate-port gateway")]
     GetPaircode {
         /// Generate a new pairing code for adding a client (does not revoke existing tokens)
         #[arg(long)]
@@ -289,8 +289,8 @@ configuration keys for that channel type.
 Supported types: telegram, discord, slack, whatsapp, matrix, imessage, email.
 
 Examples:
-  zeroclaw channel add telegram '{\"bot_token\":\"...\",\"name\":\"my-bot\"}'
-  zeroclaw channel add discord '{\"bot_token\":\"...\",\"name\":\"my-discord\"}'")]
+  ox1337claw channel add telegram '{\"bot_token\":\"...\",\"name\":\"my-bot\"}'
+  ox1337claw channel add discord '{\"bot_token\":\"...\",\"name\":\"my-discord\"}'")]
     Add {
         /// Channel type (telegram, discord, slack, whatsapp, matrix, imessage, email)
         channel_type: String,
@@ -317,9 +317,9 @@ Without it the identity is bound to the `default` alias and a \
 non-default agent will keep asking for approval.
 
 Examples:
-  zeroclaw channel bind-telegram zeroclaw_user
-  zeroclaw channel bind-telegram 123456789
-  zeroclaw channel bind-telegram 123456789 --alias alerts")]
+  ox1337claw channel bind-telegram zeroclaw_user
+  ox1337claw channel bind-telegram 123456789
+  ox1337claw channel bind-telegram 123456789 --alias alerts")]
     BindTelegram {
         /// Telegram identity to allow (username without '@' or numeric user ID)
         identity: String,
@@ -342,8 +342,8 @@ The --channel-id selects the channel by its config section name \
 platform-specific destination (e.g. a Telegram chat ID).
 
 Examples:
-  zeroclaw channel send 'Someone is near your device.' --channel-id telegram --recipient 123456789
-  zeroclaw channel send 'Build succeeded!' --channel-id discord --recipient 987654321")]
+  ox1337claw channel send 'Someone is near your device.' --channel-id telegram --recipient 123456789
+  ox1337claw channel send 'Build succeeded!' --channel-id discord --recipient 987654321")]
     Send {
         /// Message text to send
         message: String,
@@ -492,8 +492,8 @@ plus the canonical optional subdirs (scripts/, references/, assets/). \
 Name must be lowercase + hyphens; description is required (prompted on TTY if omitted).
 
 Examples:
-  zeroclaw skills add code-review --bundle official --description \"Review PRs.\"
-  zeroclaw skills add ops-runbook --description \"Triage prod incidents.\" --edit")]
+  ox1337claw skills add code-review --bundle official --description \"Review PRs.\"
+  ox1337claw skills add ops-runbook --description \"Triage prod incidents.\" --edit")]
     Add {
         /// Skill name (lowercase + hyphens only)
         name: String,
@@ -588,7 +588,7 @@ Examples:
     },
 }
 
-/// Skill bundle subcommands (`zeroclaw skills bundle <op>`)
+/// Skill bundle subcommands (`ox1337claw skills bundle <op>`)
 #[derive(Subcommand, Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub enum SkillBundleCommands {
     /// List configured skill bundles and their resolved directories
@@ -798,9 +798,9 @@ When --tz is omitted, cron schedules use the runtime local timezone. \
 For user-facing schedules, pass --tz with an explicit IANA timezone.
 
 Examples:
-  zeroclaw cron add '0 9 * * 1-5' 'Good morning' --agent sentinel --prompt --tz America/New_York
-  zeroclaw cron add '*/30 * * * *' 'Check system health' --agent sentinel --prompt
-  zeroclaw cron add '*/5 * * * *' 'echo ok' --agent sentinel")]
+  ox1337claw cron add '0 9 * * 1-5' 'Good morning' --agent sentinel --prompt --tz America/New_York
+  ox1337claw cron add '*/30 * * * *' 'Check system health' --agent sentinel --prompt
+  ox1337claw cron add '*/5 * * * *' 'echo ok' --agent sentinel")]
     Add {
         /// Cron expression
         expression: String,
@@ -837,8 +837,8 @@ The timestamp must include an explicit Z or numeric offset \
 (e.g. 2099-01-15T14:00:00Z or 2099-01-15T09:00:00-05:00).
 
 Examples:
-  zeroclaw cron add-at --agent morning-shift --prompt 2099-01-15T14:00:00Z 'Send reminder'
-  zeroclaw cron add-at --agent morning-shift --prompt 2099-12-31T23:59:00Z 'Happy New Year!'")]
+  ox1337claw cron add-at --agent morning-shift --prompt 2099-01-15T14:00:00Z 'Send reminder'
+  ox1337claw cron add-at --agent morning-shift --prompt 2099-12-31T23:59:00Z 'Happy New Year!'")]
     AddAt {
         /// One-shot RFC3339 timestamp with explicit Z or offset
         at: String,
@@ -869,8 +869,8 @@ Add a task that repeats at a fixed interval.
 Interval is specified in milliseconds. For example, 60000 = 1 minute.
 
 Examples:
-  zeroclaw cron add-every --agent triage --prompt 60000 'Ping heartbeat'
-  zeroclaw cron add-every --agent triage --prompt 3600000 'Hourly report'")]
+  ox1337claw cron add-every --agent triage --prompt 60000 'Ping heartbeat'
+  ox1337claw cron add-every --agent triage --prompt 3600000 'Hourly report'")]
     AddEvery {
         /// Interval in milliseconds
         every_ms: u64,
@@ -902,8 +902,8 @@ Accepts human-readable durations: s (seconds), m (minutes), \
 h (hours), d (days).
 
 Examples:
-  zeroclaw cron once --agent ops-bot --prompt 30m 'Run backup in 30 minutes'
-  zeroclaw cron once --agent researcher --prompt 2h 'Follow up on deployment'")]
+  ox1337claw cron once --agent ops-bot --prompt 30m 'Run backup in 30 minutes'
+  ox1337claw cron once --agent researcher --prompt 2h 'Follow up on deployment'")]
     Once {
         /// Delay duration
         delay: String,
@@ -940,10 +940,10 @@ Only the fields you specify are changed; others remain unchanged.
 `--agent` sets the job's owning agent (and gates shell-command risk checks).
 
 Examples:
-  zeroclaw cron update TASK_ID --agent sentinel --expression '0 8 * * *'
-  zeroclaw cron update TASK_ID --agent sentinel --tz Europe/London --name 'Morning check'
-  zeroclaw cron update TASK_ID --agent secretary --command 'Updated message'
-  zeroclaw cron update TASK_ID --agent secretary")]
+  ox1337claw cron update TASK_ID --agent sentinel --expression '0 8 * * *'
+  ox1337claw cron update TASK_ID --agent sentinel --tz Europe/London --name 'Morning check'
+  ox1337claw cron update TASK_ID --agent secretary --command 'Updated message'
+  ox1337claw cron update TASK_ID --agent secretary")]
     Update {
         /// Task ID
         id: String,
@@ -1025,7 +1025,7 @@ pub enum MemoryCommands {
     },
     /// Rebuild backend indexes: FTS tables + any missing embedding vectors.
     ///
-    /// Run after `zeroclaw migrate openclaw` or other bulk writes that
+    /// Run after `ox1337claw migrate openclaw` or other bulk writes that
     /// land rows with `embedding = NULL`. Safe to re-run; only touches
     /// entries whose vector is missing. No-op for backends without a
     /// vector index.
@@ -1054,7 +1054,7 @@ Scans connected USB devices by VID/PID and matches them against \
 known development boards (STM32 Nucleo, Arduino, ESP32).
 
 Examples:
-  zeroclaw hardware discover")]
+  ox1337claw hardware discover")]
     Discover,
     /// Introspect a device by path (e.g. /dev/ttyACM0)
     // i18n-exempt: clap derive help — framework requires a compile-time literal
@@ -1065,8 +1065,8 @@ Opens the specified device path and queries for board information, \
 firmware version, and supported capabilities.
 
 Examples:
-  zeroclaw hardware introspect /dev/ttyACM0
-  zeroclaw hardware introspect COM3")]
+  ox1337claw hardware introspect /dev/ttyACM0
+  ox1337claw hardware introspect COM3")]
     Introspect {
         /// Serial or device path
         path: String,
@@ -1080,8 +1080,8 @@ Queries the target MCU directly through the debug probe without \
 requiring any firmware on the target board.
 
 Examples:
-  zeroclaw hardware info
-  zeroclaw hardware info --chip STM32F401RETx")]
+  ox1337claw hardware info
+  ox1337claw hardware info --chip STM32F401RETx")]
     Info {
         /// Chip name (e.g. STM32F401RETx). Default: STM32F401RETx for Nucleo-F401RE
         #[arg(long, default_value = "STM32F401RETx")]
@@ -1106,9 +1106,9 @@ single-board computers like Raspberry Pi.
 Supported boards: nucleo-f401re, rpi-gpio, esp32, arduino-uno.
 
 Examples:
-  zeroclaw peripheral add nucleo-f401re /dev/ttyACM0
-  zeroclaw peripheral add rpi-gpio native
-  zeroclaw peripheral add esp32 /dev/ttyUSB0")]
+  ox1337claw peripheral add nucleo-f401re /dev/ttyACM0
+  ox1337claw peripheral add rpi-gpio native
+  ox1337claw peripheral add esp32 /dev/ttyUSB0")]
     Add {
         /// Board type (nucleo-f401re, rpi-gpio, esp32)
         board: String,
@@ -1124,9 +1124,9 @@ Generates the .ino sketch, installs arduino-cli if it is not \
 already available, compiles, and uploads the firmware.
 
 Examples:
-  zeroclaw peripheral flash
-  zeroclaw peripheral flash --port /dev/cu.usbmodem12345
-  zeroclaw peripheral flash -p COM3")]
+  ox1337claw peripheral flash
+  ox1337claw peripheral flash --port /dev/cu.usbmodem12345
+  ox1337claw peripheral flash -p COM3")]
     Flash {
         /// Serial port (e.g. /dev/cu.usbmodem12345). If omitted, uses first arduino-uno from config.
         #[arg(short, long)]

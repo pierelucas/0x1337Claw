@@ -28,8 +28,8 @@ Where to start:
 
 Source:
 
-- Upstream: <https://github.com/zeroclaw-labs/zeroclaw>
-- Issues, discussions, and RFCs: [GitHub issues](https://github.com/zeroclaw-labs/zeroclaw/issues)
+- Upstream: <https://github.com/ox1337claw-labs/ox1337claw>
+- Issues, discussions, and RFCs: [GitHub issues](https://github.com/ox1337claw-labs/ox1337claw/issues)
 - Real-time chat: Discord (invite link in the repo README)
 
 See [Contributing → Communication](./contributing/communication.md) for the full list of places to reach the project.

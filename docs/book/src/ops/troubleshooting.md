@@ -9,7 +9,7 @@ First stop for any issue:
 #### sh
 
 ```sh
-zeroclaw doctor
+ox1337claw doctor
 ```
 
 </div>
@@ -109,7 +109,7 @@ cargo check --timings
 
 </div>
 
-### `zeroclaw: command not found` after install
+### `ox1337claw: command not found` after install
 
 `cargo install` puts binaries in `~/.cargo/bin/`. Add to PATH:
 
@@ -131,32 +131,32 @@ Persist in your shell profile.
 
 ### Quickstart won't overwrite an existing config
 
-`zeroclaw quickstart` does not have a `--force` flag, it intentionally leaves an existing install alone. To run a fresh quickstart on a stale install, delete the directory and start over:
+`ox1337claw quickstart` does not have a `--force` flag, it intentionally leaves an existing install alone. To run a fresh quickstart on a stale install, delete the directory and start over:
 
 <div class="os-tabs-src">
 
 #### sh
 
 ```sh
-rm -rf ~/.zeroclaw
-zeroclaw quickstart
+rm -rf ~/.ox1337claw
+ox1337claw quickstart
 ```
 
 </div>
 
-Or, to edit a single stale field instead of wiping everything, use `zeroclaw config set <key> <value>` directly.
+Or, to edit a single stale field instead of wiping everything, use `ox1337claw config set <key> <value>` directly.
 
 ### Homebrew install: config path mismatch
 
-Homebrew installs prefer `$HOMEBREW_PREFIX/var/zeroclaw/` (so `brew services` works) while the default config dir is `~/.zeroclaw/`. Set `ZEROCLAW_DATA_DIR` to the Homebrew path before running quickstart so the two paths line up:
+Homebrew installs prefer `$HOMEBREW_PREFIX/var/ox1337claw/` (so `brew services` works) while the default config dir is `~/.ox1337claw/`. Set `ZEROCLAW_DATA_DIR` to the Homebrew path before running quickstart so the two paths line up:
 
 <div class="os-tabs-src">
 
 #### sh
 
 ```sh
-export ZEROCLAW_DATA_DIR="$(brew --prefix)/var/zeroclaw"
-zeroclaw quickstart
+export ZEROCLAW_DATA_DIR="$(brew --prefix)/var/ox1337claw"
+ox1337claw quickstart
 ```
 
 </div>
@@ -168,7 +168,7 @@ Or manually symlink once:
 #### sh
 
 ```sh
-ln -s "$HOMEBREW_PREFIX/var/zeroclaw" ~/.zeroclaw
+ln -s "$HOMEBREW_PREFIX/var/ox1337claw" ~/.ox1337claw
 ```
 
 </div>
@@ -194,7 +194,7 @@ For an OpenAI Codex subscription, set `requires_openai_auth = true` on the provi
 #### sh
 
 ```sh
-zeroclaw agent -a <alias> -m "hello"
+ox1337claw agent -a <alias> -m "hello"
 ```
 
 </div>
@@ -209,13 +209,13 @@ Notes:
 
 Check journald / the platform log (see [Logs & observability](./observability.md)) for the actual error. Common causes:
 
-- **Invalid config**: `zeroclaw config list` to print resolved values, `zeroclaw config schema` to see the expected shape
+- **Invalid config**: `ox1337claw config list` to print resolved values, `ox1337claw config schema` to see the expected shape
 - **Port conflict**: another process on `42617`; change `[gateway] port` or free the port
 - **Missing secrets**: encrypted secrets store can't decrypt because the key file is gone; restore from backup or re-run onboarding
 
 ### Daemon keeps restarting
 
-`systemctl --user status zeroclaw` shows the last exit. If it's a config error, it stopped restarting (exit 2) and you need to fix the config. If it's a panic, the unit retries every 10 s.
+`systemctl --user status ox1337claw` shows the last exit. If it's a config error, it stopped restarting (exit 2) and you need to fix the config. If it's a panic, the unit retries every 10 s.
 
 Enable debug logging and catch the next failure:
 
@@ -224,19 +224,19 @@ Enable debug logging and catch the next failure:
 #### sh
 
 ```sh
-zeroclaw service stop
-RUST_LOG=debug zeroclaw daemon
+ox1337claw service stop
+RUST_LOG=debug ox1337claw daemon
 ```
 
 </div>
 
 ### Agent ignores rules written near the end of AGENTS.md
 
-On agent-loop and channel turns (CLI `zeroclaw agent`, daemon channels, delegate steps) with `compact_context` on (the default for a runtime profile that leaves it unset), each workspace bootstrap file (`AGENTS.md`, `SOUL.md`, `TOOLS.md`, `IDENTITY.md`, `USER.md`, plus `BOOTSTRAP.md` when present and `MEMORY.md` on turns with memory) is cut at 6000 characters before it reaches the model. The file looks complete on disk and the model sees a truncation marker, so rules past the cut are followed only when the agent happens to read the file mid-session. ACP (ZeroCode) sessions use a separate loader with a 20000-character cap per file and are not affected by this setting.
+On agent-loop and channel turns (CLI `ox1337claw agent`, daemon channels, delegate steps) with `compact_context` on (the default for a runtime profile that leaves it unset), each workspace bootstrap file (`AGENTS.md`, `SOUL.md`, `TOOLS.md`, `IDENTITY.md`, `USER.md`, plus `BOOTSTRAP.md` when present and `MEMORY.md` on turns with memory) is cut at 6000 characters before it reaches the model. The file looks complete on disk and the model sees a truncation marker, so rules past the cut are followed only when the agent happens to read the file mid-session. ACP (ZeroCode) sessions use a separate loader with a 20000-character cap per file and are not affected by this setting.
 
 The 6000-character cut is per file. The whole-prompt budget `max_system_prompt_chars`, when set, is applied afterwards and can cut further, including the marker; the documented `local_small` profile combines the 6000 per-file cap with an 8000-character whole-prompt budget.
 
-To see it, run `zeroclaw doctor`: it prints a `[workspace]` warning per over-cap file with retained, total and discarded counts, and is the repeatable check. The daemon log carries the same counts once per process under `agent.bootstrap_file_truncated` when a file is first cut and again whenever its size changes; logs are best-effort, so the absence of the line in a recent trace does not mean the file fits.
+To see it, run `ox1337claw doctor`: it prints a `[workspace]` warning per over-cap file with retained, total and discarded counts, and is the repeatable check. The daemon log carries the same counts once per process under `agent.bootstrap_file_truncated` when a file is first cut and again whenever its size changes; logs are best-effort, so the absence of the line in a recent trace does not mean the file fits.
 
 Fix it by shortening the file, or set `compact_context = false` in the agent's runtime profile (the cap becomes 20000 characters). An agent with no `runtime_profile` needs one created and assigned first. `prompt_injection_mode` controls skills, not this cap.
 
@@ -264,7 +264,7 @@ If 403 / 401: pairing not completed or token expired. Run the pairing flow again
 
 Two processes are polling the same bot token. Telegram only allows one poller at a time.
 
-Fix: stop all but one `zeroclaw daemon` / `zeroclaw channel start` using that token.
+Fix: stop all but one `ox1337claw daemon` / `ox1337claw channel start` using that token.
 
 ### Discord / Slack auth failures
 
@@ -277,16 +277,16 @@ For either:
 #### sh
 
 ```sh
-zeroclaw channel doctor
+ox1337claw channel doctor
 ```
 
 </div>
 
 ### SOP fan-in is not covered by `channel doctor`
 
-`zeroclaw channel doctor` constructs transport adapters without the daemon's live SOP engine and
+`ox1337claw channel doctor` constructs transport adapters without the daemon's live SOP engine and
 audit handles. It can check ordinary channel transports, but it does not prove that MQTT,
-filesystem, or AMQP SOP dispatch can start a run. For those sources, start `zeroclaw daemon` with
+filesystem, or AMQP SOP dispatch can start a run. For those sources, start `ox1337claw daemon` with
 the SOP runtime enabled (`sop.sops_dir` set to a non-empty value; unset by default, which disables it; the documented value is `shared/sops`), then inspect the source connection and `SOP ingress` log events. An AMQP
 channel using `dispatch = "sop"` or `"sop_and_agent_loop"` fails closed at daemon startup when the
 SOP handles are unavailable; it is intentionally omitted from the doctor work list in that state.
@@ -300,7 +300,7 @@ If you re-onboarded without keeping device keys, the homeserver sees a new devic
 #### sh
 
 ```sh
-rm -rf ~/.zeroclaw/workspace/matrix-crypto
+rm -rf ~/.ox1337claw/workspace/matrix-crypto
 # re-run pairing flow on next channel start
 ```
 
@@ -315,7 +315,7 @@ Most often an auth failure, provider rotated the password or the app-password ex
 #### sh
 
 ```sh
-journalctl --user -u zeroclaw -n 200 | grep -i imap
+journalctl --user -u ox1337claw -n 200 | grep -i imap
 ```
 
 </div>
@@ -390,17 +390,17 @@ Playwright downloads Chromium (~150 MB) on first launch. Let it finish. If it ke
 #### sh
 
 ```sh
-zeroclaw service start
-zeroclaw service status
+ox1337claw service start
+ox1337claw service status
 ```
 
 </div>
 
-Use `zeroclaw service logs` to tail the installed service logs. Add `--follow` to stream new entries or `--lines <count>` to change how much history is shown. If the wrapper is unavailable or you need to inspect the platform directly, use:
+Use `ox1337claw service logs` to tail the installed service logs. Add `--follow` to stream new entries or `--lines <count>` to change how much history is shown. If the wrapper is unavailable or you need to inspect the platform directly, use:
 
-- Linux: `journalctl --user -u zeroclaw.service -f`
-- macOS: `log stream --predicate 'process == "zeroclaw"'`
-- If you are running `zeroclaw daemon` directly in a terminal, use that foreground output instead of service log commands.
+- Linux: `journalctl --user -u ox1337claw.service -f`
+- macOS: `log stream --predicate 'process == "ox1337claw"'`
+- If you are running `ox1337claw daemon` directly in a terminal, use that foreground output instead of service log commands.
 
 If that succeeds interactively but the service dies in the background, it's almost always config or permissions, read the journal:
 
@@ -409,7 +409,7 @@ If that succeeds interactively but the service dies in the background, it's almo
 #### sh
 
 ```sh
-journalctl --user -u zeroclaw --since "5 minutes ago"
+journalctl --user -u ox1337claw --since "5 minutes ago"
 ```
 
 </div>
@@ -423,12 +423,12 @@ The service and CLI may resolve config differently if they run as different user
 #### sh
 
 ```sh
-zeroclaw config list
+ox1337claw config list
 ```
 
 </div>
 
-If the paths differ between `zeroclaw config list` (as you) and the service (as its user), either:
+If the paths differ between `ox1337claw config list` (as you) and the service (as its user), either:
 
 - Set `ZEROCLAW_CONFIG_DIR` in the service unit's `Environment=`
 - Run the service as you (lingering-enabled user service)
@@ -445,15 +445,15 @@ Gather diagnostics and file an issue:
 #### sh
 
 ```sh
-zeroclaw --version
-zeroclaw doctor
-zeroclaw channel doctor
-journalctl --user -u zeroclaw --since "1 hour ago" > zeroclaw-log.txt
+ox1337claw --version
+ox1337claw doctor
+ox1337claw channel doctor
+journalctl --user -u ox1337claw --since "1 hour ago" > ox1337claw-log.txt
 ```
 
 </div>
 
-Sanitise `zeroclaw-log.txt` (redact channel tokens if any slipped through, they shouldn't) and attach it to the issue. See [Contributing → Communication](../contributing/communication.md) for where.
+Sanitise `ox1337claw-log.txt` (redact channel tokens if any slipped through, they shouldn't) and attach it to the issue. See [Contributing → Communication](../contributing/communication.md) for where.
 
 ## See also
 

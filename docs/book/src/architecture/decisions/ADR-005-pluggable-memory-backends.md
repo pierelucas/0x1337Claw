@@ -7,10 +7,10 @@ relates-to:
   - ADR-002
   - docs/book/src/foundations/fnd-001-intentional-architecture.md
   - docs/book/src/foundations/fnd-002-documentation-standards.md
-  - https://github.com/zeroclaw-labs/zeroclaw/issues/6850
-  - crates/zeroclaw-api/src/memory_traits.rs
-  - crates/zeroclaw-memory
-  - crates/zeroclaw-config/src/schema.rs
+  - https://github.com/ox1337claw-labs/ox1337claw/issues/6850
+  - crates/ox1337claw-api/src/memory_traits.rs
+  - crates/ox1337claw-memory
+  - crates/ox1337claw-config/src/schema.rs
 ---
 
 # ADR-005: Memory Storage Is Backend-Neutral With SQLite As The Default
@@ -33,7 +33,7 @@ Memory persistence is selected through a backend-neutral contract, with SQLite a
 
 ### Storage contract
 
-Concrete stores implement the `Memory` trait from `zeroclaw-api`. The trait owns backend-neutral persistence operations and entry semantics. Callers use `Memory` handles rather than branching on SQLite, Markdown, PostgreSQL, MariaDB/MySQL, or Qdrant in turn-processing code.
+Concrete stores implement the `Memory` trait from `ox1337claw-api`. The trait owns backend-neutral persistence operations and entry semantics. Callers use `Memory` handles rather than branching on SQLite, Markdown, PostgreSQL, MariaDB/MySQL, or Qdrant in turn-processing code.
 
 Backend construction currently consults two overlapping configuration levels. `agents.<alias>.memory.backend` directly routes only the Markdown and `none` construction paths and supplies the kind used for same-backend sharing validation. All other per-agent values proceed through the install-wide factory, where `memory.backend` selects the concrete typed `storage.<kind>.<alias>` entry; legacy bare names resolve to the `default` alias. This ADR records that interaction without treating the overlap as an ideal end state. Runtime components must follow the current factory and validation ownership rather than infer unsupported per-agent selection or create another stored selector.
 
@@ -80,9 +80,9 @@ Follow-up decisions:
 - [FND-001: Intentional architecture](../../foundations/fnd-001-intentional-architecture.md)
 - [FND-002: Documentation standards](../../foundations/fnd-002-documentation-standards.md)
 - [Runtime state and persistence](../runtime-state-and-persistence.md)
-- [Issue #6850](https://github.com/zeroclaw-labs/zeroclaw/issues/6850)
-- `crates/zeroclaw-api/src/memory_traits.rs`
-- `crates/zeroclaw-config/src/schema.rs`
-- `crates/zeroclaw-memory/src/backend.rs`
-- `crates/zeroclaw-memory/src/lib.rs`
-- `crates/zeroclaw-runtime/src/agent/memory_strategy.rs`
+- [Issue #6850](https://github.com/ox1337claw-labs/ox1337claw/issues/6850)
+- `crates/ox1337claw-api/src/memory_traits.rs`
+- `crates/ox1337claw-config/src/schema.rs`
+- `crates/ox1337claw-memory/src/backend.rs`
+- `crates/ox1337claw-memory/src/lib.rs`
+- `crates/ox1337claw-runtime/src/agent/memory_strategy.rs`

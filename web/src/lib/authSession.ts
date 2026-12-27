@@ -68,7 +68,7 @@ export const NOT_AVAILABLE_REASONS: ReadonlySet<AuthFailureReason> = new Set([
 ]);
 
 /** Name of the BroadcastChannel sign-in, re-auth and sign-out talk on. */
-export const AUTH_CHANNEL = 'zeroclaw-auth';
+export const AUTH_CHANNEL = 'ox1337claw-auth';
 
 export type AuthChannelMessage = { type: 'signed-in' } | { type: 'signed-out' };
 
@@ -312,7 +312,7 @@ export function takeSignInNotice(mode: 'consume' | 'retry' | 'supersede' = 'cons
   try {
     const notice = sessionStorage.getItem(SIGN_IN_NOTICE_KEY);
     if (!notice) return false;
-    const suffix = `#zeroclaw-signed-in=${notice}`;
+    const suffix = `#ox1337claw-signed-in=${notice}`;
     const { pathname, search, hash } = window.location;
     const matched = hash.endsWith(suffix);
     // Retry a verified completion, but discard an abandoned attempt on startup.

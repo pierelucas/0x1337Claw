@@ -24,13 +24,13 @@ fail() {
     exit 1
 }
 
-# A stand-in for `zeroclaw`. With FAKE_PLUGIN_COMMAND=1 it lists a `plugin`
+# A stand-in for `ox1337claw`. With FAKE_PLUGIN_COMMAND=1 it lists a `plugin`
 # command the way clap renders one; every `plugin` invocation is refused the
 # way a binary built without the plugin host refuses it. With
 # FAKE_BROKEN_VERSION=1 it cannot even report its version. Like the approval
 # prompt, it reads /dev/tty whenever it can open one. With FAKE_HANG=1 a
 # `plugin` invocation never returns, and with FAKE_ABORT=1 it dies by signal.
-fake="$scratch/zeroclaw"
+fake="$scratch/ox1337claw"
 cat >"$fake" <<'EOF'
 #!/usr/bin/env bash
 if exec 3</dev/tty 2>/dev/null; then
@@ -42,7 +42,7 @@ case "${1:-}" in
             echo "cannot execute" >&2
             exit 126
         fi
-        echo "zeroclaw 0.0.0 (fake)"
+        echo "ox1337claw 0.0.0 (fake)"
         ;;
     --help)
         echo "Commands:"
@@ -153,14 +153,14 @@ expect_in_output "--version exited 126" "binary that cannot report its version"
 # a scratch directory and has to resolve them before it moves there.
 caller="$scratch/caller"
 mkdir -p "$caller/out"
-printf 'archive bytes' >"$caller/zeroclaw.tar.gz"
+printf 'archive bytes' >"$caller/ox1337claw.tar.gz"
 archive_sha256="$(cd "$caller" && python3 -c 'import hashlib
-print(hashlib.sha256(open("zeroclaw.tar.gz", "rb").read()).hexdigest())')"
+print(hashlib.sha256(open("ox1337claw.tar.gz", "rb").read()).hexdigest())')"
 summary="$scratch/summary.md"
 set +e
 output="$(cd "$caller" && GITHUB_STEP_SUMMARY="$summary" bash "$smoke" \
-    --binary ../zeroclaw --expect no-host --label "fake target" \
-    --archive zeroclaw.tar.gz --evidence out/evidence.md 2>&1)"
+    --binary ../ox1337claw --expect no-host --label "fake target" \
+    --archive ox1337claw.tar.gz --evidence out/evidence.md 2>&1)"
 status=$?
 set -e
 expect_status 0 "host-free binary"
@@ -171,8 +171,8 @@ for report in "$caller/out/evidence.md" "$summary"; do
     for line in \
         "### Plugin artifact smoke: fake target passed" \
         "- Expectation: \`no-host\`" \
-        "- Version: \`zeroclaw 0.0.0 (fake)\`" \
-        "- Archive: \`zeroclaw.tar.gz\`, SHA-256 \`$archive_sha256\`" \
+        "- Version: \`ox1337claw 0.0.0 (fake)\`" \
+        "- Archive: \`ox1337claw.tar.gz\`, SHA-256 \`$archive_sha256\`" \
         "| PASS | the binary has no plugin command |"; do
         grep -Fq -- "$line" "$report" || fail "$report lacks: $line"
     done

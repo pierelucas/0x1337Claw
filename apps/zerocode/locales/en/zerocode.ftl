@@ -473,7 +473,7 @@ zc-quickstart-missing-runtime-profile = Choose a runtime profile before creating
 zc-quickstart-missing-memory = Choose a memory backend before creating.
 zc-quickstart-missing-agent = Name the agent before creating.
 
-zc-quickstart-channels-empty = No channels configured. An agent without channels still works via `zeroclaw agent <name>` from the CLI.
+zc-quickstart-channels-empty = No channels configured. An agent without channels still works via `ox1337claw agent <name>` from the CLI.
 zc-quickstart-channels-add = + Add channel
 zc-quickstart-peers-add = + Add peer group
 zc-quickstart-block-channels = Channels
@@ -845,7 +845,7 @@ zc-doctor-log-path = log: { $path }
 
 zc-oidc-enroll-visit = To sign in, visit { $uri } and enter code { $code }
 zc-oidc-enroll-waiting = Waiting for identity-provider approval (the code expires in { $seconds } seconds)...
-zc-oidc-enroll-missing-url = auth_provider { $provider } is set with no auth_token. Set [connection.wss] enroll_url to the gateway's HTTP origin to sign in interactively, or export ZEROCLAW_AUTH_TOKEN (see: zeroclaw oidc login).
+zc-oidc-enroll-missing-url = auth_provider { $provider } is set with no auth_token. Set [connection.wss] enroll_url to the gateway's HTTP origin to sign in interactively, or export ZEROCLAW_AUTH_TOKEN (see: ox1337claw oidc login).
 zc-oidc-enroll-done = Signed in. The token is held for this session only; export ZEROCLAW_AUTH_TOKEN to skip enrollment next time.
 
 ## Config registry metadata. Stable identifiers are used for lookup while the

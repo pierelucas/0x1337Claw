@@ -25,11 +25,11 @@ use std::collections::HashSet;
 use std::path::Path;
 
 use serde_json::Value;
-use zeroclaw_config::schema::{Config, PluginEntryConfig};
-use zeroclaw_plugins::error::PluginError;
-use zeroclaw_plugins::instance::PluginInstanceScope;
-use zeroclaw_plugins::{PluginCapability, PluginManifest, PluginPermission};
-use zeroclaw_runtime::plugin_runtime::PLUGIN_CHANNEL_FAMILY;
+use ox1337claw_config::schema::{Config, PluginEntryConfig};
+use ox1337claw_plugins::error::PluginError;
+use ox1337claw_plugins::instance::PluginInstanceScope;
+use ox1337claw_plugins::{PluginCapability, PluginManifest, PluginPermission};
+use ox1337claw_runtime::plugin_runtime::PLUGIN_CHANNEL_FAMILY;
 
 use super::egress_ceremony::{
     ShellDialect, canonical_hosts, egress_hosts_path, zeroclaw_invocation_for,
@@ -135,7 +135,7 @@ pub fn manifest_owns_instance_state(manifest: &PluginManifest) -> bool {
 
 /// Whether `manifest` requests a transport the plugin egress authority
 /// governs: `http_client`, `websocket_client` or `socket_client`, the
-/// permissions `zeroclaw_plugins::egress` requires for HTTP, for WebSocket, and
+/// permissions `ox1337claw_plugins::egress` requires for HTTP, for WebSocket, and
 /// for TCP, TLS or STARTTLS reach. Each reaches only the destinations its
 /// instance row grants.
 #[must_use]
@@ -455,7 +455,7 @@ pub fn plan_channel_binding(
     if !manifest.capabilities.contains(&PluginCapability::Channel) {
         return Err(BindingRefusal::NotAChannelPackage);
     }
-    zeroclaw_config::helpers::validate_alias_key(alias).map_err(BindingRefusal::InvalidAlias)?;
+    ox1337claw_config::helpers::validate_alias_key(alias).map_err(BindingRefusal::InvalidAlias)?;
     if let Some(section) = degraded_binding_section(config, alias) {
         return Err(BindingRefusal::DegradedConfig { section });
     }
@@ -535,7 +535,7 @@ fn plan_row(
 fn degraded_binding_section(config: &Config, alias: &str) -> Option<String> {
     let own_table = format!("channels.plugin.{alias}");
     let written = [
-        zeroclaw_config::migration::WHOLE_CONFIG_SENTINEL,
+        ox1337claw_config::migration::WHOLE_CONFIG_SENTINEL,
         "plugins",
         "channels",
         "channels.plugin",
@@ -689,7 +689,7 @@ pub fn required_keys(
                 .and_then(|property| property.get("x-secret"))
                 == Some(&Value::Bool(true)),
             set: entry.is_some_and(|entry| entry.config.contains_key(name)),
-            addressable: zeroclaw_api::plugin_key::is_valid_portable_plugin_key(name),
+            addressable: ox1337claw_api::plugin_key::is_valid_portable_plugin_key(name),
         })
         .collect()
 }
@@ -749,7 +749,7 @@ fn reaches_secret_marker<'a>(schema: &'a Value, node: &'a Value) -> bool {
 
 /// The runtime's own verdict on the configuration of `alias`'s instance.
 ///
-/// Runs `zeroclaw_plugins::config::resolve_plugin_config` over the config map
+/// Runs `ox1337claw_plugins::config::resolve_plugin_config` over the config map
 /// of `entry`, the instance's `[[plugins.entries]]` row (`None` when it has
 /// none), with the scope the activation plan builds for the binding: the
 /// channel capability, the alias, and the manifest's permissions as the grant
@@ -773,7 +773,7 @@ pub fn config_verdict(
         manifest.permissions.iter().copied(),
     )
     .and_then(|scope| {
-        zeroclaw_plugins::config::resolve_plugin_config(
+        ox1337claw_plugins::config::resolve_plugin_config(
             manifest,
             &scope,
             entry.map(|entry| &entry.config),
@@ -800,7 +800,7 @@ pub(crate) fn escape_unprintable(text: &str) -> String {
     escaped
 }
 
-/// `zeroclaw --config-dir '<dir>' config set '<path>' ['<value>']`, rendered
+/// `ox1337claw --config-dir '<dir>' config set '<path>' ['<value>']`, rendered
 /// for `dialect`: the command that sets one property of the configuration
 /// the operator inspected.
 ///
@@ -831,7 +831,7 @@ pub fn config_set_command_for(
     command
 }
 
-/// `zeroclaw --config-dir '<dir>' config set --no-interactive '<path>'`,
+/// `ox1337claw --config-dir '<dir>' config set --no-interactive '<path>'`,
 /// rendered for `dialect`: a `config set` the operator completes by appending
 /// a value only they know, such as the hosts their deployment uses.
 ///
@@ -859,12 +859,12 @@ pub fn config_set_command_to_complete_for(
 ///
 /// It is a plain word, so every shell passes it through literally and the
 /// printed line stays one complete command. It is uppercase, which the config
-/// alias grammar (`zeroclaw_config::helpers::validate_alias_key`) rejects, so
+/// alias grammar (`ox1337claw_config::helpers::validate_alias_key`) rejects, so
 /// a command run before the operator replaces it is refused as an invalid
 /// alias and writes nothing.
 pub const ALIAS_PLACEHOLDER: &str = "ALIAS";
 
-/// `zeroclaw --config-dir '<dir>' plugin bind '<package>' --channel-alias
+/// `ox1337claw --config-dir '<dir>' plugin bind '<package>' --channel-alias
 /// '<alias>'`, rendered for `dialect`: the binding ceremony for `package`, as
 /// one complete command.
 ///
@@ -936,8 +936,8 @@ mod tests {
     };
     use serde_json::{Value, json};
     use std::path::Path;
-    use zeroclaw_config::schema::PluginEntryConfig;
-    use zeroclaw_plugins::PluginManifest;
+    use ox1337claw_config::schema::PluginEntryConfig;
+    use ox1337claw_plugins::PluginManifest;
 
     fn schema_manifest(schema: Value) -> PluginManifest {
         serde_json::from_value(json!({
@@ -970,7 +970,7 @@ mod tests {
         ]);
         schema["$defs"] = json!({"requirements": {"required": ["api_token"]}});
         let manifest = schema_manifest(schema);
-        zeroclaw_plugins::config::validate_manifest_config(&manifest).expect("admitted schema");
+        ox1337claw_plugins::config::validate_manifest_config(&manifest).expect("admitted schema");
         let mut entry = PluginEntryConfig::default();
         entry.config.insert("label".into(), "configured".into());
         assert!(config_verdict(&manifest, "operations", Some(&entry)).is_err());
@@ -991,7 +991,7 @@ mod tests {
         let mut schema = secret_schema();
         schema["properties"]["guild_ids"] = json!({"type": "array"});
         let manifest = schema_manifest(schema);
-        zeroclaw_plugins::config::validate_manifest_config(&manifest).expect("admitted schema");
+        ox1337claw_plugins::config::validate_manifest_config(&manifest).expect("admitted schema");
 
         assert!(declares_plain_property(&manifest, "guild_ids"));
         assert!(!declares_plain_property(&manifest, "api_token"));
@@ -1027,7 +1027,7 @@ mod tests {
         for name in ["auth", "creds", "login", "token", "remote"] {
             assert!(!declares_plain_property(&manifest, name), "{name}");
         }
-        assert!(zeroclaw_plugins::config::validate_manifest_config(&manifest).is_err());
+        assert!(ox1337claw_plugins::config::validate_manifest_config(&manifest).is_err());
     }
 
     #[test]
@@ -1042,7 +1042,7 @@ mod tests {
                 "required": ["token"],
             }},
         }));
-        zeroclaw_plugins::config::validate_manifest_config(&manifest)
+        ox1337claw_plugins::config::validate_manifest_config(&manifest)
             .expect("admitted object schema");
         let mut entry = PluginEntryConfig::default();
         assert!(config_verdict(&manifest, "operations", Some(&entry)).is_ok());
@@ -1064,7 +1064,7 @@ mod tests {
         schema["required"] = json!(["api_token"]);
         schema["properties"]["api_token"]["default"] = json!("annotation-only");
         let manifest = schema_manifest(schema);
-        zeroclaw_plugins::config::validate_manifest_config(&manifest)
+        ox1337claw_plugins::config::validate_manifest_config(&manifest)
             .expect("admitted default annotation");
         let entry = PluginEntryConfig::default();
         assert!(config_verdict(&manifest, "operations", Some(&entry)).is_err());
@@ -1094,7 +1094,7 @@ mod tests {
             let mut schema = base.clone();
             schema[keyword] = json!([{"required": ["left"]}, {"required": ["right"]}]);
             let manifest = schema_manifest(schema);
-            zeroclaw_plugins::config::validate_manifest_config(&manifest)
+            ox1337claw_plugins::config::validate_manifest_config(&manifest)
                 .expect("admitted alternative schema");
             let mut entry = PluginEntryConfig::default();
             assert!(config_verdict(&manifest, "operations", Some(&entry)).is_err());
@@ -1110,7 +1110,7 @@ mod tests {
         });
         schema["then"] = json!({"required": ["dependent"]});
         let manifest = schema_manifest(schema);
-        zeroclaw_plugins::config::validate_manifest_config(&manifest)
+        ox1337claw_plugins::config::validate_manifest_config(&manifest)
             .expect("admitted conditional schema");
         let mut entry = PluginEntryConfig::default();
         assert!(config_verdict(&manifest, "operations", Some(&entry)).is_ok());
@@ -1146,7 +1146,7 @@ mod tests {
         let dir = Path::new("/tmp/it's here/profile a");
         assert_eq!(
             config_set_command_for(ShellDialect::Posix, dir, "plugins.enabled", Some("true")),
-            "zeroclaw --config-dir '/tmp/it'\\''s here/profile a' config set \
+            "ox1337claw --config-dir '/tmp/it'\\''s here/profile a' config set \
              'plugins.enabled' 'true'"
         );
         assert_eq!(
@@ -1156,7 +1156,7 @@ mod tests {
                 "plugins.entries.zpi1_k.config.api_token",
                 None
             ),
-            "zeroclaw --config-dir '/tmp/it'\\''s here/profile a' config set \
+            "ox1337claw --config-dir '/tmp/it'\\''s here/profile a' config set \
              'plugins.entries.zpi1_k.config.api_token'"
         );
         assert_eq!(
@@ -1165,7 +1165,7 @@ mod tests {
                 dir,
                 "plugins.entries.zpi1_k.egress_hosts"
             ),
-            "zeroclaw --config-dir '/tmp/it'\\''s here/profile a' config set --no-interactive \
+            "ox1337claw --config-dir '/tmp/it'\\''s here/profile a' config set --no-interactive \
              'plugins.entries.zpi1_k.egress_hosts'"
         );
     }
@@ -1178,35 +1178,35 @@ mod tests {
         assert_eq!(
             config_set_command_for(
                 ShellDialect::Windows,
-                Path::new(r"C:\Users\op erator\.zeroclaw"),
+                Path::new(r"C:\Users\op erator\.ox1337claw"),
                 "channels.plugin.operations.enabled",
                 Some("true")
             ),
             concat!(
-                r#"zeroclaw --config-dir "C:\Users\op erator\.zeroclaw" config set "#,
+                r#"ox1337claw --config-dir "C:\Users\op erator\.ox1337claw" config set "#,
                 r#""channels.plugin.operations.enabled" "true""#
             )
         );
         assert_eq!(
             config_set_command_for(
                 ShellDialect::Windows,
-                Path::new(r"C:\%USERPROFILE%\.zeroclaw"),
+                Path::new(r"C:\%USERPROFILE%\.ox1337claw"),
                 "plugins.enabled",
                 Some("true")
             ),
             format!(
                 "{POWERSHELL_ONLY}{}",
-                r"zeroclaw --config-dir 'C:\%USERPROFILE%\.zeroclaw' config set 'plugins.enabled' 'true'"
+                r"ox1337claw --config-dir 'C:\%USERPROFILE%\.ox1337claw' config set 'plugins.enabled' 'true'"
             )
         );
         assert_eq!(
             config_set_command_to_complete_for(
                 ShellDialect::Windows,
-                Path::new(r"C:\Users\op erator\.zeroclaw"),
+                Path::new(r"C:\Users\op erator\.ox1337claw"),
                 "plugins.entries.zpi1_k.egress_hosts"
             ),
             concat!(
-                r#"zeroclaw --config-dir "C:\Users\op erator\.zeroclaw" config set "#,
+                r#"ox1337claw --config-dir "C:\Users\op erator\.ox1337claw" config set "#,
                 r#"--no-interactive "plugins.entries.zpi1_k.egress_hosts""#
             )
         );
@@ -1218,18 +1218,18 @@ mod tests {
     /// per decision, `--egress none` first.
     #[test]
     fn plugin_bind_commands_are_complete_lines_in_the_posix_form() {
-        let dir = Path::new("/srv/zeroclaw/profile a");
+        let dir = Path::new("/srv/ox1337claw/profile a");
         assert_eq!(
             plugin_bind_command_for(ShellDialect::Posix, dir, "chat-bridge", None, None),
-            "zeroclaw --config-dir '/srv/zeroclaw/profile a' plugin bind 'chat-bridge' \
+            "ox1337claw --config-dir '/srv/ox1337claw/profile a' plugin bind 'chat-bridge' \
              --channel-alias ALIAS"
         );
         assert_eq!(
             plugin_bind_decision_commands_for(ShellDialect::Posix, dir, "chat-bridge", None),
             [
-                "zeroclaw --config-dir '/srv/zeroclaw/profile a' plugin bind 'chat-bridge' \
+                "ox1337claw --config-dir '/srv/ox1337claw/profile a' plugin bind 'chat-bridge' \
                  --channel-alias ALIAS --egress none",
-                "zeroclaw --config-dir '/srv/zeroclaw/profile a' plugin bind 'chat-bridge' \
+                "ox1337claw --config-dir '/srv/ox1337claw/profile a' plugin bind 'chat-bridge' \
                  --channel-alias ALIAS --egress declared",
             ]
         );
@@ -1241,9 +1241,9 @@ mod tests {
                 Some("operations")
             ),
             [
-                "zeroclaw --config-dir '/srv/zeroclaw/profile a' plugin bind 'chat-bridge' \
+                "ox1337claw --config-dir '/srv/ox1337claw/profile a' plugin bind 'chat-bridge' \
                  --channel-alias 'operations' --egress none",
-                "zeroclaw --config-dir '/srv/zeroclaw/profile a' plugin bind 'chat-bridge' \
+                "ox1337claw --config-dir '/srv/ox1337claw/profile a' plugin bind 'chat-bridge' \
                  --channel-alias 'operations' --egress declared",
             ]
         );
@@ -1254,7 +1254,7 @@ mod tests {
     /// each line behind its own marker.
     #[test]
     fn plugin_bind_commands_take_the_windows_form_or_the_marked_powershell_form() {
-        let dir = Path::new(r"C:\Users\op erator\.zeroclaw");
+        let dir = Path::new(r"C:\Users\op erator\.ox1337claw");
         assert_eq!(
             plugin_bind_command_for(
                 ShellDialect::Windows,
@@ -1264,7 +1264,7 @@ mod tests {
                 None
             ),
             concat!(
-                r#"zeroclaw --config-dir "C:\Users\op erator\.zeroclaw" plugin bind "#,
+                r#"ox1337claw --config-dir "C:\Users\op erator\.ox1337claw" plugin bind "#,
                 r#""chat-bridge" --channel-alias "operations""#
             )
         );
@@ -1272,22 +1272,22 @@ mod tests {
             plugin_bind_decision_commands_for(ShellDialect::Windows, dir, "chat-bridge", None),
             [
                 concat!(
-                    r#"zeroclaw --config-dir "C:\Users\op erator\.zeroclaw" plugin bind "#,
+                    r#"ox1337claw --config-dir "C:\Users\op erator\.ox1337claw" plugin bind "#,
                     r#""chat-bridge" --channel-alias ALIAS --egress none"#
                 ),
                 concat!(
-                    r#"zeroclaw --config-dir "C:\Users\op erator\.zeroclaw" plugin bind "#,
+                    r#"ox1337claw --config-dir "C:\Users\op erator\.ox1337claw" plugin bind "#,
                     r#""chat-bridge" --channel-alias ALIAS --egress declared"#
                 ),
             ]
         );
 
-        let dir = Path::new(r"C:\%USERPROFILE%\.zeroclaw");
+        let dir = Path::new(r"C:\%USERPROFILE%\.ox1337claw");
         assert_eq!(
             plugin_bind_command_for(ShellDialect::Windows, dir, "chat-bridge", None, None),
             format!(
                 "{POWERSHELL_ONLY}{}",
-                r"zeroclaw --config-dir 'C:\%USERPROFILE%\.zeroclaw' plugin bind 'chat-bridge' --channel-alias ALIAS"
+                r"ox1337claw --config-dir 'C:\%USERPROFILE%\.ox1337claw' plugin bind 'chat-bridge' --channel-alias ALIAS"
             )
         );
         assert_eq!(
@@ -1300,11 +1300,11 @@ mod tests {
             [
                 format!(
                     "{POWERSHELL_ONLY}{}",
-                    r"zeroclaw --config-dir 'C:\%USERPROFILE%\.zeroclaw' plugin bind 'chat-bridge' --channel-alias 'operations' --egress none"
+                    r"ox1337claw --config-dir 'C:\%USERPROFILE%\.ox1337claw' plugin bind 'chat-bridge' --channel-alias 'operations' --egress none"
                 ),
                 format!(
                     "{POWERSHELL_ONLY}{}",
-                    r"zeroclaw --config-dir 'C:\%USERPROFILE%\.zeroclaw' plugin bind 'chat-bridge' --channel-alias 'operations' --egress declared"
+                    r"ox1337claw --config-dir 'C:\%USERPROFILE%\.ox1337claw' plugin bind 'chat-bridge' --channel-alias 'operations' --egress declared"
                 ),
             ]
         );
@@ -1331,14 +1331,14 @@ mod tests {
             "agent_dispatch alone is host-owned state the operator grants on"
         );
 
-        let rows = super::instance_rows(&zeroclaw_config::schema::Config::default(), &manifest)
+        let rows = super::instance_rows(&ox1337claw_config::schema::Config::default(), &manifest)
             .expect("rows must derive");
         assert_eq!(
             rows.len(),
             1,
             "an agent_dispatch-only tool owes exactly its default tool row: {rows:?}"
         );
-        assert_eq!(rows[0].capability, zeroclaw_plugins::PluginCapability::Tool);
+        assert_eq!(rows[0].capability, ox1337claw_plugins::PluginCapability::Tool);
         assert_eq!(rows[0].binding, "waker-tool");
     }
 
@@ -1368,6 +1368,6 @@ mod tests {
     #[test]
     fn the_alias_placeholder_is_a_plain_word_the_alias_grammar_refuses() {
         assert!(ALIAS_PLACEHOLDER.chars().all(|c| c.is_ascii_uppercase()));
-        assert!(zeroclaw_config::helpers::validate_alias_key(ALIAS_PLACEHOLDER).is_err());
+        assert!(ox1337claw_config::helpers::validate_alias_key(ALIAS_PLACEHOLDER).is_err());
     }
 }

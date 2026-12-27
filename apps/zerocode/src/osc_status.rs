@@ -58,7 +58,7 @@ use std::sync::{
     Mutex, TryLockError,
     atomic::{AtomicU8, AtomicUsize, Ordering},
 };
-use zeroclaw_api::lifecycle::{LifecycleActivity, LifecycleState};
+use ox1337claw_api::lifecycle::{LifecycleActivity, LifecycleState};
 
 use crate::turn_status::TurnStatus;
 

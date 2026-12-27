@@ -180,9 +180,9 @@ jobs:
       #
       # Note what this does NOT do: `cargo install` copies executables into
       # ~/.cargo/bin and does not install packaged data files, and the gateway
-      # looks for web/dist relative to the CWD, the executable, /zeroclaw-data,
+      # looks for web/dist relative to the CWD, the executable, /ox1337claw-data,
       # /usr/share, or XDG data. None of those is the registry source directory,
-      # so a `cargo install zeroclaw` still reports the dashboard as unavailable.
+      # so a `cargo install ox1337claw` still reports the dashboard as unavailable.
       # Delivering it to cargo installs needs the assets embedded in the binary,
       # which `embedded-web` cannot currently do from a registry build. Tracked
       # as follow-up; the install script and packaged builds are unaffected.
@@ -258,7 +258,7 @@ jobs:
     name: Publish to crates.io
     needs: [preflight]
     # Called by workflow_dispatch, `inputs.stage` is empty and means `all`.
-    if: ${{ github.repository == 'zeroclaw-labs/zeroclaw' && inputs.dry_run == false && inputs.stage != 'preflight' }}
+    if: ${{ github.repository == 'ox1337claw-labs/ox1337claw' && inputs.dry_run == false && inputs.stage != 'preflight' }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
     # v0.8.5 creates the relay protocol, shared TLS, and ZeroRelay crate names.
@@ -268,7 +268,7 @@ jobs:
     # new versions of the existing set.
     environment:
       name: crates-io
-      url: https://crates.io/crates/zeroclaw
+      url: https://crates.io/crates/ox1337claw
     steps:
       # The immutable SHA preflight verified, not the tag. Re-resolving the tag
       # here would let a tag moved between the jobs publish a commit that never
@@ -346,8 +346,8 @@ jobs:
             {
               echo "### Published to crates.io"
               echo "- version: \`${VERSION}\`"
-              echo "- verify: \`cargo install zeroclaw --version ${VERSION} --locked\`"
-              echo "- https://crates.io/crates/zeroclaw/${VERSION}"
+              echo "- verify: \`cargo install ox1337claw --version ${VERSION} --locked\`"
+              echo "- https://crates.io/crates/ox1337claw/${VERSION}"
             } >> "$GITHUB_STEP_SUMMARY"
           else
             {

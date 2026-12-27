@@ -3419,12 +3419,12 @@ version = "0.9.1"
 dependencies = [
  "anyhow",
  "clap",
+ "ox1337claw-api",
+ "ox1337claw-providers",
  "serde_json",
  "tokio",
  "toml 0.8.23",
  "xtask",
- "zeroclaw-api",
- "zeroclaw-providers",
 ]
 
 [[package]]
@@ -7392,6 +7392,1202 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1a80800c0488c3a21695ea981a54918fbb37abf04f4d0720c453632255e2ff0e"
 
 [[package]]
+name = "ox1337claw"
+version = "0.9.1"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "axum",
+ "base64 0.22.1",
+ "cap-fs-ext",
+ "cap-std",
+ "chrono",
+ "clap",
+ "clap-markdown",
+ "clap_complete",
+ "console",
+ "criterion",
+ "crossterm",
+ "dialoguer",
+ "directories",
+ "flate2",
+ "futures-util",
+ "glob",
+ "hex",
+ "hmac 0.12.1",
+ "libc",
+ "ox1337claw-api",
+ "ox1337claw-buildinfo",
+ "ox1337claw-channels",
+ "ox1337claw-config",
+ "ox1337claw-eval",
+ "ox1337claw-gateway",
+ "ox1337claw-hardware",
+ "ox1337claw-i18n",
+ "ox1337claw-infra",
+ "ox1337claw-log",
+ "ox1337claw-macros",
+ "ox1337claw-memory",
+ "ox1337claw-plugins",
+ "ox1337claw-providers",
+ "ox1337claw-runtime",
+ "ox1337claw-spawn",
+ "ox1337claw-tls",
+ "ox1337claw-tool-call-parser",
+ "ox1337claw-tools",
+ "parking_lot",
+ "proc-macro2",
+ "rcgen",
+ "regex",
+ "reqwest 0.12.28",
+ "ring",
+ "rusqlite",
+ "rustls",
+ "schemars 1.2.3",
+ "scopeguard",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "shell-words",
+ "similar",
+ "syn 2.0.117",
+ "tar",
+ "tempfile",
+ "tokio",
+ "tokio-tungstenite 0.29.0",
+ "tokio-util",
+ "toml 1.1.2+spec-1.1.0",
+ "tower",
+ "urlencoding",
+ "uuid",
+ "which",
+ "wiremock",
+ "zeroize",
+ "zip",
+]
+
+[[package]]
+name = "ox1337claw-a2a"
+version = "0.9.1"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "axum",
+ "futures-util",
+ "ox1337claw-infra",
+ "parking_lot",
+ "reqwest 0.12.28",
+ "schemars 1.2.3",
+ "serde",
+ "serde_json",
+ "serial_test",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "uuid",
+ "wiremock",
+]
+
+[[package]]
+name = "ox1337claw-api"
+version = "0.9.1"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "futures-util",
+ "getrandom 0.4.3",
+ "hex",
+ "parking_lot",
+ "schemars 1.2.3",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "strum",
+ "strum_macros",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-util",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "ox1337claw-buildinfo"
+version = "0.9.1"
+
+[[package]]
+name = "ox1337claw-channel-egress-plugin-fixture"
+version = "0.0.0"
+dependencies = [
+ "wasi 0.14.7+wasi-0.2.4",
+ "wit-bindgen 0.51.0",
+]
+
+[[package]]
+name = "ox1337claw-channel-open-request-plugin-fixture"
+version = "0.0.0"
+dependencies = [
+ "wasi 0.14.7+wasi-0.2.4",
+ "wit-bindgen 0.51.0",
+]
+
+[[package]]
+name = "ox1337claw-channel-plugin-fixture"
+version = "0.0.0"
+dependencies = [
+ "serde_json",
+ "wit-bindgen 0.51.0",
+]
+
+[[package]]
+name = "ox1337claw-channel-websocket-plugin-fixture"
+version = "0.0.0"
+dependencies = [
+ "serde_json",
+ "wit-bindgen 0.51.0",
+]
+
+[[package]]
+name = "ox1337claw-channels"
+version = "0.9.1"
+dependencies = [
+ "aes 0.9.4",
+ "aes-gcm",
+ "anyhow",
+ "async-imap",
+ "async-reactor-trait",
+ "async-trait",
+ "axum",
+ "base64 0.22.1",
+ "bytes",
+ "cap-fs-ext",
+ "cap-std",
+ "cbc 0.2.1",
+ "chrono",
+ "cpal",
+ "curve25519-dalek",
+ "directories",
+ "ecb",
+ "ed25519-dalek",
+ "futures-util",
+ "getrandom 0.4.3",
+ "glob",
+ "hex",
+ "hkdf",
+ "hmac 0.12.1",
+ "image",
+ "jid",
+ "jsonwebtoken",
+ "lapin",
+ "lettre",
+ "libc",
+ "lru 0.18.4",
+ "mail-parser",
+ "matrix-sdk",
+ "matrix-sdk-base",
+ "matrix-sdk-test",
+ "md5",
+ "mime_guess",
+ "nanohtml2text",
+ "nostr-sdk",
+ "notify",
+ "ox1337claw-api",
+ "ox1337claw-commands",
+ "ox1337claw-config",
+ "ox1337claw-gemini-live",
+ "ox1337claw-i18n",
+ "ox1337claw-infra",
+ "ox1337claw-log",
+ "ox1337claw-memory",
+ "ox1337claw-observability",
+ "ox1337claw-providers",
+ "ox1337claw-runtime",
+ "ox1337claw-security",
+ "ox1337claw-spawn",
+ "ox1337claw-tool-call-parser",
+ "ox1337claw-tools",
+ "p12-keystore",
+ "parking_lot",
+ "portable-atomic",
+ "prost",
+ "pulldown-cmark",
+ "qrcode",
+ "rand 0.10.4",
+ "rcgen",
+ "regex",
+ "reqwest 0.12.28",
+ "roxmltree",
+ "rumqttc-v4-next",
+ "rusqlite",
+ "rustls",
+ "rustls-pemfile",
+ "rustls-pki-types",
+ "sasl",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "sha2 0.11.3",
+ "shellexpand",
+ "subtle",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-executor-trait",
+ "tokio-reactor-trait",
+ "tokio-rustls",
+ "tokio-tungstenite 0.29.0",
+ "tokio-util",
+ "tokio-xmpp",
+ "toml 1.1.2+spec-1.1.0",
+ "url",
+ "urlencoding",
+ "uuid",
+ "wacore",
+ "wacore-binary",
+ "waproto",
+ "webpki-roots 1.0.10",
+ "whatsapp-rust",
+ "whatsapp-rust-tokio-transport",
+ "whatsapp-rust-ureq-http-client",
+ "wiremock",
+ "x25519-dalek",
+ "zeroize",
+]
+
+[[package]]
+name = "ox1337claw-commands"
+version = "0.9.1"
+dependencies = [
+ "ox1337claw-api",
+ "serde",
+]
+
+[[package]]
+name = "ox1337claw-config"
+version = "0.9.1"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "cap-std",
+ "chacha20poly1305 0.11.0",
+ "chrono",
+ "clap",
+ "directories",
+ "glob",
+ "hex",
+ "hmac 0.12.1",
+ "hostname",
+ "libc",
+ "ox1337claw-api",
+ "ox1337claw-infra",
+ "ox1337claw-log",
+ "ox1337claw-macros",
+ "ox1337claw-spawn",
+ "parking_lot",
+ "postgres",
+ "proptest",
+ "rand 0.10.4",
+ "regex",
+ "reqwest 0.12.28",
+ "rusqlite",
+ "rustls",
+ "rustls-pki-types",
+ "schemars 1.2.3",
+ "scrypt",
+ "serde",
+ "serde_json",
+ "serde_path_to_error",
+ "sha2 0.10.9",
+ "shellexpand",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-rustls",
+ "tokio-socks",
+ "tokio-stream",
+ "tokio-tungstenite 0.29.0",
+ "toml 1.1.2+spec-1.1.0",
+ "toml_edit 0.25.12+spec-1.1.0",
+ "url",
+ "uuid",
+ "webpki-roots 1.0.10",
+ "windows 0.61.3",
+]
+
+[[package]]
+name = "ox1337claw-desktop"
+version = "0.9.1"
+dependencies = [
+ "anyhow",
+ "base64 0.22.1",
+ "objc2",
+ "objc2-app-kit",
+ "objc2-foundation",
+ "process-wrap",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-single-instance",
+ "tauri-plugin-store",
+ "tauri-utils",
+ "tokio",
+]
+
+[[package]]
+name = "ox1337claw-dist"
+version = "0.9.1"
+
+[[package]]
+name = "ox1337claw-egress-plugin-fixture"
+version = "0.0.0"
+dependencies = [
+ "wasi 0.14.7+wasi-0.2.4",
+ "wit-bindgen 0.51.0",
+]
+
+[[package]]
+name = "ox1337claw-eval"
+version = "0.9.1"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "ox1337claw-api",
+ "ox1337claw-config",
+ "ox1337claw-memory",
+ "ox1337claw-runtime",
+ "regex",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
+name = "ox1337claw-gateway"
+version = "0.9.1"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "axum",
+ "base64 0.22.1",
+ "cap-std",
+ "chrono",
+ "directories",
+ "futures-util",
+ "h2",
+ "hex",
+ "hmac 0.12.1",
+ "http-body-util",
+ "hyper",
+ "hyper-util",
+ "include_dir",
+ "libc",
+ "mime_guess",
+ "ox1337claw-a2a",
+ "ox1337claw-api",
+ "ox1337claw-channels",
+ "ox1337claw-config",
+ "ox1337claw-i18n",
+ "ox1337claw-infra",
+ "ox1337claw-log",
+ "ox1337claw-memory",
+ "ox1337claw-observability",
+ "ox1337claw-plugins",
+ "ox1337claw-providers",
+ "ox1337claw-rpc-client",
+ "ox1337claw-rpc-proto",
+ "ox1337claw-runtime",
+ "ox1337claw-security",
+ "ox1337claw-spawn",
+ "ox1337claw-tls",
+ "ox1337claw-tools",
+ "ox1337claw-tunnel",
+ "parking_lot",
+ "rand 0.10.4",
+ "rcgen",
+ "reqwest 0.12.28",
+ "rusqlite",
+ "rustls",
+ "schemars 1.2.3",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "socket2 0.6.5",
+ "tempfile",
+ "tokio",
+ "tokio-rustls",
+ "tokio-stream",
+ "tokio-tungstenite 0.29.0",
+ "tokio-util",
+ "toml 1.1.2+spec-1.1.0",
+ "toml_edit 0.25.12+spec-1.1.0",
+ "tower",
+ "tower-http",
+ "uuid",
+ "wiremock",
+ "zeroize",
+]
+
+[[package]]
+name = "ox1337claw-gemini-live"
+version = "0.9.1"
+dependencies = [
+ "async-http-proxy",
+ "base64 0.22.1",
+ "futures-util",
+ "rustls",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tokio-tungstenite 0.29.0",
+ "tracing",
+]
+
+[[package]]
+name = "ox1337claw-goal"
+version = "0.9.1"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "chrono",
+ "ox1337claw-api",
+ "ox1337claw-commands",
+ "ox1337claw-config",
+ "serde",
+ "serde_json",
+ "uuid",
+]
+
+[[package]]
+name = "ox1337claw-hardware"
+version = "0.9.1"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "axum",
+ "nusb",
+ "ox1337claw-api",
+ "ox1337claw-config",
+ "ox1337claw-log",
+ "ox1337claw-spawn",
+ "ox1337claw-tools",
+ "portable-atomic",
+ "probe-rs",
+ "rppal",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tokio-serial",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "ox1337claw-i18n"
+version = "0.9.1"
+dependencies = [
+ "directories",
+ "fluent",
+ "ox1337claw-config",
+ "ox1337claw-log",
+ "serde_json",
+ "sys-locale",
+ "tempfile",
+ "toml 1.1.2+spec-1.1.0",
+]
+
+[[package]]
+name = "ox1337claw-infra"
+version = "0.9.1"
+dependencies = [
+ "anyhow",
+ "chardetng",
+ "chrono",
+ "criterion",
+ "encoding_rs",
+ "libc",
+ "ox1337claw-api",
+ "ox1337claw-log",
+ "ox1337claw-spawn",
+ "parking_lot",
+ "portable-atomic",
+ "proptest",
+ "regex",
+ "rusqlite",
+ "rustix 1.1.6",
+ "same-file",
+ "schemars 1.2.3",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "tokio",
+ "tokio-util",
+ "url",
+ "uuid",
+ "windows 0.61.3",
+]
+
+[[package]]
+name = "ox1337claw-kernel"
+version = "0.9.1"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "axum",
+ "base64 0.22.1",
+ "cap-std",
+ "chrono",
+ "chrono-tz",
+ "directories",
+ "futures-util",
+ "glob",
+ "hex",
+ "hmac 0.12.1",
+ "hostname",
+ "libc",
+ "mime_guess",
+ "ox1337claw-api",
+ "ox1337claw-config",
+ "ox1337claw-goal",
+ "ox1337claw-i18n",
+ "ox1337claw-infra",
+ "ox1337claw-log",
+ "ox1337claw-memory",
+ "ox1337claw-observability",
+ "ox1337claw-plugins",
+ "ox1337claw-providers",
+ "ox1337claw-rpc-proto",
+ "ox1337claw-security",
+ "ox1337claw-service",
+ "ox1337claw-spawn",
+ "ox1337claw-tool-call-parser",
+ "ox1337claw-tools",
+ "parking_lot",
+ "process-wrap",
+ "rand 0.10.4",
+ "rcgen",
+ "regex",
+ "reqwest 0.12.28",
+ "ring",
+ "rusqlite",
+ "rustls",
+ "rustls-pemfile",
+ "schemars 1.2.3",
+ "scopeguard",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "sysinfo",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-rustls",
+ "tokio-util",
+ "toml 1.1.2+spec-1.1.0",
+ "tracing",
+ "uuid",
+ "which",
+ "windows 0.61.3",
+ "wiremock",
+ "zeroize",
+]
+
+[[package]]
+name = "ox1337claw-log"
+version = "0.9.1"
+dependencies = [
+ "anyhow",
+ "cap-fs-ext",
+ "cap-std",
+ "chrono",
+ "log",
+ "memchr",
+ "ox1337claw-api",
+ "parking_lot",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "strum",
+ "strum_macros",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "tracing-log",
+ "tracing-subscriber",
+ "uuid",
+]
+
+[[package]]
+name = "ox1337claw-log-attribution-macro-consumer"
+version = "0.9.1"
+dependencies = [
+ "ox1337claw-log",
+ "ox1337claw-log-attribution-macro-support",
+]
+
+[[package]]
+name = "ox1337claw-log-attribution-macro-support"
+version = "0.9.1"
+dependencies = [
+ "ox1337claw-api",
+]
+
+[[package]]
+name = "ox1337claw-macros"
+version = "0.9.1"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.117",
+]
+
+[[package]]
+name = "ox1337claw-memory"
+version = "0.9.1"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "chrono",
+ "jsonschema",
+ "libc",
+ "mysql",
+ "ox1337claw-api",
+ "ox1337claw-config",
+ "ox1337claw-infra",
+ "ox1337claw-log",
+ "ox1337claw-providers",
+ "ox1337claw-spawn",
+ "parking_lot",
+ "postgres",
+ "regex",
+ "reqwest 0.12.28",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "toml 1.1.2+spec-1.1.0",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "ox1337claw-memory-plugin-fixture"
+version = "0.0.0"
+dependencies = [
+ "wit-bindgen 0.51.0",
+]
+
+[[package]]
+name = "ox1337claw-observability"
+version = "0.9.1"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "axum",
+ "chrono",
+ "futures-util",
+ "opentelemetry",
+ "opentelemetry-otlp",
+ "opentelemetry-proto",
+ "opentelemetry_sdk",
+ "ox1337claw-api",
+ "ox1337claw-config",
+ "ox1337claw-infra",
+ "ox1337claw-log",
+ "ox1337claw-spawn",
+ "parking_lot",
+ "prometheus",
+ "prost",
+ "regex",
+ "schemars 1.2.3",
+ "serde",
+ "serde_json",
+ "sysinfo",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "toml 1.1.2+spec-1.1.0",
+]
+
+[[package]]
+name = "ox1337claw-plugins"
+version = "0.9.1"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "base64 0.22.1",
+ "cap-std",
+ "futures-util",
+ "http-body-util",
+ "hyper",
+ "jsonschema",
+ "ox1337claw-api",
+ "ox1337claw-config",
+ "ox1337claw-infra",
+ "ox1337claw-log",
+ "ox1337claw-spawn",
+ "rcgen",
+ "ring",
+ "rustix 1.1.6",
+ "rustls",
+ "rustls-native-certs 0.8.5",
+ "same-file",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-rustls",
+ "tokio-tungstenite 0.29.0",
+ "toml 1.1.2+spec-1.1.0",
+ "toml_edit 0.25.12+spec-1.1.0",
+ "wasmtime",
+ "wasmtime-wasi",
+ "wasmtime-wasi-http",
+ "wat",
+ "webpki-roots 1.0.10",
+ "windows 0.61.3",
+ "winx",
+ "wit-parser 0.254.2",
+ "zeroize",
+]
+
+[[package]]
+name = "ox1337claw-providers"
+version = "0.9.1"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "axum",
+ "base64 0.22.1",
+ "cap-fs-ext",
+ "cap-std",
+ "chrono",
+ "directories",
+ "futures-util",
+ "hex",
+ "hmac 0.12.1",
+ "hyper",
+ "image",
+ "libc",
+ "nix 0.30.1",
+ "ox1337claw-api",
+ "ox1337claw-config",
+ "ox1337claw-infra",
+ "ox1337claw-log",
+ "ox1337claw-spawn",
+ "ox1337claw-tool-call-parser",
+ "parking_lot",
+ "process-wrap",
+ "rand 0.10.4",
+ "regex",
+ "reqwest 0.12.28",
+ "ring",
+ "scopeguard",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-stream",
+ "tokio-tungstenite 0.29.0",
+ "tokio-util",
+ "toml 1.1.2+spec-1.1.0",
+ "tracing-subscriber",
+ "uuid",
+ "windows-sys 0.61.2",
+ "wiremock",
+]
+
+[[package]]
+name = "ox1337claw-relay-proto"
+version = "0.9.1"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ox1337claw-rpc-client"
+version = "0.9.1"
+dependencies = [
+ "ox1337claw-api",
+ "ox1337claw-rpc-proto",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "ox1337claw-rpc-proto"
+version = "0.9.1"
+dependencies = [
+ "ox1337claw-api",
+ "ox1337claw-config",
+ "ox1337claw-sop-graph",
+ "schemars 1.2.3",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ox1337claw-runtime"
+version = "0.9.1"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "axum",
+ "base64 0.22.1",
+ "cap-fs-ext",
+ "cap-std",
+ "chardetng",
+ "chrono",
+ "chrono-tz",
+ "console",
+ "cron",
+ "dialoguer",
+ "directories",
+ "encoding_rs",
+ "futures-util",
+ "glob",
+ "hex",
+ "hmac 0.12.1",
+ "hostname",
+ "libc",
+ "lru 0.18.4",
+ "mime_guess",
+ "nanohtml2text",
+ "ox1337claw-api",
+ "ox1337claw-commands",
+ "ox1337claw-config",
+ "ox1337claw-goal",
+ "ox1337claw-i18n",
+ "ox1337claw-infra",
+ "ox1337claw-kernel",
+ "ox1337claw-log",
+ "ox1337claw-macros",
+ "ox1337claw-memory",
+ "ox1337claw-observability",
+ "ox1337claw-plugins",
+ "ox1337claw-providers",
+ "ox1337claw-relay-proto",
+ "ox1337claw-rpc-proto",
+ "ox1337claw-security",
+ "ox1337claw-service",
+ "ox1337claw-sop-graph",
+ "ox1337claw-spawn",
+ "ox1337claw-tls",
+ "ox1337claw-tool-call-parser",
+ "ox1337claw-tools",
+ "ox1337claw-tunnel",
+ "parking_lot",
+ "portable-atomic",
+ "process-wrap",
+ "rand 0.10.4",
+ "rcgen",
+ "regex",
+ "reqwest 0.12.28",
+ "ring",
+ "rusqlite",
+ "rustls",
+ "rustls-pemfile",
+ "schemars 1.2.3",
+ "scopeguard",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "shellexpand",
+ "strum",
+ "strum_macros",
+ "sysinfo",
+ "tar",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-rustls",
+ "tokio-stream",
+ "tokio-tungstenite 0.29.0",
+ "tokio-util",
+ "toml 1.1.2+spec-1.1.0",
+ "toml_edit 0.25.12+spec-1.1.0",
+ "urlencoding",
+ "uuid",
+ "webpki-roots 1.0.10",
+ "which",
+ "windows 0.61.3",
+ "wiremock",
+ "zeroize",
+ "zerorelay",
+]
+
+[[package]]
+name = "ox1337claw-security"
+version = "0.9.1"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "base64 0.22.1",
+ "chrono",
+ "futures-util",
+ "hex",
+ "hmac 0.12.1",
+ "landlock",
+ "libc",
+ "ox1337claw-api",
+ "ox1337claw-config",
+ "ox1337claw-i18n",
+ "ox1337claw-infra",
+ "ox1337claw-log",
+ "ox1337claw-spawn",
+ "ox1337claw-tls",
+ "parking_lot",
+ "rand 0.10.4",
+ "regex",
+ "reqwest 0.12.28",
+ "ring",
+ "rusqlite",
+ "scopeguard",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "shellexpand",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "uuid",
+ "which",
+ "wiremock",
+ "zeroize",
+]
+
+[[package]]
+name = "ox1337claw-service"
+version = "0.9.1"
+dependencies = [
+ "anyhow",
+ "cap-std",
+ "directories",
+ "libc",
+ "ox1337claw-config",
+ "ox1337claw-i18n",
+ "ox1337claw-infra",
+ "ox1337claw-spawn",
+ "process-wrap",
+ "tempfile",
+ "tokio",
+ "uuid",
+ "which",
+ "windows 0.61.3",
+]
+
+[[package]]
+name = "ox1337claw-sop-graph"
+version = "0.9.1"
+dependencies = [
+ "schemars 1.2.3",
+ "serde",
+ "serde_json",
+ "strum",
+ "strum_macros",
+]
+
+[[package]]
+name = "ox1337claw-spawn"
+version = "0.9.1"
+dependencies = [
+ "ox1337claw-log",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "ox1337claw-tls"
+version = "0.9.1"
+dependencies = [
+ "anyhow",
+ "chacha20poly1305 0.11.0",
+ "getrandom 0.2.17",
+ "hex",
+ "ox1337claw-log",
+ "rcgen",
+ "rustls",
+ "rustls-pemfile",
+ "scrypt",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "time",
+ "tokio-rustls",
+ "x509-parser 0.18.1",
+ "zeroize",
+]
+
+[[package]]
+name = "ox1337claw-tool-call-parser"
+version = "0.9.1"
+dependencies = [
+ "ox1337claw-api",
+ "ox1337claw-log",
+ "regex",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ox1337claw-tool-dispatch-plugin-fixture"
+version = "0.0.0"
+dependencies = [
+ "serde_json",
+ "wit-bindgen 0.51.0",
+]
+
+[[package]]
+name = "ox1337claw-tool-plugin-fixture"
+version = "0.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "wit-bindgen 0.51.0",
+]
+
+[[package]]
+name = "ox1337claw-tool-secret-plugin-fixture"
+version = "0.0.0"
+dependencies = [
+ "serde_json",
+ "wit-bindgen 0.51.0",
+]
+
+[[package]]
+name = "ox1337claw-tool-sequential-fixture"
+version = "0.0.0"
+dependencies = [
+ "serde_json",
+ "waki",
+ "wit-bindgen 0.51.0",
+]
+
+[[package]]
+name = "ox1337claw-tool-socket-plugin-fixture"
+version = "0.0.0"
+dependencies = [
+ "serde_json",
+ "wit-bindgen 0.51.0",
+]
+
+[[package]]
+name = "ox1337claw-tool-timeout-fixture"
+version = "0.0.0"
+dependencies = [
+ "serde_json",
+ "waki",
+ "wit-bindgen 0.51.0",
+]
+
+[[package]]
+name = "ox1337claw-tool-websocket-plugin-fixture"
+version = "0.0.0"
+dependencies = [
+ "serde_json",
+ "wit-bindgen 0.51.0",
+]
+
+[[package]]
+name = "ox1337claw-tools"
+version = "0.9.1"
+dependencies = [
+ "anyhow",
+ "async-imap",
+ "async-trait",
+ "base64 0.22.1",
+ "brotli 8.0.4",
+ "cap-fs-ext",
+ "cap-std",
+ "chrono",
+ "directories",
+ "fantoccini",
+ "flate2",
+ "fluent",
+ "futures-util",
+ "glob",
+ "hex",
+ "hpke",
+ "image",
+ "infer 0.19.0",
+ "libc",
+ "mail-parser",
+ "nanohtml2text",
+ "ox1337claw-a2a",
+ "ox1337claw-api",
+ "ox1337claw-config",
+ "ox1337claw-infra",
+ "ox1337claw-log",
+ "ox1337claw-memory",
+ "ox1337claw-providers",
+ "ox1337claw-spawn",
+ "parking_lot",
+ "probe-rs",
+ "rand 0.10.4",
+ "rcgen",
+ "regex",
+ "reqwest 0.12.28",
+ "ring",
+ "rustix 1.1.6",
+ "rustls",
+ "rustls-pki-types",
+ "scopeguard",
+ "serde",
+ "serde_json",
+ "serial_test",
+ "sha2 0.10.9",
+ "strum",
+ "strum_macros",
+ "sys-locale",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-rustls",
+ "tokio-stream",
+ "tokio-test",
+ "tokio-tungstenite 0.29.0",
+ "tokio-util",
+ "toml 1.1.2+spec-1.1.0",
+ "url",
+ "urlencoding",
+ "uuid",
+ "webpki-roots 1.0.10",
+ "which",
+ "windows-sys 0.61.2",
+ "wiremock",
+ "zeroize",
+]
+
+[[package]]
+name = "ox1337claw-tunnel"
+version = "0.9.1"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "libc",
+ "ox1337claw-config",
+ "ox1337claw-log",
+ "ox1337claw-spawn",
+ "serde_json",
+ "tokio",
+ "windows 0.61.3",
+]
+
+[[package]]
 name = "p12-keystore"
 version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -9173,12 +10369,12 @@ version = "0.9.1"
 dependencies = [
  "anyhow",
  "async-trait",
+ "ox1337claw-api",
+ "ox1337claw-config",
+ "ox1337claw-kernel",
  "serde_json",
  "tempfile",
  "tokio",
- "zeroclaw-api",
- "zeroclaw-config",
- "zeroclaw-kernel",
 ]
 
 [[package]]
@@ -14354,6 +15550,13 @@ dependencies = [
  "clap",
  "fluent-syntax 0.12.0",
  "jsonschema",
+ "ox1337claw-api",
+ "ox1337claw-config",
+ "ox1337claw-gateway",
+ "ox1337claw-hardware",
+ "ox1337claw-providers",
+ "ox1337claw-rpc-proto",
+ "ox1337claw-runtime",
  "pulldown-cmark",
  "reqwest 0.12.28",
  "schemars 1.2.3",
@@ -14364,13 +15567,6 @@ dependencies = [
  "tokio",
  "toml 0.8.23",
  "tower-http",
- "zeroclaw-api",
- "zeroclaw-config",
- "zeroclaw-gateway",
- "zeroclaw-hardware",
- "zeroclaw-providers",
- "zeroclaw-rpc-proto",
- "zeroclaw-runtime",
  "zerocode",
 ]
 
@@ -14488,1202 +15684,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "zeroclaw"
-version = "0.9.1"
-dependencies = [
- "anyhow",
- "async-trait",
- "axum",
- "base64 0.22.1",
- "cap-fs-ext",
- "cap-std",
- "chrono",
- "clap",
- "clap-markdown",
- "clap_complete",
- "console",
- "criterion",
- "crossterm",
- "dialoguer",
- "directories",
- "flate2",
- "futures-util",
- "glob",
- "hex",
- "hmac 0.12.1",
- "libc",
- "parking_lot",
- "proc-macro2",
- "rcgen",
- "regex",
- "reqwest 0.12.28",
- "ring",
- "rusqlite",
- "rustls",
- "schemars 1.2.3",
- "scopeguard",
- "semver",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "shell-words",
- "similar",
- "syn 2.0.117",
- "tar",
- "tempfile",
- "tokio",
- "tokio-tungstenite 0.29.0",
- "tokio-util",
- "toml 1.1.2+spec-1.1.0",
- "tower",
- "urlencoding",
- "uuid",
- "which",
- "wiremock",
- "zeroclaw-api",
- "zeroclaw-buildinfo",
- "zeroclaw-channels",
- "zeroclaw-config",
- "zeroclaw-eval",
- "zeroclaw-gateway",
- "zeroclaw-hardware",
- "zeroclaw-i18n",
- "zeroclaw-infra",
- "zeroclaw-log",
- "zeroclaw-macros",
- "zeroclaw-memory",
- "zeroclaw-plugins",
- "zeroclaw-providers",
- "zeroclaw-runtime",
- "zeroclaw-spawn",
- "zeroclaw-tls",
- "zeroclaw-tool-call-parser",
- "zeroclaw-tools",
- "zeroize",
- "zip",
-]
-
-[[package]]
-name = "zeroclaw-a2a"
-version = "0.9.1"
-dependencies = [
- "anyhow",
- "async-trait",
- "axum",
- "futures-util",
- "parking_lot",
- "reqwest 0.12.28",
- "schemars 1.2.3",
- "serde",
- "serde_json",
- "serial_test",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "uuid",
- "wiremock",
- "zeroclaw-infra",
-]
-
-[[package]]
-name = "zeroclaw-api"
-version = "0.9.1"
-dependencies = [
- "anyhow",
- "async-trait",
- "futures-util",
- "getrandom 0.4.3",
- "hex",
- "parking_lot",
- "schemars 1.2.3",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "strum",
- "strum_macros",
- "thiserror 2.0.21",
- "tokio",
- "tokio-util",
- "tracing",
- "uuid",
-]
-
-[[package]]
-name = "zeroclaw-buildinfo"
-version = "0.9.1"
-
-[[package]]
-name = "zeroclaw-channel-egress-plugin-fixture"
-version = "0.0.0"
-dependencies = [
- "wasi 0.14.7+wasi-0.2.4",
- "wit-bindgen 0.51.0",
-]
-
-[[package]]
-name = "zeroclaw-channel-open-request-plugin-fixture"
-version = "0.0.0"
-dependencies = [
- "wasi 0.14.7+wasi-0.2.4",
- "wit-bindgen 0.51.0",
-]
-
-[[package]]
-name = "zeroclaw-channel-plugin-fixture"
-version = "0.0.0"
-dependencies = [
- "serde_json",
- "wit-bindgen 0.51.0",
-]
-
-[[package]]
-name = "zeroclaw-channel-websocket-plugin-fixture"
-version = "0.0.0"
-dependencies = [
- "serde_json",
- "wit-bindgen 0.51.0",
-]
-
-[[package]]
-name = "zeroclaw-channels"
-version = "0.9.1"
-dependencies = [
- "aes 0.9.4",
- "aes-gcm",
- "anyhow",
- "async-imap",
- "async-reactor-trait",
- "async-trait",
- "axum",
- "base64 0.22.1",
- "bytes",
- "cap-fs-ext",
- "cap-std",
- "cbc 0.2.1",
- "chrono",
- "cpal",
- "curve25519-dalek",
- "directories",
- "ecb",
- "ed25519-dalek",
- "futures-util",
- "getrandom 0.4.3",
- "glob",
- "hex",
- "hkdf",
- "hmac 0.12.1",
- "image",
- "jid",
- "jsonwebtoken",
- "lapin",
- "lettre",
- "libc",
- "lru 0.18.4",
- "mail-parser",
- "matrix-sdk",
- "matrix-sdk-base",
- "matrix-sdk-test",
- "md5",
- "mime_guess",
- "nanohtml2text",
- "nostr-sdk",
- "notify",
- "p12-keystore",
- "parking_lot",
- "portable-atomic",
- "prost",
- "pulldown-cmark",
- "qrcode",
- "rand 0.10.4",
- "rcgen",
- "regex",
- "reqwest 0.12.28",
- "roxmltree",
- "rumqttc-v4-next",
- "rusqlite",
- "rustls",
- "rustls-pemfile",
- "rustls-pki-types",
- "sasl",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "sha2 0.11.3",
- "shellexpand",
- "subtle",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "tokio-executor-trait",
- "tokio-reactor-trait",
- "tokio-rustls",
- "tokio-tungstenite 0.29.0",
- "tokio-util",
- "tokio-xmpp",
- "toml 1.1.2+spec-1.1.0",
- "url",
- "urlencoding",
- "uuid",
- "wacore",
- "wacore-binary",
- "waproto",
- "webpki-roots 1.0.10",
- "whatsapp-rust",
- "whatsapp-rust-tokio-transport",
- "whatsapp-rust-ureq-http-client",
- "wiremock",
- "x25519-dalek",
- "zeroclaw-api",
- "zeroclaw-commands",
- "zeroclaw-config",
- "zeroclaw-gemini-live",
- "zeroclaw-i18n",
- "zeroclaw-infra",
- "zeroclaw-log",
- "zeroclaw-memory",
- "zeroclaw-observability",
- "zeroclaw-providers",
- "zeroclaw-runtime",
- "zeroclaw-security",
- "zeroclaw-spawn",
- "zeroclaw-tool-call-parser",
- "zeroclaw-tools",
- "zeroize",
-]
-
-[[package]]
-name = "zeroclaw-commands"
-version = "0.9.1"
-dependencies = [
- "serde",
- "zeroclaw-api",
-]
-
-[[package]]
-name = "zeroclaw-config"
-version = "0.9.1"
-dependencies = [
- "anyhow",
- "async-trait",
- "cap-std",
- "chacha20poly1305 0.11.0",
- "chrono",
- "clap",
- "directories",
- "glob",
- "hex",
- "hmac 0.12.1",
- "hostname",
- "libc",
- "parking_lot",
- "postgres",
- "proptest",
- "rand 0.10.4",
- "regex",
- "reqwest 0.12.28",
- "rusqlite",
- "rustls",
- "rustls-pki-types",
- "schemars 1.2.3",
- "scrypt",
- "serde",
- "serde_json",
- "serde_path_to_error",
- "sha2 0.10.9",
- "shellexpand",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "tokio-rustls",
- "tokio-socks",
- "tokio-stream",
- "tokio-tungstenite 0.29.0",
- "toml 1.1.2+spec-1.1.0",
- "toml_edit 0.25.12+spec-1.1.0",
- "url",
- "uuid",
- "webpki-roots 1.0.10",
- "windows 0.61.3",
- "zeroclaw-api",
- "zeroclaw-infra",
- "zeroclaw-log",
- "zeroclaw-macros",
- "zeroclaw-spawn",
-]
-
-[[package]]
-name = "zeroclaw-desktop"
-version = "0.9.1"
-dependencies = [
- "anyhow",
- "base64 0.22.1",
- "objc2",
- "objc2-app-kit",
- "objc2-foundation",
- "process-wrap",
- "reqwest 0.12.28",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "tauri-plugin-single-instance",
- "tauri-plugin-store",
- "tauri-utils",
- "tokio",
-]
-
-[[package]]
-name = "zeroclaw-dist"
-version = "0.9.1"
-
-[[package]]
-name = "zeroclaw-egress-plugin-fixture"
-version = "0.0.0"
-dependencies = [
- "wasi 0.14.7+wasi-0.2.4",
- "wit-bindgen 0.51.0",
-]
-
-[[package]]
-name = "zeroclaw-eval"
-version = "0.9.1"
-dependencies = [
- "anyhow",
- "async-trait",
- "regex",
- "serde",
- "serde_json",
- "tempfile",
- "tokio",
- "zeroclaw-api",
- "zeroclaw-config",
- "zeroclaw-memory",
- "zeroclaw-runtime",
-]
-
-[[package]]
-name = "zeroclaw-gateway"
-version = "0.9.1"
-dependencies = [
- "anyhow",
- "async-trait",
- "axum",
- "base64 0.22.1",
- "cap-std",
- "chrono",
- "directories",
- "futures-util",
- "h2",
- "hex",
- "hmac 0.12.1",
- "http-body-util",
- "hyper",
- "hyper-util",
- "include_dir",
- "libc",
- "mime_guess",
- "parking_lot",
- "rand 0.10.4",
- "rcgen",
- "reqwest 0.12.28",
- "rusqlite",
- "rustls",
- "schemars 1.2.3",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "socket2 0.6.5",
- "tempfile",
- "tokio",
- "tokio-rustls",
- "tokio-stream",
- "tokio-tungstenite 0.29.0",
- "tokio-util",
- "toml 1.1.2+spec-1.1.0",
- "toml_edit 0.25.12+spec-1.1.0",
- "tower",
- "tower-http",
- "uuid",
- "wiremock",
- "zeroclaw-a2a",
- "zeroclaw-api",
- "zeroclaw-channels",
- "zeroclaw-config",
- "zeroclaw-i18n",
- "zeroclaw-infra",
- "zeroclaw-log",
- "zeroclaw-memory",
- "zeroclaw-observability",
- "zeroclaw-plugins",
- "zeroclaw-providers",
- "zeroclaw-rpc-client",
- "zeroclaw-rpc-proto",
- "zeroclaw-runtime",
- "zeroclaw-security",
- "zeroclaw-spawn",
- "zeroclaw-tls",
- "zeroclaw-tools",
- "zeroclaw-tunnel",
- "zeroize",
-]
-
-[[package]]
-name = "zeroclaw-gemini-live"
-version = "0.9.1"
-dependencies = [
- "async-http-proxy",
- "base64 0.22.1",
- "futures-util",
- "rustls",
- "serde",
- "serde_json",
- "tokio",
- "tokio-tungstenite 0.29.0",
- "tracing",
-]
-
-[[package]]
-name = "zeroclaw-goal"
-version = "0.9.1"
-dependencies = [
- "anyhow",
- "async-trait",
- "chrono",
- "serde",
- "serde_json",
- "uuid",
- "zeroclaw-api",
- "zeroclaw-commands",
- "zeroclaw-config",
-]
-
-[[package]]
-name = "zeroclaw-hardware"
-version = "0.9.1"
-dependencies = [
- "anyhow",
- "async-trait",
- "axum",
- "nusb",
- "portable-atomic",
- "probe-rs",
- "rppal",
- "serde",
- "serde_json",
- "tempfile",
- "tokio",
- "tokio-serial",
- "tracing-subscriber",
- "zeroclaw-api",
- "zeroclaw-config",
- "zeroclaw-log",
- "zeroclaw-spawn",
- "zeroclaw-tools",
-]
-
-[[package]]
-name = "zeroclaw-i18n"
-version = "0.9.1"
-dependencies = [
- "directories",
- "fluent",
- "serde_json",
- "sys-locale",
- "tempfile",
- "toml 1.1.2+spec-1.1.0",
- "zeroclaw-config",
- "zeroclaw-log",
-]
-
-[[package]]
-name = "zeroclaw-infra"
-version = "0.9.1"
-dependencies = [
- "anyhow",
- "chardetng",
- "chrono",
- "criterion",
- "encoding_rs",
- "libc",
- "parking_lot",
- "portable-atomic",
- "proptest",
- "regex",
- "rusqlite",
- "rustix 1.1.6",
- "same-file",
- "schemars 1.2.3",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tempfile",
- "tokio",
- "tokio-util",
- "url",
- "uuid",
- "windows 0.61.3",
- "zeroclaw-api",
- "zeroclaw-log",
- "zeroclaw-spawn",
-]
-
-[[package]]
-name = "zeroclaw-kernel"
-version = "0.9.1"
-dependencies = [
- "anyhow",
- "async-trait",
- "axum",
- "base64 0.22.1",
- "cap-std",
- "chrono",
- "chrono-tz",
- "directories",
- "futures-util",
- "glob",
- "hex",
- "hmac 0.12.1",
- "hostname",
- "libc",
- "mime_guess",
- "parking_lot",
- "process-wrap",
- "rand 0.10.4",
- "rcgen",
- "regex",
- "reqwest 0.12.28",
- "ring",
- "rusqlite",
- "rustls",
- "rustls-pemfile",
- "schemars 1.2.3",
- "scopeguard",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "sysinfo",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "tokio-rustls",
- "tokio-util",
- "toml 1.1.2+spec-1.1.0",
- "tracing",
- "uuid",
- "which",
- "windows 0.61.3",
- "wiremock",
- "zeroclaw-api",
- "zeroclaw-config",
- "zeroclaw-goal",
- "zeroclaw-i18n",
- "zeroclaw-infra",
- "zeroclaw-log",
- "zeroclaw-memory",
- "zeroclaw-observability",
- "zeroclaw-plugins",
- "zeroclaw-providers",
- "zeroclaw-rpc-proto",
- "zeroclaw-security",
- "zeroclaw-service",
- "zeroclaw-spawn",
- "zeroclaw-tool-call-parser",
- "zeroclaw-tools",
- "zeroize",
-]
-
-[[package]]
-name = "zeroclaw-log"
-version = "0.9.1"
-dependencies = [
- "anyhow",
- "cap-fs-ext",
- "cap-std",
- "chrono",
- "log",
- "memchr",
- "parking_lot",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "strum",
- "strum_macros",
- "tempfile",
- "tokio",
- "tracing",
- "tracing-log",
- "tracing-subscriber",
- "uuid",
- "zeroclaw-api",
-]
-
-[[package]]
-name = "zeroclaw-log-attribution-macro-consumer"
-version = "0.9.1"
-dependencies = [
- "zeroclaw-log",
- "zeroclaw-log-attribution-macro-support",
-]
-
-[[package]]
-name = "zeroclaw-log-attribution-macro-support"
-version = "0.9.1"
-dependencies = [
- "zeroclaw-api",
-]
-
-[[package]]
-name = "zeroclaw-macros"
-version = "0.9.1"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.117",
-]
-
-[[package]]
-name = "zeroclaw-memory"
-version = "0.9.1"
-dependencies = [
- "anyhow",
- "async-trait",
- "chrono",
- "jsonschema",
- "libc",
- "mysql",
- "parking_lot",
- "postgres",
- "regex",
- "reqwest 0.12.28",
- "rusqlite",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "toml 1.1.2+spec-1.1.0",
- "tracing",
- "uuid",
- "zeroclaw-api",
- "zeroclaw-config",
- "zeroclaw-infra",
- "zeroclaw-log",
- "zeroclaw-providers",
- "zeroclaw-spawn",
-]
-
-[[package]]
-name = "zeroclaw-memory-plugin-fixture"
-version = "0.0.0"
-dependencies = [
- "wit-bindgen 0.51.0",
-]
-
-[[package]]
-name = "zeroclaw-observability"
-version = "0.9.1"
-dependencies = [
- "anyhow",
- "async-trait",
- "axum",
- "chrono",
- "futures-util",
- "opentelemetry",
- "opentelemetry-otlp",
- "opentelemetry-proto",
- "opentelemetry_sdk",
- "parking_lot",
- "prometheus",
- "prost",
- "regex",
- "schemars 1.2.3",
- "serde",
- "serde_json",
- "sysinfo",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "toml 1.1.2+spec-1.1.0",
- "zeroclaw-api",
- "zeroclaw-config",
- "zeroclaw-infra",
- "zeroclaw-log",
- "zeroclaw-spawn",
-]
-
-[[package]]
-name = "zeroclaw-plugins"
-version = "0.9.1"
-dependencies = [
- "anyhow",
- "async-trait",
- "base64 0.22.1",
- "cap-std",
- "futures-util",
- "http-body-util",
- "hyper",
- "jsonschema",
- "rcgen",
- "ring",
- "rustix 1.1.6",
- "rustls",
- "rustls-native-certs 0.8.5",
- "same-file",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "tokio-rustls",
- "tokio-tungstenite 0.29.0",
- "toml 1.1.2+spec-1.1.0",
- "toml_edit 0.25.12+spec-1.1.0",
- "wasmtime",
- "wasmtime-wasi",
- "wasmtime-wasi-http",
- "wat",
- "webpki-roots 1.0.10",
- "windows 0.61.3",
- "winx",
- "wit-parser 0.254.2",
- "zeroclaw-api",
- "zeroclaw-config",
- "zeroclaw-infra",
- "zeroclaw-log",
- "zeroclaw-spawn",
- "zeroize",
-]
-
-[[package]]
-name = "zeroclaw-providers"
-version = "0.9.1"
-dependencies = [
- "anyhow",
- "async-trait",
- "axum",
- "base64 0.22.1",
- "cap-fs-ext",
- "cap-std",
- "chrono",
- "directories",
- "futures-util",
- "hex",
- "hmac 0.12.1",
- "hyper",
- "image",
- "libc",
- "nix 0.30.1",
- "parking_lot",
- "process-wrap",
- "rand 0.10.4",
- "regex",
- "reqwest 0.12.28",
- "ring",
- "scopeguard",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "tokio-stream",
- "tokio-tungstenite 0.29.0",
- "tokio-util",
- "toml 1.1.2+spec-1.1.0",
- "tracing-subscriber",
- "uuid",
- "windows-sys 0.61.2",
- "wiremock",
- "zeroclaw-api",
- "zeroclaw-config",
- "zeroclaw-infra",
- "zeroclaw-log",
- "zeroclaw-spawn",
- "zeroclaw-tool-call-parser",
-]
-
-[[package]]
-name = "zeroclaw-relay-proto"
-version = "0.9.1"
-dependencies = [
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "zeroclaw-rpc-client"
-version = "0.9.1"
-dependencies = [
- "serde",
- "serde_json",
- "tokio",
- "zeroclaw-api",
- "zeroclaw-rpc-proto",
-]
-
-[[package]]
-name = "zeroclaw-rpc-proto"
-version = "0.9.1"
-dependencies = [
- "schemars 1.2.3",
- "serde",
- "serde_json",
- "zeroclaw-api",
- "zeroclaw-config",
- "zeroclaw-sop-graph",
-]
-
-[[package]]
-name = "zeroclaw-runtime"
-version = "0.9.1"
-dependencies = [
- "anyhow",
- "async-trait",
- "axum",
- "base64 0.22.1",
- "cap-fs-ext",
- "cap-std",
- "chardetng",
- "chrono",
- "chrono-tz",
- "console",
- "cron",
- "dialoguer",
- "directories",
- "encoding_rs",
- "futures-util",
- "glob",
- "hex",
- "hmac 0.12.1",
- "hostname",
- "libc",
- "lru 0.18.4",
- "mime_guess",
- "nanohtml2text",
- "parking_lot",
- "portable-atomic",
- "process-wrap",
- "rand 0.10.4",
- "rcgen",
- "regex",
- "reqwest 0.12.28",
- "ring",
- "rusqlite",
- "rustls",
- "rustls-pemfile",
- "schemars 1.2.3",
- "scopeguard",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "shellexpand",
- "strum",
- "strum_macros",
- "sysinfo",
- "tar",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "tokio-rustls",
- "tokio-stream",
- "tokio-tungstenite 0.29.0",
- "tokio-util",
- "toml 1.1.2+spec-1.1.0",
- "toml_edit 0.25.12+spec-1.1.0",
- "urlencoding",
- "uuid",
- "webpki-roots 1.0.10",
- "which",
- "windows 0.61.3",
- "wiremock",
- "zeroclaw-api",
- "zeroclaw-commands",
- "zeroclaw-config",
- "zeroclaw-goal",
- "zeroclaw-i18n",
- "zeroclaw-infra",
- "zeroclaw-kernel",
- "zeroclaw-log",
- "zeroclaw-macros",
- "zeroclaw-memory",
- "zeroclaw-observability",
- "zeroclaw-plugins",
- "zeroclaw-providers",
- "zeroclaw-relay-proto",
- "zeroclaw-rpc-proto",
- "zeroclaw-security",
- "zeroclaw-service",
- "zeroclaw-sop-graph",
- "zeroclaw-spawn",
- "zeroclaw-tls",
- "zeroclaw-tool-call-parser",
- "zeroclaw-tools",
- "zeroclaw-tunnel",
- "zeroize",
- "zerorelay",
-]
-
-[[package]]
-name = "zeroclaw-security"
-version = "0.9.1"
-dependencies = [
- "anyhow",
- "async-trait",
- "base64 0.22.1",
- "chrono",
- "futures-util",
- "hex",
- "hmac 0.12.1",
- "landlock",
- "libc",
- "parking_lot",
- "rand 0.10.4",
- "regex",
- "reqwest 0.12.28",
- "ring",
- "rusqlite",
- "scopeguard",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "shellexpand",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "uuid",
- "which",
- "wiremock",
- "zeroclaw-api",
- "zeroclaw-config",
- "zeroclaw-i18n",
- "zeroclaw-infra",
- "zeroclaw-log",
- "zeroclaw-spawn",
- "zeroclaw-tls",
- "zeroize",
-]
-
-[[package]]
-name = "zeroclaw-service"
-version = "0.9.1"
-dependencies = [
- "anyhow",
- "cap-std",
- "directories",
- "libc",
- "process-wrap",
- "tempfile",
- "tokio",
- "uuid",
- "which",
- "windows 0.61.3",
- "zeroclaw-config",
- "zeroclaw-i18n",
- "zeroclaw-infra",
- "zeroclaw-spawn",
-]
-
-[[package]]
-name = "zeroclaw-sop-graph"
-version = "0.9.1"
-dependencies = [
- "schemars 1.2.3",
- "serde",
- "serde_json",
- "strum",
- "strum_macros",
-]
-
-[[package]]
-name = "zeroclaw-spawn"
-version = "0.9.1"
-dependencies = [
- "serde_json",
- "tokio",
- "tracing",
- "tracing-subscriber",
- "zeroclaw-log",
-]
-
-[[package]]
-name = "zeroclaw-tls"
-version = "0.9.1"
-dependencies = [
- "anyhow",
- "chacha20poly1305 0.11.0",
- "getrandom 0.2.17",
- "hex",
- "rcgen",
- "rustls",
- "rustls-pemfile",
- "scrypt",
- "serde_json",
- "sha2 0.10.9",
- "tempfile",
- "time",
- "tokio-rustls",
- "x509-parser 0.18.1",
- "zeroclaw-log",
- "zeroize",
-]
-
-[[package]]
-name = "zeroclaw-tool-call-parser"
-version = "0.9.1"
-dependencies = [
- "regex",
- "serde",
- "serde_json",
- "zeroclaw-api",
- "zeroclaw-log",
-]
-
-[[package]]
-name = "zeroclaw-tool-dispatch-plugin-fixture"
-version = "0.0.0"
-dependencies = [
- "serde_json",
- "wit-bindgen 0.51.0",
-]
-
-[[package]]
-name = "zeroclaw-tool-plugin-fixture"
-version = "0.0.0"
-dependencies = [
- "serde",
- "serde_json",
- "wit-bindgen 0.51.0",
-]
-
-[[package]]
-name = "zeroclaw-tool-secret-plugin-fixture"
-version = "0.0.0"
-dependencies = [
- "serde_json",
- "wit-bindgen 0.51.0",
-]
-
-[[package]]
-name = "zeroclaw-tool-sequential-fixture"
-version = "0.0.0"
-dependencies = [
- "serde_json",
- "waki",
- "wit-bindgen 0.51.0",
-]
-
-[[package]]
-name = "zeroclaw-tool-socket-plugin-fixture"
-version = "0.0.0"
-dependencies = [
- "serde_json",
- "wit-bindgen 0.51.0",
-]
-
-[[package]]
-name = "zeroclaw-tool-timeout-fixture"
-version = "0.0.0"
-dependencies = [
- "serde_json",
- "waki",
- "wit-bindgen 0.51.0",
-]
-
-[[package]]
-name = "zeroclaw-tool-websocket-plugin-fixture"
-version = "0.0.0"
-dependencies = [
- "serde_json",
- "wit-bindgen 0.51.0",
-]
-
-[[package]]
-name = "zeroclaw-tools"
-version = "0.9.1"
-dependencies = [
- "anyhow",
- "async-imap",
- "async-trait",
- "base64 0.22.1",
- "brotli 8.0.4",
- "cap-fs-ext",
- "cap-std",
- "chrono",
- "directories",
- "fantoccini",
- "flate2",
- "fluent",
- "futures-util",
- "glob",
- "hex",
- "hpke",
- "image",
- "infer 0.19.0",
- "libc",
- "mail-parser",
- "nanohtml2text",
- "parking_lot",
- "probe-rs",
- "rand 0.10.4",
- "rcgen",
- "regex",
- "reqwest 0.12.28",
- "ring",
- "rustix 1.1.6",
- "rustls",
- "rustls-pki-types",
- "scopeguard",
- "serde",
- "serde_json",
- "serial_test",
- "sha2 0.10.9",
- "strum",
- "strum_macros",
- "sys-locale",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "tokio-rustls",
- "tokio-stream",
- "tokio-test",
- "tokio-tungstenite 0.29.0",
- "tokio-util",
- "toml 1.1.2+spec-1.1.0",
- "url",
- "urlencoding",
- "uuid",
- "webpki-roots 1.0.10",
- "which",
- "windows-sys 0.61.2",
- "wiremock",
- "zeroclaw-a2a",
- "zeroclaw-api",
- "zeroclaw-config",
- "zeroclaw-infra",
- "zeroclaw-log",
- "zeroclaw-memory",
- "zeroclaw-providers",
- "zeroclaw-spawn",
- "zeroize",
-]
-
-[[package]]
-name = "zeroclaw-tunnel"
-version = "0.9.1"
-dependencies = [
- "anyhow",
- "async-trait",
- "libc",
- "serde_json",
- "tokio",
- "windows 0.61.3",
- "zeroclaw-config",
- "zeroclaw-log",
- "zeroclaw-spawn",
-]
-
-[[package]]
 name = "zerocode"
 version = "0.9.1"
 dependencies = [
@@ -15699,6 +15699,7 @@ dependencies = [
  "inkjet",
  "libc",
  "mime_guess",
+ "ox1337claw-api",
  "pulldown-cmark",
  "ratatui",
  "rcgen",
@@ -15723,7 +15724,6 @@ dependencies = [
  "webpki-roots 0.26.11",
  "wiremock",
  "x509-parser 0.18.1",
- "zeroclaw-api",
  "zeroize",
 ]
 
@@ -15797,6 +15797,9 @@ dependencies = [
  "clap",
  "futures-util",
  "hex",
+ "ox1337claw-buildinfo",
+ "ox1337claw-relay-proto",
+ "ox1337claw-tls",
  "ring",
  "rustls",
  "rustls-pemfile",
@@ -15808,9 +15811,6 @@ dependencies = [
  "tokio-rustls",
  "tokio-tungstenite 0.29.0",
  "toml 1.1.2+spec-1.1.0",
- "zeroclaw-buildinfo",
- "zeroclaw-relay-proto",
- "zeroclaw-tls",
 ]
 
 [[package]]

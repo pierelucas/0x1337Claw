@@ -45,7 +45,7 @@ remain unsupported.
 Google's Gemini API (`generateContent` and the modern **Interactions API**). Supports native function calling (with Gemini 3/4 `thoughtSignature` round-tripping), native SSE streaming (`:streamGenerateContent?alt=sse` and Interactions `stream: true`), extended thinking (`thinkingConfig` / `thinking_level` and `thinking_summaries`), vision, implicit prompt caching (`cachedContentTokenCount` / `total_cached_tokens`), and OAuth:
 
 - **API key** (`auth_mode = "api_key"`, default): sends `x-goog-api-key` against `https://generativelanguage.googleapis.com/v1beta` (or custom `uri`). Set `api_mode = "interactions"` to target `/v1beta/interactions` instead of `:generateContent`.
-- **Personal OAuth (Google AI Ultra 30-day pilot)** (`auth_mode = "o_auth"`, `oauth_mode = "per_user_quota"`): requests the `https://www.googleapis.com/auth/generative-language.peruserquota` scope using PKCE and RFC 9449 DPoP (ES256 device-bound tokens, private key stored encrypted in `auth-profiles.json`), and routes inference through `POST /v1beta/interactions:createPerUserQuota`. Google restricts the [Google AI plan in other apps](https://aistudio.google.com/docs/google-ai-plan-in-other-apps) pilot to listed eligible apps as well as eligible accounts and Google-allowlisted Desktop OAuth clients (`oauth_client_id`; `oauth_client_secret` is optional), and ZeroClaw is not currently on Google's listed eligible-apps roster. Importing an existing personal or pilot token via `zeroclaw auth login --model-provider gemini --import <path>` displays a warning covering app and account eligibility and prompts for local confirmation (or accepts `--yes` / `-y` for non-interactive scripts); acknowledging the warning does not confer Google approval or make an unlisted app eligible.
+- **Personal OAuth (Google AI Ultra 30-day pilot)** (`auth_mode = "o_auth"`, `oauth_mode = "per_user_quota"`): requests the `https://www.googleapis.com/auth/generative-language.peruserquota` scope using PKCE and RFC 9449 DPoP (ES256 device-bound tokens, private key stored encrypted in `auth-profiles.json`), and routes inference through `POST /v1beta/interactions:createPerUserQuota`. Google restricts the [Google AI plan in other apps](https://aistudio.google.com/docs/google-ai-plan-in-other-apps) pilot to listed eligible apps as well as eligible accounts and Google-allowlisted Desktop OAuth clients (`oauth_client_id`; `oauth_client_secret` is optional), and ZeroClaw is not currently on Google's listed eligible-apps roster. Importing an existing personal or pilot token via `ox1337claw auth login --model-provider gemini --import <path>` displays a warning covering app and account eligibility and prompts for local confirmation (or accepts `--yes` / `-y` for non-interactive scripts); acknowledging the warning does not confer Google approval or make an unlisted app eligible.
 - **Enterprise Code Assist OAuth** (`auth_mode = "o_auth"`, `oauth_mode = "code_assist"`): uses `cloud-platform` scope against `cloudcode-pa.googleapis.com/v1internal` for accounts licensed for Gemini Code Assist Standard or Enterprise.
 
 ```toml
@@ -89,20 +89,20 @@ accepts:
 | `oauth_personal` | Personal Google sign-in | Refused when the provider is built. Using a personal sign-in from a third-party harness can get the Google account suspended |
 
 Each alias runs `agy` with its own `--gemini-dir`, by default
-`<zeroclaw dir>/antigravity_cli/<alias>`, created with owner-only permissions.
+`<ox1337claw dir>/antigravity_cli/<alias>`, created with owner-only permissions.
 A personal sign-in cached in `~/.gemini` is therefore never reused, including
 through Antigravity's fallback to a saved login. For `oauth_business`, sign in
 once into that directory:
 
 ```bash
-agy acp --login --gemini-dir ~/.zeroclaw/antigravity_cli/work
+agy acp --login --gemini-dir ~/.ox1337claw/antigravity_cli/work
 ```
 
 ```toml
 [providers.models.antigravity_cli.home]
 model = "gemini-3.8-flash-high"           # a modelId from the account's model list; "default" keeps Antigravity's choice
 working_directory = "/path/to/agents/default/workspace"
-# api_key is set with `zeroclaw config set providers.models.antigravity_cli.home.api_key`
+# api_key is set with `ox1337claw config set providers.models.antigravity_cli.home.api_key`
 # binary_path = "/home/you/.local/bin/agy"
 
 [providers.models.antigravity_cli.work]
@@ -161,7 +161,7 @@ only ZeroClaw control is the shared per-alias config field `vision`.
 ```toml
 [providers.models.grok_cli.default]
 model = "grok-4.5"
-working_directory = "/srv/zeroclaw/grok-workspace"
+working_directory = "/srv/ox1337claw/grok-workspace"
 # Optional experiment only: send ACP image blocks despite image=false advertise.
 # Does not make Grok Build 0.2.118 reliably see or describe the image.
 # vision = true
@@ -234,9 +234,9 @@ bounded budget.
 ```toml
 [providers.models.grok_cli.default]
 model = "grok-4.5"
-working_directory = "/srv/zeroclaw/grok-workspace"
+working_directory = "/srv/ox1337claw/grok-workspace"
 # API-key auth, option 1: the typed alias secret, set with
-#   zeroclaw config set providers.models.grok_cli.default.api_key
+#   ox1337claw config set providers.models.grok_cli.default.api_key
 # API-key auth, option 2 (instead of option 1): a daemon environment variable
 # env_passthrough = ["XAI_API_KEY"]
 # Optional: 4 MiB by default; accepted range is 1-64 MiB.
@@ -531,7 +531,7 @@ api_key = "..."   # a ZeroRouter key (prefix `zcr_`); or inject from the env
 ```
 
 OpenAI-compatible LLM gateway; Bearer-token auth. ZeroRouter is currently in
-beta. [Create a hosted ZeroRouter account](https://zerorouter.ai/?utm_source=zeroclaw&utm_medium=docs&utm_campaign=provider-catalog) to get an API key. The slot defaults to the public hosted deployment at
+beta. [Create a hosted ZeroRouter account](https://zerorouter.ai/?utm_source=ox1337claw&utm_medium=docs&utm_campaign=provider-catalog) to get an API key. The slot defaults to the public hosted deployment at
 `https://zerorouter.ai/v1`, so model discovery works with no configuration at
 all. ZeroRouter is also self-hostable (AGPL); to reach your own router,
 locally at `http://localhost:8080/v1` or anywhere else, set `uri` explicitly.
@@ -863,7 +863,7 @@ api_key = "..."
 `https://api.martllm.com/v1` with bearer-token auth.
 `GET https://api.martllm.com/v1/models` lists available model IDs without a
 key. Create a key at
-[martllm.com](https://martllm.com/signup?ref=agent:zeroclaw&next=/dashboard/keys).
+[martllm.com](https://martllm.com/signup?ref=agent:ox1337claw&next=/dashboard/keys).
 
 ```toml
 [providers.models.martllm.default]
@@ -988,7 +988,7 @@ part containing the full Base64 Data URL. Frame sampling uses Qwen's service
 default. Existing image inputs can accompany the video.
 
 The supported IDs and dated snapshots are defined by `qwen_video::supports_model`
-in `zeroclaw-providers`. The request-wide raw-video budget is strictly below
+in `ox1337claw-providers`. The request-wide raw-video budget is strictly below
 7,000,000 bytes, including videos retained in history. Container checks validate
 the MP4 signature; the service validates codec decodability. References that
 cannot be loaded, unsupported models, invalid Base64 and
@@ -1005,7 +1005,7 @@ For an explicit live smoke test with a public MP4 fixture, set
 `ZEROCLAW_TEST_QWEN_VIDEO` and optionally `ZEROCLAW_TEST_QWEN_MODEL`, then run:
 
 ```sh
-cargo test --locked -p zeroclaw-providers --test live \
+cargo test --locked -p ox1337claw-providers --test live \
   qwen_video_file_factory_to_real_provider -- --ignored --nocapture
 ```
 

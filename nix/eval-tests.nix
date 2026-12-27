@@ -8,25 +8,25 @@ let
   lib = pkgs.lib;
 
   stubPackage =
-    pkgs.runCommand "zeroclaw-eval-stub"
+    pkgs.runCommand "ox1337claw-eval-stub"
       {
-        meta.mainProgram = "zeroclaw";
+        meta.mainProgram = "ox1337claw";
       }
       ''
         mkdir -p $out/bin
-        cat > $out/bin/zeroclaw <<'EOF'
+        cat > $out/bin/ox1337claw <<'EOF'
         #!${pkgs.runtimeShell}
         exit 0
         EOF
-        chmod +x $out/bin/zeroclaw
+        chmod +x $out/bin/ox1337claw
       '';
 
-  # Minimal stand-in for `packages.zeroclaw-web`: only the bundle layout
-  # (`share/zeroclaw-web/index.html`) matters to the module, which references
+  # Minimal stand-in for `packages.ox1337claw-web`: only the bundle layout
+  # (`share/ox1337claw-web/index.html`) matters to the module, which references
   # it via `gateway.web_dist_dir`.
-  stubWebPackage = pkgs.runCommand "zeroclaw-web-eval-stub" { } ''
-    mkdir -p $out/share/zeroclaw-web
-    echo '<html></html>' > $out/share/zeroclaw-web/index.html
+  stubWebPackage = pkgs.runCommand "ox1337claw-web-eval-stub" { } ''
+    mkdir -p $out/share/ox1337claw-web
+    echo '<html></html>' > $out/share/ox1337claw-web/index.html
   '';
 
   mkInstance =
@@ -52,7 +52,7 @@ let
           system.stateVersion = "26.05";
         }
         {
-          services.zeroclaw.instances = instances;
+          services.ox1337claw.instances = instances;
         }
       ];
     }).config;
@@ -89,33 +89,33 @@ in
 {
   duplicateCreatedUsersFail = assertFailsWith "duplicate created users" "same `user` while also setting `createUser = true`" {
     first = mkInstance {
-      user = "zeroclaw-shared";
+      user = "ox1337claw-shared";
     };
     second = mkInstance {
-      user = "zeroclaw-shared";
+      user = "ox1337claw-shared";
     };
   };
 
   sharedUserWithSingleCreatorPasses = assertPasses "shared user with one creator" {
     owner = mkInstance { };
     shared = mkInstance {
-      user = "zeroclaw-owner";
-      group = "zeroclaw-owner";
+      user = "ox1337claw-owner";
+      group = "ox1337claw-owner";
       createUser = false;
-      dataDir = "/var/lib/zeroclaw-shared";
+      dataDir = "/var/lib/ox1337claw-shared";
     };
   };
 
   distinctCreatedUsersMayShareGroup = assertPasses "distinct created users sharing group" {
     first = mkInstance {
-      group = "zeroclaw-shared-group";
+      group = "ox1337claw-shared-group";
     };
     second = mkInstance {
-      group = "zeroclaw-shared-group";
+      group = "ox1337claw-shared-group";
     };
   };
 
-  # Without an overlay providing `zeroclaw-web`, plain nixpkgs evaluates the
+  # Without an overlay providing `ox1337claw-web`, plain nixpkgs evaluates the
   # `webUiPackage` default to null (API-only) instead of failing.
   webUiDefaultsToNullWithoutOverlay =
     let
@@ -123,7 +123,7 @@ in
         only = mkInstance { };
       };
     in
-    if cfg.services.zeroclaw.instances.only.webUiPackage == null then
+    if cfg.services.ox1337claw.instances.only.webUiPackage == null then
       true
     else
       throw "webUiPackage: expected null default without overlay";

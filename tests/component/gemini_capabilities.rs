@@ -1,7 +1,7 @@
 //! Gemini model_provider capabilities and contract tests.
 
-use zeroclaw::providers::create_model_provider_with_url;
-use zeroclaw::providers::traits::ModelProvider;
+use ox1337claw::providers::create_model_provider_with_url;
+use ox1337claw::providers::traits::ModelProvider;
 
 fn gemini_model_provider() -> Box<dyn ModelProvider> {
     create_model_provider_with_url("gemini", Some("test-key"), None)
@@ -58,8 +58,8 @@ fn gemini_supports_vision_returns_true() {
 
 #[test]
 fn gemini_convert_tools_returns_native_declarations() {
-    use zeroclaw::providers::traits::ToolsPayload;
-    use zeroclaw::tools::ToolSpec;
+    use ox1337claw::providers::traits::ToolsPayload;
+    use ox1337claw::tools::ToolSpec;
 
     let model_provider = gemini_model_provider();
     let tools = vec![ToolSpec::new(
@@ -89,10 +89,10 @@ fn gemini_convert_tools_returns_native_declarations() {
 
 #[test]
 fn gemini_convert_tools_falls_back_to_prompt_guided_when_native_tools_disabled() {
-    use zeroclaw::providers::traits::ToolsPayload;
-    use zeroclaw::tools::ToolSpec;
+    use ox1337claw::providers::traits::ToolsPayload;
+    use ox1337claw::tools::ToolSpec;
 
-    let model_provider = zeroclaw_providers::gemini::GeminiModelProvider::builder("default")
+    let model_provider = ox1337claw_providers::gemini::GeminiModelProvider::builder("default")
         .api_key(Some("test-key"))
         .native_tools_enabled(Some(false))
         .build();

@@ -1,4 +1,4 @@
-//! Regression: `zeroclaw cron` delivery flags at the shipped CLI boundary.
+//! Regression: `ox1337claw cron` delivery flags at the shipped CLI boundary.
 //!
 //! The unit tests around `handle_command` construct `CronCommands` values
 //! directly, so they never exercise Clap parsing, the process exit status, or
@@ -15,8 +15,8 @@
 use std::path::Path;
 use std::process::{Command, Output};
 
-use zeroclaw_config::schema::Config;
-use zeroclaw_runtime::cron;
+use ox1337claw_config::schema::Config;
+use ox1337claw_runtime::cron;
 
 /// `locale = "en"` is pinned so stdout assertions do not depend on the
 /// environment; `config_dir_locale_regression.rs` shows config drives locale.
@@ -33,12 +33,12 @@ risk_profile = "default"
 "#;
 
 fn run(config_dir: &Path, args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_zeroclaw"))
+    Command::new(env!("CARGO_BIN_EXE_0x1337claw"))
         .env("ZEROCLAW_CONFIG_DIR", config_dir)
         .env("RUST_LOG", "off")
         .args(args)
         .output()
-        .expect("run zeroclaw")
+        .expect("run ox1337claw")
 }
 
 fn stdout_of(out: &Output) -> String {
@@ -331,17 +331,17 @@ fn seed_declarative_job(config_dir: &Path) {
 
     config.agents.insert(
         "default".to_string(),
-        zeroclaw_config::schema::AliasedAgentConfig {
+        ox1337claw_config::schema::AliasedAgentConfig {
             enabled: true,
             cron_jobs: vec!["decl_job".to_string()],
             ..Default::default()
         },
     );
 
-    let decl = zeroclaw_config::schema::CronJobDecl {
+    let decl = ox1337claw_config::schema::CronJobDecl {
         name: Some("decl_job".to_string()),
         job_type: "shell".to_string(),
-        schedule: zeroclaw_config::schema::CronScheduleDecl::Cron {
+        schedule: ox1337claw_config::schema::CronScheduleDecl::Cron {
             expr: "0 2 * * *".to_string(),
             tz: None,
         },
@@ -352,7 +352,7 @@ fn seed_declarative_job(config_dir: &Path) {
         allowed_tools: None,
         uses_memory: true,
         session_target: None,
-        delivery: Some(zeroclaw_config::schema::DeliveryConfigDecl {
+        delivery: Some(ox1337claw_config::schema::DeliveryConfigDecl {
             mode: "announce".to_string(),
             channel: Some("telegram".to_string()),
             to: Some("111".to_string()),
@@ -361,7 +361,7 @@ fn seed_declarative_job(config_dir: &Path) {
             unfurl_links: None,
             unfurl_media: None,
         }),
-        shell_output_format: zeroclaw_config::schema::CronShellOutputFormat::Wrapped,
+        shell_output_format: ox1337claw_config::schema::CronShellOutputFormat::Wrapped,
     };
 
     let mut decls = std::collections::HashMap::new();
@@ -380,7 +380,7 @@ fn cron_update_rejects_delivery_on_a_declarative_job() {
     // Materialize the declarative row before invoking the CLI. No CLI command
     // runs `sync_declarative_jobs`; the only production caller is the scheduler's
     // daemon-startup path (`cron/scheduler.rs`). Seeding through the library is
-    // how `zeroclaw-gateway`'s own declarative test sets this up, and it keeps the
+    // how `ox1337claw-gateway`'s own declarative test sets this up, and it keeps the
     // assertions on what the binary does rather than on how the row got there.
     seed_declarative_job(config_dir);
 

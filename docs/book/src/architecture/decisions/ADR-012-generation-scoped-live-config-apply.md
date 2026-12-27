@@ -4,11 +4,11 @@ title: Live config application uses generation-scoped publication and results
 date: 2026-07-19
 status: proposed
 relates-to:
-  - https://github.com/zeroclaw-labs/zeroclaw/issues/7897
+  - https://github.com/ox1337claw-labs/ox1337claw/issues/7897
   - docs/book/src/architecture/config-lifecycle.md
-  - crates/zeroclaw-config/src/schema.rs
-  - crates/zeroclaw-gateway/src/api_config.rs
-  - crates/zeroclaw-channels/src/orchestrator/mod.rs
+  - crates/ox1337claw-config/src/schema.rs
+  - crates/ox1337claw-gateway/src/api_config.rs
+  - crates/ox1337claw-channels/src/orchestrator/mod.rs
 ---
 
 # ADR-012: Live Config Application Uses Generation-Scoped Publication And Results
@@ -17,7 +17,7 @@ relates-to:
 
 ZeroClaw can save configuration through CLI, RPC, TUI, Quickstart, and gateway surfaces. A successful save does not mean every long-lived subsystem has adopted the new value. Gateway-visible state can change immediately while daemon-owned channels, sessions, providers, and other components continue using their previous runtime state until `/admin/reload` rebuilds the subsystem graph.
 
-Accepted RFC [#7897](https://github.com/zeroclaw-labs/zeroclaw/issues/7897) targets a bounded improvement: selected security-policy and channel changes can apply without a full daemon reload, while operators receive a target-specific result for the generation that each subsystem actually processed. The accepted architecture requires one canonical published config, generation-specific results, narrow security overlays, and only proven channel transition modes.
+Accepted RFC [#7897](https://github.com/ox1337claw-labs/ox1337claw/issues/7897) targets a bounded improvement: selected security-policy and channel changes can apply without a full daemon reload, while operators receive a target-specific result for the generation that each subsystem actually processed. The accepted architecture requires one canonical published config, generation-specific results, narrow security overlays, and only proven channel transition modes.
 
 This record defines that target and its implementation gates. It does not claim that live application already exists. Until those gates ship, the current saved-versus-applied behavior and `/admin/reload` fallback described in [Config lifecycle](../config-lifecycle.md) remain authoritative.
 
@@ -73,7 +73,7 @@ This ADR remains proposed until all of these conditions are met:
 
 Canonical publication and the result ledger must ship without new live behavior before the security and channel consumers are enabled. Security live application precedes channel live application.
 
-The canonical publication foundation is implemented by [PR #10911](https://github.com/zeroclaw-labs/zeroclaw/pull/10911): one published `Config`-plus-revision pair per authority generation behind a read-only live handle, epoch- and sequence-identified, with participating HTTP/RPC/TUI/Quickstart/pairing/channel-identity writers serialized through admitted, retained config commits. The result-ledger slice of [#10892](https://github.com/zeroclaw-labs/zeroclaw/issues/10892) adds authority-owned latest application facts, schema-owned conservative capability metadata, daemon reload-required results and real acknowledgements from existing RPC model-provider refreshes. It exposes additive HTTP reload-status and RPC config/status views without enabling new live consumers. Records are bounded and authority-lifetime only; startup, eviction and absent acknowledgements never imply application. These two slices supply the publication/reporting foundation, not the later security overlay or channel transition gates. This ADR remains proposed until all gates above are met. [Config lifecycle](../config-lifecycle.md#application-status) documents the implemented reporting limits and full-reload fallback.
+The canonical publication foundation is implemented by [PR #10911](https://github.com/ox1337claw-labs/ox1337claw/pull/10911): one published `Config`-plus-revision pair per authority generation behind a read-only live handle, epoch- and sequence-identified, with participating HTTP/RPC/TUI/Quickstart/pairing/channel-identity writers serialized through admitted, retained config commits. The result-ledger slice of [#10892](https://github.com/ox1337claw-labs/ox1337claw/issues/10892) adds authority-owned latest application facts, schema-owned conservative capability metadata, daemon reload-required results and real acknowledgements from existing RPC model-provider refreshes. It exposes additive HTTP reload-status and RPC config/status views without enabling new live consumers. Records are bounded and authority-lifetime only; startup, eviction and absent acknowledgements never imply application. These two slices supply the publication/reporting foundation, not the later security overlay or channel transition gates. This ADR remains proposed until all gates above are met. [Config lifecycle](../config-lifecycle.md#application-status) documents the implemented reporting limits and full-reload fallback.
 
 ## Consequences
 
@@ -94,11 +94,11 @@ Negative consequences:
 
 ## References
 
-- [RFC #7897: Apply security policy and channel config updates without full daemon reload](https://github.com/zeroclaw-labs/zeroclaw/issues/7897)
-- [Issue #10892: canonical config publication foundation](https://github.com/zeroclaw-labs/zeroclaw/issues/10892)
+- [RFC #7897: Apply security policy and channel config updates without full daemon reload](https://github.com/ox1337claw-labs/ox1337claw/issues/7897)
+- [Issue #10892: canonical config publication foundation](https://github.com/ox1337claw-labs/ox1337claw/issues/10892)
 - [Config lifecycle](../config-lifecycle.md)
-- `crates/zeroclaw-config/src/schema.rs`
-- `crates/zeroclaw-config/src/live.rs`
-- `crates/zeroclaw-runtime/src/live_config_authority.rs`
-- `crates/zeroclaw-gateway/src/api_config.rs`
-- `crates/zeroclaw-channels/src/orchestrator/mod.rs`
+- `crates/ox1337claw-config/src/schema.rs`
+- `crates/ox1337claw-config/src/live.rs`
+- `crates/ox1337claw-runtime/src/live_config_authority.rs`
+- `crates/ox1337claw-gateway/src/api_config.rs`
+- `crates/ox1337claw-channels/src/orchestrator/mod.rs`

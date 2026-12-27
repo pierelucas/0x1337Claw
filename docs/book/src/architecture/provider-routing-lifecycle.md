@@ -8,13 +8,13 @@ Use this page when a change touches `model_routes`, session or in-turn model sel
 
 | Concern | Current owner | Contract |
 | --- | --- | --- |
-| Provider profiles and fallback graph | `zeroclaw-config` provider schema and validation | A dotted `<family>.<alias>` identifies the endpoint, credentials, optional primary model, capabilities, and ordered fallback declarations for one profile. |
-| Provider construction | `zeroclaw-providers` factory functions | Materialize each profile with its own settings, flatten configured fallback entries in order, and compose routing around reliability. |
+| Provider profiles and fallback graph | `ox1337claw-config` provider schema and validation | A dotted `<family>.<alias>` identifies the endpoint, credentials, optional primary model, capabilities, and ordered fallback declarations for one profile. |
+| Provider construction | `ox1337claw-providers` factory functions | Materialize each profile with its own settings, flatten configured fallback entries in order, and compose routing around reliability. |
 | Hint-based selection | `RouterModelProvider` | Resolve `hint:<name>` to a configured provider target and route model. The primary target is pinned to the active/default model. A non-primary target is pinned when its profile configures a model; otherwise its reliable entry remains unpinned and receives the route model. |
 | Effort-based selection | Resolved runtime profile plus agent/channel turn entrypoints | Deterministically classify an opted-in turn, select one of two existing route hints, preserve explicit model choices, and constrain eligible provider attempts for the turn. |
 | Retry and failover | `ReliableModelProvider` | Classify failures, retry with bounded backoff, honor rate-limit cooldowns, and advance through the materialized entries. |
-| Provider stream termination | Concrete providers and `zeroclaw-providers/src/stream_guard.rs` | Translate each provider protocol's completion semantics into `StreamEvent::Final` or a truncation error. |
-| Stream replay and partial-output commitment | `zeroclaw-runtime/src/agent/turn/provider_call.rs` and `stream_consume.rs` | Retry a failed stream as non-streaming only before immutable event output is committed. Never replay a cancelled or visibly partial response. |
+| Provider stream termination | Concrete providers and `ox1337claw-providers/src/stream_guard.rs` | Translate each provider protocol's completion semantics into `StreamEvent::Final` or a truncation error. |
+| Stream replay and partial-output commitment | `ox1337claw-runtime/src/agent/turn/provider_call.rs` and `stream_consume.rs` | Retry a failed stream as non-streaming only before immutable event output is committed. Never replay a cancelled or visibly partial response. |
 | Per-call attribution | `ProviderDispatch` | Open attribution scopes around the provider call selected for each attempt. |
 | Successful recovery record | `ReliableModelProvider` | Expose one task-local requested-versus-served record after a successful recovery. In event-instrumented turn paths, the `usage_by_provider` ledger records billable attempts through `TurnEvent::Usage` with serving identity and an `accepted` flag. |
 | User-facing recovery notices | Runtime and channel consumers | Render the successful recovery record for their own output surface. Notice rules are not uniform across consumers. |
@@ -52,7 +52,7 @@ For each materialized entry, `ReliableModelProvider` attempts the request up to 
 
 Materialization order and effective execution order can differ after a rate limit. A profile's primary and `fallback_models` entries share one cooldown key, so a `429` on the primary can cause the remaining same-profile models to be skipped while the cooldown is active.
 
-The global `reliability.api_keys` pool is not a working failover mechanism today. The wrapper selects and logs an alternate key after a retryable rate limit, but the `ModelProvider` trait cannot apply that key to the constructed provider, so the retry still uses the original credential. [Issue #9190](https://github.com/zeroclaw-labs/zeroclaw/issues/9190) tracks the repair. Use distinct fallback profiles or an external routing service when credential-level failover is required.
+The global `reliability.api_keys` pool is not a working failover mechanism today. The wrapper selects and logs an alternate key after a retryable rate limit, but the `ModelProvider` trait cannot apply that key to the constructed provider, so the retry still uses the original credential. [Issue #9190](https://github.com/ox1337claw-labs/ox1337claw/issues/9190) tracks the repair. Use distinct fallback profiles or an external routing service when credential-level failover is required.
 
 Empty completions receive the same bounded retry treatment instead of immediately becoming a blank assistant turn.
 
@@ -106,9 +106,9 @@ The record is only a family/model recovery hint. Production entries use the prov
 
 The channel orchestrator resolves this policy from the current live `Config` at outbound delivery rather than snapshotting it into a long-lived channel handle. Existing config publication and reload paths apply changes to a running daemon. The notice decorates outbound content after the assistant response enters history, so it does not become prompt history or change the serving-attempt record. Safeguard notices retain their separate behavior.
 
-In event-instrumented turn paths, per-attempt accounting lives in the `usage_by_provider` ledger, not in that record. Every billable attempt in those paths, accepted or rejected, emits `TurnEvent::Usage` carrying its serving `provider_ref`/`model` and an `accepted` flag; the gateway done frame derives `cost_usd` as the sum of the ledger. Standalone one-shot queries without an event sink, including skill reflection, may be cost-tracked without entering this ledger. This resolves [issue #9470](https://github.com/zeroclaw-labs/zeroclaw/issues/9470) (incorrect usage and cost attribution across rejected attempts and stale fallback notices after stream recovery). Do not infer per-attempt cost accuracy from the final fallback notice or requested provider identity alone; read the ledger.
+In event-instrumented turn paths, per-attempt accounting lives in the `usage_by_provider` ledger, not in that record. Every billable attempt in those paths, accepted or rejected, emits `TurnEvent::Usage` carrying its serving `provider_ref`/`model` and an `accepted` flag; the gateway done frame derives `cost_usd` as the sum of the ledger. Standalone one-shot queries without an event sink, including skill reflection, may be cost-tracked without entering this ledger. This resolves [issue #9470](https://github.com/ox1337claw-labs/ox1337claw/issues/9470) (incorrect usage and cost attribution across rejected attempts and stale fallback notices after stream recovery). Do not infer per-attempt cost accuracy from the final fallback notice or requested provider identity alone; read the ledger.
 
-Content refusal and safeguard fallback is also a separate proposed contract from transport reliability. [Tracker #9293](https://github.com/zeroclaw-labs/zeroclaw/issues/9293) coordinates that work across provider, configuration, channel, gateway, and web surfaces. The serving-identity and per-attempt ledger work in [PR #8966](https://github.com/zeroclaw-labs/zeroclaw/pull/8966) closes the Reliable cost-attribution gap; content-refusal fallback remains tracked separately.
+Content refusal and safeguard fallback is also a separate proposed contract from transport reliability. [Tracker #9293](https://github.com/ox1337claw-labs/ox1337claw/issues/9293) coordinates that work across provider, configuration, channel, gateway, and web surfaces. The serving-identity and per-attempt ledger work in [PR #8966](https://github.com/ox1337claw-labs/ox1337claw/pull/8966) closes the Reliable cost-attribution gap; content-refusal fallback remains tracked separately.
 
 ## Change checklist
 
@@ -126,11 +126,11 @@ For provider-routing changes, answer these before reviewer sign-off:
 
 ## Source pointers
 
-- Provider trait and stream events: `crates/zeroclaw-api/src/model_provider.rs`
-- Route selection: `crates/zeroclaw-providers/src/router.rs`
-- Profile model pinning: `crates/zeroclaw-providers/src/model_pin.rs`
-- Retry, cooldown, fallback, and fallback notices: `crates/zeroclaw-providers/src/reliable.rs`
-- Provider construction and fallback-graph materialization: `crates/zeroclaw-providers/src/lib.rs`, `crates/zeroclaw-providers/src/factory.rs`
-- Provider stream completion guard: `crates/zeroclaw-providers/src/stream_guard.rs`
-- Runtime stream replay and partial-output handling: `crates/zeroclaw-runtime/src/agent/turn/provider_call.rs`, `crates/zeroclaw-runtime/src/agent/turn/stream_consume.rs`
+- Provider trait and stream events: `crates/ox1337claw-api/src/model_provider.rs`
+- Route selection: `crates/ox1337claw-providers/src/router.rs`
+- Profile model pinning: `crates/ox1337claw-providers/src/model_pin.rs`
+- Retry, cooldown, fallback, and fallback notices: `crates/ox1337claw-providers/src/reliable.rs`
+- Provider construction and fallback-graph materialization: `crates/ox1337claw-providers/src/lib.rs`, `crates/ox1337claw-providers/src/factory.rs`
+- Provider stream completion guard: `crates/ox1337claw-providers/src/stream_guard.rs`
+- Runtime stream replay and partial-output handling: `crates/ox1337claw-runtime/src/agent/turn/provider_call.rs`, `crates/ox1337claw-runtime/src/agent/turn/stream_consume.rs`
 - Operator guides: [Provider configuration](../providers/configuration.md), [Routing](../providers/routing.md), [Streaming](../providers/streaming.md)

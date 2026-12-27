@@ -15,7 +15,7 @@ import zipfile
 from apple_preflight import SIGNING, NOTARY
 
 
-BINARIES = ("zeroclaw", "zerocode", "zerorelay")
+BINARIES = ("ox1337claw", "zerocode", "zerorelay")
 
 
 def run(*args, timeout=120):
@@ -58,7 +58,7 @@ def sign(directory, tmp, credentials):
             binary = directory / name
             binary.chmod(0o755)  # Actions artifacts lose the executable bit.
             print(f"Signing and verifying {name}", flush=True)
-            extra = ["--entitlements", entitlements] if name == "zeroclaw" else []
+            extra = ["--entitlements", entitlements] if name == "ox1337claw" else []
             run("codesign", "--force", "--timestamp", "--options", "runtime", "--keychain",
                 keychain, "--sign", credentials["APPLE_SIGNING_IDENTITY"], *extra, binary)
             run("codesign", "--verify", "--strict", "-R", requirement, binary)

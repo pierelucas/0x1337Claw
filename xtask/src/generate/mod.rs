@@ -56,12 +56,12 @@ fn registry() -> Vec<Surface> {
         },
         Surface {
             name: "runtime-locales",
-            file: "crates/zeroclaw-i18n/src/generated_locales.rs",
+            file: "crates/ox1337claw-i18n/src/generated_locales.rs",
             render: runtime_locales::render_file,
         },
         Surface {
             name: "tools-en-ftl",
-            file: "crates/zeroclaw-tools/locales/en/tools.ftl",
+            file: "crates/ox1337claw-tools/locales/en/tools.ftl",
             render: tools_ftl::render_file,
         },
         Surface {
@@ -129,7 +129,7 @@ fn registry() -> Vec<Surface> {
         },
         Surface {
             name: "scoop",
-            file: "dist/scoop/zeroclaw.json",
+            file: "dist/scoop/ox1337claw.json",
             render: |root, cur| packaging::render_scoop(root, cur),
         },
         Surface {

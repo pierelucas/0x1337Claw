@@ -168,7 +168,7 @@ fn load_ftl_from_disk(locale: &str) -> Option<String> {
 
 /// Resolve the ZeroClaw config directory with the same precedence as
 /// `client::resolve_config_dir`: the `--config-dir` flag (passed to `init` and
-/// cached in `CONFIG_DIR`) first, then `ZEROCLAW_CONFIG_DIR`, then `~/.zeroclaw`.
+/// cached in `CONFIG_DIR`) first, then `ZEROCLAW_CONFIG_DIR`, then `~/.ox1337claw`.
 /// This keeps the FTL read path aligned with the flag the rest of zerocode uses.
 pub(crate) fn config_dir() -> PathBuf {
     if let Some(dir) = CONFIG_DIR.get() {
@@ -181,8 +181,8 @@ pub(crate) fn config_dir() -> PathBuf {
         }
     }
     directories::BaseDirs::new()
-        .map(|b| b.home_dir().join(".zeroclaw"))
-        .unwrap_or_else(|| PathBuf::from(".zeroclaw"))
+        .map(|b| b.home_dir().join(".ox1337claw"))
+        .unwrap_or_else(|| PathBuf::from(".ox1337claw"))
 }
 
 fn locale_from_config() -> Option<String> {
@@ -819,7 +819,7 @@ mod tests {
         // may not define them yet. `t_args` resolves the English source in that
         // case, so a non-English locale must still render an interpolated
         // message rather than the raw `{key}` brace form.
-        const PATH: &str = "/tmp/zeroclaw-long-socket-path/daemon.sock";
+        const PATH: &str = "/tmp/ox1337claw-long-socket-path/daemon.sock";
         let args = [("path", PATH), ("seconds", "30")];
         let catalogues = [
             ("en", EN_FTL),

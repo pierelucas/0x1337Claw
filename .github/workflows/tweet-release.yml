@@ -52,7 +52,7 @@ on:
 
 jobs:
   tweet:
-    if: github.repository == 'zeroclaw-labs/zeroclaw'
+    if: github.repository == 'ox1337claw-labs/ox1337claw'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -151,7 +151,7 @@ jobs:
             fi
             if ! TWEET="$(scripts/ci/release_post_text.sh \
                 --notes "$NOTES_FILE" --tag "$RELEASE_TAG" --prev "$PREV_STABLE" \
-                --site-feed https://www.zeroclaw.com/blog/rss.xml --fallback-link "$RELEASE_URL")"; then
+                --site-feed https://www.ox1337claw.com/blog/rss.xml --fallback-link "$RELEASE_URL")"; then
               if [[ "$REVIEWED_CHANGELOG" == true ]]; then
                 echo "::error::Cannot compose from the verified release notes."
                 exit 1
@@ -193,7 +193,7 @@ jobs:
             fi
 
             # Build tweet — feature-focused style
-            TWEET=$(printf "🦀 ZeroClaw %s\n\n%s\n\nZero overhead. Zero compromise. 100%% Rust.\n\n#zeroclaw #rust #ai #opensource" \
+            TWEET=$(printf "🦀 ZeroClaw %s\n\n%s\n\nZero overhead. Zero compromise. 100%% Rust.\n\n#ox1337claw #rust #ai #opensource" \
               "$RELEASE_TAG" "$FEAT_LIST")
           fi
 

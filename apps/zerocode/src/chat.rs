@@ -5708,7 +5708,7 @@ impl Chat {
     }
 
     async fn rename_session(rpc: &RpcClient, pane: PaneKind, state: &mut ChatState, name: &str) {
-        use zeroclaw_api::session_keys::MAX_SESSION_NAME_CHARS;
+        use ox1337claw_api::session_keys::MAX_SESSION_NAME_CHARS;
 
         // The daemon's session/rename only owns the Chat store.
         if pane != PaneKind::Chat {
@@ -8128,7 +8128,7 @@ struct RecordedWriteEvidence {
 /// evidence whose UTF-8 content is exactly the diff's written text.
 fn local_diff_fits_entry(
     entry: &ChatEntry,
-    diff: &zeroclaw_api::local_file_diff::LocalFileDiff,
+    diff: &ox1337claw_api::local_file_diff::LocalFileDiff,
 ) -> bool {
     let ChatEntry::Tool {
         name,
@@ -8230,7 +8230,7 @@ fn render_tool_entry_with_diff(
     waiting: bool,
     is_selected: bool,
     disclosure: ToolDisclosure,
-    local_diff: Option<&zeroclaw_api::local_file_diff::LocalFileDiff>,
+    local_diff: Option<&ox1337claw_api::local_file_diff::LocalFileDiff>,
 ) -> Option<usize> {
     let sel_mod = if is_selected {
         Modifier::REVERSED
@@ -8493,7 +8493,7 @@ fn render_tool_entry_with_diff(
                                 for span in &mut line.spans {
                                     let (safe, limited) = terminal_safe_tool_text_limited(
                                         span.content.as_ref(),
-                                        zeroclaw_api::local_file_diff::MAX_FILE_DIFF_BYTES * 4,
+                                        ox1337claw_api::local_file_diff::MAX_FILE_DIFF_BYTES * 4,
                                         1,
                                     );
                                     span.content = safe.into();
@@ -8795,7 +8795,7 @@ fn render_entry_into(
     tool_disclosure: ToolDisclosure,
     width: u16,
     waiting: bool,
-    local_diff: Option<&zeroclaw_api::local_file_diff::LocalFileDiff>,
+    local_diff: Option<&ox1337claw_api::local_file_diff::LocalFileDiff>,
     lines: &mut Vec<Line<'static>>,
     fences: &mut Vec<CachedCodeBlock>,
 ) -> Option<usize> {
@@ -11293,7 +11293,7 @@ impl PendingApproval {
     // marker excludes disabled-policy prompts and unrelated ordinary approvals.
     fn is_strict_session_prompt(&self) -> bool {
         !self.allow_always
-            && zeroclaw_api::SESSION_PROMPT_MUTATION_TOOL_NAMES.contains(&self.tool_name.as_str())
+            && ox1337claw_api::SESSION_PROMPT_MUTATION_TOOL_NAMES.contains(&self.tool_name.as_str())
     }
 
     fn reserved_height(&self) -> u16 {
@@ -11457,8 +11457,8 @@ pub struct DelegateChildCall {
 const DELEGATE_ACTIVITY_LIMIT: usize = 50;
 
 impl DelegateActivityLog {
-    fn apply(&mut self, activity: zeroclaw_api::agent::DelegateActivity) {
-        use zeroclaw_api::agent::DelegateActivityPhase;
+    fn apply(&mut self, activity: ox1337claw_api::agent::DelegateActivity) {
+        use ox1337claw_api::agent::DelegateActivityPhase;
         match activity.phase {
             DelegateActivityPhase::Started { arguments_summary } => {
                 self.calls.push(DelegateChildCall {
@@ -11779,7 +11779,7 @@ struct CopyFeedback {
 
 #[derive(Debug)]
 struct CachedLocalFileDiff {
-    diff: zeroclaw_api::local_file_diff::LocalFileDiff,
+    diff: ox1337claw_api::local_file_diff::LocalFileDiff,
     expires: Instant,
 }
 
@@ -11950,7 +11950,7 @@ pub struct ChatState {
     /// session reset only.
     pub context_input_tokens: Option<u64>,
     /// Provenance of `context_input_tokens`, using the wire values of
-    /// `zeroclaw_api::agent::TokenCountSource`. Derived counts are rendered as
+    /// `ox1337claw_api::agent::TokenCountSource`. Derived counts are rendered as
     /// approximate. Always set and cleared together with the count it describes.
     pub context_input_tokens_source: Option<String>,
     /// Preemptive-trim budget for this session (the bar fills toward this).
@@ -12115,7 +12115,7 @@ impl ChatState {
     fn retain_local_file_diff(
         &mut self,
         tool_call_id: &str,
-        diff: zeroclaw_api::local_file_diff::LocalFileDiff,
+        diff: ox1337claw_api::local_file_diff::LocalFileDiff,
     ) {
         self.retain_local_file_diff_until(tool_call_id, diff, Instant::now() + LOCAL_FILE_DIFF_TTL);
     }
@@ -12123,7 +12123,7 @@ impl ChatState {
     fn retain_local_file_diff_until(
         &mut self,
         tool_call_id: &str,
-        diff: zeroclaw_api::local_file_diff::LocalFileDiff,
+        diff: ox1337claw_api::local_file_diff::LocalFileDiff,
         expires: Instant,
     ) {
         if expires <= Instant::now() {
@@ -34442,7 +34442,7 @@ mod tests {
 
     #[test]
     fn delegate_activity_finishes_match_agent_and_depth_for_reused_provider_ids() {
-        use zeroclaw_api::agent::{DelegateActivity, DelegateActivityPhase};
+        use ox1337claw_api::agent::{DelegateActivity, DelegateActivityPhase};
         let mut log = DelegateActivityLog::default();
         let activity = |agent: &str, depth, phase| DelegateActivity {
             parent_tool_call_id: "parent".into(),
@@ -34552,7 +34552,7 @@ mod tests {
 
     #[test]
     fn delegate_activity_finishes_skip_settled_calls_with_reused_provider_ids() {
-        use zeroclaw_api::agent::{DelegateActivity, DelegateActivityPhase};
+        use ox1337claw_api::agent::{DelegateActivity, DelegateActivityPhase};
         let mut log = DelegateActivityLog::default();
         let activity = |phase| DelegateActivity {
             parent_tool_call_id: "parent".into(),
@@ -34579,7 +34579,7 @@ mod tests {
 
     #[test]
     fn delegate_card_shows_child_activity_while_running_and_keeps_it_after() {
-        use zeroclaw_api::agent::{DelegateActivity, DelegateActivityPhase};
+        use ox1337claw_api::agent::{DelegateActivity, DelegateActivityPhase};
         let mut s = state();
         s.apply_update(SessionUpdate::ToolCall {
             session_id: "sess-1".into(),
@@ -34657,7 +34657,7 @@ mod tests {
 
     #[test]
     fn cancelled_delegate_card_stops_naming_a_running_child_tool() {
-        use zeroclaw_api::agent::{DelegateActivity, DelegateActivityPhase};
+        use ox1337claw_api::agent::{DelegateActivity, DelegateActivityPhase};
         let mut s = state();
         s.turn_in_flight = true;
         s.apply_update(SessionUpdate::ToolCall {
@@ -35351,7 +35351,7 @@ mod tests {
 
     #[test]
     fn local_file_diff_renders_removals_additions_and_disclosure() {
-        use zeroclaw_api::local_file_diff::LocalFileDiff;
+        use ox1337claw_api::local_file_diff::LocalFileDiff;
         let previous = (0..8).map(|i| format!("old {i}\n")).collect::<String>();
         let written = (0..8).map(|i| format!("new {i}\n")).collect::<String>();
         let diff = LocalFileDiff::new(previous, written.clone()).unwrap();
@@ -35431,7 +35431,7 @@ mod tests {
 
     #[test]
     fn local_file_diff_matches_session_content_and_completed_occurrence() {
-        use zeroclaw_api::local_file_diff::LocalFileDiff;
+        use ox1337claw_api::local_file_diff::LocalFileDiff;
         let mut s = state();
         for (old, new) in [("private first", "first"), ("private second", "second")] {
             s.entries.push(local_diff_entry("repeated", new));
@@ -35507,7 +35507,7 @@ mod tests {
     /// ineligible for a late diff.
     #[test]
     fn refresh_moves_local_file_diffs_to_their_new_rows() {
-        use zeroclaw_api::local_file_diff::LocalFileDiff;
+        use ox1337claw_api::local_file_diff::LocalFileDiff;
         fn history(entry: &ChatEntry) -> crate::client::MessageEntry {
             match entry {
                 ChatEntry::UserMessage { text, .. } => crate::client::MessageEntry {
@@ -35606,7 +35606,7 @@ mod tests {
 
     #[test]
     fn local_file_diff_expiry_disconnect_and_history_clear_derived_text() {
-        use zeroclaw_api::local_file_diff::LocalFileDiff;
+        use ox1337claw_api::local_file_diff::LocalFileDiff;
         for action in 0..3 {
             let mut s = state();
             s.entries = vec![local_diff_entry("id", "new")];
@@ -35655,7 +35655,7 @@ mod tests {
 
     #[test]
     fn local_file_diff_caps_pair_count_and_bytes() {
-        use zeroclaw_api::local_file_diff::{LocalFileDiff, MAX_FILE_DIFF_BYTES};
+        use ox1337claw_api::local_file_diff::{LocalFileDiff, MAX_FILE_DIFF_BYTES};
         let mut s = state();
         for i in 0..=LOCAL_FILE_DIFF_SESSION_COUNT {
             let id = i.to_string();

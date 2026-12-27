@@ -24,9 +24,9 @@ tag matching your target host version:
 
 ```bash
 git clone --depth 1 --filter=blob:none --sparse \
-  https://github.com/zeroclaw-labs/zeroclaw /tmp/zeroclaw-wit
-git -C /tmp/zeroclaw-wit sparse-checkout set wit
-cp -r /tmp/zeroclaw-wit/wit .
+  https://github.com/ox1337claw-labs/ox1337claw /tmp/ox1337claw-wit
+git -C /tmp/ox1337claw-wit sparse-checkout set wit
+cp -r /tmp/ox1337claw-wit/wit .
 ```
 
 The WIT files are the ABI: the host generated its bindings from these exact

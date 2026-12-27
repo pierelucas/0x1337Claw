@@ -1,7 +1,7 @@
 #[test]
 fn opentelemetry_otlp_uses_blocking_reqwest_client() {
-    // opentelemetry-otlp lives in zeroclaw-observability (extracted from zeroclaw-runtime)
-    let manifest = include_str!("../../crates/zeroclaw-observability/Cargo.toml");
+    // opentelemetry-otlp lives in ox1337claw-observability (extracted from ox1337claw-runtime)
+    let manifest = include_str!("../../crates/ox1337claw-observability/Cargo.toml");
     let otlp_line = manifest
         .lines()
         .find(|line: &&str| line.trim_start().starts_with("opentelemetry-otlp ="))

@@ -10,7 +10,7 @@ setlocal enabledelayedexpansion
 set "VERSION=0.9.1"
 set "RUST_MIN_VERSION=1.96.0"
 set "TARGET=x86_64-pc-windows-msvc"
-set "REPO=https://github.com/zeroclaw-labs/zeroclaw"
+set "REPO=https://github.com/ox1337claw-labs/ox1337claw"
 
 :: Colors via ANSI (Windows 10+ Terminal)
 set "GREEN=[32m"
@@ -164,8 +164,8 @@ echo %BOLD%[3/5] Downloading prebuilt binary...%RESET%
 if "%DRY_RUN%"=="true" (
     echo   [dry-run] Would download the prebuilt Windows release archive
     echo   [dry-run] Would verify SHA256SUMS from the same release before extraction
-    echo   [dry-run] Would install to %USERPROFILE%\.zeroclaw\bin
-    echo   [dry-run] Would add %USERPROFILE%\.zeroclaw\bin to PATH
+    echo   [dry-run] Would install to %USERPROFILE%\.ox1337claw\bin
+    echo   [dry-run] Would add %USERPROFILE%\.ox1337claw\bin to PATH
     goto :dry_run_done
 )
 
@@ -176,9 +176,9 @@ if errorlevel 1 goto :error_exit
 :: Persist only the user PATH (never setx the merged process PATH).
 call :add_zeroclaw_bin_to_user_path
 
-echo   %GREEN%OK%RESET% Binary installed to %USERPROFILE%\.zeroclaw\bin\zeroclaw.exe
-if exist "%USERPROFILE%\.zeroclaw\bin\zerocode.exe" (
-    echo   %GREEN%OK%RESET% TUI installed to %USERPROFILE%\.zeroclaw\bin\zerocode.exe
+echo   %GREEN%OK%RESET% Binary installed to %USERPROFILE%\.ox1337claw\bin\ox1337claw.exe
+if exist "%USERPROFILE%\.ox1337claw\bin\zerocode.exe" (
+    echo   %GREEN%OK%RESET% TUI installed to %USERPROFILE%\.ox1337claw\bin\zerocode.exe
 )
 goto verify
 
@@ -215,18 +215,18 @@ echo   Target: %TARGET%
 if "%DRY_RUN%"=="true" (
     echo   [dry-run] Would run: cargo build --release --locked %FEATURES% --target %TARGET%
     echo   [dry-run] Would run: cargo build --release --locked -p zerocode --target %TARGET%
-    echo   [dry-run] Would install to %USERPROFILE%\.zeroclaw\bin
-    echo   [dry-run] Would build web dashboard ^(cargo web build^) and install to %LOCALAPPDATA%\zeroclaw\web\dist
-    echo   [dry-run] Would add %USERPROFILE%\.zeroclaw\bin to PATH
+    echo   [dry-run] Would install to %USERPROFILE%\.ox1337claw\bin
+    echo   [dry-run] Would build web dashboard ^(cargo web build^) and install to %LOCALAPPDATA%\ox1337claw\web\dist
+    echo   [dry-run] Would add %USERPROFILE%\.ox1337claw\bin to PATH
     goto :dry_run_done
 )
 
 :: Ensure we're in the repo root (check for Cargo.toml)
 if not exist "Cargo.toml" (
-    echo   %RED%ERROR: Cargo.toml not found. Run this script from the zeroclaw repository root.%RESET%
+    echo   %RED%ERROR: Cargo.toml not found. Run this script from the ox1337claw repository root.%RESET%
     echo   Example:
     echo     git clone %REPO%
-    echo     cd zeroclaw
+    echo     cd ox1337claw
     echo     setup.bat
     goto :error_exit
 )
@@ -264,20 +264,20 @@ if %ERRORLEVEL% NEQ 0 (
 :: Copy binary to a convenient location
 echo.
 echo %BOLD%[4/5] Installing binary...%RESET%
-mkdir "%USERPROFILE%\.zeroclaw\bin" 2>nul
-copy /Y "target\%TARGET%\release\zeroclaw.exe" "%USERPROFILE%\.zeroclaw\bin\zeroclaw.exe" >nul
+mkdir "%USERPROFILE%\.ox1337claw\bin" 2>nul
+copy /Y "target\%TARGET%\release\ox1337claw.exe" "%USERPROFILE%\.ox1337claw\bin\ox1337claw.exe" >nul
 if exist "target\%TARGET%\release\zerocode.exe" (
-    copy /Y "target\%TARGET%\release\zerocode.exe" "%USERPROFILE%\.zeroclaw\bin\zerocode.exe" >nul
-    echo   %GREEN%OK%RESET% TUI installed to %USERPROFILE%\.zeroclaw\bin\zerocode.exe
+    copy /Y "target\%TARGET%\release\zerocode.exe" "%USERPROFILE%\.ox1337claw\bin\zerocode.exe" >nul
+    echo   %GREEN%OK%RESET% TUI installed to %USERPROFILE%\.ox1337claw\bin\zerocode.exe
 )
-set "BIN_PATH=%USERPROFILE%\.zeroclaw\bin\zeroclaw.exe"
+set "BIN_PATH=%USERPROFILE%\.ox1337claw\bin\ox1337claw.exe"
 for /f %%S in ('powershell -NoProfile -Command "[math]::Round(((Get-Item -LiteralPath ''%BIN_PATH%'').Length / 1MB), 2)"') do (
     set "BINARY_MB=%%S"
 )
 if defined BINARY_MB (
-    echo   %GREEN%OK%RESET% Installed to %USERPROFILE%\.zeroclaw\bin\zeroclaw.exe ^(%BINARY_MB% MB^)
+    echo   %GREEN%OK%RESET% Installed to %USERPROFILE%\.ox1337claw\bin\ox1337claw.exe ^(%BINARY_MB% MB^)
 ) else (
-    echo   %GREEN%OK%RESET% Installed to %USERPROFILE%\.zeroclaw\bin\zeroclaw.exe ^(size unavailable^)
+    echo   %GREEN%OK%RESET% Installed to %USERPROFILE%\.ox1337claw\bin\ox1337claw.exe ^(size unavailable^)
 )
 
 :: Persist only the user PATH (never setx the merged process PATH).
@@ -285,7 +285,7 @@ call :add_zeroclaw_bin_to_user_path
 
 :: Build and install the web dashboard so the gateway serves it. Mirrors
 :: install.sh: assets must land where the gateway auto-detects them
-:: (%LOCALAPPDATA%\zeroclaw\web\dist) so a service-launched daemon finds
+:: (%LOCALAPPDATA%\ox1337claw\web\dist) so a service-launched daemon finds
 :: them regardless of working directory.
 where npm >nul 2>&1
 if %ERRORLEVEL% EQU 0 (
@@ -293,9 +293,9 @@ if %ERRORLEVEL% EQU 0 (
     cargo web build
     if %ERRORLEVEL% EQU 0 (
         if exist "web\dist\index.html" (
-            mkdir "%LOCALAPPDATA%\zeroclaw\web\dist" 2>nul
-            robocopy "web\dist" "%LOCALAPPDATA%\zeroclaw\web\dist" /MIR /NFL /NDL /NJH /NJS >nul
-            echo   %GREEN%OK%RESET% Web dashboard installed to %LOCALAPPDATA%\zeroclaw\web\dist
+            mkdir "%LOCALAPPDATA%\ox1337claw\web\dist" 2>nul
+            robocopy "web\dist" "%LOCALAPPDATA%\ox1337claw\web\dist" /MIR /NFL /NDL /NJH /NJS >nul
+            echo   %GREEN%OK%RESET% Web dashboard installed to %LOCALAPPDATA%\ox1337claw\web\dist
         )
     ) else (
         echo   %YELLOW%WARNING: dashboard build failed; gateway runs in API-only mode.%RESET%
@@ -314,15 +314,15 @@ goto verify
 echo.
 echo %BOLD%[5/5] Verifying installation...%RESET%
 
-"%USERPROFILE%\.zeroclaw\bin\zeroclaw.exe" --version >nul 2>&1
+"%USERPROFILE%\.ox1337claw\bin\ox1337claw.exe" --version >nul 2>&1
 if %ERRORLEVEL% EQU 0 (
-    for /f "tokens=*" %%v in ('"%USERPROFILE%\.zeroclaw\bin\zeroclaw.exe" --version 2^>nul') do (
+    for /f "tokens=*" %%v in ('"%USERPROFILE%\.ox1337claw\bin\ox1337claw.exe" --version 2^>nul') do (
         echo   %GREEN%OK%RESET% %%v
     )
 ) else (
-    zeroclaw --version >nul 2>&1
+    ox1337claw --version >nul 2>&1
     if %ERRORLEVEL% EQU 0 (
-        for /f "tokens=*" %%v in ('zeroclaw --version 2^>nul') do (
+        for /f "tokens=*" %%v in ('ox1337claw --version 2^>nul') do (
             echo   %GREEN%OK%RESET% %%v
         )
     ) else (
@@ -339,17 +339,17 @@ echo.
 echo   Next steps:
 if /I "%INSTALL_ROUTE%"=="prebuilt" (
 echo     1. PATH is ready in this terminal and future terminals
-echo     2. Run: zeroclaw quickstart
+echo     2. Run: ox1337claw quickstart
 echo     3. Configure a model provider during Quickstart
 echo     4. Launch the TUI when installed: zerocode
 ) else (
 echo     1. PATH is ready in this terminal and future terminals
 if /I "%MODE%"=="minimal" (
-echo     2. Minimal build excludes quickstart ^(zeroclaw quickstart is unavailable^)
+echo     2. Minimal build excludes quickstart ^(ox1337claw quickstart is unavailable^)
 echo     3. Configure model providers with the supported config surface
-echo     4. Use reduced CLI path: zeroclaw agent --message "Hello"
+echo     4. Use reduced CLI path: ox1337claw agent --message "Hello"
 ) else (
-echo     2. Run: zeroclaw quickstart
+echo     2. Run: ox1337claw quickstart
 echo     3. Configure a model provider during Quickstart
 echo     4. Launch the TUI when installed: zerocode
 )
@@ -357,10 +357,10 @@ echo     4. Launch the TUI when installed: zerocode
 :: >>> end generated:post-install <<<
 echo.
 echo   Alternative install via Scoop:
-echo     scoop bucket add zeroclaw https://github.com/zeroclaw-labs/scoop-zeroclaw
-echo     scoop install zeroclaw
+echo     scoop bucket add ox1337claw https://github.com/ox1337claw-labs/scoop-ox1337claw
+echo     scoop install ox1337claw
 echo.
-echo   Documentation: https://github.com/zeroclaw-labs/zeroclaw
+echo   Documentation: https://github.com/ox1337claw-labs/ox1337claw
 echo.
 goto :end
 
@@ -406,17 +406,17 @@ echo   %GREEN%Dry run complete.%RESET% No changes were made.
 goto :end
 
 
-:: ---- Persist %USERPROFILE%\.zeroclaw\bin on the user PATH only ----
+:: ---- Persist %USERPROFILE%\.ox1337claw\bin on the user PATH only ----
 :: Reads/writes HKCU via [Environment]::Get/SetEnvironmentVariable so we never
 :: copy the machine PATH into the user value or hit setx's 1024-character crop.
 :add_zeroclaw_bin_to_user_path
-set "ZC_BIN=%USERPROFILE%\.zeroclaw\bin"
+set "ZC_BIN=%USERPROFILE%\.ox1337claw\bin"
 set "ZC_PATH_RESULT="
-for /f "usebackq delims=" %%R in (`powershell -NoProfile -ExecutionPolicy Bypass -Command "$norm = { param($s) if ($null -eq $s) { return '' }; $t = ([string]$s).Trim().Trim([char]34); while ($t.EndsWith('\') -or $t.EndsWith('/')) { $t = $t.Substring(0, $t.Length - 1) }; $t }; $dst = & $norm $env:ZC_BIN; if ([string]::IsNullOrWhiteSpace($dst)) { $dst = & $norm (Join-Path $env:USERPROFILE '.zeroclaw\bin') }; $e = [Environment]; $userPath = $e::GetEnvironmentVariable('Path', 'User'); if ($null -eq $userPath) { $userPath = '' }; $parts = @($userPath -split ';' | Where-Object { $_ -ne '' }); $has = $false; foreach ($p in $parts) { if ((& $norm $p) -eq $dst) { $has = $true; break } }; if (-not $has) { $e::SetEnvironmentVariable('Path', (($dst + ';' + $userPath).TrimEnd(';')), 'User'); 'ADDED' } else { 'PRESENT' }"`) do set "ZC_PATH_RESULT=%%R"
+for /f "usebackq delims=" %%R in (`powershell -NoProfile -ExecutionPolicy Bypass -Command "$norm = { param($s) if ($null -eq $s) { return '' }; $t = ([string]$s).Trim().Trim([char]34); while ($t.EndsWith('\') -or $t.EndsWith('/')) { $t = $t.Substring(0, $t.Length - 1) }; $t }; $dst = & $norm $env:ZC_BIN; if ([string]::IsNullOrWhiteSpace($dst)) { $dst = & $norm (Join-Path $env:USERPROFILE '.ox1337claw\bin') }; $e = [Environment]; $userPath = $e::GetEnvironmentVariable('Path', 'User'); if ($null -eq $userPath) { $userPath = '' }; $parts = @($userPath -split ';' | Where-Object { $_ -ne '' }); $has = $false; foreach ($p in $parts) { if ((& $norm $p) -eq $dst) { $has = $true; break } }; if (-not $has) { $e::SetEnvironmentVariable('Path', (($dst + ';' + $userPath).TrimEnd(';')), 'User'); 'ADDED' } else { 'PRESENT' }"`) do set "ZC_PATH_RESULT=%%R"
 if /I "%ZC_PATH_RESULT%"=="ADDED" (
     echo   %GREEN%OK%RESET% Added to user PATH
 )
-echo %PATH% | findstr /I /C:".zeroclaw\bin" >nul 2>&1
+echo %PATH% | findstr /I /C:".ox1337claw\bin" >nul 2>&1
 if %ERRORLEVEL% NEQ 0 (
     set "PATH=%ZC_BIN%;%PATH%"
 )

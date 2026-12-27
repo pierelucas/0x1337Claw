@@ -16,7 +16,7 @@ name = "zerocode"
 path = "src/main.rs"
 
 [dependencies]
-zeroclaw-api.workspace = true
+ox1337claw-api.workspace = true
 anyhow = "1.0"
 clap = { version = "4.5", features = ["derive"] }
 tempfile = "3"
@@ -56,7 +56,7 @@ hex = "0.4"
 webpki-roots = "0.26"
 tokio-rustls = { version = "0.26.4", default-features = false, features = ["logging", "tls12", "ring"] }
 # Client-side enrollment uses local P-256 CSR generation and relay wire helpers
-# so zerocode remains an RPC-only surface and does not link zeroclaw-* crates.
+# so zerocode remains an RPC-only surface and does not link ox1337claw-* crates.
 rcgen = { version = "0.14", default-features = false, features = ["ring", "pem", "x509-parser"] }
 # Wipe the in-memory client private key on drop (it is generated locally, written
 # 0600, and never transmitted).

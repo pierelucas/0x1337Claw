@@ -11,7 +11,7 @@ declare global {
   }
 }
 
-/** Gateway path prefix (e.g. "/zeroclaw"), or empty string when served at root. */
+/** Gateway path prefix (e.g. "/ox1337claw"), or empty string when served at root. */
 export const basePath: string = isTauri()
   ? ''
   : (window.__ZEROCLAW_BASE__ ?? '').replace(/\/+$/, '');

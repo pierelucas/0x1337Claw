@@ -19,7 +19,7 @@ def require(condition, message):
         raise ReleaseError(message)
 
 
-REPO = "https://github.com/zeroclaw-labs/zeroclaw"
+REPO = "https://github.com/ox1337claw-labs/ox1337claw"
 STABLE = re.compile(r"v(?:0|[1-9][0-9]{0,8})(?:\.(?:0|[1-9][0-9]{0,8})){2}")
 
 
@@ -29,7 +29,7 @@ def version(tag):
 
 def announcement(tag, community, flair, changelog=""):
     require(STABLE.fullmatch(tag), "Expected a stable release tag such as v1.2.3.")
-    require(community in ("zeroclaw", "zeroclawlabs"), "Unknown release community.")
+    require(community in ("ox1337claw", "zeroclawlabs"), "Unknown release community.")
     data = {
         "api_type": "json", "kind": "link", "sr": community,
         "title": f"ZeroClaw {tag} released",
@@ -80,7 +80,7 @@ def submit(tag, data, release, env):
             "The requested tag must be the public GitHub Latest release.")
     username = env.get("REDDIT_APP_USERNAME", "")
     require(re.fullmatch(r"[A-Za-z0-9_-]{3,20}", username), "Set REDDIT_APP_USERNAME.")
-    agent = f"linux:org.zeroclaw.release-announcements:v1.0 (by /u/{username})"
+    agent = f"linux:org.ox1337claw.release-announcements:v1.0 (by /u/{username})"
     client = env.get("REDDIT_CLIENT_ID")
     secret = env.get("REDDIT_CLIENT_SECRET")
     refresh = env.get("REDDIT_REFRESH_TOKEN")
@@ -121,7 +121,7 @@ def main():
     parser.add_argument("--publish", type=Path, metavar="LATEST_RELEASE_JSON")
     args = parser.parse_args()
     tag = os.getenv("RELEASE_TAG", "")
-    community = os.getenv("REDDIT_SUBREDDIT", "zeroclaw")
+    community = os.getenv("REDDIT_SUBREDDIT", "ox1337claw")
     changelog = ""
     if community == "zeroclawlabs" and args.changelog:
         changelog = args.changelog.read_text(encoding="utf-8")

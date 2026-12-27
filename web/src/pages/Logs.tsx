@@ -537,7 +537,7 @@ export default function Logs() {
           ) : (
             <ChevronDown className="h-3 w-3" />
           )}
-          zeroclaw.* {activeFieldKeys.length > 0 && `(${activeFieldKeys.length})`}
+          ox1337claw.* {activeFieldKeys.length > 0 && `(${activeFieldKeys.length})`}
         </button>
       </div>
 
@@ -688,7 +688,7 @@ function LogRow({
   onFilterField: (key: string, value: string) => void;
 }) {
   const level = severityClasses(event.severity_number);
-  const attribution = event.zeroclaw ?? {};
+  const attribution = event.ox1337claw ?? {};
   const attributionEntries = Object.entries(attribution).filter(
     ([key, value]) => key !== 'duration_ms' && value !== '' && value !== null,
   );

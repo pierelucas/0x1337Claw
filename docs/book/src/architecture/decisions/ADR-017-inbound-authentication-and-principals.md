@@ -5,24 +5,24 @@ date: 2026-08-14
 status: proposed
 relates-to:
   - ADR-010
-  - https://github.com/zeroclaw-labs/zeroclaw/issues/7141
-  - https://github.com/zeroclaw-labs/zeroclaw/issues/8289
-  - https://github.com/zeroclaw-labs/zeroclaw/issues/8290
-  - https://github.com/zeroclaw-labs/zeroclaw/issues/8076
-  - https://github.com/zeroclaw-labs/zeroclaw/issues/7142
-  - https://github.com/zeroclaw-labs/zeroclaw/issues/6996
-  - https://github.com/zeroclaw-labs/zeroclaw/pull/8063
-  - https://github.com/zeroclaw-labs/zeroclaw/pull/8272
-  - crates/zeroclaw-api/src/principal.rs
-  - crates/zeroclaw-api/src/grants.rs
-  - crates/zeroclaw-security/src/security/auth_provider/mod.rs
-  - crates/zeroclaw-security/src/security/principal_resolver.rs
-  - crates/zeroclaw-runtime/src/rpc/dispatch.rs
-  - crates/zeroclaw-runtime/src/rpc/wss.rs
-  - crates/zeroclaw-security/src/security/auth_provider/oidc.rs
-  - crates/zeroclaw-security/src/security/auth_provider/enrollment.rs
-  - crates/zeroclaw-security/src/security/cert_ledger.rs
-  - crates/zeroclaw-memory/src/sqlite_permissions.rs
+  - https://github.com/ox1337claw-labs/ox1337claw/issues/7141
+  - https://github.com/ox1337claw-labs/ox1337claw/issues/8289
+  - https://github.com/ox1337claw-labs/ox1337claw/issues/8290
+  - https://github.com/ox1337claw-labs/ox1337claw/issues/8076
+  - https://github.com/ox1337claw-labs/ox1337claw/issues/7142
+  - https://github.com/ox1337claw-labs/ox1337claw/issues/6996
+  - https://github.com/ox1337claw-labs/ox1337claw/pull/8063
+  - https://github.com/ox1337claw-labs/ox1337claw/pull/8272
+  - crates/ox1337claw-api/src/principal.rs
+  - crates/ox1337claw-api/src/grants.rs
+  - crates/ox1337claw-security/src/security/auth_provider/mod.rs
+  - crates/ox1337claw-security/src/security/principal_resolver.rs
+  - crates/ox1337claw-runtime/src/rpc/dispatch.rs
+  - crates/ox1337claw-runtime/src/rpc/wss.rs
+  - crates/ox1337claw-security/src/security/auth_provider/oidc.rs
+  - crates/ox1337claw-security/src/security/auth_provider/enrollment.rs
+  - crates/ox1337claw-security/src/security/cert_ledger.rs
+  - crates/ox1337claw-memory/src/sqlite_permissions.rs
   - apps/zerocode/src/main.rs
   - ADR-013
 ---
@@ -31,13 +31,13 @@ relates-to:
 
 ## Context
 
-ZeroClaw has several ways for outside actors to reach the daemon: local RPC, remote WSS, the web gateway, CLI and Zerocode clients, channels, and future agent-to-agent paths. Before accepted RFC [#7141](https://github.com/zeroclaw-labs/zeroclaw/issues/7141), those surfaces did not share one enforced answer to "who is acting?" and "what may this actor do?".
+ZeroClaw has several ways for outside actors to reach the daemon: local RPC, remote WSS, the web gateway, CLI and Zerocode clients, channels, and future agent-to-agent paths. Before accepted RFC [#7141](https://github.com/ox1337claw-labs/ox1337claw/issues/7141), those surfaces did not share one enforced answer to "who is acting?" and "what may this actor do?".
 
 TLS and reconnect tokens are not enough. TLS can protect a connection without proving that the connected client has ZeroClaw authority, and the existing `tui_id` / `tui_sig` mechanism is reconnect continuity rather than independent identity proof. A remote WSS client, a browser user, a local process, a channel sender, and a service client all need to converge on the same authorization model before privileged runtime work begins.
 
 The risk is not only missing authentication on one route. The larger risk is parallel security systems: native pairing tokens, peer credentials, SSH keys, passwords, OIDC subjects, channel senders, and service credentials each inventing their own user identity, role vocabulary, ownership keys, and fallback behavior. If that happens, one provider's `admin` claim, one local username, or one reused subject string can accidentally bypass the policy that another surface depends on.
 
-Accepted RFC #7141 resolves the architectural direction. It requires providers to verify credentials, a shared resolver to map verified identities into canonical ZeroClaw principals and permission-profile grants, and runtime surfaces to consume those resolved principals rather than reinterpreting credentials themselves. Implementation sequencing belongs to [#8289](https://github.com/zeroclaw-labs/zeroclaw/issues/8289), with detailed session, memory, and per-sender authorization work tracked by [#8290](https://github.com/zeroclaw-labs/zeroclaw/issues/8290). This ADR records the durable decision without claiming the rollout is complete.
+Accepted RFC #7141 resolves the architectural direction. It requires providers to verify credentials, a shared resolver to map verified identities into canonical ZeroClaw principals and permission-profile grants, and runtime surfaces to consume those resolved principals rather than reinterpreting credentials themselves. Implementation sequencing belongs to [#8289](https://github.com/ox1337claw-labs/ox1337claw/issues/8289), with detailed session, memory, and per-sender authorization work tracked by [#8290](https://github.com/ox1337claw-labs/ox1337claw/issues/8290). This ADR records the durable decision without claiming the rollout is complete.
 
 Two gaps appeared once OIDC reached remote Zerocode clients. First, a device session cannot outlive one access token. The gateway discards the IdP's refresh token, and Zerocode presents the access token it received at login on every reconnect. A laptop that sleeps past the token's `exp` resumes to `-32010` and must restart and sign in again, even though the IdP session is still valid and the RPC layer already supports re-initializing a live connection and resuming by `tui_id` / `tui_sig`. Second, the JWKS verifier accepts only RFC 9068 access tokens, and the two IdPs required for v1.0 do not issue them. Okta custom authorization server access tokens carry no `typ` header and name the client in a vendor `cid` claim. Entra ID access tokens carry `typ: JWT`, name the token in `uti` rather than `jti`, and Entra publishes no RFC 7662 introspection endpoint to fall back to. Entra also derives a token's audience from the requested scope, while the device grant currently requests only `openid`.
 
@@ -106,7 +106,7 @@ A device-bound client (one holding an active certificate in the issued-certifica
 
 This bounds revocation better than long-lived access tokens do. JWKS-validated tokens can stay short-lived, and each refresh is a live check with the IdP. Where the IdP refuses refresh for a disabled user, disabling that user takes effect within one access-token lifetime, even on issuers without introspection. That refusal is issuer behavior, not a guarantee of the standards, so it is part of each required provider's real-tenant verification.
 
-The inbound auth providers, refresh-grant state machine, and certificate ledger live in `zeroclaw-security` after [#13190](https://github.com/zeroclaw-labs/zeroclaw/pull/13190). Certificate issuance and enrollment hand-off stay in `zeroclaw-gateway`; client login, the refresh trigger, and client credential storage stay in Zerocode. The RPC adapters remain in the `zeroclaw-runtime` holding crate pending extraction to `zeroclaw-ipc`; their part of this design is covered by the bounded [ADR-016](./ADR-016-holding-crate-exceptions.md) exception approved in [#12609](https://github.com/zeroclaw-labs/zeroclaw/pull/12609) and recorded in the runtime's active-exception table.
+The inbound auth providers, refresh-grant state machine, and certificate ledger live in `ox1337claw-security` after [#13190](https://github.com/ox1337claw-labs/ox1337claw/pull/13190). Certificate issuance and enrollment hand-off stay in `ox1337claw-gateway`; client login, the refresh trigger, and client credential storage stay in Zerocode. The RPC adapters remain in the `ox1337claw-runtime` holding crate pending extraction to `ox1337claw-ipc`; their part of this design is covered by the bounded [ADR-016](./ADR-016-holding-crate-exceptions.md) exception approved in [#12609](https://github.com/ox1337claw-labs/ox1337claw/pull/12609) and recorded in the runtime's active-exception table.
 
 ### Accept required IdPs' access tokens without weakening token purpose
 
@@ -171,14 +171,14 @@ Negative consequences:
 
 ## References
 
-- [RFC #7141: Pluggable inbound authentication and canonical principals](https://github.com/zeroclaw-labs/zeroclaw/issues/7141)
-- [Tracker #8289: OIDC milestone: canonical principals and inbound authentication](https://github.com/zeroclaw-labs/zeroclaw/issues/8289)
-- [Tracker #8290: multi-user milestone: per-principal isolation + per-sender authz](https://github.com/zeroclaw-labs/zeroclaw/issues/8290)
-- [Issue #8076: local username/password provider](https://github.com/zeroclaw-labs/zeroclaw/issues/8076)
-- [Issue #7142: runtime-owned security decision pipeline](https://github.com/zeroclaw-labs/zeroclaw/issues/7142)
-- [Issue #6996: operating-system sandbox policy](https://github.com/zeroclaw-labs/zeroclaw/issues/6996)
-- [PR #8063: `Principal` and `AuthProvider` seam](https://github.com/zeroclaw-labs/zeroclaw/pull/8063)
-- [PR #8272: `Principal` and `AuthOutcome` contract tests](https://github.com/zeroclaw-labs/zeroclaw/pull/8272)
+- [RFC #7141: Pluggable inbound authentication and canonical principals](https://github.com/ox1337claw-labs/ox1337claw/issues/7141)
+- [Tracker #8289: OIDC milestone: canonical principals and inbound authentication](https://github.com/ox1337claw-labs/ox1337claw/issues/8289)
+- [Tracker #8290: multi-user milestone: per-principal isolation + per-sender authz](https://github.com/ox1337claw-labs/ox1337claw/issues/8290)
+- [Issue #8076: local username/password provider](https://github.com/ox1337claw-labs/ox1337claw/issues/8076)
+- [Issue #7142: runtime-owned security decision pipeline](https://github.com/ox1337claw-labs/ox1337claw/issues/7142)
+- [Issue #6996: operating-system sandbox policy](https://github.com/ox1337claw-labs/ox1337claw/issues/6996)
+- [PR #8063: `Principal` and `AuthProvider` seam](https://github.com/ox1337claw-labs/ox1337claw/pull/8063)
+- [PR #8272: `Principal` and `AuthOutcome` contract tests](https://github.com/ox1337claw-labs/ox1337claw/pull/8272)
 - [ADR-010: Memory authority boundaries](./ADR-010-memory-authority-boundaries.md)
 - [ADR-013: Key-source authority](./ADR-013-key-source-authority.md)
 - [RFC 6749 §6: Refreshing an access token](https://www.rfc-editor.org/rfc/rfc6749#section-6)
@@ -190,14 +190,14 @@ Negative consequences:
 - [Microsoft Entra access token claims reference](https://learn.microsoft.com/en-us/entra/identity-platform/access-token-claims-reference)
 - [Okta OpenID Connect and OAuth 2.0 overview](https://developer.okta.com/docs/api/openapi/okta-oauth/guides/overview/)
 - [Security model](../../security/model.md)
-- `crates/zeroclaw-api/src/principal.rs`
-- `crates/zeroclaw-api/src/grants.rs`
-- `crates/zeroclaw-security/src/security/auth_provider/mod.rs`
-- `crates/zeroclaw-security/src/security/principal_resolver.rs`
-- `crates/zeroclaw-runtime/src/rpc/dispatch.rs`
-- `crates/zeroclaw-runtime/src/rpc/wss.rs`
-- `crates/zeroclaw-security/src/security/auth_provider/oidc.rs`
-- `crates/zeroclaw-security/src/security/auth_provider/enrollment.rs`
-- `crates/zeroclaw-security/src/security/cert_ledger.rs`
+- `crates/ox1337claw-api/src/principal.rs`
+- `crates/ox1337claw-api/src/grants.rs`
+- `crates/ox1337claw-security/src/security/auth_provider/mod.rs`
+- `crates/ox1337claw-security/src/security/principal_resolver.rs`
+- `crates/ox1337claw-runtime/src/rpc/dispatch.rs`
+- `crates/ox1337claw-runtime/src/rpc/wss.rs`
+- `crates/ox1337claw-security/src/security/auth_provider/oidc.rs`
+- `crates/ox1337claw-security/src/security/auth_provider/enrollment.rs`
+- `crates/ox1337claw-security/src/security/cert_ledger.rs`
 - `apps/zerocode/src/main.rs`
-- `crates/zeroclaw-memory/src/sqlite_permissions.rs`
+- `crates/ox1337claw-memory/src/sqlite_permissions.rs`

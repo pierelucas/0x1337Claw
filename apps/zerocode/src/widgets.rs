@@ -105,7 +105,7 @@ use ratatui::{
 pub struct CtxBar {
     pub input_tokens: Option<u64>,
     /// Provenance of `input_tokens`, using the wire values of
-    /// `zeroclaw_api::agent::TokenCountSource`. Derived counts are prefixed with
+    /// `ox1337claw_api::agent::TokenCountSource`. Derived counts are prefixed with
     /// `~` so they are not presented as provider-reported usage.
     pub input_tokens_source: Option<String>,
     /// Preemptive-trim budget: the point where history trimming triggers.

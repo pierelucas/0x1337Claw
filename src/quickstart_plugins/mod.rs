@@ -1,4 +1,4 @@
-//! The Plugins step of `zeroclaw quickstart`: tool plugins picked from the
+//! The Plugins step of `ox1337claw quickstart`: tool plugins picked from the
 //! registry, installed and configured when the agent is created, then
 //! activated with the operator's consent.
 //!
@@ -7,7 +7,7 @@
 //! config is changed or any plugin installed. The dry run can still create
 //! the agent's workspace directory when the submission carries personality
 //! files, as the agent step's own validation does. Then each selected package
-//! goes through the pipeline `zeroclaw plugin install` uses (registry
+//! goes through the pipeline `ox1337claw plugin install` uses (registry
 //! download, admission, the load check, then the one publish-and-seed
 //! transaction), with four differences an unattended install does not have:
 //! the registry entry must carry an archive digest, a package whose manifest
@@ -24,12 +24,12 @@ mod model;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
-use zeroclaw::plugins::host::PluginHost;
-use zeroclaw::plugins::instance::PluginInstanceScope;
-use zeroclaw::plugins::{PluginCapability, PluginManifest};
-use zeroclaw_config::presets::BuilderSubmission;
-use zeroclaw_runtime::plugin_runtime::ToolInstanceAdmission;
-use zeroclaw_runtime::quickstart::{FieldDescriptor, QuickstartError, Surface};
+use ox1337claw::plugins::host::PluginHost;
+use ox1337claw::plugins::instance::PluginInstanceScope;
+use ox1337claw::plugins::{PluginCapability, PluginManifest};
+use ox1337claw_config::presets::BuilderSubmission;
+use ox1337claw_runtime::plugin_runtime::ToolInstanceAdmission;
+use ox1337claw_runtime::quickstart::{FieldDescriptor, QuickstartError, Surface};
 
 use crate::config::schema::Config;
 use crate::plugin_registry::{RegistryClient, RegistryTimeouts};
@@ -282,14 +282,14 @@ async fn open_row_with<P: QuickstartPrompter>(
         }
     };
     if let Err(error) =
-        zeroclaw::plugins::registry::write_cached_registry_collection(&config.data_dir, &index)
+        ox1337claw::plugins::registry::write_cached_registry_collection(&config.data_dir, &index)
     {
         // The cache only speeds up later listings; a failure to refresh it
         // must not block the choice.
-        ::zeroclaw_log::record!(
+        ::ox1337claw_log::record!(
             WARN,
-            ::zeroclaw_log::Event::new(module_path!(), ::zeroclaw_log::Action::Write)
-                .with_outcome(::zeroclaw_log::EventOutcome::Failure)
+            ::ox1337claw_log::Event::new(module_path!(), ::ox1337claw_log::Action::Write)
+                .with_outcome(::ox1337claw_log::EventOutcome::Failure)
                 .with_attrs(::serde_json::json!({
                     "quickstart.surface": "cli",
                     "error": format!("{error:#}"),
@@ -309,7 +309,7 @@ async fn open_row_with<P: QuickstartPrompter>(
         }
     };
     let installed = host.list_plugins();
-    let catalog = zeroclaw::plugins::catalog::origin_package_catalog(&installed, Some(&index));
+    let catalog = ox1337claw::plugins::catalog::origin_package_catalog(&installed, Some(&index));
     let choices = model::origin_plugin_choices(&catalog);
     if choices.is_empty() {
         prompter.say(&qta("cli-quickstart-plugins-none-available", &[]));
@@ -405,7 +405,7 @@ fn choice_label(choice: &PluginChoice) -> String {
                 ("name", &terminal_safe(&choice.name)),
                 (
                     "origin",
-                    &zeroclaw::plugins::registry::registry_origin_label(origin),
+                    &ox1337claw::plugins::registry::registry_origin_label(origin),
                 ),
             ],
         ),
@@ -635,7 +635,7 @@ impl CreatePhase {
 }
 
 /// The line that stands in for any claim that `name`, a package installed
-/// before this run, is active, when the load check `zeroclaw plugin info`
+/// before this run, is active, when the load check `ox1337claw plugin info`
 /// runs finds that its component does not load against this host; `None`
 /// when it loads or ships no component.
 ///
@@ -645,7 +645,7 @@ impl CreatePhase {
 /// the check itself cannot run, the status is reported unavailable instead.
 async fn load_failure_line(config: &Config, host: &PluginHost, name: &str) -> Option<String> {
     let info = host.get_plugin(name)?;
-    let limits = zeroclaw_runtime::plugin_runtime::plugin_limits(config);
+    let limits = ox1337claw_runtime::plugin_runtime::plugin_limits(config);
     match crate::installed_plugin_load_status(host, &info, limits, config).await {
         Ok(status) if !status.is_load_failure() => None,
         // The readiness lines report a refused configuration themselves: the
@@ -688,7 +688,7 @@ async fn load_failure_line(config: &Config, host: &PluginHost, name: &str) -> Op
 /// declares destinations adds the separate command that grants them. When a
 /// row keyed by the package name from before typed config stands in the
 /// row's place, a created row would sit beside it, so the line names the
-/// rename instead, with neither command, and gives the `zeroclaw plugin list`
+/// rename instead, with neither command, and gives the `ox1337claw plugin list`
 /// command when that prints the row's update steps. When the row cannot be
 /// read, the status is reported unavailable rather than active.
 fn package_readiness(
@@ -697,7 +697,7 @@ fn package_readiness(
     name: &str,
     load_failure: Option<String>,
 ) -> Vec<String> {
-    let verdict = zeroclaw_runtime::plugin_runtime::tool_instance_admission(config, host, name)
+    let verdict = ox1337claw_runtime::plugin_runtime::tool_instance_admission(config, host, name)
         .map_err(anyhow::Error::from);
     let admitted = matches!(verdict, Ok(ToolInstanceAdmission::Admitted { .. }));
     // The daemon skips a package that does not load, whatever its verdict
@@ -847,7 +847,7 @@ enum InstanceSettings {
     LegacyRow {
         instance_key: String,
         legacy_row: String,
-        /// Whether `zeroclaw plugin list` prints the update steps for the
+        /// Whether `ox1337claw plugin list` prints the update steps for the
         /// row ([`plugin_list_reports_row`]).
         listed: bool,
     },
@@ -919,7 +919,7 @@ fn instance_settings(
         });
     }
     Ok(
-        match zeroclaw::plugins::config::resolve_plugin_config(manifest, &scope, row) {
+        match ox1337claw::plugins::config::resolve_plugin_config(manifest, &scope, row) {
             Ok(_) if row.is_none() => InstanceSettings::AcceptedWithoutRow,
             Ok(_) => InstanceSettings::Accepted,
             Err(error) => {
@@ -951,7 +951,7 @@ fn tool_row(
         .find(|row| !row.is_channel()))
 }
 
-/// Whether `zeroclaw plugin list` prints update steps for `row` of
+/// Whether `ox1337claw plugin list` prints update steps for `row` of
 /// `manifest`'s package, with `config` as it stands: the lines it prints for
 /// one row under an accepted deployment
 /// ([`crate::instance_row_egress_gap_lines`]), which apply the shared
@@ -1141,7 +1141,7 @@ async fn agent_step_dry_run(
         reached.store(true, Ordering::Relaxed);
         Err("quickstart-plugins-dry-run".to_string())
     };
-    match Box::pin(zeroclaw_runtime::quickstart::apply_with_surface_checked(
+    match Box::pin(ox1337claw_runtime::quickstart::apply_with_surface_checked(
         submission.clone(),
         &mut staged,
         Surface::Cli,
@@ -1184,9 +1184,9 @@ impl PhaseLog {
     }
 
     fn start(&self, selected: usize) {
-        ::zeroclaw_log::record!(
+        ::ox1337claw_log::record!(
             INFO,
-            ::zeroclaw_log::Event::new(module_path!(), ::zeroclaw_log::Action::Start)
+            ::ox1337claw_log::Event::new(module_path!(), ::ox1337claw_log::Action::Start)
                 .with_attrs(self.attrs(::serde_json::json!({ "selected": selected }))),
             "quickstart plugins: phase start"
         );
@@ -1204,26 +1204,26 @@ impl PhaseLog {
     fn outcome(&self, outcome: &PackageOutcome) {
         let attrs = self.outcome_attrs(outcome);
         match outcome {
-            PackageOutcome::Failed { .. } => ::zeroclaw_log::record!(
+            PackageOutcome::Failed { .. } => ::ox1337claw_log::record!(
                 WARN,
-                ::zeroclaw_log::Event::new(module_path!(), ::zeroclaw_log::Action::Fail)
-                    .with_outcome(::zeroclaw_log::EventOutcome::Failure)
+                ::ox1337claw_log::Event::new(module_path!(), ::ox1337claw_log::Action::Fail)
+                    .with_outcome(::ox1337claw_log::EventOutcome::Failure)
                     .with_attrs(attrs),
                 "quickstart plugins: package not installed"
             ),
             // Its install failed and could not be undone, so it stays.
-            PackageOutcome::RollbackFailed { .. } => ::zeroclaw_log::record!(
+            PackageOutcome::RollbackFailed { .. } => ::ox1337claw_log::record!(
                 WARN,
-                ::zeroclaw_log::Event::new(module_path!(), ::zeroclaw_log::Action::Fail)
-                    .with_outcome(::zeroclaw_log::EventOutcome::Failure)
+                ::ox1337claw_log::Event::new(module_path!(), ::ox1337claw_log::Action::Fail)
+                    .with_outcome(::ox1337claw_log::EventOutcome::Failure)
                     .with_attrs(attrs),
                 "quickstart plugins: package left installed after its install failed"
             ),
             // It was installed before this run and stays as it was.
-            PackageOutcome::AlreadyInstalledSetupFailed { .. } => ::zeroclaw_log::record!(
+            PackageOutcome::AlreadyInstalledSetupFailed { .. } => ::ox1337claw_log::record!(
                 WARN,
-                ::zeroclaw_log::Event::new(module_path!(), ::zeroclaw_log::Action::Fail)
-                    .with_outcome(::zeroclaw_log::EventOutcome::Failure)
+                ::ox1337claw_log::Event::new(module_path!(), ::ox1337claw_log::Action::Fail)
+                    .with_outcome(::ox1337claw_log::EventOutcome::Failure)
                     .with_attrs(attrs),
                 "quickstart plugins: installed package could not be set up"
             ),
@@ -1231,10 +1231,10 @@ impl PhaseLog {
             | PackageOutcome::AlreadyInstalled { .. }
             | PackageOutcome::AlreadyInstalledSkipped { .. }
             | PackageOutcome::Skipped { .. }
-            | PackageOutcome::Refused { .. } => ::zeroclaw_log::record!(
+            | PackageOutcome::Refused { .. } => ::ox1337claw_log::record!(
                 INFO,
-                ::zeroclaw_log::Event::new(module_path!(), ::zeroclaw_log::Action::Complete)
-                    .with_outcome(::zeroclaw_log::EventOutcome::Success)
+                ::ox1337claw_log::Event::new(module_path!(), ::ox1337claw_log::Action::Complete)
+                    .with_outcome(::ox1337claw_log::EventOutcome::Success)
                     .with_attrs(attrs),
                 "quickstart plugins: package handled"
             ),
@@ -1242,13 +1242,13 @@ impl PhaseLog {
     }
 
     fn activation(&self, preview: &ActivationPreview, accepted: bool) {
-        ::zeroclaw_log::record!(
+        ::ox1337claw_log::record!(
             INFO,
-            ::zeroclaw_log::Event::new(module_path!(), ::zeroclaw_log::Action::Approve)
+            ::ox1337claw_log::Event::new(module_path!(), ::ox1337claw_log::Action::Approve)
                 .with_outcome(if accepted {
-                    ::zeroclaw_log::EventOutcome::Success
+                    ::ox1337claw_log::EventOutcome::Success
                 } else {
-                    ::zeroclaw_log::EventOutcome::Unknown
+                    ::ox1337claw_log::EventOutcome::Unknown
                 })
                 .with_attrs(self.attrs(::serde_json::json!({
                     "enable_plugins": preview.enable_plugins,
@@ -1487,9 +1487,9 @@ async fn install_one<P: QuickstartPrompter>(
     // admission read. Its refusal is Quickstart's own: Quickstart has no
     // `--no-verify`, so the text names the install command that has it,
     // addressed to this configuration like every command this step prints.
-    let limits = zeroclaw_runtime::plugin_runtime::plugin_limits(config);
+    let limits = ox1337claw_runtime::plugin_runtime::plugin_limits(config);
     if let Some(component) = admitted.component()
-        && let Err(error) = zeroclaw::plugins::validate::verify_component_loads(
+        && let Err(error) = ox1337claw::plugins::validate::verify_component_loads(
             component,
             admitted.manifest(),
             limits,
@@ -1499,7 +1499,7 @@ async fn install_one<P: QuickstartPrompter>(
         // An admitted package name is lowercase letters, digits, `.`, `-`
         // and `_`, which every supported shell passes as written.
         let command = if let Some(origin) = choice.registry_origin.as_deref() {
-            zeroclaw::plugins::registry::registry_install_command_for(
+            ox1337claw::plugins::registry::registry_install_command_for(
                 crate::plugins::egress_ceremony::ShellDialect::host(),
                 entry,
                 Some(origin),
@@ -1531,7 +1531,7 @@ async fn install_one<P: QuickstartPrompter>(
                             ("name", &display_name),
                             (
                                 "origin",
-                                &zeroclaw::plugins::registry::registry_origin_label(origin),
+                                &ox1337claw::plugins::registry::registry_origin_label(origin),
                             ),
                         ],
                     )
@@ -2249,7 +2249,7 @@ fn validate_settings(
         .iter()
         .map(|(key, value)| (key.clone(), value.clone()))
         .collect();
-    zeroclaw::plugins::config::resolve_plugin_config(manifest, &scope, Some(&configured))
+    ox1337claw::plugins::config::resolve_plugin_config(manifest, &scope, Some(&configured))
         .map(drop)
         .map_err(|error| error.to_string())
 }
@@ -2272,7 +2272,7 @@ fn setting_command(config: &Config, instance_key: &str, key: &str) -> String {
     )
 }
 
-/// Write validated settings through the primitives `zeroclaw config set`
+/// Write validated settings through the primitives `ox1337claw config set`
 /// uses: one `set_prop_persistent` per key, then one incremental save. The
 /// package is already installed, so a failure is reported with the commands
 /// that finish the job, one per setting, rather than rolled back.
@@ -2322,7 +2322,7 @@ async fn save_settings<P: QuickstartPrompter>(
     }
 }
 
-/// `zeroclaw --config-dir '<dir>' <args>`: an operator command addressed to
+/// `ox1337claw --config-dir '<dir>' <args>`: an operator command addressed to
 /// the configuration this run loaded, as the grant ceremony addresses its
 /// commands.
 fn zeroclaw_command(config: &Config, args: &str) -> String {
@@ -2575,7 +2575,7 @@ pub(crate) mod test_support {
     impl Publisher {
         pub(crate) fn new() -> Self {
             let (pkcs8, key) =
-                zeroclaw::plugins::signature::generate_signing_key().expect("a test signing key");
+                ox1337claw::plugins::signature::generate_signing_key().expect("a test signing key");
             Self { pkcs8, key }
         }
 
@@ -2583,7 +2583,7 @@ pub(crate) mod test_support {
         /// signature fields embedded after its first line, where TOML keeps
         /// them root fields, as a publisher embeds them.
         pub(crate) fn sign(&self, manifest: &str) -> String {
-            let signature = zeroclaw::plugins::signature::sign_manifest(manifest, &self.pkcs8)
+            let signature = ox1337claw::plugins::signature::sign_manifest(manifest, &self.pkcs8)
                 .expect("the manifest signs");
             let (first, rest) = manifest
                 .split_once('\n')
@@ -2612,9 +2612,9 @@ mod tests {
     use sha2::Digest as _;
     use wiremock::matchers::{method, path};
     use wiremock::{Mock, MockServer, ResponseTemplate};
-    use zeroclaw::plugins::catalog::package_catalog;
-    use zeroclaw::plugins::registry::{PluginRegistryEntry, PluginRegistryIndex};
-    use zeroclaw_runtime::quickstart::QuickstartStep;
+    use ox1337claw::plugins::catalog::package_catalog;
+    use ox1337claw::plugins::registry::{PluginRegistryEntry, PluginRegistryIndex};
+    use ox1337claw_runtime::quickstart::QuickstartStep;
 
     use super::test_support::Publisher;
     use crate::tests::tool_component_fixture;
@@ -3050,7 +3050,7 @@ hosts = ["api.example.com"]
     /// provider, the built-in presets and SQLite memory. The agent step
     /// accepts it on a fresh workspace unless `agent` is empty.
     fn submission(agent: &str) -> BuilderSubmission {
-        use zeroclaw_config::presets::{
+        use ox1337claw_config::presets::{
             AgentIdentity, MemoryChoice, ModelProviderChoice, SelectorChoice,
         };
         BuilderSubmission {
@@ -3080,7 +3080,7 @@ hosts = ["api.example.com"]
 
     fn verdict_for(config: &Config, package: &str) -> ToolInstanceAdmission {
         let host = crate::plugin_host_with_configured_security(config).expect("host builds");
-        zeroclaw_runtime::plugin_runtime::tool_instance_admission(config, &host, package)
+        ox1337claw_runtime::plugin_runtime::tool_instance_admission(config, &host, package)
             .expect("the activation plan builds")
     }
 
@@ -3761,7 +3761,7 @@ permissions = ["http_client"]
             }]
         );
         let refusal =
-            zeroclaw::plugins::error::PluginError::UnsignedPlugin(FIXTURE_NAME.to_string())
+            ox1337claw::plugins::error::PluginError::UnsignedPlugin(FIXTURE_NAME.to_string())
                 .to_string();
         let output = prompter.output();
         assert!(
@@ -4092,7 +4092,7 @@ permissions = ["http_client"]
                 ..
             }
         ));
-        let expected = zeroclaw::plugins::registry::registry_install_command_for(
+        let expected = ox1337claw::plugins::registry::registry_install_command_for(
             crate::plugins::egress_ceremony::ShellDialect::host(),
             picked[0].registry_entry.as_ref().unwrap(),
             Some(&origin),
@@ -4126,7 +4126,7 @@ permissions = ["http_client"]
             }
         ));
         let output = prompter.output();
-        assert!(output.contains(&zeroclaw::plugins::registry::registry_origin_label(origin)));
+        assert!(output.contains(&ox1337claw::plugins::registry::registry_origin_label(origin)));
         assert!(!output.contains("sample-private"));
         assert!(!output.contains("--no-verify"));
         assert_eq!(workspace.installed_packages(), [] as [String; 0]);
@@ -4348,7 +4348,7 @@ permissions = ["http_client"]
         let info = host
             .get_plugin(FIXTURE_NAME)
             .expect("the package is installed");
-        let limits = zeroclaw_runtime::plugin_runtime::plugin_limits(&workspace.config);
+        let limits = ox1337claw_runtime::plugin_runtime::plugin_limits(&workspace.config);
 
         let status = crate::installed_plugin_load_status(&host, &info, limits, &workspace.config)
             .await
@@ -5070,7 +5070,7 @@ capabilities = ["tool"]
         );
     }
 
-    /// Run a printed command through `sh`, with `zeroclaw` replaced by a
+    /// Run a printed command through `sh`, with `ox1337claw` replaced by a
     /// function that records its arguments and its standard input, and return
     /// both.
     #[cfg(unix)]
@@ -5078,7 +5078,7 @@ capabilities = ["tool"]
         let args_file = dir.join("captured-args");
         let stdin_file = dir.join("captured-stdin");
         let script = format!(
-            "zeroclaw() {{ printf '%s\\n' \"$@\" > '{}'; cat > '{}'; }}\n{command}\n",
+            "ox1337claw() {{ printf '%s\\n' \"$@\" > '{}'; cat > '{}'; }}\n{command}\n",
             args_file.display(),
             stdin_file.display()
         );
@@ -5314,7 +5314,7 @@ capabilities = ["tool"]
         let unrelated_host = "unrelated.example.org";
         let encrypted_token = r#"api_token = "enc2:bm90LWEtcmVhbC1jaXBoZXJ0ZXh0""#;
         let encrypted_label = r#"label = "enc2:YWxzby1ub3QtcmVhbA""#;
-        let onepassword = r#"api_key = "op://zeroclaw/provider/openai-api-key""#;
+        let onepassword = r#"api_key = "op://ox1337claw/provider/openai-api-key""#;
         let text = format!(
             r#"schema_version = {version}
 
@@ -5962,7 +5962,7 @@ egress_hosts = ["{unrelated_host}"]
                     ("name", FIXTURE_NAME),
                     (
                         "error",
-                        &zeroclaw_config::schema::DuplicatePluginConfigEntry.to_string()
+                        &ox1337claw_config::schema::DuplicatePluginConfigEntry.to_string()
                     ),
                 ]
             ))),
@@ -6596,7 +6596,7 @@ enum = ["", "auto"]
         };
         let message = format!("{error:#}");
         assert!(
-            message.contains("schema_version 2") && message.contains("zeroclaw config migrate"),
+            message.contains("schema_version 2") && message.contains("ox1337claw config migrate"),
             "the refusal names the file's version and the command that migrates it: {message}"
         );
         assert!(
@@ -7002,7 +7002,7 @@ enum = ["", "auto"]
         assert_eq!(prompter.choice_lists[0].len(), 2);
         for origin in &origins {
             assert!(prompter.choice_lists[0].iter().any(|line| {
-                line.contains(&zeroclaw::plugins::registry::registry_origin_label(origin))
+                line.contains(&ox1337claw::plugins::registry::registry_origin_label(origin))
             }));
         }
         assert_eq!(row.selected.len(), 1);
@@ -7102,7 +7102,7 @@ enum = ["", "auto"]
             "picking downloads nothing"
         );
         let cached =
-            zeroclaw::plugins::registry::read_cached_registry_index(&workspace.config.data_dir)
+            ox1337claw::plugins::registry::read_cached_registry_index(&workspace.config.data_dir)
                 .expect("the cache reads")
                 .expect("the index is cached");
         assert_eq!(cached.registry_url.as_deref(), Some(registry_url.as_str()));
@@ -7235,7 +7235,7 @@ enum = ["", "auto"]
     fn every_plugins_step_string_formats_with_its_placeables() {
         let english = std::fs::read_to_string(
             std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("crates/zeroclaw-i18n/locales/en/cli.ftl"),
+                .join("crates/ox1337claw-i18n/locales/en/cli.ftl"),
         )
         .expect("read the English CLI catalogue");
         let english = english.as_str();

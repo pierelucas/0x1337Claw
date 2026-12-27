@@ -66,7 +66,7 @@ mod tests {
         assert_eq!(included, targets.iter().copied().collect());
         assert!(!build.contains("dist-compat"));
         assert!(!build.contains("matrix.suffix"));
-        assert!(build.contains("name: zeroclaw-${{ matrix.target }}"));
+        assert!(build.contains("name: ox1337claw-${{ matrix.target }}"));
         assert!(build.contains("uses: ./.github/actions/build-release-payloads"));
         assert!(build.contains("target: ${{ matrix.target }}"));
         let recipe =

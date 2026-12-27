@@ -1,5 +1,5 @@
 ---
-name: zeroclaw
+name: ox1337claw
 description: "Operate the 0x1337Claw Linux distribution or diagnose the underlying ZeroClaw runtime."
 ---
 
@@ -10,9 +10,9 @@ A request to change code does not authorize changes to a live workspace.
 
 ## Identify the installation
 
-Use `command -v 0x1337claw` and `command -v zeroclaw`. Verify which installation
+Use `command -v 0x1337claw` and `command -v ox1337claw`. Verify which installation
 the user intends. Use the fork launcher for the distribution. A normal Cargo
-build produces the original CLI. Both may share `~/.zeroclaw`.
+build produces the original CLI. Both may share `~/.ox1337claw`.
 
 For a fresh build, follow the [Linux setup](../../../README.md#build-the-fork).
 For updates use the [distribution guide](../../../branding/README.md).

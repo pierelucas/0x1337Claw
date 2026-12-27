@@ -247,7 +247,7 @@ enum PendingConfirmation {
 
 // ── Config section sub-tabs ──────────────────────────────────────
 
-/// Which pane of the zeroclaw split holds keyboard focus. The section list
+/// Which pane of the ox1337claw split holds keyboard focus. The section list
 /// (left) eagerly loads the highlighted section into the right pane for a live
 /// preview; focus moves to the detail (right) on the inward chord.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -256,7 +256,7 @@ enum ZeroclawPane {
     Detail,
 }
 
-/// Top-level Config sub-tab: the daemon RPC editor (`zeroclaw`) first,
+/// Top-level Config sub-tab: the daemon RPC editor (`ox1337claw`) first,
 /// the local client config (`zerocode`) second.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum ConfigSection {
@@ -269,7 +269,7 @@ const CONFIG_SECTIONS: [ConfigSection; 2] = [ConfigSection::Zeroclaw, ConfigSect
 impl ConfigSection {
     fn label(self) -> &'static str {
         match self {
-            Self::Zeroclaw => "zeroclaw",
+            Self::Zeroclaw => "ox1337claw",
             Self::Zerocode => "zerocode",
         }
     }
@@ -787,7 +787,7 @@ impl App {
     }
 
     /// Draw the current screen into the given area, beneath the Config
-    /// section sub-tab bar (`zeroclaw` / `zerocode`).
+    /// section sub-tab bar (`ox1337claw` / `zerocode`).
     pub(crate) fn draw_into(&mut self, frame: &mut Frame, area: Rect) {
         use ratatui::layout::{Constraint, Direction, Layout};
         self.last_breadcrumb_areas.clear();
@@ -1452,7 +1452,7 @@ impl App {
         }
         self.status_msg = None;
 
-        // Section bindings cycle zeroclaw ↔ zerocode unless the active
+        // Section bindings cycle ox1337claw ↔ zerocode unless the active
         // editor or literal text input owns the key.
         if !self.binding_query_claims_key(&key)
             && !self.editor_owns_key(&key)
@@ -1479,7 +1479,7 @@ impl App {
         if self.section == ConfigSection::Zerocode {
             if !self.zerocode.handle_key(key) {
                 // Left/Back at the zerocode section level was not consumed:
-                // cross back to the outer left (zeroclaw) pane.
+                // cross back to the outer left (ox1337claw) pane.
                 self.cycle_section(-1);
             }
             self.sync_zerocode_locales().await;

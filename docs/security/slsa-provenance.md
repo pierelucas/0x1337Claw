@@ -14,7 +14,7 @@ provenance in GitHub's artifact-attestation API.
 
 A release page produced by the consolidated workflow contains the payloads,
 `SHA256SUMS`, both SBOM formats, and at most one
-`zeroclaw-vX.Y.Z-verification.tar.gz` archive. It does not contain per-asset
+`ox1337claw-vX.Y.Z-verification.tar.gz` archive. It does not contain per-asset
 cosign bundles, loose attestation bundles, or generic SLSA-generator
 `.intoto.jsonl` files. Cosign remains in the release workflow only for GHCR
 container-image signing.
@@ -64,8 +64,8 @@ Online verification obtains the bundle and trust material from GitHub:
 
 ```bash
 gh attestation verify <artifact> \
-  --repo zeroclaw-labs/zeroclaw \
-  --signer-workflow zeroclaw-labs/zeroclaw/.github/workflows/release-stable-manual.yml \
+  --repo ox1337claw-labs/ox1337claw \
+  --signer-workflow ox1337claw-labs/ox1337claw/.github/workflows/release-stable-manual.yml \
   --source-digest <release-commit-sha>
 ```
 
@@ -73,8 +73,8 @@ Offline verification uses the extracted bundle and trusted root:
 
 ```bash
 gh attestation verify <artifact> \
-  --repo zeroclaw-labs/zeroclaw \
-  --signer-workflow zeroclaw-labs/zeroclaw/.github/workflows/release-stable-manual.yml \
+  --repo ox1337claw-labs/ox1337claw \
+  --signer-workflow ox1337claw-labs/ox1337claw/.github/workflows/release-stable-manual.yml \
   --source-digest <release-commit-sha> \
   --bundle verification/<artifact>.attestation.jsonl \
   --custom-trusted-root verification/trusted_root.jsonl

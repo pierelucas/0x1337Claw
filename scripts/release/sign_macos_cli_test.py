@@ -44,7 +44,7 @@ class SigningTest(unittest.TestCase):
             self.assertTrue(os.access(binary, os.X_OK))
             self.assertIn("--timestamp", args)
             self.assertEqual(args[args.index("--options") + 1], "runtime")
-            self.assertEqual("--entitlements" in args, binary.name == "zeroclaw")
+            self.assertEqual("--entitlements" in args, binary.name == "ox1337claw")
             if "--entitlements" in args:
                 plist = plistlib.loads(args[args.index("--entitlements") + 1].read_bytes())
                 self.assertEqual(plist, {"com.apple.security.cs.allow-unsigned-executable-memory": True})
@@ -60,7 +60,7 @@ class SigningTest(unittest.TestCase):
             self.assertEqual(self.calls.count(("codesign", "--verify")), 3)
             self.assertIn(("security", "delete-keychain"), self.calls)
             with zipfile.ZipFile(args[3]) as archive:
-                self.assertEqual(set(archive.namelist()), {"zeroclaw", "zerocode", "zerorelay"})
+                self.assertEqual(set(archive.namelist()), {"ox1337claw", "zerocode", "zerorelay"})
                 for name in archive.namelist():
                     self.assertEqual(archive.read(name), b"signed")
             return subprocess.CompletedProcess(args, 0, json.dumps({"status": self.status}))
@@ -112,11 +112,11 @@ class SigningTest(unittest.TestCase):
         build = job_body("build")
         signing = job_body("sign-macos-cli")
         self.assertNotIn("secrets.APPLE_", build)
-        self.assertIn("if: runner.os != 'macOS'\n        with:\n          name: zeroclaw-", build)
+        self.assertIn("if: runner.os != 'macOS'\n        with:\n          name: ox1337claw-", build)
         self.assertIn("target: [aarch64-apple-darwin, x86_64-apple-darwin]", signing)
         self.assertIn("name: macos-input-", signing)
         self.assertLess(signing.index("sign_macos_cli.py"), signing.index("package_release_archive.sh"))
-        self.assertLess(signing.index("package_release_archive.sh"), signing.index("name: zeroclaw-"))
+        self.assertLess(signing.index("package_release_archive.sh"), signing.index("name: ox1337claw-"))
         for job in ["plugin-smoke", "publish"]:
             needs = job_body(job).split("    needs: ")[1].splitlines()[0]
             self.assertIn("sign-macos-cli", needs)

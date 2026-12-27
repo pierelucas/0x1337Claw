@@ -27,12 +27,12 @@ Name the YOLO posture explicitly on a dedicated risk profile (`yolo` is a good i
 | Guard | Normal behaviour | YOLO behaviour |
 |---|---|---|
 | Autonomy | Medium-risk ops need operator approval | Agent runs everything unattended |
-| Workspace boundary | Agent can only touch `~/.zeroclaw/workspace/` | Agent can touch any path its user can |
+| Workspace boundary | Agent can only touch `~/.ox1337claw/workspace/` | Agent can touch any path its user can |
 | Shell policy | Unknown commands blocked | Any command executes |
 | Forbidden paths | `/etc`, `/sys`, `/boot`, `~/.ssh` etc. blocked | No path is off-limits |
 | Sandbox | Docker / Firejail / Landlock / Seatbelt isolates tool execution | Tools run as the ZeroClaw process user |
 | OTP gating | Gated actions require a code | No gate |
-| Emergency stop | None in any mode: `zeroclaw estop` is not enforced | No change: only `SIGTERM` halts the agent |
+| Emergency stop | None in any mode: `ox1337claw estop` is not enforced | No change: only `SIGTERM` halts the agent |
 | Gateway pairing | Clients must pair first | Anyone who reaches the port owns the agent |
 
 ## What you keep

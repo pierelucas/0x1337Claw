@@ -28,7 +28,7 @@ enum Cmd {
         check: bool,
     },
     /// Render the OpenRPC contract document for the daemon RPC from
-    /// `zeroclaw-rpc-proto`.
+    /// `ox1337claw-rpc-proto`.
     Openrpc {
         /// Regenerate to memory and diff against on-disk; nonzero on drift.
         /// Writes nothing. This is the CI drift gate.

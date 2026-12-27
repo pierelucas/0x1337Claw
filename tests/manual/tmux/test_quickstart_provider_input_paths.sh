@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Exercise zeroclaw quickstart's provider input paths via its non-interactive flags.
+# Exercise ox1337claw quickstart's provider input paths via its non-interactive flags.
 set -euo pipefail
 
-BIN="${BIN:-./target/debug/zeroclaw}"
+BIN="${BIN:-./target/debug/ox1337claw}"
 TMPROOT="$(mktemp -d)"
 trap 'rm -rf "$TMPROOT"' EXIT
 

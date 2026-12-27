@@ -9,9 +9,9 @@ Use a manual trigger when the decision to run belongs to the agent's reasoning r
 A SOP with a `manual` trigger has no match fields. See [Syntax](../syntax.md) for the trigger block. Validate and inspect it the same way as any other SOP:
 
 ```sh
-zeroclaw sop validate
-zeroclaw sop list
-zeroclaw sop show <name>
+ox1337claw sop validate
+ox1337claw sop list
+ox1337claw sop show <name>
 ```
 
 ## Starting one from the dashboard

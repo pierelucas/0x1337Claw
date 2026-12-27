@@ -9,7 +9,7 @@ overrides. The kernel owns the scheduler and command dispatch.
 
 Stop the daemon and standalone channels. Back up the entire installation,
 including credentials, SQLite sidecars and agent workspaces. Keep it private.
-The default root remains `~/.zeroclaw` during this transition. The Linux
+The default root remains `~/.ox1337claw` during this transition. The Linux
 launcher accepts `OX1337CLAW_CONFIG_DIR`, `OX1337CLAW_DATA_DIR` and
 `OX1337CLAW_WORKSPACE` in preference to their `ZEROCLAW_` counterparts.
 

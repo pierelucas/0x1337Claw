@@ -36,7 +36,7 @@ setup_fixture() {
   local root="$TMP_ROOT/$name"
   local remote="$root/translations.git"
   local seed="$root/seed"
-  local repo="$root/zeroclaw"
+  local repo="$root/ox1337claw"
 
   mkdir -p "$root"
   git init --quiet --bare "$remote"
@@ -74,7 +74,7 @@ assert_equal() {
 }
 
 success_root="$(setup_fixture success)"
-success_repo="$success_root/zeroclaw"
+success_repo="$success_root/ox1337claw"
 success_remote="$success_root/translations.git"
 base_commit="$(git -C "$success_repo/docs/book/po" rev-parse HEAD)"
 git -C "$success_repo/docs/book/po" checkout --quiet --detach "$base_commit"
@@ -96,7 +96,7 @@ assert_equal "mdbook check --release-examples" "$(cat "$success_root/cargo-calls
 
 for mode in fresh prepared; do
   root="$(setup_fixture "$mode")"
-  repo="$root/zeroclaw"
+  repo="$root/ox1337claw"
   remote="$root/translations.git"
   before="$(git --git-dir="$remote" rev-parse refs/heads/main)"
   args=(--model-provider fixture)
@@ -120,7 +120,7 @@ for mode in fresh prepared; do
 done
 
 stale_root="$(setup_fixture stale)"
-stale_repo="$stale_root/zeroclaw"
+stale_repo="$stale_root/ox1337claw"
 stale_seed="$stale_root/seed"
 stale_remote="$stale_root/translations.git"
 stale_base="$(git -C "$stale_repo/docs/book/po" rev-parse HEAD)"

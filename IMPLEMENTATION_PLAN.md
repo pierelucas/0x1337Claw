@@ -4,7 +4,7 @@ Status: Proposed engineering specification. No implementation or tests have been
 
 ## 1. Objectives and non-goals
 
-Build an independent agent distribution powered by ZeroClaw, preserving upstream compatibility. Keep existing branding, `zeroclaw` core crate names, imports, binary, configuration paths and environment variables. Do not perform a full rebrand, broad refactoring, or duplicate existing provider, command, memory or session infrastructure. Preserve license notices and upstream attribution. Deliver in order: model registry, MCP presets, adaptive memory. Each phase must be independently deployable and reversible.
+Build an independent agent distribution powered by ZeroClaw, preserving upstream compatibility. Keep existing branding, `ox1337claw` core crate names, imports, binary, configuration paths and environment variables. Do not perform a full rebrand, broad refactoring, or duplicate existing provider, command, memory or session infrastructure. Preserve license notices and upstream attribution. Deliver in order: model registry, MCP presets, adaptive memory. Each phase must be independently deployable and reversible.
 
 ## 2. Repository and dependency architecture
 
@@ -28,7 +28,7 @@ customizations/
       mcp_manager/
       adaptive_memory/
     tests/
-crates/zeroclaw-*/                # upstream core
+crates/ox1337claw-*/                # upstream core
 src/                             # existing composition / re-exports
 Cargo.toml
 ```
@@ -53,7 +53,7 @@ Use existing hooks instead of these names if available. Capture an immutable per
 
 1. Pin the fork commit and upstream merge base. Read AGENTS.md and applicable nested instructions. Inspect workspace manifests, feature flags, CI and dependency graph.
 2. Trace Telegram command registration, authorization, parsing, callbacks, `/model`, `/model auto`, model picker, runtime dispatch, session key construction, persistence, provider factory, retries/fallbacks and model_switch. Inspect existing MCP lifecycle, memory backend and prompt assembly for later phases.
-3. Known candidate files from the preliminary review: `Cargo.toml`, `crates/zeroclaw-channels/src/telegram.rs`, `crates/zeroclaw-config/src/schema.rs`, and the re-exports `src/channels/telegram.rs`, `src/config/schema.rs`. Verify actual paths and symbols at the pinned commit. Do not patch re-exports unnecessarily.
+3. Known candidate files from the preliminary review: `Cargo.toml`, `crates/ox1337claw-channels/src/telegram.rs`, `crates/ox1337claw-config/src/schema.rs`, and the re-exports `src/channels/telegram.rs`, `src/config/schema.rs`. Verify actual paths and symbols at the pinned commit. Do not patch re-exports unnecessarily.
 4. Produce a path/symbol inventory with existing behavior, proposed change, test location and reason for each core edit. Identify existing storage migrations and provider capability validation. Decide whether existing session persistence can be extended without duplication.
 5. Run the existing relevant baseline tests; record failures separately. Do not silently fix unrelated issues. Gate: no feature implementation until runtime routing and persistence ownership are established.
 

@@ -120,7 +120,7 @@ test("pairing mode authenticates by subprotocol without a token in the URL", () 
   client.connect();
   const socket = lastSocket();
   assert.doesNotMatch(socket.url, /[?&]token=/);
-  assert.deepEqual(socket.protocols, ["zeroclaw.v1", "bearer.tok"]);
+  assert.deepEqual(socket.protocols, ["ox1337claw.v1", "bearer.tok"]);
   client.disconnect();
 });
 
@@ -131,7 +131,7 @@ test("signed in: no token in the chat socket URL or subprotocols", () => {
   client.connect();
   const socket = lastSocket();
   assert.doesNotMatch(socket.url, /token=/);
-  assert.deepEqual(socket.protocols, ["zeroclaw.v1"]);
+  assert.deepEqual(socket.protocols, ["ox1337claw.v1"]);
   client.disconnect();
 });
 

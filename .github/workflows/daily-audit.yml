@@ -127,7 +127,7 @@ jobs:
             printf 'Review `deny.toml` and `.cargo/audit.toml` for the current advisory policy.\n'
             printf 'Document any accepted risk with a rationale and tracking issue. If a\n'
             printf 'dependency update is needed, link its remediation issue here.\n\n'
-            if [[ "$GITHUB_REPOSITORY" == "zeroclaw-labs/zeroclaw" ]]; then
+            if [[ "$GITHUB_REPOSITORY" == "ox1337claw-labs/ox1337claw" ]]; then
               printf 'cc @JordanTheJet @Audacity88\n'
             fi
           } > /tmp/issue-body.md

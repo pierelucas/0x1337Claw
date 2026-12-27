@@ -24,7 +24,7 @@ Nextcloud Talk integration via the Talk Bot webhook protocol. Self-hosted, feder
   ```sh
   sudo -u www-data php occ talk:bot:install \
     -f webhook -f response \
-    zeroclaw-bot '<shared-secret>' \
+    ox1337claw-bot '<shared-secret>' \
     'https://<your-public-url>/nextcloud-talk/<alias>'
   ```
 - **Bot secret** from that installation. Nextcloud issues **one** shared secret per
@@ -70,7 +70,7 @@ The channel is read from the `default` alias. Set it through any config surface:
 #### sh
 
 ```sh
-zeroclaw daemon
+ox1337claw daemon
 ```
 
 </div>

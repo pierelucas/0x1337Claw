@@ -48,16 +48,16 @@ Each source has a dedicated guide in the sidebar. Live sources (delivered by a r
 | Cron SOP fails every run with "which is disabled" | the owning agent is configured with `enabled = false` | Re-enable the agent, or point `agent` at one that is enabled |
 | Dashboard run button returns `422` for a manual SOP | the procedure's `execute` steps declare no owner, and a dashboard run has no agent turn to inherit one from | Set `agent` in `SOP.toml` (or on the step), or start the procedure from an agent with `sop_execute` |
 | A cron step cannot call a tool it used interactively | the step's `scope` excludes it under `step_scope_enforce`, or it is a SOP control tool | Widen the step's `scope`; the SOP control tools stay excluded by design |
-| Webhook trigger never fires | exact trigger path mismatch, SOP subsystem unavailable, or authentication rejected | Run `zeroclaw daemon` with `sop.sops_dir` configured, match the full request path exactly, and provide the configured bearer/secret headers |
+| Webhook trigger never fires | exact trigger path mismatch, SOP subsystem unavailable, or authentication rejected | Run `ox1337claw daemon` with `sop.sops_dir` configured, match the full request path exactly, and provide the configured bearer/secret headers |
 | Peripheral or calendar trigger never fires | event source not wired into the dispatcher | Use a live source ([Webhook](./webhook.md), [MQTT](./mqtt.md), [Filesystem](./filesystem.md), [AMQP](./amqp.md)) or start the run with [`sop_execute`](./manual.md) |
-| Cron trigger never fires | maintenance tick not running (no `zeroclaw daemon` or `zeroclaw channel start`; standalone `gateway start` does not run it), `sops_dir` unset/empty, or `maintenance_interval_secs = 0` | Run `zeroclaw daemon` (or `zeroclaw channel start`) with `sop.sops_dir` set to a non-empty value (unset by default; the documented value is `shared/sops`) and `sop.maintenance_interval_secs` non-zero (default `60`) |
+| Cron trigger never fires | maintenance tick not running (no `ox1337claw daemon` or `ox1337claw channel start`; standalone `gateway start` does not run it), `sops_dir` unset/empty, or `maintenance_interval_secs = 0` | Run `ox1337claw daemon` (or `ox1337claw channel start`) with `sop.sops_dir` set to a non-empty value (unset by default; the documented value is `shared/sops`) and `sop.maintenance_interval_secs` non-zero (default `60`) |
 
 ## Approve and observe
 
 An approval gate parks a run as `WaitingApproval`. A deterministic checkpoint
-parks it as `PausedCheckpoint`. Use `zeroclaw sop pending` to list both kinds on
+parks it as `PausedCheckpoint`. Use `ox1337claw sop pending` to list both kinds on
 the running gateway. Submit an approval or denial with
-`zeroclaw sop approve <run-id>` or `zeroclaw sop deny <run-id>`.
+`ox1337claw sop approve <run-id>` or `ox1337claw sop deny <run-id>`.
 
 Clients can use the [gateway API](../../gateway/api.md) directly with
 `GET /admin/sop/pending`, `POST /admin/sop/approve`, or `POST /admin/sop/deny`.

@@ -1,6 +1,6 @@
 # PR Review Protocol
 
-This is the procedure followed when reviewing a pull request in `zeroclaw-labs/zeroclaw`. It's loaded by the `github-pr-review-session` skill and read by human reviewers, it's authoritative for both.
+This is the procedure followed when reviewing a pull request in `ox1337claw-labs/ox1337claw`. It's loaded by the `github-pr-review-session` skill and read by human reviewers, it's authoritative for both.
 
 The `gh` CLI is assumed available and authenticated.
 
@@ -26,7 +26,7 @@ Run all of these. The data informs every step that follows.
    #### sh
 
    ```sh
-   gh pr view <number> --repo zeroclaw-labs/zeroclaw
+   gh pr view <number> --repo ox1337claw-labs/ox1337claw
    ```
 
    </div>
@@ -40,7 +40,7 @@ Run all of these. The data informs every step that follows.
    #### sh
 
    ```sh
-   gh pr view <number> --comments --repo zeroclaw-labs/zeroclaw
+   gh pr view <number> --comments --repo ox1337claw-labs/ox1337claw
    ```
 
    </div>
@@ -52,7 +52,7 @@ Run all of these. The data informs every step that follows.
    #### sh
 
    ```sh
-   gh api repos/zeroclaw-labs/zeroclaw/pulls/<number>/comments --paginate
+   gh api repos/ox1337claw-labs/ox1337claw/pulls/<number>/comments --paginate
    ```
 
    </div>
@@ -66,7 +66,7 @@ Run all of these. The data informs every step that follows.
    #### sh
 
    ```sh
-   gh api repos/zeroclaw-labs/zeroclaw/pulls/<number>/reviews --paginate
+   gh api repos/ox1337claw-labs/ox1337claw/pulls/<number>/reviews --paginate
    ```
 
    </div>
@@ -95,7 +95,7 @@ Run all of these. The data informs every step that follows.
    #### sh
 
    ```sh
-   gh pr diff <number> --repo zeroclaw-labs/zeroclaw
+   gh pr diff <number> --repo ox1337claw-labs/ox1337claw
    ```
 
    </div>
@@ -123,21 +123,21 @@ Run all of these. The data informs every step that follows.
      exit 1
    fi
 
-   PR_STATE=$(gh pr view <number> --repo zeroclaw-labs/zeroclaw \
+   PR_STATE=$(gh pr view <number> --repo ox1337claw-labs/ox1337claw \
      --json headRefOid,mergeable,mergeStateStatus)
    printf '%s\n' "$PR_STATE"
    HEAD_SHA=$(printf '%s' "$PR_STATE" | jq -r .headRefOid)
    COMPARE_STATUS=0
-   COMPARE_JSON=$(gh api "repos/zeroclaw-labs/zeroclaw/compare/master...${HEAD_SHA}" \
+   COMPARE_JSON=$(gh api "repos/ox1337claw-labs/ox1337claw/compare/master...${HEAD_SHA}" \
      --jq '{status,behind_by,ahead_by}') || COMPARE_STATUS=$?
    printf 'compare_status=%s\n' "$COMPARE_STATUS"
    printf '%s\n' "$COMPARE_JSON"
    CHECKS_STATUS=0
-   CHECKS_JSON=$(gh pr checks <number> --repo zeroclaw-labs/zeroclaw \
+   CHECKS_JSON=$(gh pr checks <number> --repo ox1337claw-labs/ox1337claw \
      --required --json name,state,bucket) || CHECKS_STATUS=$?
    printf 'checks_status=%s\n' "$CHECKS_STATUS"
    printf '%s\n' "$CHECKS_JSON"
-   HEAD_AFTER=$(gh pr view <number> --repo zeroclaw-labs/zeroclaw \
+   HEAD_AFTER=$(gh pr view <number> --repo ox1337claw-labs/ox1337claw \
      --json headRefOid --jq .headRefOid)
    if [ "$HEAD_AFTER" != "$HEAD_SHA" ]; then
      echo "head moved from $HEAD_SHA to $HEAD_AFTER during capture; repeat this step" >&2
@@ -254,7 +254,7 @@ Do not ignore another reviewer's visible `CHANGES_REQUESTED`. Before approving, 
 ## CI freshness and base drift
 
 This section implements the CI-freshness and base-drift review policy accepted
-in proposal item 8 of [RFC #10366](https://github.com/zeroclaw-labs/zeroclaw/issues/10366)
+in proposal item 8 of [RFC #10366](https://github.com/ox1337claw-labs/ox1337claw/issues/10366)
 (accepted 2026-09-03). That RFC is the decision record for the warning
 classification and the approve-with-warning verdict row above; this generated
 text does not extend it.
@@ -374,7 +374,7 @@ Write the review body to a file under `tmp/review-<number>.md` first: this is th
 #### sh
 
 ```sh
-gh pr review <number> --repo zeroclaw-labs/zeroclaw \
+gh pr review <number> --repo ox1337claw-labs/ox1337claw \
   <--approve | --request-changes | --comment> \
   --body-file tmp/review-<number>.md
 ```

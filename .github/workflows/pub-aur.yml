@@ -41,7 +41,7 @@ permissions:
 
 jobs:
   publish-aur:
-    if: github.repository == 'zeroclaw-labs/zeroclaw'
+    if: github.repository == 'ox1337claw-labs/ox1337claw'
     name: Update AUR Package
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -75,7 +75,7 @@ jobs:
           set -euo pipefail
 
           version="${RELEASE_TAG#v}"
-          tarball_url="https://github.com/zeroclaw-labs/zeroclaw/archive/refs/tags/${RELEASE_TAG}.tar.gz"
+          tarball_url="https://github.com/ox1337claw-labs/ox1337claw/archive/refs/tags/${RELEASE_TAG}.tar.gz"
           tarball_sha="$(curl --connect-timeout 15 --max-time 120 -fsSL "$tarball_url" | sha256sum | awk '{print $1}')"
 
           if [[ -z "$tarball_sha" ]]; then
@@ -164,9 +164,9 @@ jobs:
             fi
           }
 
-          expected_pkgbuild_source="source=(\"\${pkgname}-\${pkgver}.tar.gz::https://github.com/zeroclaw-labs/zeroclaw/archive/refs/tags/v\${pkgver}.tar.gz\")"
+          expected_pkgbuild_source="source=(\"\${pkgname}-\${pkgver}.tar.gz::https://github.com/ox1337claw-labs/ox1337claw/archive/refs/tags/v\${pkgver}.tar.gz\")"
           expected_pkgbuild_sha="sha256sums=('${TARBALL_SHA}')"
-          printf -v expected_srcinfo_source '\tsource = zeroclawlabs-%s.tar.gz::https://github.com/zeroclaw-labs/zeroclaw/archive/refs/tags/v%s.tar.gz' "$VERSION" "$VERSION"
+          printf -v expected_srcinfo_source '\tsource = zeroclawlabs-%s.tar.gz::https://github.com/ox1337claw-labs/ox1337claw/archive/refs/tags/v%s.tar.gz' "$VERSION" "$VERSION"
           printf -v expected_srcinfo_sha '\tsha256sums = %s' "$TARBALL_SHA"
 
           require_exact_line "$PKGBUILD_FILE" "$expected_pkgbuild_source" "PKGBUILD source"
@@ -258,8 +258,8 @@ jobs:
             cp "$PKGBUILD_FILE" "$work_dir/PKGBUILD" || return 1
             cp "$SRCINFO_FILE" "$work_dir/.SRCINFO" || return 1
 
-            git -C "$work_dir" config user.name "zeroclaw-bot" || return 1
-            git -C "$work_dir" config user.email "bot@zeroclaw.dev" || return 1
+            git -C "$work_dir" config user.name "ox1337claw-bot" || return 1
+            git -C "$work_dir" config user.email "bot@ox1337claw.dev" || return 1
             git -C "$work_dir" add PKGBUILD .SRCINFO || return 1
 
             if git -C "$work_dir" diff --cached --quiet; then

@@ -42,9 +42,9 @@ def unpack(env):
         raise ValueError("artifact digest differs from the producer output")
 
     windows = env["RUNNER_OS"] == "Windows"
-    main = "zeroclaw.exe" if windows else "zeroclaw"
-    archive = "zeroclaw-" + target + (".zip" if windows else ".tar.gz")
-    work = Path(tempfile.mkdtemp(prefix="zeroclaw-archive-smoke-", dir=temp))
+    main = "ox1337claw.exe" if windows else "ox1337claw"
+    archive = "ox1337claw-" + target + (".zip" if windows else ".tar.gz")
+    work = Path(tempfile.mkdtemp(prefix="ox1337claw-archive-smoke-", dir=temp))
     # Read only the canonical members into fixed paths in fresh scratch.
     # The outer ZIP's name can depend on the artifact service.
     with zipfile.ZipFile(downloaded) as package:

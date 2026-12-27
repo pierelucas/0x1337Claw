@@ -21,13 +21,13 @@ translated files once:
 #### sh
 
 ```sh
-zeroclaw locales fetch ja
+ox1337claw locales fetch ja
 ```
 
 </div>
 
 This downloads the Japanese translation files from the ZeroClaw project and
-installs them under `~/.zeroclaw/data/ftl/ja/`, where ZeroClaw looks for them
+installs them under `~/.ox1337claw/data/ftl/ja/`, where ZeroClaw looks for them
 at startup. Restart ZeroClaw (and `zerocode`) afterward to pick them up.
 
 Fetch any locale the same way:
@@ -37,8 +37,8 @@ Fetch any locale the same way:
 #### sh
 
 ```sh
-zeroclaw locales fetch fr        # French
-zeroclaw locales fetch zh-CN     # Simplified Chinese
+ox1337claw locales fetch fr        # French
+ox1337claw locales fetch zh-CN     # Simplified Chinese
 ```
 
 </div>
@@ -59,8 +59,8 @@ some, pass `--catalog` with a comma-separated list:
 #### sh
 
 ```sh
-zeroclaw locales fetch ja --catalog cli            # just CLI strings
-zeroclaw locales fetch ja --catalog cli,zerocode   # CLI + the TUI
+ox1337claw locales fetch ja --catalog cli            # just CLI strings
+ox1337claw locales fetch ja --catalog cli,zerocode   # CLI + the TUI
 ```
 
 </div>
@@ -72,9 +72,9 @@ and tells you: the catalogues that do exist are still installed.
 
 | Path | What |
 |---|---|
-| `~/.zeroclaw/data/ftl/<locale>/cli.ftl` | CLI message translations |
-| `~/.zeroclaw/data/ftl/<locale>/tools.ftl` | Tool description translations |
-| `~/.zeroclaw/data/ftl/<locale>/zerocode.ftl` | `zerocode` TUI translations |
+| `~/.ox1337claw/data/ftl/<locale>/cli.ftl` | CLI message translations |
+| `~/.ox1337claw/data/ftl/<locale>/tools.ftl` | Tool description translations |
+| `~/.ox1337claw/data/ftl/<locale>/zerocode.ftl` | `zerocode` TUI translations |
 
 If you run ZeroClaw with a custom config directory (`--config-dir` or
 `ZEROCLAW_CONFIG_DIR`), the files install under that directory's `data/ftl/`

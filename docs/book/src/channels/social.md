@@ -8,7 +8,7 @@ Broadcast / social-feed integrations. These differ from chat channels in two way
 
 Twitch chat is a [plugin channel](./overview.md#plugin-channels): install the
 `twitch` package from the plugin registry instead of building it in. See the
-[`twitch` plugin guide](https://github.com/zeroclaw-labs/zeroclaw-plugins/tree/main/plugins/twitch) for the token, configuration, rate
+[`twitch` plugin guide](https://github.com/ox1337claw-labs/ox1337claw-plugins/tree/main/plugins/twitch) for the token, configuration, rate
 limits, and moving a former `[channels.twitch.<alias>]` instance.
 
 ## Bluesky (AT Protocol)

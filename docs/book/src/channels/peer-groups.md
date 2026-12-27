@@ -106,7 +106,7 @@ Pairing then writes into `external_peers`, which means the same `ignore` can
 shadow what pairing just persisted. Rather than report a bind that cannot work,
 the write is refused and the operator is told to remove the `ignore` entry
 first. An explicit blocklist entry stays authoritative over a pairing attempt.
-This holds for every writer: an in-channel `/bind` exchange, `zeroclaw channel
+This holds for every writer: an in-channel `/bind` exchange, `ox1337claw channel
 bind-telegram`, and `POST /api/channels/bind` all refuse it, and the refusal
 covers an identity already listed as a grant, because a grant its own `ignore`
 shadows is not a usable binding either.
@@ -172,9 +172,9 @@ mention = true                       # optional
   agent's groups covers, posts to that group's single routed peer. With no
   routed peer or several, it fails; use `send_message_to_peer` to address one
   peer. A group with no external peers is rejected as before.
-- Add a route by editing the config file. `zeroclaw config` cannot create a
+- Add a route by editing the config file. `ox1337claw config` cannot create a
   new route key yet (the same holds for other maps nested inside a map entry,
-  such as `channels.git.<alias>.events`), but `zeroclaw config set` can change
+  such as `channels.git.<alias>.events`), but `ox1337claw config set` can change
   the fields of an existing route.
 - Discord supports peer routes today. On a channel that does not, the external
   peer itself is the recipient as before, and a send that finds a route for

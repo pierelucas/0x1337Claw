@@ -1,16 +1,16 @@
-# services.zeroclaw — multi-instance NixOS module for the ZeroClaw agent.
+# services.ox1337claw — multi-instance NixOS module for the ZeroClaw agent.
 #
 # Design memo: see ./README.md for usage; the upstream PR body links the full
 # design rationale.
 #
 # Layout:
-#   - `services.zeroclaw.instances.<name>` is an attrset of instances.
+#   - `services.ox1337claw.instances.<name>` is an attrset of instances.
 #     Membership in the attrset is the activation signal — there is no
 #     top-level `enable`. Mirrors `services.restic.backups.<name>`.
 #   - Each instance gets:
-#       * a dedicated systemd unit          `zeroclaw-<name>.service`
-#       * a dedicated state directory       `/var/lib/zeroclaw-<name>`
-#       * a dedicated system user / group   `zeroclaw-<name>`
+#       * a dedicated systemd unit          `ox1337claw-<name>.service`
+#       * a dedicated state directory       `/var/lib/ox1337claw-<name>`
+#       * a dedicated system user / group   `ox1337claw-<name>`
 #       * a rendered config file            `${dataDir}/config.toml`
 #   - `settings` is a TOML-typed attrset rendered via `pkgs.formats.toml`
 #     per RFC-42. `extraConfig` (raw TOML) is the documented escape hatch.
@@ -23,13 +23,13 @@
 #     mode `0600`, owned by the per-instance user.
 #     This substitution is a property of *this module*, not of ZeroClaw —
 #     ZeroClaw itself reads `config.toml` verbatim plus a handful of named
-#     env-var overrides documented in `crates/zeroclaw-config/src/schema.rs`
+#     env-var overrides documented in `crates/ox1337claw-config/src/schema.rs`
 #     (e.g. `OPENROUTER_API_KEY`, `ZEROCLAW_PROVIDER`).
 #
 # Single-instance usage (laptop / single-host case):
 #
-#   services.zeroclaw.instances.me = {
-#     environmentFile = "/run/agenix/zeroclaw-bot-token";
+#   services.ox1337claw.instances.me = {
+#     environmentFile = "/run/agenix/ox1337claw-bot-token";
 #     settings = {
 #       schema_version = 4;   # always set it; see the `settings` option
 #       providers.models.anthropic.default.model = "claude-sonnet-4-6";
@@ -54,7 +54,7 @@
 #
 # Multi-instance usage (one box, N tenants — shape mirrors restic.backups):
 #
-#   services.zeroclaw.instances = lib.genAttrs slots (n: {
+#   services.ox1337claw.instances = lib.genAttrs slots (n: {
 #     environmentFile = "/run/secrets/${n}/identity.env";
 #     settings = (import ./shared-settings.nix) { slot = n; };
 #   });
@@ -79,7 +79,7 @@ let
     literalExpression
     ;
 
-  cfg = config.services.zeroclaw;
+  cfg = config.services.ox1337claw;
 
   # `pkgs.formats.toml` is the canonical RFC-42 shape: it both type-checks
   # the `settings` attrset at evaluation time and serialises it to TOML at
@@ -95,21 +95,21 @@ let
     { name, ... }:
     {
       options = {
-        package = mkPackageOption pkgs "zeroclaw" { };
+        package = mkPackageOption pkgs "ox1337claw" { };
 
         webUiPackage = mkOption {
           type = types.nullOr types.package;
           # `or null` keeps plain-nixpkgs evaluation (where neither package
           # exists yet) on the API-only path instead of failing. Flake users
-          # wire `webUiPackage = self.packages.${system}.zeroclaw-web`, or
-          # overlay `zeroclaw-web` into `pkgs` and inherit this default.
-          default = pkgs.zeroclaw-web or null;
-          defaultText = literalExpression "pkgs.zeroclaw-web";
-          example = literalExpression "pkgs.zeroclaw-web";
+          # wire `webUiPackage = self.packages.${system}.ox1337claw-web`, or
+          # overlay `ox1337claw-web` into `pkgs` and inherit this default.
+          default = pkgs.ox1337claw-web or null;
+          defaultText = literalExpression "pkgs.ox1337claw-web";
+          example = literalExpression "pkgs.ox1337claw-web";
           description = ''
             Web dashboard bundle serving the gateway UI. When set, the module
             defaults `settings.gateway.web_dist_dir` to
-            `''${webUiPackage}/share/zeroclaw-web` (the `static_files.rs`
+            `''${webUiPackage}/share/ox1337claw-web` (the `static_files.rs`
             bundle layout) unless `settings.gateway.web_dist_dir` is set
             explicitly, which always wins. Set to `null` to skip the
             package-derived default (explicit `settings.gateway.web_dist_dir`
@@ -122,8 +122,8 @@ let
 
         user = mkOption {
           type = types.str;
-          default = "zeroclaw-${name}";
-          defaultText = literalExpression ''"zeroclaw-''${name}"'';
+          default = "ox1337claw-${name}";
+          defaultText = literalExpression ''"ox1337claw-''${name}"'';
           description = ''
             System user the instance runs as. Created by the module unless
             {option}`createUser` is `false`.
@@ -132,8 +132,8 @@ let
 
         group = mkOption {
           type = types.str;
-          default = "zeroclaw-${name}";
-          defaultText = literalExpression ''"zeroclaw-''${name}"'';
+          default = "ox1337claw-${name}";
+          defaultText = literalExpression ''"ox1337claw-''${name}"'';
           description = ''
             System group the instance runs as. Created by the module unless
             {option}`createUser` is `false`.
@@ -152,16 +152,16 @@ let
 
         dataDir = mkOption {
           type = types.path;
-          default = "/var/lib/zeroclaw-${name}";
-          defaultText = literalExpression ''"/var/lib/zeroclaw-''${name}"'';
+          default = "/var/lib/ox1337claw-${name}";
+          defaultText = literalExpression ''"/var/lib/ox1337claw-''${name}"'';
           description = ''
             State directory. Holds `config.toml`, the workspace at
             `''${dataDir}/workspace`, and ZeroClaw's SQLite databases.
 
             Created by `systemd-tmpfiles` at activation time with mode `0750`
             owned by {option}`user`:{option}`group`, so any absolute path is
-            valid — `/var/lib/zeroclaw-me`, `/srv/zeroclaw-me`, or a nested
-            location like `/var/lib/zeroclaw/me` all work and are created
+            valid — `/var/lib/ox1337claw-me`, `/srv/ox1337claw-me`, or a nested
+            location like `/var/lib/ox1337claw/me` all work and are created
             on a fresh machine before the unit's `ExecStartPre` runs.
           '';
         };
@@ -234,7 +234,7 @@ let
         environmentFile = mkOption {
           type = types.nullOr types.path;
           default = null;
-          example = "/run/agenix/zeroclaw-bot-token";
+          example = "/run/agenix/ox1337claw-bot-token";
           description = ''
             Path to a file containing `KEY=VALUE` lines, loaded into the
             unit's environment via systemd `EnvironmentFile=` (see
@@ -279,7 +279,7 @@ let
           default = { };
           example = literalExpression ''
             {
-              "/var/lib/zeroclaw-me/workspace/skills/git" = "/etc/zeroclaw-skills/git";
+              "/var/lib/ox1337claw-me/workspace/skills/git" = "/etc/ox1337claw-skills/git";
             }
           '';
           description = ''
@@ -295,7 +295,7 @@ let
   # If a caller needs an escape hatch beyond the typed options, the
   # standard NixOS pattern is:
   #
-  #   systemd.services."zeroclaw-myinstance".serviceConfig.MemoryMax =
+  #   systemd.services."ox1337claw-myinstance".serviceConfig.MemoryMax =
   #     lib.mkForce "1G";
   #
   # We deliberately do NOT expose an `extraServiceConfig` option — it
@@ -305,7 +305,7 @@ let
   # Render config.toml = formats.toml.generate (settings + webUiPackage default
   # + extraConfig merged as TOML values).
   # `gateway.web_dist_dir` is the canonical dashboard knob (see
-  # `crates/zeroclaw-config/src/schema.rs`); the module only supplies its
+  # `crates/ox1337claw-config/src/schema.rs`); the module only supplies its
   # default from `webUiPackage`. An explicit
   # `settings.gateway.web_dist_dir` always wins over the bundle default, and
   # `webUiPackage = null` leaves the key unset.
@@ -326,13 +326,13 @@ let
           instanceCfg.settings
         else
           lib.recursiveUpdate instanceCfg.settings {
-            gateway.web_dist_dir = "${instanceCfg.webUiPackage}/share/zeroclaw-web";
+            gateway.web_dist_dir = "${instanceCfg.webUiPackage}/share/ox1337claw-web";
           };
       mergedSettings = lib.recursiveUpdate effectiveSettings (
         if instanceCfg.extraConfig == "" then { } else builtins.fromTOML instanceCfg.extraConfig
       );
     in
-    tomlFormat.generate "zeroclaw-${name}-config.toml" mergedSettings;
+    tomlFormat.generate "ox1337claw-${name}-config.toml" mergedSettings;
 
   # Build one systemd service from one instance entry. Mirrors the shape of
   # `services.restic.backups`'s mapAttrs' generator.
@@ -347,14 +347,14 @@ let
       # a single quoted argument, and a multi-line script keeps the
       # readable error-handling around the empty-output guard.
       configResolveScript = pkgs.writeShellApplication {
-        name = "zeroclaw-${name}-resolve-config";
+        name = "ox1337claw-${name}-resolve-config";
         runtimeInputs = [ pkgs.envsubst ];
         text = ''
           set -euo pipefail
           tmp="${instanceCfg.dataDir}/.config.toml.tmp"
           envsubst < ${configFile} > "$tmp"
           if [ ! -s "$tmp" ]; then
-            echo "zeroclaw-${name}: rendered config.toml is empty after envsubst" >&2
+            echo "ox1337claw-${name}: rendered config.toml is empty after envsubst" >&2
             rm -f "$tmp"
             exit 1
           fi
@@ -363,7 +363,7 @@ let
         '';
       };
     in
-    nameValuePair "zeroclaw-${name}" {
+    nameValuePair "ox1337claw-${name}" {
       description = "ZeroClaw agent (instance ${name})";
       wantedBy = [ "multi-user.target" ];
       after = [ "network-online.target" ];
@@ -406,10 +406,10 @@ let
 
         # `dataDir` is created by `systemd.tmpfiles.settings` (see the
         # host config block below) so that arbitrary paths — not just
-        # the `/var/lib/zeroclaw-<name>` default — are valid. We deliberately
+        # the `/var/lib/ox1337claw-<name>` default — are valid. We deliberately
         # don't use `StateDirectory=`: it derives the on-disk path from
         # the unit's basename under `/var/lib/`, so a caller-supplied
-        # `dataDir = "/srv/zeroclaw-me"` would create `/var/lib/zeroclaw-me`
+        # `dataDir = "/srv/ox1337claw-me"` would create `/var/lib/ox1337claw-me`
         # (wrong) instead of the path the rest of the unit references.
 
         EnvironmentFile = mkIf (instanceCfg.environmentFile != null) [ instanceCfg.environmentFile ];
@@ -417,7 +417,7 @@ let
         # Hardening defaults — modelled after `services.atticd` in
         # nixpkgs (a comparable Rust server). Tuned conservatively;
         # callers who need to relax a specific knob should do so via
-        # `systemd.services."zeroclaw-<name>".serviceConfig.X = mkForce ...`
+        # `systemd.services."ox1337claw-<name>".serviceConfig.X = mkForce ...`
         # rather than via a module escape hatch.
         NoNewPrivileges = true;
         PrivateTmp = true;
@@ -445,7 +445,7 @@ let
         # That is the intended default:
         # plugins are off unless the operator enables them. An instance that
         # runs plugins must override this setting on its own unit:
-        #   systemd.services."zeroclaw-<name>".serviceConfig.MemoryDenyWriteExecute =
+        #   systemd.services."ox1337claw-<name>".serviceConfig.MemoryDenyWriteExecute =
         #     lib.mkForce false;
         MemoryDenyWriteExecute = true;
         # PrivateUsers=yes runs the unit in its own user namespace. The
@@ -486,13 +486,13 @@ let
 
 in
 {
-  options.services.zeroclaw = {
+  options.services.ox1337claw = {
     instances = mkOption {
       type = types.attrsOf (types.submodule instanceModule);
       default = { };
       description = ''
         ZeroClaw instances to run on this host. Each entry produces a
-        `zeroclaw-<name>.service` systemd unit with its own state
+        `ox1337claw-<name>.service` systemd unit with its own state
         directory, system user, and rendered `config.toml`.
 
         Membership IS the activation signal — there is no top-level
@@ -503,7 +503,7 @@ in
       example = literalExpression ''
         {
           me = {
-            environmentFile = "/run/agenix/zeroclaw-bot-token";
+            environmentFile = "/run/agenix/ox1337claw-bot-token";
             settings = {
               default_provider = "anthropic";
               default_model = "claude-sonnet-4-6";
@@ -543,10 +543,10 @@ in
     # per-instance user/group, mode 0750. We do this via systemd-tmpfiles
     # (rather than systemd's `StateDirectory=`) because `StateDirectory=`
     # forces the directory under `/var/lib/<basename>`; a caller who sets
-    # `dataDir = "/srv/zeroclaw-me"` would otherwise see `/var/lib/zeroclaw-me`
+    # `dataDir = "/srv/ox1337claw-me"` would otherwise see `/var/lib/ox1337claw-me`
     # created and the unit would then fail at `WorkingDirectory=/srv/...`.
     # tmpfiles handles arbitrary absolute paths uniformly.
-    systemd.tmpfiles.settings."10-zeroclaw" = mapAttrs' (
+    systemd.tmpfiles.settings."10-ox1337claw" = mapAttrs' (
       _: instanceCfg:
       nameValuePair instanceCfg.dataDir {
         d = {
@@ -575,7 +575,7 @@ in
         {
           assertion = badNames == [ ];
           message = ''
-            services.zeroclaw.instances: instance name(s) ${toString badNames}
+            services.ox1337claw.instances: instance name(s) ${toString badNames}
             contain characters outside [A-Za-z0-9._-]. Rename them — the
             instance name appears verbatim in the systemd unit name,
             user name, and state directory.
@@ -584,7 +584,7 @@ in
         {
           assertion = lib.length dirs == lib.length (lib.unique dirs);
           message = ''
-            services.zeroclaw.instances: two or more instances declare the
+            services.ox1337claw.instances: two or more instances declare the
             same dataDir. Each instance needs a unique state directory or
             its SQLite databases will corrupt under concurrent access.
           '';
@@ -592,7 +592,7 @@ in
         {
           assertion = lib.length createdUsers == lib.length (lib.unique createdUsers);
           message = ''
-            services.zeroclaw.instances: two or more instances declare the
+            services.ox1337claw.instances: two or more instances declare the
             same `user` while also setting `createUser = true`. If you intend
             to share a user across instances, set `createUser = false` on all
             but one.

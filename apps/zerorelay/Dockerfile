@@ -31,8 +31,8 @@ WORKDIR /app
 ARG ZEROCLAW_BUILD_ID=""
 ENV ZEROCLAW_BUILD_ID=${ZEROCLAW_BUILD_ID}
 COPY . .
-RUN --mount=type=cache,id=zeroclaw-cargo-registry,target=/usr/local/cargo/registry,sharing=locked \
-    --mount=type=cache,id=zeroclaw-cargo-git,target=/usr/local/cargo/git,sharing=locked \
+RUN --mount=type=cache,id=ox1337claw-cargo-registry,target=/usr/local/cargo/registry,sharing=locked \
+    --mount=type=cache,id=ox1337claw-cargo-git,target=/usr/local/cargo/git,sharing=locked \
     --mount=type=cache,id=zerorelay-target,target=/app/target,sharing=locked \
     cargo build --release --locked -p zerorelay \
     && cp target/release/zerorelay /usr/local/bin/zerorelay

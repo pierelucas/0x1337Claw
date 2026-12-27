@@ -2,7 +2,7 @@
 
 # Release-artifact plugin smoke.
 #
-# Runs one `zeroclaw` binary through the operator's own commands and checks
+# Runs one `ox1337claw` binary through the operator's own commands and checks
 # that it installs and executes a WASM tool plugin, and that the decisions
 # around that execution hold. Nothing runs until the operator enables the
 # plugin system, turns discovery on, and approves the tool. Signature policy,
@@ -11,8 +11,8 @@
 # plugin that does not load is skipped rather than fatal.
 #
 # Usage:
-#   plugin_artifact_smoke.sh --binary <zeroclaw> --expect host --packages <dir> [options]
-#   plugin_artifact_smoke.sh --binary <zeroclaw> --expect no-host [options]
+#   plugin_artifact_smoke.sh --binary <ox1337claw> --expect host --packages <dir> [options]
+#   plugin_artifact_smoke.sh --binary <ox1337claw> --expect no-host [options]
 #
 #   --expect host     The binary must carry the plugin host. <dir> is the
 #                     output of build_plugin_smoke_packages.sh.

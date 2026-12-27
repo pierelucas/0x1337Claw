@@ -17,7 +17,7 @@ fail() {
   exit 1
 }
 
-# Tags shaped like ghcr.io/zeroclaw-labs/zeroclaw after the v0.9.0 release.
+# Tags shaped like ghcr.io/ox1337claw-labs/ox1337claw after the v0.9.0 release.
 fixture="$(
   cat <<EOF
 v0.8.7 $(digest 87a)
@@ -109,7 +109,7 @@ while [ $# -gt 1 ]; do
   shift
 done
 path="${1#https://ghcr.io/}"
-image="${path#v2/zeroclaw-labs/}"
+image="${path#v2/ox1337claw-labs/}"
 tags="$(dirname "$0")/../tags/${image%%/*}"
 case "$path" in
   token*) echo '{"token":"none"}' ;;
@@ -130,21 +130,21 @@ copy_release() {
 }
 
 # The relay image has not been published for this release yet.
-printf '%s\n' "$fixture" >"${stubs}/tags/zeroclaw"
-printf 'v0.8.7 %s\nlatest %s\n' "$(digest 71a)" "$(digest 71a)" >"${stubs}/tags/zeroclaw-zerorelay"
+printf '%s\n' "$fixture" >"${stubs}/tags/ox1337claw"
+printf 'v0.8.7 %s\nlatest %s\n' "$(digest 71a)" "$(digest 71a)" >"${stubs}/tags/ox1337claw-zerorelay"
 copy_release v0.9.0 || fail "one image without the release stopped the run:
 $(cat "${stubs}/output")"
-expected_copies="$(awk '{ print "docker.io/zeroclawlabs/zeroclaw:" $1 }' <<<"$expected_v090")"
+expected_copies="$(awk '{ print "docker.io/zeroclawlabs/ox1337claw:" $1 }' <<<"$expected_v090")"
 [ "$(cat "${stubs}/copies")" = "$expected_copies" ] || fail "copies without the relay image:
 $(cat "${stubs}/copies")"
-grep -q '^::warning .*ghcr.io/zeroclaw-labs/zeroclaw-zerorelay has no tag for v0.9.0$' "${stubs}/output" \
+grep -q '^::warning .*ghcr.io/ox1337claw-labs/ox1337claw-zerorelay has no tag for v0.9.0$' "${stubs}/output" \
   || fail "a skipped image must leave a warning:
 $(cat "${stubs}/output")"
 
 # Both images have this one.
 copy_release v0.8.7 || fail "copying v0.8.7 failed:
 $(cat "${stubs}/output")"
-for copy in zeroclaw:dist zeroclaw-zerorelay:v0.8.7 zeroclaw-zerorelay:latest; do
+for copy in ox1337claw:dist ox1337claw-zerorelay:v0.8.7 ox1337claw-zerorelay:latest; do
   grep -qx "docker.io/zeroclawlabs/${copy}" "${stubs}/copies" || fail "v0.8.7 did not copy ${copy}"
 done
 if grep -q '^::warning' "${stubs}/output"; then

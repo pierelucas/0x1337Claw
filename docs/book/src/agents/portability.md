@@ -9,7 +9,7 @@ An **agent bundle** is the portable form:
 
 ```text
 <bundle>/
-├── zeroclaw-agent.toml    — manifest: format version, root alias, provenance,
+├── ox1337claw-agent.toml    — manifest: format version, root alias, provenance,
 │                             required secrets, carried skill bundles,
 │                             dropped refs, risk flags
 ├── config.toml            — the config closure this agent needs
@@ -27,7 +27,7 @@ entries the agent references, and it is meant to be read before it is trusted.
 #### sh
 
 ```sh
-zeroclaw agents export <alias> --out ./my-agent
+ox1337claw agents export <alias> --out ./my-agent
 ```
 
 </div>
@@ -75,11 +75,11 @@ beside it, under a name that pairs with the staging directory:
 
 ```text
 <parent>/
-├── .zeroclaw-export-<token>       staged bundle, incomplete (safe to delete)
-└── .zeroclaw-export-old-<token>   the previous bundle, unchanged
+├── .ox1337claw-export-<token>       staged bundle, incomplete (safe to delete)
+└── .ox1337claw-export-old-<token>   the previous bundle, unchanged
 ```
 
-Recover by renaming `.zeroclaw-export-old-<token>` back to the destination.
+Recover by renaming `.ox1337claw-export-old-<token>` back to the destination.
 Both directories are hidden and share the same `<token>`, so a crashed export
 leaves a matching pair. A successful export leaves neither.
 
@@ -201,12 +201,12 @@ leaves the workspace, and neither is allowed.
 
 Every field the schema marks secret is scrubbed to an empty string, and its
 config path is listed under `required_secrets` in the manifest. The paths are
-the ones `zeroclaw config set` accepts, so filling a bundle in is a direct
+the ones `ox1337claw config set` accepts, so filling a bundle in is a direct
 copy-paste:
 
 ```sh
-zeroclaw config set providers.models.anthropic.main.api-key
-zeroclaw config set mcp.servers.github.env.GITHUB_TOKEN
+ox1337claw config set providers.models.anthropic.main.api-key
+ox1337claw config set mcp.servers.github.env.GITHUB_TOKEN
 ```
 
 Scrubbing is verified, not assumed: if encrypted config ciphertext survives
@@ -289,7 +289,7 @@ already have, copy `workspace/` into the agent's workspace directory, copy each
 alias (`<install>/shared/skills/<alias>` unless the bundle sets `directory`),
 and supply the credentials listed in `required_secrets`.
 
-Two rules the future `zeroclaw agents import` will enforce, and that a manual
+Two rules the future `ox1337claw agents import` will enforce, and that a manual
 merge should follow:
 
 - **An import never overwrites an existing entry.** A bundle referencing

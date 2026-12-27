@@ -1,6 +1,6 @@
 name: Desktop App Check
 
-# Compiles, lints, and tests `zeroclaw-desktop` (the Tauri app) on macOS,
+# Compiles, lints, and tests `ox1337claw-desktop` (the Tauri app) on macOS,
 # Linux, and Windows. The workspace-wide clippy and nextest jobs intentionally
 # `--exclude` this crate (it needs the platform GUI toolchains), so without
 # this job the desktop app is never type-checked or tested off the author's
@@ -33,7 +33,7 @@ env:
 
 jobs:
   build:
-    name: zeroclaw-desktop (${{ matrix.os }})
+    name: ox1337claw-desktop (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     strategy:
@@ -71,10 +71,10 @@ jobs:
         shell: bash
         run: mkdir -p web/dist && touch web/dist/.gitkeep
 
-      - name: Clippy (zeroclaw-desktop)
-        run: cargo clippy -p zeroclaw-desktop --all-targets -- -D warnings
+      - name: Clippy (ox1337claw-desktop)
+        run: cargo clippy -p ox1337claw-desktop --all-targets -- -D warnings
 
       # Runs the supervisor process-tree, readiness, and capability tests that
       # the workspace nextest jobs skip along with the rest of this crate.
-      - name: Test (zeroclaw-desktop)
-        run: cargo test --locked -p zeroclaw-desktop
+      - name: Test (ox1337claw-desktop)
+        run: cargo test --locked -p ox1337claw-desktop

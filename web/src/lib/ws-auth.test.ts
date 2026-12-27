@@ -49,8 +49,8 @@ test('chat and ACP keep paired credentials out of URLs while retaining protocol 
       assert.equal(new URL(socket.url).searchParams.has('token'), false);
       if (credential) assert.equal(socket.url.includes(credential), false);
     }
-    assert.deepEqual(chatSocket.protocols, ['zeroclaw.v1', ...(credential ? [`bearer.${credential}`] : [])]);
-    assert.deepEqual(acpSocket.protocols, ['zeroclaw.acp.v1', ...(credential ? [`bearer.${credential}`] : [])]);
+    assert.deepEqual(chatSocket.protocols, ['ox1337claw.v1', ...(credential ? [`bearer.${credential}`] : [])]);
+    assert.deepEqual(acpSocket.protocols, ['ox1337claw.acp.v1', ...(credential ? [`bearer.${credential}`] : [])]);
     chat.disconnect(); acp.disconnect();
   }
 });

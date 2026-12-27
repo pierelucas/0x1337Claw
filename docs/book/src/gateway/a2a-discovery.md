@@ -99,8 +99,8 @@ Response:
             "tags": ["github", "pull-requests", "review", "agent_beta"]
         },
         {
-            "id": "agent_alpha/zeroclaw",
-            "name": "zeroclaw",
+            "id": "agent_alpha/ox1337claw",
+            "name": "ox1337claw",
             "description": "Help users operate and interact with their ZeroClaw agent instance.",
             "tags": ["operations", "cli", "gateway", "agent_alpha"]
         },
@@ -158,8 +158,8 @@ Response:
     "defaultOutputModes": ["text"],
     "skills": [
         {
-            "id": "zeroclaw",
-            "name": "zeroclaw",
+            "id": "ox1337claw",
+            "name": "ox1337claw",
             "description": "Help users operate and interact with their ZeroClaw agent instance.",
             "tags": ["operations", "cli", "gateway"]
         },
@@ -180,7 +180,7 @@ Response:
 ```
 
 Now you know three things. The agent is named `agent_alpha`. It has three skills,
-`zeroclaw`, `skill-creator`, and `changelog-generation`, with plain descriptions
+`ox1337claw`, `skill-creator`, and `changelog-generation`, with plain descriptions
 of what each does. And the single `JSONRPC` interface URL,
 `http://localhost:42617/a2a/agent_alpha`, is the address you POST a task to.
 

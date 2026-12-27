@@ -42,7 +42,7 @@
 ## 1. Problem
 
 ZeroClaw has 30+ channels but no Microsoft Teams support. The
-`microsoft365` module in `zeroclaw-tools` is a Tool (Graph API for
+`microsoft365` module in `ox1337claw-tools` is a Tool (Graph API for
 mail/calendar), not a Channel — it cannot receive or send Teams chat
 messages as a bot.
 
@@ -50,15 +50,15 @@ messages as a bot.
 
 [ADR-006](book/src/architecture/decisions/ADR-006-runtime-channel-plugins.md)
 makes runtime-installable plugins the target packaging model for optional
-channels, and [#8850](https://github.com/zeroclaw-labs/zeroclaw/issues/8850)
+channels, and [#8850](https://github.com/ox1337claw-labs/ox1337claw/issues/8850)
 owns migration sequencing and capability-gap tracking. ADR-006 permits a
 native implementation only as an explicit exception that names the missing
 host capability or operational constraint, the native code path depending
 on it, and the condition that permits migration.
 
 Inbound ingress is no longer the gap.
-[#8862](https://github.com/zeroclaw-labs/zeroclaw/pull/8862) and
-[#8949](https://github.com/zeroclaw-labs/zeroclaw/pull/8949) added the
+[#8862](https://github.com/ox1337claw-labs/ox1337claw/pull/8862) and
+[#8949](https://github.com/ox1337claw-labs/ox1337claw/pull/8949) added the
 `webhook-ingress` capability to `wit/v0/channel.wit`: the gateway hosts
 `/plugin/{path}` and hands `parse-webhook` the method, query, headers
 (including `Authorization`) and exact body. A Teams plugin could therefore
@@ -67,10 +67,10 @@ component.
 
 Distribution and configuration are no longer the gap either. Supported
 release artifacts ship the WASM plugin host
-([#11347](https://github.com/zeroclaw-labs/zeroclaw/pull/11347)),
+([#11347](https://github.com/ox1337claw-labs/ox1337claw/pull/11347)),
 `plugin install` and `plugin bind` create the channel instance binding and
 seed its egress grants
-([#11302](https://github.com/zeroclaw-labs/zeroclaw/pull/11302)), and a
+([#11302](https://github.com/ox1337claw-labs/ox1337claw/pull/11302)), and a
 package whose manifest declares `provides = "<id>"` activates once per
 configured `[channels.<id>.<alias>]`, so a Teams mirror could reuse the
 existing `[channels.msteams.<alias>]` config. Receiving webhooks and being
@@ -100,7 +100,7 @@ Teams the exception is:
 | Decision | Choice |
 | --- | --- |
 | Protocol model | Azure Bot Service / Bot Framework (not Graph change notifications) |
-| HTTP ingress | Channel-hosted axum server inside `Channel::listen()`, same pattern as `webhook.rs`. `zeroclaw-gateway` binary untouched. |
+| HTTP ingress | Channel-hosted axum server inside `Channel::listen()`, same pattern as `webhook.rs`. `ox1337claw-gateway` binary untouched. |
 | Tenancy | Single-tenant bot (`tenant_id` required). Multi-tenant deferred. |
 | ConversationReference storage | In-memory only. After daemon restart, proactive sends fail until the peer messages the bot again. Persistence deferred. |
 | Peer-addressed sends | A recipient that is a user id (Entra object id or `29:` id) resolves only to that peer's personal chat with the bot, learned from an admitted personal message. A group chat or team channel the peer shares with the bot is never used; with no personal chat on record the send fails with an error telling the peer to message the bot directly. |
@@ -108,7 +108,7 @@ Teams the exception is:
 | Health check | Verifies the credentials: config completeness plus a Connector token fetch from Entra, the same depth as Slack, Telegram and Discord. Not tied to the listener, since `channel doctor` never binds one. |
 | Inbound auth | Validate `Authorization: Bearer <JWT>` against Bot Framework JWKS. Reject before body processing. |
 | Outbound auth | OAuth2 client-credentials against Entra, scope `https://api.botframework.com/.default`, token cached until expiry or until the credentials it was minted for change. |
-| Feature flag | `channel-msteams` in `zeroclaw-channels` |
+| Feature flag | `channel-msteams` in `ox1337claw-channels` |
 | DM policy | Configurable via `allow_dms` (default `true`). When `false`, inbound personal-chat messages are dropped. |
 | Progressive delivery | Not offered. One reply per turn, posted when the answer is complete; personal and group chats show a typing indicator while it runs. Teams' native streaming protocol requires each frame to carry the whole response so far and to only extend the last one, which cannot be reconciled with redacting a credential the model emits across several frames. §"Why the streaming protocol is not used" carries the argument. Paragraph-per-message delivery is out for a related reason — each paragraph is a permanent message drawn from text the outbound leak policy has not run over. |
 | Outbound size limit | Teams rejects a single activity past ~100 KB with `413` (`MessageSizeTooBig`), so `send()` splits oversize replies into ordered chunks at paragraph/line/word boundaries. |
@@ -358,7 +358,7 @@ outcome. Note also that the generic `PacedChannel` wrapper
 ## 4. New files
 
 ```
-crates/zeroclaw-channels/src/msteams/
+crates/ox1337claw-channels/src/msteams/
   mod.rs           MsTeamsChannel; impl Channel + Attributable
   auth.rs          inbound JWT validation (JWKS fetch + cache),
                    outbound client-credentials token (cache)
@@ -465,7 +465,7 @@ the skipped case.
 
 ## 5. Config schema
 
-New `MSTeamsConfig` in `crates/zeroclaw-config/src/schema.rs`, modeled
+New `MSTeamsConfig` in `crates/ox1337claw-config/src/schema.rs`, modeled
 on `MattermostConfig` (`#[prefix = "channels.msteams"]`, `Configurable`
 derive, `#[secret]` on the secret field):
 
@@ -486,9 +486,9 @@ The remaining fields, `excluded_tools`, `reply_min_interval_secs` and
 `reply_queue_depth_max`, are the standard per-channel tool filter and
 `PacedChannel` settings, with the same meaning and defaults as on every other
 channel. The per-channel `excluded_tools` list is currently not applied on any
-channel; [#11989](https://github.com/zeroclaw-labs/zeroclaw/issues/11989)
+channel; [#11989](https://github.com/ox1337claw-labs/ox1337claw/issues/11989)
 tracks that, and
-[#11990](https://github.com/zeroclaw-labs/zeroclaw/pull/11990) connects it.
+[#11990](https://github.com/ox1337claw-labs/ox1337claw/pull/11990) connects it.
 Whichever of #11990 and this channel lands second adds the `msteams` entry to
 that lookup.
 
@@ -500,12 +500,12 @@ distinct ports.
 
 | Location | Change |
 | --- | --- |
-| `crates/zeroclaw-channels/src/lib.rs` | `#[cfg(feature = "channel-msteams")] pub mod msteams;` |
-| `crates/zeroclaw-channels/Cargo.toml` | `channel-msteams = ["dep:axum", "dep:jsonwebtoken", "dep:thiserror"]`; add to the `channels-full` list. All three are existing optional dependencies of the crate (`jsonwebtoken` v10 on the aws-lc-rs backend), so the feature must enable each one: `axum` is also a dev-dependency, which lets the tests compile without it and would hide a missing entry. `cargo check -p zeroclaw-channels --no-default-features --features channel-msteams --lib` is the check that proves the closure. |
-| `crates/zeroclaw-channels/src/orchestrator/mod.rs` | `pub use crate::msteams::MsTeamsChannel;`; `"msteams" =>` arm in `build_channel_by_id` + `#[cfg(not(...))]` bail arm; configured-channel collection loop; `msteams` arm in `deliver_announcement` for dotted cron delivery refs; `msteams` arm in `is_non_retryable_channel_listener_error` recognising `MsTeamsListenerFatalError`; add `msteams` to the "Unknown channel" supported list; add `msteams` field to `InterruptOnNewMessageConfig` (mechanical updates to the many test literals). |
-| `crates/zeroclaw-channels/src/listing.rs` | `ChannelCompileSpec { schema_name: Some("Microsoft Teams"), type_keys: &["msteams"], compiled: cfg!(feature = "channel-msteams") }` |
-| `crates/zeroclaw-config/src/schema.rs` | `MSTeamsConfig` struct + `pub msteams: HashMap<String, MSTeamsConfig>` on the channels struct; add to the `channel.*` allowlist const, `ChannelInfo` list, `has_any_enabled`, row iterator, `Configurable` registration list, `ChannelConfig` impl. |
-| `crates/zeroclaw-api/src/attribution.rs` | `ChannelKind` variant `#[strum(serialize = "msteams")] MsTeams` |
+| `crates/ox1337claw-channels/src/lib.rs` | `#[cfg(feature = "channel-msteams")] pub mod msteams;` |
+| `crates/ox1337claw-channels/Cargo.toml` | `channel-msteams = ["dep:axum", "dep:jsonwebtoken", "dep:thiserror"]`; add to the `channels-full` list. All three are existing optional dependencies of the crate (`jsonwebtoken` v10 on the aws-lc-rs backend), so the feature must enable each one: `axum` is also a dev-dependency, which lets the tests compile without it and would hide a missing entry. `cargo check -p ox1337claw-channels --no-default-features --features channel-msteams --lib` is the check that proves the closure. |
+| `crates/ox1337claw-channels/src/orchestrator/mod.rs` | `pub use crate::msteams::MsTeamsChannel;`; `"msteams" =>` arm in `build_channel_by_id` + `#[cfg(not(...))]` bail arm; configured-channel collection loop; `msteams` arm in `deliver_announcement` for dotted cron delivery refs; `msteams` arm in `is_non_retryable_channel_listener_error` recognising `MsTeamsListenerFatalError`; add `msteams` to the "Unknown channel" supported list; add `msteams` field to `InterruptOnNewMessageConfig` (mechanical updates to the many test literals). |
+| `crates/ox1337claw-channels/src/listing.rs` | `ChannelCompileSpec { schema_name: Some("Microsoft Teams"), type_keys: &["msteams"], compiled: cfg!(feature = "channel-msteams") }` |
+| `crates/ox1337claw-config/src/schema.rs` | `MSTeamsConfig` struct + `pub msteams: HashMap<String, MSTeamsConfig>` on the channels struct; add to the `channel.*` allowlist const, `ChannelInfo` list, `has_any_enabled`, row iterator, `Configurable` registration list, `ChannelConfig` impl. |
+| `crates/ox1337claw-api/src/attribution.rs` | `ChannelKind` variant `#[strum(serialize = "msteams")] MsTeams` |
 | `.github/workflows/ci.yml` | a `Microsoft Teams` entry in the `test-channel-features` matrix, shown as `Test (channel Microsoft Teams)`, which runs the `msteams` tests plus the Teams supervisor test and the two channel-registration drift tests with `--features channel-msteams`. The matrix job is in the `gate` job's `needs`, so the entry is a required check. Necessary because no other lane runs these tests: the default `Test` lane does not enable the feature, and `Lint` compiles it under `ci-all` without running it. |
 | `src/channels/` re-export | **Deliberately absent.** `mattermost` has a `src/channels/mattermost.rs` shim, but `src/channels/mod.rs` declares only `matrix` and `telegram`, so that file and most of its neighbours are orphans left behind by the crate split and are never compiled. A Teams copy would be dead code. |
 | `Cargo.toml` (workspace root), `Containerfile`, `dev/ci/docker-tags.toml`, `setup.bat` | wherever `channel-mattermost` appears in feature lists, that is the `channels-full` bundle, the `all-features` container tag, and the installer's `all` preset, but deliberately **not** the lean `dist` selection. Consequence: the prebuilt release binaries and the `minimal` / `default-features` / `dist` container tags do **not** carry Teams, while the published `all-features` tag does; operators on a lean artifact build from source with `--features channel-msteams` (or `channels-full`). The user guide states this explicitly. |

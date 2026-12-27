@@ -5,14 +5,14 @@ last-reviewed: 2026-08-05
 relates-to:
   - FND-002
   - FND-003
-  - crates/zeroclaw-gateway
+  - crates/ox1337claw-gateway
 ---
 
 # ZEGA AI (External Prototype)
 
 [ZEGA AI](https://github.com/siabang35/zega.ai) is an external fintech
 platform that connects to a ZeroClaw v0.8.x gateway daemon through a
-TypeScript bridge package (`@zega/zeroclaw-bridge`). The bridge is an
+TypeScript bridge package (`@zega/ox1337claw-bridge`). The bridge is an
 **external prototype** maintained in the ZEGA monorepo and is not part of
 ZeroClaw itself.
 
@@ -66,7 +66,7 @@ On success the gateway returns `{ "paired": true, "token": "<bearer>" }`.
 The bridge stores the token for subsequent authenticated requests.
 
 Upstream handler: `api_pairing::submit_pairing_enhanced`
-(`crates/zeroclaw-gateway/src/api_pairing.rs`).
+(`crates/ox1337claw-gateway/src/api_pairing.rs`).
 
 ### Legacy route: `POST /pair`
 
@@ -85,7 +85,7 @@ bridge re-throws the error immediately without attempting the legacy
 fallback.
 
 Upstream handler: `handle_pair`
-(`crates/zeroclaw-gateway/src/lib.rs`).
+(`crates/ox1337claw-gateway/src/lib.rs`).
 
 ## Bridge architecture
 
@@ -97,7 +97,7 @@ Upstream handler: `handle_pair`
 
 ## What the smoke test covers
 
-The bridge ships a smoke test (`pnpm --filter @zega/zeroclaw-bridge test:smoke`)
+The bridge ships a smoke test (`pnpm --filter @zega/ox1337claw-bridge test:smoke`)
 with 18 assertions that validate the following **offline / unit-level** behavior:
 
 - SemVer parsing and comparison.
@@ -114,4 +114,4 @@ It does not exercise the enhanced-to-legacy pairing fallback or rate-limit escal
 
 For source code and monorepo details, visit the
 [ZEGA AI repository](https://github.com/siabang35/zega.ai) or inspect the bridge package at reviewed commit
-[`f99104367a6b06815cf478120b247d042fa7b1a5`](https://github.com/siabang35/zega.ai/tree/f99104367a6b06815cf478120b247d042fa7b1a5/packages/zeroclaw-bridge).
+[`f99104367a6b06815cf478120b247d042fa7b1a5`](https://github.com/siabang35/zega.ai/tree/f99104367a6b06815cf478120b247d042fa7b1a5/packages/ox1337claw-bridge).

@@ -21,9 +21,9 @@ expect() {
 
 # Plugin-only changes must run the backend job.
 expect "plugin crate source" "true" \
-    "crates/zeroclaw-plugins/src/wasm_tool.rs"
+    "crates/ox1337claw-plugins/src/wasm_tool.rs"
 expect "plugin crate tests" "true" \
-    "crates/zeroclaw-plugins/tests/reference_plugin_e2e.rs"
+    "crates/ox1337claw-plugins/tests/reference_plugin_e2e.rs"
 expect "root quickstart plugin step" "true" \
     "src/quickstart_plugins/mod.rs"
 
@@ -31,28 +31,28 @@ expect "root quickstart plugin step" "true" \
 # feature-gated live-config regression that protects the Agent
 # constructor's live_config forwarding.
 expect "kernel agent constructor" "true" \
-    "crates/zeroclaw-kernel/src/agent/agent.rs"
+    "crates/ox1337claw-kernel/src/agent/agent.rs"
 expect "kernel live-config regression" "true" \
-    "crates/zeroclaw-kernel/src/agent/plugin_live_config.rs"
+    "crates/ox1337claw-kernel/src/agent/plugin_live_config.rs"
 expect "kernel tools elsewhere" "true" \
-    "crates/zeroclaw-kernel/src/tools/mod.rs"
+    "crates/ox1337claw-kernel/src/tools/mod.rs"
 expect "runtime elsewhere" "true" \
-    "crates/zeroclaw-runtime/src/tools/mod.rs"
+    "crates/ox1337claw-runtime/src/tools/mod.rs"
 
-# Config-only changes must run the backend job: zeroclaw-config owns the
-# operator-facing plugin config surface that zeroclaw-plugins compiles
+# Config-only changes must run the backend job: ox1337claw-config owns the
+# operator-facing plugin config surface that ox1337claw-plugins compiles
 # against, so this job can break with nothing under the plugin crate touched.
 expect "config plugin entry schema" "true" \
-    "crates/zeroclaw-config/src/schema.rs"
+    "crates/ox1337claw-config/src/schema.rs"
 expect "config crate elsewhere" "true" \
-    "crates/zeroclaw-config/src/lib.rs"
+    "crates/ox1337claw-config/src/lib.rs"
 expect "mixed unrelated then config" "true" \
     "web/src/pages/AgentChat.tsx" \
-    "crates/zeroclaw-config/src/schema.rs"
+    "crates/ox1337claw-config/src/schema.rs"
 
 # The root-package channel e2e targets must run the backend job. They are the
 # pieces of this job's coverage that live outside a crate directory, because
-# they drive zeroclaw-runtime from the root `zeroclaw` package.
+# they drive ox1337claw-runtime from the root `ox1337claw` package.
 expect "root channel egress e2e" "true" \
     "tests/channel_egress_e2e.rs"
 expect "root channel WebSocket lifecycle e2e" "true" \
@@ -61,7 +61,7 @@ expect "mixed unrelated then WebSocket lifecycle e2e" "true" \
     "web/src/pages/AgentChat.tsx" \
     "tests/channel_websocket_e2e.rs"
 expect "channel WebSocket fixture" "true" \
-    "crates/zeroclaw-plugins/tests/fixtures/channel-websocket-fixture/src/lib.rs"
+    "crates/ox1337claw-plugins/tests/fixtures/channel-websocket-fixture/src/lib.rs"
 expect "root channel activation e2e" "true" \
     "tests/plugin_channel_runtime_e2e.rs"
 expect "mixed unrelated then activation e2e" "true" \
@@ -81,23 +81,23 @@ expect "unrelated component test" "false" \
 # HTTP tests, and golden scenarios compile only under the gateway's
 # `plugins-wasm` feature, which the default-feature Test job never enables.
 expect "gateway plugin webhook handler" "true" \
-    "crates/zeroclaw-gateway/src/plugin_webhook.rs"
+    "crates/ox1337claw-gateway/src/plugin_webhook.rs"
 expect "gateway plugin webhook tests" "true" \
-    "crates/zeroclaw-gateway/src/plugin_webhook/tests.rs"
-expect "gateway router" "true" "crates/zeroclaw-gateway/src/lib.rs"
-expect "gateway manifest" "true" "crates/zeroclaw-gateway/Cargo.toml"
+    "crates/ox1337claw-gateway/src/plugin_webhook/tests.rs"
+expect "gateway router" "true" "crates/ox1337claw-gateway/src/lib.rs"
+expect "gateway manifest" "true" "crates/ox1337claw-gateway/Cargo.toml"
 expect "gateway golden harness" "true" \
-    "crates/zeroclaw-gateway/tests/golden_frames.rs"
+    "crates/ox1337claw-gateway/tests/golden_frames.rs"
 expect "gateway golden fixture" "true" \
-    "crates/zeroclaw-gateway/tests/golden/plugin_webhook_delivery.json"
-expect "shared webhook types" "true" "crates/zeroclaw-api/src/webhook.rs"
+    "crates/ox1337claw-gateway/tests/golden/plugin_webhook_delivery.json"
+expect "shared webhook types" "true" "crates/ox1337claw-api/src/webhook.rs"
 expect "infra plugin webhook ingress" "true" \
-    "crates/zeroclaw-infra/src/plugin_webhook.rs"
+    "crates/ox1337claw-infra/src/plugin_webhook.rs"
 expect "infra plugin webhook ingress submodule" "true" \
-    "crates/zeroclaw-infra/src/plugin_webhook/tests.rs"
+    "crates/ox1337claw-infra/src/plugin_webhook/tests.rs"
 expect "mixed unrelated then plugin webhook" "true" \
     "web/src/pages/AgentChat.tsx" \
-    "crates/zeroclaw-gateway/src/plugin_webhook.rs"
+    "crates/ox1337claw-gateway/src/plugin_webhook.rs"
 
 expect "wit contracts" "true" "wit/v0/tool-plugin.wit"
 expect "workspace manifest" "true" "Cargo.toml"
@@ -122,17 +122,17 @@ expect "mixed unrelated then artifact smoke" "true" \
     "scripts/ci/plugin_artifact_smoke.sh"
 expect "mixed unrelated then kernel" "true" \
     "docs/book/src/plugins/typed-config.md" \
-    "crates/zeroclaw-kernel/src/agent/agent.rs"
+    "crates/ox1337claw-kernel/src/agent/agent.rs"
 
-expect "plugin TLS credential handler" "true" "crates/zeroclaw-gateway/src/api_config.rs"
-expect "plugin TLS credential authorization test" "true" "crates/zeroclaw-gateway/src/principal_gate.rs"
+expect "plugin TLS credential handler" "true" "crates/ox1337claw-gateway/src/api_config.rs"
+expect "plugin TLS credential authorization test" "true" "crates/ox1337claw-gateway/src/principal_gate.rs"
 
 # Unrelated changes must keep the job skipped.
 expect "docs-only changes" "false" \
     "docs/book/src/contributing/testing.md"
 expect "web-only changes" "false" "web/src/pages/AgentChat.tsx"
 expect "unrelated crate changes" "false" \
-    "crates/zeroclaw-providers/src/openai.rs"
+    "crates/ox1337claw-providers/src/openai.rs"
 expect "other workflow changes" "false" \
     ".github/workflows/release.yml"
 expect "other ci scripts" "false" "scripts/ci/check_binary_size.sh"
@@ -141,10 +141,10 @@ expect "other ci scripts" "false" "scripts/ci/check_binary_size.sh"
 expect "other root tests" "false" "tests/test_live.rs"
 # Only the plugin webhook paths of the gateway, api, and infra crates are
 # listed; the rest of those crates stays with the default-feature Test job.
-expect "other gateway source" "false" "crates/zeroclaw-gateway/src/ws.rs"
-expect "other gateway test" "false" "crates/zeroclaw-gateway/tests/nodes_mdns.rs"
-expect "other api source" "false" "crates/zeroclaw-api/src/lib.rs"
-expect "other infra source" "false" "crates/zeroclaw-infra/src/session_queue.rs"
+expect "other gateway source" "false" "crates/ox1337claw-gateway/src/ws.rs"
+expect "other gateway test" "false" "crates/ox1337claw-gateway/tests/nodes_mdns.rs"
+expect "other api source" "false" "crates/ox1337claw-api/src/lib.rs"
+expect "other infra source" "false" "crates/ox1337claw-infra/src/session_queue.rs"
 expect "empty input" "false"
 
 expect "shared base helper" "true" "scripts/ci/ensure_ci_base.sh"

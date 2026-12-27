@@ -11,9 +11,9 @@ Skills can come from four sources:
 
 Built-in skills have the lowest precedence. A workspace, community, or assigned-bundle skill with the same name intentionally overrides the built-in skill for that agent. Plugin skills use qualified names and do not shadow the built-in name. Built-ins are served directly from the running binary; ZeroClaw does not copy them into agent workspaces.
 
-The built-in `zeroclaw-docs` skill uses progressive disclosure: an agent that has it receives its name and description, while `read_skill` loads the full instructions only when they are relevant. This applies even when the effective prompt-injection mode is `full`; when `read_skill` is unavailable, the instructions are inline instead. Other skills keep the configured behavior. An operator-provided skill named `zeroclaw-docs` overrides the built-in and follows the configured mode like any other operator skill.
+The built-in `ox1337claw-docs` skill uses progressive disclosure: an agent that has it receives its name and description, while `read_skill` loads the full instructions only when they are relevant. This applies even when the effective prompt-injection mode is `full`; when `read_skill` is unavailable, the instructions are inline instead. Other skills keep the configured behavior. An operator-provided skill named `ox1337claw-docs` overrides the built-in and follows the configured mode like any other operator skill.
 
-Built-in skills are off by default. To give an agent the `zeroclaw-docs` guide, set `builtin_skills = true` in its runtime profile:
+Built-in skills are off by default. To give an agent the `ox1337claw-docs` guide, set `builtin_skills = true` in its runtime profile:
 
 ```toml
 [agents.admin]
@@ -23,7 +23,7 @@ runtime_profile = "admin"
 builtin_skills = true
 ```
 
-An agent limited to the shell has no `read_skill`, so with the setting on, the full `zeroclaw-docs` instructions are sent with every model call. Allow `read_skill` as well to load them on demand. Workspace and bundle skills load either way, including one named `zeroclaw-docs`. [Choosing a tool set](choosing-a-tool-set.md) compares the token cost of each setup and what the guide changed in a test on configuration tasks.
+An agent limited to the shell has no `read_skill`, so with the setting on, the full `ox1337claw-docs` instructions are sent with every model call. Allow `read_skill` as well to load them on demand. Workspace and bundle skills load either way, including one named `ox1337claw-docs`. [Choosing a tool set](choosing-a-tool-set.md) compares the token cost of each setup and what the guide changed in a test on configuration tasks.
 
 Use bundles for skills an agent should load during runtime. A bundle is configured under `[skill_bundles.<alias>]`; when its `directory` is omitted, ZeroClaw resolves it to `<install>/shared/skills/<alias>/`.
 
@@ -44,8 +44,8 @@ Create a bundle, then scaffold an instruction-only skill into it:
 #### sh
 
 ```sh
-zeroclaw skills bundle add ops
-zeroclaw skills add release-check \
+ox1337claw skills bundle add ops
+ox1337claw skills add release-check \
   --bundle ops \
   --description "Check release readiness before tagging" \
   --edit
@@ -136,7 +136,7 @@ List the full inventory:
 #### sh
 
 ```sh
-zeroclaw skills list
+ox1337claw skills list
 ```
 
 </div>
@@ -148,7 +148,7 @@ List exactly what one agent loads at runtime:
 #### sh
 
 ```sh
-zeroclaw skills list --agent default
+ox1337claw skills list --agent default
 ```
 
 </div>
@@ -160,7 +160,7 @@ List one bundle directly:
 #### sh
 
 ```sh
-zeroclaw skills list --bundle ops
+ox1337claw skills list --bundle ops
 ```
 
 </div>
@@ -172,8 +172,8 @@ Audit an installed skill or a local skill directory:
 #### sh
 
 ```sh
-zeroclaw skills audit release-check
-zeroclaw skills audit ./release-check
+ox1337claw skills audit release-check
+ox1337claw skills audit ./release-check
 ```
 
 </div>
@@ -185,9 +185,9 @@ Install a skill from a local directory, Git URL, or registry name:
 #### sh
 
 ```sh
-zeroclaw skills install ./release-check --bundle ops
-zeroclaw skills install https://example.com/zeroclaw-release-check.git --bundle ops
-zeroclaw skills install release-check --agent default
+ox1337claw skills install ./release-check --bundle ops
+ox1337claw skills install https://example.com/ox1337claw-release-check.git --bundle ops
+ox1337claw skills install release-check --agent default
 ```
 
 </div>
@@ -199,7 +199,7 @@ Install one skill by name from a Git catalog repository (a repo whose skills liv
 #### sh
 
 ```sh
-zeroclaw skills install https://github.com/vercel-labs/skills --skill find-skills
+ox1337claw skills install https://github.com/vercel-labs/skills --skill find-skills
 ```
 
 </div>
@@ -211,7 +211,7 @@ Discover one selected skill from an HTTPS `/.well-known/agent-skills/index.json`
 #### sh
 
 ```sh
-zeroclaw skills install https://example.com --well-known --skill code-review --bundle ops
+ox1337claw skills install https://example.com --well-known --skill code-review --bundle ops
 ```
 
 </div>
@@ -233,8 +233,8 @@ Remove an installed skill:
 #### sh
 
 ```sh
-zeroclaw skills remove release-check --bundle ops
-zeroclaw skills remove release-check --agent default
+ox1337claw skills remove release-check --bundle ops
+ox1337claw skills remove release-check --agent default
 ```
 
 </div>
@@ -248,22 +248,22 @@ Run `TEST.sh` validation for one skill, or omit the name to test all installed s
 #### sh
 
 ```sh
-zeroclaw skills test release-check
-zeroclaw skills test --verbose
+ox1337claw skills test release-check
+ox1337claw skills test --verbose
 ```
 
 </div>
 
-`zeroclaw skills test` runs the skill's `TEST.sh` file when one exists. Inspect `TEST.sh` before running tests from a skill source you do not already trust.
+`ox1337claw skills test` runs the skill's `TEST.sh` file when one exists. Inspect `TEST.sh` before running tests from a skill source you do not already trust.
 
-If `zeroclaw skills list` shows a skill but the agent does not use it, check the runtime view:
+If `ox1337claw skills list` shows a skill but the agent does not use it, check the runtime view:
 
 <div class="os-tabs-src">
 
 #### sh
 
 ```sh
-zeroclaw skills list --agent default
+ox1337claw skills list --agent default
 ```
 
 </div>
@@ -322,7 +322,7 @@ max_tool_trace_chars = 4000     # tool-call trace budget
 max_final_answer_chars = 2000   # final assistant answer budget
 ```
 
-If the reflection call fails (provider error, malformed output, or an empty body), ZeroClaw falls back to the deterministic `SKILL.toml` path, so enabling reflection never leaves a skill un-created. Reflected skills are stamped with the `zeroclaw-auto` author and participate in the same dedup and LRU eviction as `SKILL.toml` skills.
+If the reflection call fails (provider error, malformed output, or an empty body), ZeroClaw falls back to the deterministic `SKILL.toml` path, so enabling reflection never leaves a skill un-created. Reflected skills are stamped with the `ox1337claw-auto` author and participate in the same dedup and LRU eviction as `SKILL.toml` skills.
 
 Because reflection forwards turn content to the model provider, the task, the tool-call trace, and the final answer are each scanned for credential-shaped values (API keys, tokens, AWS credentials, PEM private keys, JWTs, database connection URLs, and high-entropy secrets) and redacted **before** the prompt is composed and sent, using the same outbound-content guardrail ZeroClaw applies to channel responses. Redaction runs in-process ahead of the request, so a secret that appears in a tool argument or the final answer is replaced with a `[REDACTED_…]` marker rather than reaching the provider.
 

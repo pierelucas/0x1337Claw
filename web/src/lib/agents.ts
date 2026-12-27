@@ -100,7 +100,7 @@ function installWideKind(reference: string): string | null {
 /**
  * Resolve the memory backend the dashboard should show for an agent.
  *
- * Mirrors `configured_memory_backend` in `zeroclaw-memory`: only `markdown`
+ * Mirrors `configured_memory_backend` in `ox1337claw-memory`: only `markdown`
  * and `none` override the install-wide `[memory].backend`. An empty
  * install-wide value means the lookup failed, not that the daemon has no
  * backend, so the label only says the agent inherits.
@@ -234,7 +234,7 @@ export async function loadAgentSummaries(): Promise<AgentSummary[]> {
     keys.map(async (alias): Promise<AgentSummary> => {
       const { entries } = await listProps(`agents.${alias}`);
       // Configurable-macro paths are kebab-case (snake field names
-      // converted via snake_to_kebab in zeroclaw-macros).
+      // converted via snake_to_kebab in ox1337claw-macros).
       const lookup = (suffixKebab: string) =>
         entries.find((e) => e.path === `agents.${alias}.${suffixKebab}`);
       const stringField = (suffixKebab: string): string => {

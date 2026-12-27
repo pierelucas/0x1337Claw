@@ -20,7 +20,7 @@ report_resources() {
 check_owned_file() {
   local name identity
   name="${dist_swap_file##*/}"
-  if [[ ! "$name" =~ ^zeroclaw-dist-swap\.[[:alnum:]]{6}$ ]] ||
+  if [[ ! "$name" =~ ^ox1337claw-dist-swap\.[[:alnum:]]{6}$ ]] ||
      [[ "$dist_swap_file" != "$dist_swap_root/$name" ]] ||
      [[ -L "$dist_swap_file" || ! -f "$dist_swap_file" ]]; then
     echo "Refusing cleanup of a nonowned or symlink swap path" >&2
@@ -81,7 +81,7 @@ case "${1:-}" in
       echo "Need 8 GiB for swap plus 8 GiB of build headroom" >&2
       exit 1
     fi
-    dist_swap_file="$(sudo mktemp "$dist_swap_root/zeroclaw-dist-swap.XXXXXX")"
+    dist_swap_file="$(sudo mktemp "$dist_swap_root/ox1337claw-dist-swap.XXXXXX")"
     sudo chmod 0600 -- "$dist_swap_file"
     dist_swap_identity="$(stat -c '%d:%i:%u:%h:%a' -- "$dist_swap_file")"
     check_owned_file

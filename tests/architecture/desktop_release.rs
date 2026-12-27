@@ -127,12 +127,12 @@ fn desktop_app_check_runs_the_desktop_unit_tests() {
 
     let test_step = jobs
         .split("\n      - ")
-        .find(|step| step.starts_with("name: Test (zeroclaw-desktop)"))
+        .find(|step| step.starts_with("name: Test (ox1337claw-desktop)"))
         .expect("desktop app check must have a desktop unit-test step");
     assert!(
         test_step
             .lines()
-            .any(|line| line.trim() == "run: cargo test --locked -p zeroclaw-desktop")
+            .any(|line| line.trim() == "run: cargo test --locked -p ox1337claw-desktop")
             && !test_step.contains("if:"),
         "the desktop unit-test step must run every desktop test on every platform"
     );
@@ -182,13 +182,13 @@ fn linux_and_windows_desktop_sidecars_embed_the_web_artifact() {
             "Linux",
             linux_job,
             "x86_64-unknown-linux-gnu",
-            "zeroclaw-x86_64-unknown-linux-gnu",
+            "ox1337claw-x86_64-unknown-linux-gnu",
         ),
         (
             "Windows",
             windows_job,
             "x86_64-pc-windows-msvc",
-            "zeroclaw-x86_64-pc-windows-msvc.exe",
+            "ox1337claw-x86_64-pc-windows-msvc.exe",
         ),
     ] {
         assert!(

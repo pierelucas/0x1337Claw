@@ -27,7 +27,7 @@ esp-idf-svc = { git = "https://github.com/esp-rs/esp-idf-svc" }
 log = "0.4"
 anyhow = "1.0"
 heapless = { version = "0.9", default-features = false }
-zeroclaw-fw-protocol = { path = "../zeroclaw-fw-protocol" }
+ox1337claw-fw-protocol = { path = "../ox1337claw-fw-protocol" }
 
 [build-dependencies]
 embuild = { version = "0.33", features = ["espidf"] }

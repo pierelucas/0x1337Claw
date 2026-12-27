@@ -1453,7 +1453,7 @@ fn assert_manual_qualification_wiring(manual: &str) {
         body.contains("--features \"$FEATURES\" --output archive-evidence/input-manifest.json")
     );
     assert_eq!(body.matches("--companion ").count(), 2);
-    assert!(body.contains("for name in zeroclaw zerocode zerorelay; do"));
+    assert!(body.contains("for name in ox1337claw zerocode zerorelay; do"));
     assert!(body.contains("readelf --file-header --program-headers --dynamic --version-info"));
     assert!(body.contains("\"$compiler\" -print-sysroot"));
     assert!(build.contains("BINARY_SIZE_HARD_LIMIT: \"83886080\""));
@@ -1687,12 +1687,12 @@ for path, role, files in (
 for target in targets:
     root = pathlib.Path("archives") / ("stable-gnu-ubuntu22-archive-" + target)
     evidence = root / "archive-evidence"
-    payloads = {name: ("fixture " + name).encode() for name in ("zeroclaw", "zerocode", "zerorelay")}
+    payloads = {name: ("fixture " + name).encode() for name in ("ox1337claw", "zerocode", "zerorelay")}
     payloads["web/dist/index.html"] = b"fixture web"
     files = {name: hashed(data) for name, data in payloads.items()}
     manifest = evidence / "input-manifest.json"
-    write(manifest, {"format": "zeroclaw-release-archive-evidence-v1", "source": binding["source"], "target": target, "run": binding["run"], "attempt": binding["attempt"], "features": "fixture-a", "main": "zeroclaw", "files": files, "directories": ["web", "web/dist"]})
-    archive = root / ("zeroclaw-" + target + ".tar.gz")
+    write(manifest, {"format": "ox1337claw-release-archive-evidence-v1", "source": binding["source"], "target": target, "run": binding["run"], "attempt": binding["attempt"], "features": "fixture-a", "main": "ox1337claw", "files": files, "directories": ["web", "web/dist"]})
+    archive = root / ("ox1337claw-" + target + ".tar.gz")
     with tarfile.open(archive, "w:gz") as output:
         for name, data in payloads.items():
             member = tarfile.TarInfo(name)
@@ -1701,7 +1701,7 @@ for target in targets:
     validation = evidence / "validation.json"
     write(validation, {"fixture": "opaque validation carrier"})
     observations = {}
-    for name in ("zeroclaw", "zerocode", "zerorelay"):
+    for name in ("ox1337claw", "zerocode", "zerorelay"):
         path = evidence / "abi" / (name + ".txt")
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("fixture observation")
@@ -1713,7 +1713,7 @@ for target, arch in ((targets[0], "X64"), (targets[1], "ARM64")):
     archive_root = pathlib.Path("archives") / ("stable-gnu-ubuntu22-archive-" + target)
     for name in ("archive-validation.json", "provider-tests.log", "plugin-smoke.md"):
         (root / name).write_text("fixture carrier")
-    write(root / "qualification.json", {"binding": binding, "role": "native", "target": target, "runner_os": "Linux", "runner_arch": arch, "manifest": hashed_file(archive_root / "archive-evidence/input-manifest.json"), "archive": hashed_file(archive_root / ("zeroclaw-" + target + ".tar.gz")), "fixtures_receipt": hashed_file(fixtures), "validation": hashed_file(root / "archive-validation.json"), "provider_log": hashed_file(root / "provider-tests.log"), "smoke_evidence": hashed_file(root / "plugin-smoke.md")})
+    write(root / "qualification.json", {"binding": binding, "role": "native", "target": target, "runner_os": "Linux", "runner_arch": arch, "manifest": hashed_file(archive_root / "archive-evidence/input-manifest.json"), "archive": hashed_file(archive_root / ("ox1337claw-" + target + ".tar.gz")), "fixtures_receipt": hashed_file(fixtures), "validation": hashed_file(root / "archive-validation.json"), "provider_log": hashed_file(root / "provider-tests.log"), "smoke_evidence": hashed_file(root / "plugin-smoke.md")})
 build_root = pathlib.Path("archives") / ("stable-gnu-ubuntu22-archive-" + targets[0])
 build_receipt = build_root / "archive-evidence/qualification.json"
 native_root = pathlib.Path("natives") / ("stable-gnu-ubuntu22-native-" + targets[0])
@@ -1732,9 +1732,9 @@ elif MUTATION == "missing-incremental":
 elif MUTATION == "integer-incremental":
     replace_record(build_receipt, lambda value: value["cache"].update(cargo_incremental=0))
 elif MUTATION == "bad-input":
-    replace_record(build_receipt, lambda value: value["observations"]["zeroclaw"]["input"].update(sha256="0" * 64))
+    replace_record(build_receipt, lambda value: value["observations"]["ox1337claw"]["input"].update(sha256="0" * 64))
 elif MUTATION == "bad-output-digest":
-    replace_record(build_receipt, lambda value: value["observations"]["zeroclaw"]["output"].update(sha256="0" * 64))
+    replace_record(build_receipt, lambda value: value["observations"]["ox1337claw"]["output"].update(sha256="0" * 64))
 elif MUTATION == "bad-archive-digest":
     replace_record(build_receipt, lambda value: value["archive"].update(sha256="0" * 64))
 elif MUTATION == "bad-provider-log-digest":
@@ -2390,7 +2390,7 @@ fn package_publishers_use_canonical_sources_and_scoped_credentials() {
     let scoop = workflow("pub-scoop.yml");
     for required in [
         "SCOOP_BUCKET_TOKEN",
-        "dist/scoop/zeroclaw.json",
+        "dist/scoop/ox1337claw.json",
         "push --dry-run origin HEAD",
         "Contents: Read and write",
         ".architecture[\"64bit\"].url = $url",
@@ -2413,7 +2413,7 @@ fn package_publishers_use_canonical_sources_and_scoped_credentials() {
 
     assert!(
         scoop.contains(
-            "bash scripts/release/scoop_metadata.sh dist/scoop/zeroclaw.json \"$version\""
+            "bash scripts/release/scoop_metadata.sh dist/scoop/ox1337claw.json \"$version\""
         ),
         "pub-scoop.yml must materialize publisher metadata from the canonical manifest"
     );
@@ -2448,7 +2448,7 @@ fn package_publishers_use_canonical_sources_and_scoped_credentials() {
         "case \"$attempt_status\" in",
         "unexpected status ${attempt_status}",
         "Generated PKGBUILD is not valid Bash syntax",
-        "tarball_url=\"https://github.com/zeroclaw-labs/zeroclaw/archive/refs/tags/${RELEASE_TAG}.tar.gz\"",
+        "tarball_url=\"https://github.com/ox1337claw-labs/ox1337claw/archive/refs/tags/${RELEASE_TAG}.tar.gz\"",
         "require_exact_line \"$PKGBUILD_FILE\" \"$expected_pkgbuild_source\"",
         "require_exact_line \"$SRCINFO_FILE\" \"$expected_srcinfo_source\"",
         "package metadata is missing, malformed, or inconsistent",
@@ -2733,7 +2733,7 @@ fn plugin_execution_smoke_gates_the_release() {
     for required in [
         "needs: [build, sign-macos-cli, plugin-smoke-packages]",
         "fail-fast: false",
-        "name: zeroclaw-${{ matrix.target }}",
+        "name: ox1337claw-${{ matrix.target }}",
         "name: plugin-smoke-packages",
         release_invocation,
     ] {
@@ -2842,7 +2842,7 @@ fn plugin_execution_smoke_gates_the_release() {
         "archive_sha256: ${{ steps.packaged.outputs.artifact-digest }}",
         "attempt: ${{ steps.producer.outputs.attempt }}",
         "echo \"attempt=$GITHUB_RUN_ATTEMPT\" >> \"$GITHUB_OUTPUT\"",
-        "name: zeroclaw-manual-archive-dist-${{ inputs.target }}",
+        "name: ox1337claw-manual-archive-dist-${{ inputs.target }}",
         "artifact-ids: ${{ inputs.web_id || 'missing' }}",
     ] {
         assert!(producer.contains(required), "missing producer {required}");
@@ -2919,7 +2919,7 @@ ${archive_args[@]+\"${archive_args[@]}\"} \\\n            \
         "SMOKE_DISTRIBUTION: ${{ inputs.distribution }}",
         "SMOKE_BINARY: ${{ steps.archive.outputs.binary }}",
         "SMOKE_ARCHIVE: ${{ steps.archive.outputs.archive }}",
-        "SMOKE_BINARY_NAME: ${{ runner.os == 'Windows' && 'zeroclaw.exe' || 'zeroclaw' }}",
+        "SMOKE_BINARY_NAME: ${{ runner.os == 'Windows' && 'ox1337claw.exe' || 'ox1337claw' }}",
         "SMOKE_LABEL: ${{ inputs.distribution }} / ${{ inputs.target }}",
         "SMOKE_EVIDENCE: plugin-smoke-${{ inputs.target }}.md",
     ] {
@@ -3858,14 +3858,14 @@ fn scoop_publisher_metadata_follows_canonical_url_template() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let metadata_script = root.join("scripts/release/scoop_metadata.sh");
     let temp = tempfile::tempdir().expect("create temporary Scoop manifest directory");
-    let manifest_path = temp.path().join("zeroclaw.json");
+    let manifest_path = temp.path().join("ox1337claw.json");
     fs::write(
         &manifest_path,
         r#"{
   "autoupdate": {
     "architecture": {
       "64bit": {
-        "url": "https://downloads.example.test/renamed/repository/releases/v$version/zeroclaw-renamed.zip"
+        "url": "https://downloads.example.test/renamed/repository/releases/v$version/ox1337claw-renamed.zip"
       }
     }
   }
@@ -3889,9 +3889,9 @@ fn scoop_publisher_metadata_follows_canonical_url_template() {
 
     assert_eq!(
         metadata["zip_url"],
-        "https://downloads.example.test/renamed/repository/releases/v1.2.3/zeroclaw-renamed.zip"
+        "https://downloads.example.test/renamed/repository/releases/v1.2.3/ox1337claw-renamed.zip"
     );
-    assert_eq!(metadata["asset_name"], "zeroclaw-renamed.zip");
+    assert_eq!(metadata["asset_name"], "ox1337claw-renamed.zip");
     assert_eq!(
         metadata["sums_url"],
         "https://downloads.example.test/renamed/repository/releases/v1.2.3/SHA256SUMS"
@@ -3911,7 +3911,7 @@ fn scoop_publisher_metadata_follows_canonical_url_template() {
     for invalid_template in [
         "",
         "https://downloads.example.test/releases/v$version/\nzeroclaw.zip",
-        "https://downloads.example.test/releases/latest/zeroclaw.zip",
+        "https://downloads.example.test/releases/latest/ox1337claw.zip",
     ] {
         let invalid_manifest = serde_json::json!({
             "autoupdate": {

@@ -4,10 +4,10 @@ ZeroClaw is an MCP client: it connects to external [Model Context Protocol](http
 
 ## Configure MCP
 
-MCP support is enabled by default, but no external MCP tools are exposed until at least one server is configured under `mcp.servers` and an agent is granted that server through its `mcp_bundles` (see Per-agent server scoping below). Configure through the gateway, zerocode, or `zeroclaw config set`:
+MCP support is enabled by default, but no external MCP tools are exposed until at least one server is configured under `mcp.servers` and an agent is granted that server through its `mcp_bundles` (see Per-agent server scoping below). Configure through the gateway, zerocode, or `ox1337claw config set`:
 
 ```sh
-zeroclaw config set mcp.servers.filesystem.command npx
+ox1337claw config set mcp.servers.filesystem.command npx
 ```
 
 Set `mcp.enabled = false` to disable MCP tool loading without removing server definitions.
@@ -83,7 +83,7 @@ exemptions, and tool-filter groups.
 ```toml
 [oidc.config_control]
 issuer = "https://idp.example.com"
-audience = "https://zeroclaw.example.com"
+audience = "https://ox1337claw.example.com"
 service_clients = ["config-control-client"]
 service_profile_map = { "config-control-client" = "mcp_config_writer" }
 
@@ -113,7 +113,7 @@ transport = "stdio"
 deny_delegate_inheritance = true
 command = "python3"
 args = [
-  "/path/to/zeroclaw/scripts/mcp/config_control.py",
+  "/path/to/ox1337claw/scripts/mcp/config_control.py",
   "--gateway-url", "http://127.0.0.1:42617",
   "--auth-provider", "oidc.config_control",
   "--token-file", "/private/config-control.token",
@@ -227,7 +227,7 @@ MCP POST requests for both `http` and `sse` return redirect responses without
 following them. Configure the server URL and advertised message endpoint to
 point directly to their final destinations.
 
-Add a server through the gateway, zerocode, or `zeroclaw config set` (for example `zeroclaw config set mcp.servers.filesystem.command npx`). A stdio server needs `command` plus optional `args`/`env`; an http/sse server needs `url` plus optional `headers`. The per-field commands are in the field table below.
+Add a server through the gateway, zerocode, or `ox1337claw config set` (for example `ox1337claw config set mcp.servers.filesystem.command npx`). A stdio server needs `command` plus optional `args`/`env`; an http/sse server needs `url` plus optional `headers`. The per-field commands are in the field table below.
 
 ### Example: Parallel Search
 
@@ -376,7 +376,7 @@ the intended agent's `mcp_bundles` list. Then store the key through the masked
 prompt as `Bearer YOUR_API_KEY`, and restart the session:
 
 ```sh
-zeroclaw config set mcp.servers.magic_hour.headers.Authorization
+ox1337claw config set mcp.servers.magic_hour.headers.Authorization
 ```
 
 `?profile=core` lists the main creation, upload, account, and wait tools. The
@@ -408,7 +408,7 @@ Three surfaces edit the same `[[mcp.servers]]` table:
 - **Change a value**: edit the entry's own row like any other secret.
 - **Remove an entry**: delete the entry's row (zerocode's delete-row key, or the dashboard trash button and then Save).
 
-Values are never displayed; the container row lists only entry names. From the CLI, `zeroclaw config set mcp.servers.<name>.env.<KEY>` adds or replaces an entry, and setting it to an empty value removes it. The bare map path (`mcp.servers.<name>.env`) cannot be set directly. The same editor applies to every secret key/value map in the config (for example provider `extra_headers`).
+Values are never displayed; the container row lists only entry names. From the CLI, `ox1337claw config set mcp.servers.<name>.env.<KEY>` adds or replaces an entry, and setting it to an empty value removes it. The bare map path (`mcp.servers.<name>.env`) cannot be set directly. The same editor applies to every secret key/value map in the config (for example provider `extra_headers`).
 
 ## Server fields
 
@@ -491,17 +491,17 @@ canonical resource URL (RFC 8707 `resource` is sent on every token request),
 so a token minted for one MCP server is never replayed at another.
 
 Sign-in only runs from an **interactive** ZeroClaw. The entry point that
-owns the human must declare the posture: the foreground `zeroclaw` run does,
+owns the human must declare the posture: the foreground `ox1337claw` run does,
 while daemon workers, the gateway, the channel orchestrator, cron, eval, ACP,
 delegated children, and streamed dashboard/RPC sessions never do, even when
 their process owns a terminal. The declaration must also be true in fact:
 both stdin and stderr attached to a terminal. Any assembly that fails either
 test never prints a URL, never binds a callback port, and fails a first
 sign-in with an actionable "connect once from an interactive session" error
-instead. Note in particular that `zeroclaw daemon` started in the foreground
+instead. Note in particular that `ox1337claw daemon` started in the foreground
 of a terminal is not interactive by this rule: its turns answer channel and
 dashboard traffic, so a sign-in attempted from one of them fails fast
-instead of holding that turn up to the 5-minute wait. For the first sign-in or after a grant expires permanently, stop the daemon that owns the instance's configuration and data directory. Run `zeroclaw agent` interactively with the same configuration and an agent that uses the MCP server, complete sign-in, and exit the CLI before starting the daemon again. The daemon can use the stored grant when connecting; a foreground CLI cannot acquire the same data-directory ownership while the daemon is running.
+instead of holding that turn up to the 5-minute wait. For the first sign-in or after a grant expires permanently, stop the daemon that owns the instance's configuration and data directory. Run `ox1337claw agent` interactively with the same configuration and an agent that uses the MCP server, complete sign-in, and exit the CLI before starting the daemon again. The daemon can use the stored grant when connecting; a foreground CLI cannot acquire the same data-directory ownership while the daemon is running.
 
 Token lifecycle: tokens are refreshed proactively before expiry and once per
 401; a 401 challenge that advertises a different metadata location triggers
@@ -611,7 +611,7 @@ url = "http://127.0.0.1:8000/mcp"
 oauth = true
 ```
 
-With the daemon stopped, run `zeroclaw agent` interactively: sign-in starts when the server's transport
+With the daemon stopped, run `ox1337claw agent` interactively: sign-in starts when the server's transport
 connects (the bearer is fetched before `initialize`), typically at session
 start; complete the browser step (or paste the printed URL) and confirm the
 tool list resolves. Expected failure shapes:
@@ -720,7 +720,7 @@ against them return a clear "does not support" error.
 Each MCP server entry accepts an optional `pinned_resources` field: a list of
 resource URIs to read once at startup and inject into the system prompt. Set it
 through the same config surfaces used to define the server (the gateway, zerocode,
-or `zeroclaw config set`, as shown under [Configure MCP](#configure-mcp)), naming
+or `ox1337claw config set`, as shown under [Configure MCP](#configure-mcp)), naming
 the resources you want the agent to always have on hand. The field defaults to
 empty, so servers without it are unaffected.
 
@@ -772,8 +772,8 @@ image/video results under all three settings. They exercise MCP HTTP intake,
 the real tool wrapper, native and XML agent turns, and next-turn omission.
 
 ```sh
-cargo test -p zeroclaw-runtime --features test-util --test mcp_video \
-  --config 'profile.test.package.zeroclaw-runtime.opt-level=1'
+cargo test -p ox1337claw-runtime --features test-util --test mcp_video \
+  --config 'profile.test.package.ox1337claw-runtime.opt-level=1'
 ```
 
 The command optimizes the runtime test code to reduce unwind table size.
@@ -785,8 +785,8 @@ The opt-in ignored test `mcp_video_agent_to_real_qwen` uses the explicit
 and makes paid Qwen requests. Run it through the live test entry point:
 
 ```sh
-cargo test -p zeroclaw-runtime --features test-util --test live \
-  --config 'profile.test.package.zeroclaw-runtime.opt-level=1' \
+cargo test -p ox1337claw-runtime --features test-util --test live \
+  --config 'profile.test.package.ox1337claw-runtime.opt-level=1' \
   mcp_video_agent_to_real_qwen -- --ignored --nocapture
 ```
 
@@ -921,8 +921,8 @@ store) or a 1Password `op://vault/item/field` reference. Do not put the raw
 key in `config.toml`. The CLI equivalent is:
 
 ```sh
-zeroclaw config set mcp.servers.gbr.env.GBR_MAILBOX_KEY
-zeroclaw config set mcp.servers.gbr.env.GBR_MCP_LOG_BODIES 0
+ox1337claw config set mcp.servers.gbr.env.GBR_MAILBOX_KEY
+ox1337claw config set mcp.servers.gbr.env.GBR_MCP_LOG_BODIES 0
 ```
 
 All MCP environment values use ZeroClaw's masked secret prompt, so the

@@ -74,7 +74,7 @@ and endpoint markers. Its WebSocket URL requires a Soniox adapter.
 
 ## Live call integration
 
-A call adapter can use `zeroclaw_channels::voice::live::LiveVoiceSession` after
+A call adapter can use `ox1337claw_channels::voice::live::LiveVoiceSession` after
 admitting a caller and resolving the agent that owns the call. The session
 provides an audio sender and runs ordered interruption and transcript callbacks.
 Keep audio ingestion running while processing those events so that a pause

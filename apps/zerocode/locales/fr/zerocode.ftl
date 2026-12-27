@@ -414,7 +414,7 @@ zc-quickstart-missing-risk-profile = Choisissez un profil de risque avant de cr�
 zc-quickstart-missing-runtime-profile = Choisissez un profil d'exécution avant de créer.
 zc-quickstart-missing-memory = Choisissez un backend de mémoire avant de créer.
 zc-quickstart-missing-agent = Nommez l'agent avant de le créer.
-zc-quickstart-channels-empty = Aucun canal configuré. Un agent sans canaux fonctionne toujours via `zeroclaw agent <name>` depuis la CLI.
+zc-quickstart-channels-empty = Aucun canal configuré. Un agent sans canaux fonctionne toujours via `ox1337claw agent <name>` depuis la CLI.
 zc-quickstart-channels-add = + Ajouter un canal
 zc-quickstart-peers-add = + Ajouter un groupe de pairs
 zc-quickstart-block-channels = Canaux
@@ -661,7 +661,7 @@ zc-doctor-log-path = log : { $path }
 
 zc-oidc-enroll-visit = Pour vous connecter, ouvrez { $uri } et saisissez le code { $code }
 zc-oidc-enroll-waiting = En attente de l'approbation du fournisseur d'identité (le code expire dans { $seconds } secondes)...
-zc-oidc-enroll-missing-url = auth_provider { $provider } est défini sans auth_token. Définissez [connection.wss] enroll_url sur l'origine HTTP de la passerelle pour vous connecter interactivement, ou exportez ZEROCLAW_AUTH_TOKEN (voir : zeroclaw oidc login).
+zc-oidc-enroll-missing-url = auth_provider { $provider } est défini sans auth_token. Définissez [connection.wss] enroll_url sur l'origine HTTP de la passerelle pour vous connecter interactivement, ou exportez ZEROCLAW_AUTH_TOKEN (voir : ox1337claw oidc login).
 zc-oidc-enroll-done = Connecté. Le jeton n'est conservé que pour cette session ; exportez ZEROCLAW_AUTH_TOKEN pour éviter une nouvelle inscription.
 
 ## Config registry metadata. Stable identifiers are used for lookup while the

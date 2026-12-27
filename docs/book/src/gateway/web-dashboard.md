@@ -67,9 +67,9 @@ contains an `index.html` that resolves within that candidate root:
 |---|-----------|-----------------|
 | 1 | `./web/dist` (relative to CWD) | Running `cargo run` from the repo root in dev |
 | 2 | `<dir-of-binary>/web/dist` | The packaged binary ships `web/dist` next to itself |
-| 3 | `/zeroclaw-data/web/dist` | Standard Docker / packaged-volume layout |
+| 3 | `/ox1337claw-data/web/dist` | Standard Docker / packaged-volume layout |
 | 4 | `/usr/share/zeroclawlabs/web/dist` | AUR / system package install |
-| 5 | `${XDG_DATA_HOME:-~/.local/share}/zeroclaw/web/dist` | Prebuilt-binary installer (per-user) |
+| 5 | `${XDG_DATA_HOME:-~/.local/share}/ox1337claw/web/dist` | Prebuilt-binary installer (per-user) |
 
 If you're on one of those distributions and the dashboard "just works", you
 don't need to set `gateway.web_dist_dir` at all, the auto-detect found it.
@@ -85,8 +85,8 @@ You have three options. Pick whichever matches how you installed ZeroClaw.
 #### sh
 
 ```sh
-git clone https://github.com/zeroclaw-labs/zeroclaw.git
-cd zeroclaw
+git clone https://github.com/ox1337claw-labs/ox1337claw.git
+cd ox1337claw
 cargo web build           # alias for `cargo run -p xtask --bin web -- build`
                           # auto-runs `npm ci --ignore-scripts` on first run
 ```
@@ -102,14 +102,14 @@ documented in [Building the web dashboard](../developing/web.md).
 
 ### B) Pre-built release artifact
 
-Release archives on the [Releases page](https://github.com/zeroclaw-labs/zeroclaw/releases)
+Release archives on the [Releases page](https://github.com/ox1337claw-labs/ox1337claw/releases)
 ship the daemon with `web/dist/` already populated alongside the binary.
 Auto-detect candidate 2 finds it; no `gateway.web_dist_dir` configuration
 needed.
 
 ### C) Docker image
 
-The official Docker image places the bundle at `/zeroclaw-data/web/dist`
+The official Docker image places the bundle at `/ox1337claw-data/web/dist`
 (auto-detect candidate 3). It works out of the box; you only need to set
 `web_dist_dir` if you mount your own volume over that path.
 
@@ -154,15 +154,15 @@ A literal tilde is **not** expanded by the gateway; use an absolute path for `ga
 
 {{#env-var web_dist_home}}
 
-Companion [PR #6961](https://github.com/zeroclaw-labs/zeroclaw/pull/6961) adds
+Companion [PR #6961](https://github.com/ox1337claw-labs/ox1337claw/pull/6961) adds
 the targeted "looks like an unexpanded `~` / `$VAR`,
 [`shellexpand`](https://crates.io/crates/shellexpand) it before writing this
 value" check tracked in
-[issue #6079](https://github.com/zeroclaw-labs/zeroclaw/issues/6079) to both
-`zeroclaw doctor` and `zeroclaw self-test` as a Warn-severity diagnostic.
+[issue #6079](https://github.com/ox1337claw-labs/ox1337claw/issues/6079) to both
+`ox1337claw doctor` and `ox1337claw self-test` as a Warn-severity diagnostic.
 Neither command surfaces it on current `master`, until #6961 lands, expand
 `~` / `$VAR` yourself before writing `gateway.web_dist_dir` (for example
-write `/home/alice/zeroclaw/web/dist` instead of `~/zeroclaw/web/dist`).
+write `/home/alice/ox1337claw/web/dist` instead of `~/ox1337claw/web/dist`).
 
 ### Relative paths resolve against CWD, not the config file
 

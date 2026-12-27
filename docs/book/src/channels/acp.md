@@ -2,7 +2,7 @@
 
 **ACP** is a JSON-RPC 2.0 protocol over stdio that lets editors and IDEs drive a running ZeroClaw agent as a session host. Newline-delimited JSON, lightweight, streamable, easy to wire to a subprocess.
 
-Think of it as "LSP for agents": the editor launches `zeroclaw acp`, sends prompts over stdin, and receives session updates on stdout.
+Think of it as "LSP for agents": the editor launches `ox1337claw acp`, sends prompts over stdin, and receives session updates on stdout.
 
 ## What you'd use it for
 
@@ -30,13 +30,13 @@ Handshake. Returns server capabilities.
       "sessionCapabilities": {"resume": {}, "close": {}}
     },
     "agentInfo": {
-      "name": "zeroclaw-acp",
+      "name": "ox1337claw-acp",
       "title": "ZeroClaw ACP",
       "version": "0.7.x"
     },
     "authMethods": [],
     "_meta": {
-      "zeroclaw": {
+      "ox1337claw": {
         "defaultModel": "anthropic/claude-sonnet-4.6",
         "maxSessions": 10,
         "sessionTimeoutSecs": 3600
@@ -47,7 +47,7 @@ Handshake. Returns server capabilities.
 
 `loadSession: true` and `sessionCapabilities: {"resume": {}, "close": {}}` indicate that session persistence is active. If the SQLite store could not be opened at startup, all three are absent or false and `session/load`, `session/resume`, and `session/close` will return `SESSION_NOT_FOUND` errors.
 
-`_meta.zeroclaw` carries ZeroClaw-specific extension fields not in the base ACP spec. Clients that only implement the base spec can ignore this object.
+`_meta.ox1337claw` carries ZeroClaw-specific extension fields not in the base ACP spec. Clients that only implement the base spec can ignore this object.
 
 `promptCapabilities.embeddedContext: true` means clients may send embedded `resource` blocks with a base64 `blob` in `session/prompt` (see below). `image` and `audio` remain `false` for now. Native ACP Image/Audio ContentBlocks are not advertised yet.
 
@@ -253,16 +253,16 @@ ZeroClaw also accepts inbound `session/update` (and the legacy `session/event` a
 
 ## Session persistence
 
-ZeroClaw automatically persists ACP sessions to SQLite. No configuration is required, the store opens at `<workspace_dir>/sessions/acp-sessions.db` whenever `zeroclaw acp` starts or a gateway WebSocket ACP connection is accepted. If the file cannot be created (read-only filesystem, bad permissions), the server falls back to in-memory-only sessions and `loadSession` reports `false` in the `initialize` response.
+ZeroClaw automatically persists ACP sessions to SQLite. No configuration is required, the store opens at `<workspace_dir>/sessions/acp-sessions.db` whenever `ox1337claw acp` starts or a gateway WebSocket ACP connection is accepted. If the file cannot be created (read-only filesystem, bad permissions), the server falls back to in-memory-only sessions and `loadSession` reports `false` in the `initialize` response.
 
 What is persisted:
 
 - Session metadata: `sessionId`, `workspaceDir`, `created_at`, `last_activity`
 - Finalized conversation history: the agent's post-turn `ConversationMessage` history, including partial output retained after cancellation or failure, written atomically after the turn reaches a terminal outcome
 
-Standalone `zeroclaw acp` and gateway WebSocket ACP persist terminal turn state. They do not write the in-progress checkpoints described below, so a process exit during a turn can retain only history that was finalized before the exit.
+Standalone `ox1337claw acp` and gateway WebSocket ACP persist terminal turn state. They do not write the in-progress checkpoints described below, so a process exit during a turn can retain only history that was finalized before the exit.
 
-Sessions survive process restarts. A session created in one `zeroclaw acp` invocation can be loaded or resumed in a later one, as long as the same `workspace_dir` is in use (and therefore the same `acp-sessions.db` file).
+Sessions survive process restarts. A session created in one `ox1337claw acp` invocation can be loaded or resumed in a later one, as long as the same `workspace_dir` is in use (and therefore the same `acp-sessions.db` file).
 
 Sessions are not automatically deleted. `session/close` removes the live owner but retains ACP history so the session can be loaded or resumed.
 
@@ -358,7 +358,7 @@ Returns `SESSION_NOT_FOUND` (`-32000`) if the session is not currently active (i
 
 `default_agent` is consulted when `session/new` omits `agentAlias` and more than one agent is configured; if it is absent and exactly one `[agents.<alias>]` entry exists, that agent is auto-selected.
 
-When running `zeroclaw acp` as a subprocess, the command starts the server unconditionally. Add `--agent <alias>` when a launcher entry should default alias-less new sessions to one configured agent without modifying `[acp].default_agent`. When running as a daemon, the gateway exposes ACP over WebSocket at `/acp` with no additional config required. Gateway clients may append `?agent=<alias>` to that URL so each configured agent can be addressed from a spec-vanilla one-agent-per-endpoint client; authentication (`Authorization`, `Sec-WebSocket-Protocol`, or `?token=`) is enforced before the connection is upgraded, and the query parameter grants no access beyond selecting among already-configured agents.
+When running `ox1337claw acp` as a subprocess, the command starts the server unconditionally. Add `--agent <alias>` when a launcher entry should default alias-less new sessions to one configured agent without modifying `[acp].default_agent`. When running as a daemon, the gateway exposes ACP over WebSocket at `/acp` with no additional config required. Gateway clients may append `?agent=<alias>` to that URL so each configured agent can be addressed from a spec-vanilla one-agent-per-endpoint client; authentication (`Authorization`, `Sec-WebSocket-Protocol`, or `?token=`) is enforced before the connection is upgraded, and the query parameter grants no access beyond selecting among already-configured agents.
 
 ## Running
 
@@ -369,10 +369,10 @@ When running `zeroclaw acp` as a subprocess, the command starts the server uncon
 #### sh
 
 ```sh
-zeroclaw acp
+ox1337claw acp
 
 # Default alias-less new sessions to one agent for this process only.
-zeroclaw acp --agent fable
+ox1337claw acp --agent fable
 ```
 
 </div>
@@ -381,28 +381,28 @@ The binary reads stdin, writes stdout, exits on EOF.
 
 **Via the daemon gateway (remote or same-host):**
 
-Start the daemon normally. The gateway always exposes ACP over WebSocket at `/acp`, no extra config flag is required. Clients connect directly: for multi-agent installs, use a URL such as `ws://127.0.0.1:8080/acp?agent=myagent` so `session/new` can omit `agentAlias`, or through `zeroclaw-acp-bridge`, which bridges the stdio ACP protocol to the gateway WebSocket:
+Start the daemon normally. The gateway always exposes ACP over WebSocket at `/acp`, no extra config flag is required. Clients connect directly: for multi-agent installs, use a URL such as `ws://127.0.0.1:8080/acp?agent=myagent` so `session/new` can omit `agentAlias`, or through `0x1337claw-acp-bridge`, which bridges the stdio ACP protocol to the gateway WebSocket:
 
 <div class="os-tabs-src">
 
 #### sh
 
 ```sh
-zeroclaw-acp-bridge
+0x1337claw-acp-bridge
 ```
 
 </div>
 
-The bridge reads the gateway address and auth token from the same config as the daemon. When the daemon runs with a non-default config directory (e.g. `--config-dir /tmp/zeroclaw`), point the bridge at the same directory:
+The bridge reads the gateway address and auth token from the same config as the daemon. When the daemon runs with a non-default config directory (e.g. `--config-dir /tmp/ox1337claw`), point the bridge at the same directory:
 
 <div class="os-tabs-src">
 
 #### sh
 
 ```sh
-zeroclaw-acp-bridge --config-dir /tmp/zeroclaw
+0x1337claw-acp-bridge --config-dir /tmp/ox1337claw
 # or equivalently:
-zeroclaw-acp-bridge --config-dir=/tmp/zeroclaw
+0x1337claw-acp-bridge --config-dir=/tmp/ox1337claw
 ```
 
 </div>
@@ -463,12 +463,12 @@ This separation ensures that ephemeral coding-assist conversations do not pollut
 
 ## Code reference
 
-- ACP server: `crates/zeroclaw-channels/src/orchestrator/acp_server.rs`
-- ACP back-channel: `crates/zeroclaw-channels/src/acp_channel.rs`
-- Session store (SQLite): `crates/zeroclaw-infra/src/acp_session_store.rs`
-- Gateway ACP-over-WebSocket endpoint: `crates/zeroclaw-gateway/src/acp.rs`
-- Per-session path enforcement: `crates/zeroclaw-config/src/policy.rs` (`SecurityPolicy::from_config`), `crates/zeroclaw-runtime/src/agent/agent.rs` (`from_config_with_session_cwd_and_mcp`)
-- OS-level sandbox detection/backends: `crates/zeroclaw-security/src/security/detect.rs`, `landlock.rs`, `bubblewrap.rs`, `seatbelt.rs`
+- ACP server: `crates/ox1337claw-channels/src/orchestrator/acp_server.rs`
+- ACP back-channel: `crates/ox1337claw-channels/src/acp_channel.rs`
+- Session store (SQLite): `crates/ox1337claw-infra/src/acp_session_store.rs`
+- Gateway ACP-over-WebSocket endpoint: `crates/ox1337claw-gateway/src/acp.rs`
+- Per-session path enforcement: `crates/ox1337claw-config/src/policy.rs` (`SecurityPolicy::from_config`), `crates/ox1337claw-runtime/src/agent/agent.rs` (`from_config_with_session_cwd_and_mcp`)
+- OS-level sandbox detection/backends: `crates/ox1337claw-security/src/security/detect.rs`, `landlock.rs`, `bubblewrap.rs`, `seatbelt.rs`
 
 ## See also
 

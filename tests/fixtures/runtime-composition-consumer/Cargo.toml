@@ -6,9 +6,9 @@ license.workspace = true
 publish = false
 
 [dev-dependencies]
-zeroclaw-kernel.workspace = true
-zeroclaw-api.workspace = true
-zeroclaw-config.workspace = true
+ox1337claw-kernel.workspace = true
+ox1337claw-api.workspace = true
+ox1337claw-config.workspace = true
 anyhow = "1.0"
 async-trait = "0.1"
 serde_json = "1.0"

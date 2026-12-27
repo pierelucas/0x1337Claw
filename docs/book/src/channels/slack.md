@@ -65,8 +65,8 @@ the config failing to load.
 ### 6. Invite the bot and test
 
 In Slack, go to a channel and type `/invite @YourBotName`. Then send a message
-or @-mention the bot. Start ZeroClaw (`zeroclaw service restart` or
-`zeroclaw daemon`) and it should reply. If not, see
+or @-mention the bot. Start ZeroClaw (`ox1337claw service restart` or
+`ox1337claw daemon`) and it should reply. If not, see
 [Troubleshooting](#troubleshooting).
 
 ## Configuration

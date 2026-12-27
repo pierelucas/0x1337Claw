@@ -7,5 +7,5 @@ fn main() {
              accounts. Drop the feature from your build; it will be removed in a future release."
         );
     }
-    zeroclaw_buildinfo::emit();
+    ox1337claw_buildinfo::emit();
 }

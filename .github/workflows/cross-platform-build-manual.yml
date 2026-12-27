@@ -428,25 +428,25 @@ jobs:
         include:
           - os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
-            artifact: zeroclaw
+            artifact: ox1337claw
             ext: tar.gz
           - os: ubuntu-22.04
             target: aarch64-unknown-linux-gnu
-            artifact: zeroclaw
+            artifact: ox1337claw
             ext: tar.gz
             cross_compiler: gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
             linker_env: CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER
             linker: aarch64-linux-gnu-gcc
           - os: ubuntu-22.04
             target: armv7-unknown-linux-gnueabihf
-            artifact: zeroclaw
+            artifact: ox1337claw
             ext: tar.gz
             cross_compiler: gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf
             linker_env: CARGO_TARGET_ARMV7_UNKNOWN_LINUX_GNUEABIHF_LINKER
             linker: arm-linux-gnueabihf-gcc
           - os: ubuntu-22.04
             target: arm-unknown-linux-gnueabihf
-            artifact: zeroclaw
+            artifact: ox1337claw
             ext: tar.gz
             cross_compiler: gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf
             linker_env: CARGO_TARGET_ARM_UNKNOWN_LINUX_GNUEABIHF_LINKER
@@ -791,7 +791,7 @@ jobs:
           test -n "$FEATURES"
           target="${{ matrix.target }}"
           python3 scripts/ci/verify_release_archive.py manifest \
-            --binary "target/$target/release/zeroclaw" \
+            --binary "target/$target/release/ox1337claw" \
             --companion "target/$target/release/zerocode" \
             --companion "target/$target/release/zerorelay" \
             --web-dist web/dist --source "$GITHUB_SHA" --target "$target" \
@@ -799,7 +799,7 @@ jobs:
             --features "$FEATURES" --output archive-evidence/input-manifest.json
           mkdir -p archive-evidence/abi
           compiler="${{ matrix.linker || 'gcc' }}"
-          for name in zeroclaw zerocode zerorelay; do
+          for name in ox1337claw zerocode zerorelay; do
             binary="target/$target/release/$name"
             {
               sha256sum "$binary"
@@ -822,10 +822,10 @@ jobs:
           set -euo pipefail
           target="${{ matrix.target }}"
           bash scripts/ci/package_release_archive.sh "$target" "${{ matrix.artifact }}" "${{ matrix.ext }}" "$RUNNER_OS"
-          extract_dir="$(mktemp -d "$RUNNER_TEMP/zeroclaw-archive-check.XXXXXX")"
+          extract_dir="$(mktemp -d "$RUNNER_TEMP/ox1337claw-archive-check.XXXXXX")"
           trap 'rm -rf -- "$extract_dir"' EXIT
           python3 scripts/ci/verify_release_archive.py verify \
-            --archive "zeroclaw-$target.tar.gz" --manifest archive-evidence/input-manifest.json \
+            --archive "ox1337claw-$target.tar.gz" --manifest archive-evidence/input-manifest.json \
             --extract-dir "$extract_dir" --expected-source "$GITHUB_SHA" --expected-target "$target" \
             --expected-run "$GITHUB_RUN_ID" --expected-attempt "$GITHUB_RUN_ATTEMPT" \
             --evidence archive-evidence/validation.json
@@ -852,16 +852,16 @@ jobs:
           assert {name[len("web/dist/"):]: value for name, value in manifest["files"].items() if name.startswith("web/dist/")} == web["files"]
           assert manifest["features"] == os.environ["QUALIFICATION_FEATURES"] and manifest["features"]
           observations = {}
-          for name in ("zeroclaw", "zerocode", "zerorelay"):
+          for name in ("ox1337claw", "zerocode", "zerorelay"):
               observations[name] = {"input": manifest["files"][name], "output": record(pathlib.Path("archive-evidence/abi") / (name + ".txt"))}
-          receipt = {"binding": binding, "role": "build", "target": target, "features": manifest["features"], "manifest": record(manifest_path), "web_receipt": record(web_path), "archive": record(pathlib.Path("zeroclaw-" + target + ".tar.gz")), "validation": record(pathlib.Path("archive-evidence/validation.json")), "observations": observations, "cache": {"shared_key": "build", "prefix_key": "ubuntu-22.04-" + target, "save_if": False, "hit": os.environ["QUALIFICATION_CACHE_HIT"], "cargo_incremental": os.environ["CARGO_INCREMENTAL"]}}
+          receipt = {"binding": binding, "role": "build", "target": target, "features": manifest["features"], "manifest": record(manifest_path), "web_receipt": record(web_path), "archive": record(pathlib.Path("ox1337claw-" + target + ".tar.gz")), "validation": record(pathlib.Path("archive-evidence/validation.json")), "observations": observations, "cache": {"shared_key": "build", "prefix_key": "ubuntu-22.04-" + target, "save_if": False, "hit": os.environ["QUALIFICATION_CACHE_HIT"], "cargo_incremental": os.environ["CARGO_INCREMENTAL"]}}
           pathlib.Path("archive-evidence/qualification.json").write_text(json.dumps(receipt, sort_keys=True, indent=2) + "\n")
           PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: stable-gnu-ubuntu22-archive-${{ matrix.target }}
           path: |
-            zeroclaw-${{ matrix.target }}.tar.gz
+            ox1337claw-${{ matrix.target }}.tar.gz
             archive-evidence/
           if-no-files-found: error
           retention-days: 7
@@ -912,14 +912,14 @@ jobs:
           set -euo pipefail
           mkdir -p native
           target="${{ matrix.target }}"
-          extract_dir="$(mktemp -d "$RUNNER_TEMP/zeroclaw-archive-smoke.XXXXXX")"
+          extract_dir="$(mktemp -d "$RUNNER_TEMP/ox1337claw-archive-smoke.XXXXXX")"
           python3 scripts/ci/verify_release_archive.py verify \
-            --archive "archive/zeroclaw-$target.tar.gz" --manifest archive/archive-evidence/input-manifest.json \
+            --archive "archive/ox1337claw-$target.tar.gz" --manifest archive/archive-evidence/input-manifest.json \
             --extract-dir "$extract_dir" --expected-source "$GITHUB_SHA" --expected-target "$target" \
             --expected-run "$GITHUB_RUN_ID" --expected-attempt "$GITHUB_RUN_ATTEMPT" \
             --evidence native/archive-validation.json
-          printf 'binary=%s\n' "$extract_dir/zeroclaw" >> "$GITHUB_OUTPUT"
-          printf 'archive=%s\n' "archive/zeroclaw-$target.tar.gz" >> "$GITHUB_OUTPUT"
+          printf 'binary=%s\n' "$extract_dir/ox1337claw" >> "$GITHUB_OUTPUT"
+          printf 'archive=%s\n' "archive/ox1337claw-$target.tar.gz" >> "$GITHUB_OUTPUT"
       - name: Verify same-run fixture inputs
         shell: bash
         run: |
@@ -977,7 +977,7 @@ jobs:
           assert subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() == os.environ["GITHUB_SHA"]
           binding = {"source": os.environ["GITHUB_SHA"], "tree": subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], text=True).strip(), "run": int(os.environ["GITHUB_RUN_ID"]), "attempt": int(os.environ["GITHUB_RUN_ATTEMPT"]), "profile": "stable-gnu-ubuntu22"}
           target = os.environ["QUALIFICATION_TARGET"]
-          receipt = {"binding": binding, "role": "native", "target": target, "runner_os": os.environ["RUNNER_OS"], "runner_arch": os.environ["RUNNER_ARCH"], "manifest": record(pathlib.Path("archive/archive-evidence/input-manifest.json")), "archive": record(pathlib.Path("archive/zeroclaw-" + target + ".tar.gz")), "fixtures_receipt": record(pathlib.Path("fixture-receipt/qualification-fixtures.json")), "validation": record(pathlib.Path("native/archive-validation.json")), "provider_log": record(pathlib.Path("native/provider-tests.log")), "smoke_evidence": record(pathlib.Path("native/plugin-smoke.md"))}
+          receipt = {"binding": binding, "role": "native", "target": target, "runner_os": os.environ["RUNNER_OS"], "runner_arch": os.environ["RUNNER_ARCH"], "manifest": record(pathlib.Path("archive/archive-evidence/input-manifest.json")), "archive": record(pathlib.Path("archive/ox1337claw-" + target + ".tar.gz")), "fixtures_receipt": record(pathlib.Path("fixture-receipt/qualification-fixtures.json")), "validation": record(pathlib.Path("native/archive-validation.json")), "provider_log": record(pathlib.Path("native/provider-tests.log")), "smoke_evidence": record(pathlib.Path("native/plugin-smoke.md"))}
           pathlib.Path("native/qualification.json").write_text(json.dumps(receipt, sort_keys=True, indent=2) + "\n")
           PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -1054,7 +1054,7 @@ jobs:
               evidence = root / "archive-evidence"
               manifest_path = evidence / "input-manifest.json"
               manifest, receipt = read(manifest_path), read(evidence / "qualification.json")
-              archive = root / ("zeroclaw-" + target + ".tar.gz")
+              archive = root / ("ox1337claw-" + target + ".tar.gz")
               assert receipt["binding"] == binding and receipt["role"] == "build" and receipt["target"] == target
               assert receipt["manifest"] == record(manifest_path) and receipt["archive"] == record(archive)
               assert receipt["validation"] == record(evidence / "validation.json") and receipt["web_receipt"] == record(web_path)
@@ -1062,7 +1062,7 @@ jobs:
               assert {name[len("web/dist/"):]: value for name, value in manifest["files"].items() if name.startswith("web/dist/")} == web["files"]
               assert receipt["cache"]["shared_key"] == "build" and receipt["cache"]["prefix_key"] == "ubuntu-22.04-" + target
               assert receipt["cache"]["save_if"] is False and receipt["cache"]["cargo_incremental"] == "0"
-              assert set(receipt["observations"]) == {"zeroclaw", "zerocode", "zerorelay"}
+              assert set(receipt["observations"]) == {"ox1337claw", "zerocode", "zerorelay"}
               for name, observation in receipt["observations"].items():
                   assert observation["input"] == manifest["files"][name]
                   assert observation["output"] == record(evidence / "abi" / (name + ".txt"))
@@ -1079,7 +1079,7 @@ jobs:
               assert receipt["binding"] == binding and receipt["role"] == "native" and receipt["target"] == target
               assert receipt["runner_os"] == "Linux" and receipt["runner_arch"] == arch
               assert receipt["manifest"] == record(archive_root / "archive-evidence/input-manifest.json")
-              assert receipt["archive"] == record(archive_root / ("zeroclaw-" + target + ".tar.gz"))
+              assert receipt["archive"] == record(archive_root / ("ox1337claw-" + target + ".tar.gz"))
               assert receipt["fixtures_receipt"] == record(fixture_path)
               assert receipt["validation"] == record(root / "archive-validation.json")
               assert receipt["provider_log"] == record(root / "provider-tests.log") and receipt["smoke_evidence"] == record(root / "plugin-smoke.md")

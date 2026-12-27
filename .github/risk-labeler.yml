@@ -3,10 +3,10 @@
     {
       "changed-files": {
         "any-glob-to-any-file": [
-          "crates/zeroclaw-security/src/security/**",
-          "crates/zeroclaw-security/src/approval/**",
+          "crates/ox1337claw-security/src/security/**",
+          "crates/ox1337claw-security/src/approval/**",
           "src/trust/**",
-          "crates/zeroclaw-providers/src/auth/**",
+          "crates/ox1337claw-providers/src/auth/**",
           "wit/**",
           ".cargo/**",
           "rust-toolchain",

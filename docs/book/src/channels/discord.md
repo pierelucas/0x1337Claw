@@ -58,7 +58,7 @@ The bot now shows up in your member list (offline until you start ZeroClaw).
 
 ### 5. Start and test
 
-Start ZeroClaw (`zeroclaw service restart` or `zeroclaw daemon`), then send a
+Start ZeroClaw (`ox1337claw service restart` or `ox1337claw daemon`), then send a
 message in a channel the bot can see. It should reply. If it doesn't, jump to
 [Troubleshooting](#troubleshooting).
 
@@ -146,11 +146,11 @@ messages only; the built-in channel remains the default.
 
 ### What you need
 
-- A `zeroclaw` binary whose plugin host compiles `.wasm` components, that is,
+- A `ox1337claw` binary whose plugin host compiles `.wasm` components, that is,
   one built with the `plugins-wasm-cranelift` feature (see
   [build features](../developing/plugin-protocol.md#build-features)). On a
-  binary without the plugin host, the `zeroclaw plugin` command does not
-  exist. `zeroclaw plugin install` checks that the package loads on this host
+  binary without the plugin host, the `ox1337claw plugin` command does not
+  exist. `ox1337claw plugin install` checks that the package loads on this host
   before it installs anything.
 - The bot from the [Quickstart](#quickstart): its token, the **Message Content
   Intent** switched on, and the bot invited to your server.
@@ -169,7 +169,7 @@ Pick an alias for the instance, here `main`, and install the package bound to
 it:
 
 ```sh
-zeroclaw plugin install discord --channel-alias main --egress declared
+ox1337claw plugin install discord --channel-alias main --egress declared
 ```
 
 The command downloads `discord` from the registry, verifies it, writes a
@@ -182,7 +182,7 @@ instead, the instance has no network reach until you grant it.
 If the package is already installed, bind the alias on its own:
 
 ```sh
-zeroclaw plugin bind discord --channel-alias main --egress declared
+ox1337claw plugin bind discord --channel-alias main --egress declared
 ```
 
 [Binding a channel instance](../plugins/index.md#binding-a-channel-instance)
@@ -191,27 +191,27 @@ describes both commands and the report they print.
 The instance keeps its settings under a key derived from the package, the
 `channel` capability, and the alias. For the alias `main` the key is
 `zpi1_WyJkaXNjb3JkIiwiY2hhbm5lbCIsIm1haW4iXQ`, and
-`zeroclaw plugin info discord` prints the key of every bound alias.
+`ox1337claw plugin info discord` prints the key of every bound alias.
 
 ### 2. Set the bot token
 
 The token is a secret. Leave the value off the command line and
-`zeroclaw config set` prompts for it without echo and stores it encrypted:
+`ox1337claw config set` prompts for it without echo and stores it encrypted:
 
 ```sh
-zeroclaw config set plugins.entries.zpi1_WyJkaXNjb3JkIiwiY2hhbm5lbCIsIm1haW4iXQ.config.bot_token
+ox1337claw config set plugins.entries.zpi1_WyJkaXNjb3JkIiwiY2hhbm5lbCIsIm1haW4iXQ.config.bot_token
 ```
 
 The other settings sit beside the token under `.config.` and are optional:
 `guild_ids` and `channel_ids` narrow where the bot listens (see
 [Narrowing where the bot listens](#narrowing-where-the-bot-listens)), and
 `mention_only` and `listen_to_bots` take `true` or `false`. ZeroClaw stores
-every plugin setting encrypted, so `zeroclaw config set` prompts for each one
+every plugin setting encrypted, so `ox1337claw config set` prompts for each one
 as it does for the token; pass `--no-interactive` to give a setting that is not
 secret on the command line. Set a list as JSON text:
 
 ```sh
-zeroclaw config set --no-interactive plugins.entries.zpi1_WyJkaXNjb3JkIiwiY2hhbm5lbCIsIm1haW4iXQ.config.channel_ids '["123456789012345678"]'
+ox1337claw config set --no-interactive plugins.entries.zpi1_WyJkaXNjb3JkIiwiY2hhbm5lbCIsIm1haW4iXQ.config.channel_ids '["123456789012345678"]'
 ```
 
 ### 3. Turn it on and route it to an agent
@@ -220,7 +220,7 @@ Binding never turns on the plugin system and never assigns the instance to an
 agent. Turn the plugin system on:
 
 ```sh
-zeroclaw config set plugins.enabled true
+ox1337claw config set plugins.enabled true
 ```
 
 Then add `plugin.main` to the `channels` list of the agent that should answer,
@@ -238,11 +238,11 @@ external_peers = ["111111111111111111"]
 
 The plugin reports each sender by numeric user ID, and a plugin channel
 matches senders exactly, so list user IDs, not usernames. Restart ZeroClaw
-(`zeroclaw service restart`) to start the instance.
+(`ox1337claw service restart`) to start the instance.
 
 ### 4. Check that it runs
 
-- `zeroclaw plugin info discord` reports whether the package loads on this
+- `ox1337claw plugin info discord` reports whether the package loads on this
   host, prints the instance key, and lists anything the instance still needs
   before it can start.
 - At startup, the daemon's channel list includes `plugin.main`, and the
@@ -253,11 +253,11 @@ matches senders exactly, so list user IDs, not usernames. Restart ZeroClaw
   bot is connected to Discord is a message from an admitted user reaching the
   agent and the agent's reply appearing in Discord.
 - A message from an admitted user is logged as `channel inbound message` with
-  `zeroclaw.channel = plugin.main`. A message from anyone else is dropped and
+  `ox1337claw.channel = plugin.main`. A message from anyone else is dropped and
   logged with `error_key = plugin_channel_sender_denied`.
 - A connection to a host outside the grant is refused. A refused HTTP request
   is logged with `error_key = plugin_egress_denied`, the refused host, and the
-  `zeroclaw config set` command that grants it. A refused gateway connection
+  `ox1337claw config set` command that grants it. A refused gateway connection
   is not logged yet, so a bot that stays offline after a change to
   `egress_hosts` has most likely lost `*.discord.gg`.
 

@@ -56,7 +56,7 @@ Preview the announcement text for any published tag without posting:
 ```bash
 gh workflow run tweet-release.yml -f release_tag=vX.Y.Z -f dry_run=true
 gh workflow run discord-release.yml -f release_tag=vX.Y.Z -f dry_run=true
-gh workflow run reddit-release.yml --ref master -f community=zeroclaw -f release_tag=vX.Y.Z -f dry_run=true
+gh workflow run reddit-release.yml --ref master -f community=ox1337claw -f release_tag=vX.Y.Z -f dry_run=true
 gh workflow run reddit-release.yml --ref master -f community=zeroclawlabs -f release_tag=vX.Y.Z -f dry_run=true
 ```
 
@@ -76,7 +76,7 @@ the release workflow builds per target with its pinned toolchain and target
 flags, so state the measuring target triple next to the table.
 
 `scripts/ci/binary_size_report.sh` runs on Linux or macOS and needs Python 3.11
-or newer. Its `measure` command builds the `zeroclaw` binary of each `zeroclaw`
+or newer. Its `measure` command builds the `ox1337claw` binary of each `ox1337claw`
 policy profile in `dev/ci/dependency-footprint.toml` with the `release` Cargo
 profile. For each policy profile the report records the binary's bytes,
 SHA-256, and path, the target triple, and the resolved features. The report
@@ -91,11 +91,11 @@ account, and keep the reports outside both checkouts, because an untracked
 file inside a checkout marks its next measurement as dirty:
 
 ```sh
-git worktree add ../zeroclaw-vPREV vPREV
-./scripts/ci/binary_size_report.sh measure --repo-root ../zeroclaw-vPREV \
+git worktree add ../ox1337claw-vPREV vPREV
+./scripts/ci/binary_size_report.sh measure --repo-root ../ox1337claw-vPREV \
   --profile foundation --profile agent-runtime \
   --profile root-default --profile standard-distribution \
-  --target-dir ../zeroclaw-vPREV/target-size --output ../size-vPREV.json
+  --target-dir ../ox1337claw-vPREV/target-size --output ../size-vPREV.json
 ./scripts/ci/binary_size_report.sh measure \
   --profile foundation --profile agent-runtime \
   --profile root-default --profile standard-distribution \
@@ -108,7 +108,7 @@ These commands measure the four policy profiles that describe what users run:
 `foundation` (`--no-default-features`), `agent-runtime`, `root-default` (the
 Cargo defaults a source build gets), and `standard-distribution` (the feature
 set of the release archives). Without `--profile`, `measure` builds every
-`zeroclaw` policy profile, including `ci-all` and `hardware-probe`, which are
+`ox1337claw` policy profile, including `ci-all` and `hardware-probe`, which are
 CI and hardware aggregates rather than shipped builds. Pass `--target <triple>`
 to build for another target. Without it, `measure` resolves the
 `standard-distribution` features for the host triple, so the per-target
@@ -130,7 +130,7 @@ account, from the same shell environment.
 
 `measure` refuses to start a build when `RUSTC` or `CARGO_BUILD_RUSTC` is set,
 when a `CARGO_PROFILE_RELEASE_*` variable overrides the `release` Cargo
-profile, when a selected policy profile does not build the `zeroclaw`
+profile, when a selected policy profile does not build the `ox1337claw`
 package, or when a policy profile's target directory is inside the checkout
 but not ignored by Git. After each build it refuses a binary that Cargo reports
 at a different path than expected, for example when `CARGO_BUILD_TARGET` or a
@@ -152,7 +152,7 @@ changelog:
 
 ```sh
 rm -rf target-size
-git worktree remove ../zeroclaw-vPREV
+git worktree remove ../ox1337claw-vPREV
 ```
 
 For the full target matrix, the job summary of the Cross-Platform Build
@@ -177,12 +177,12 @@ Bump `workspace.package.version` in the workspace `Cargo.toml`, then run the two
 This updates README badges, the Tauri config, and workflow description
 examples, then regenerates every spec-driven install surface via
 `cargo generate installers`: install.sh, setup.bat, `dist/aur/PKGBUILD`,
-`dist/aur/.SRCINFO`, `dist/scoop/zeroclaw.json`, `flake.nix`, the Dockerfile/Containerfile feature
+`dist/aur/.SRCINFO`, `dist/scoop/ox1337claw.json`, `flake.nix`, the Dockerfile/Containerfile feature
 sets, `dev/ci/docker-tags.toml`, `docs/book/src/_snippets/install.md`, the Unix
 fast-path blocks in README/platform docs, and the Windows prebuilt block in
 `docs/book/src/setup/windows.md`.
 Version, feature, and application-packaging values come from `Cargo.toml` and
-`[package.metadata.zeroclaw]`; the four stable installation routes come from
+`[package.metadata.ox1337claw]`; the four stable installation routes come from
 typed contracts in `xtask/src/generate/spec.rs`. The bump keeps these surfaces
 in step automatically, so never hand-edit a generated region. Live release
 availability remains hand-authored and is not inferred by the generator. This
@@ -241,7 +241,7 @@ Then run the release wrapper:
 
 `refresh-translations.sh` reads the version from `Cargo.toml` (nothing typed by
 hand), runs the translation pass, commits and pushes the catalogues to the
-[`zeroclaw-labs/zeroclaw-docs-translations`](https://github.com/zeroclaw-labs/zeroclaw-docs-translations)
+[`ox1337claw-labs/ox1337claw-docs-translations`](https://github.com/ox1337claw-labs/ox1337claw-docs-translations)
 submodule, cuts the `v{version}` tag there, and stages the main-repo gitlink
 pinned to that tag. It initialises the submodule if it is not already checked
 out. Run it after `bump-version.sh` so the `Cargo.toml` version it reads is the
@@ -511,7 +511,7 @@ standard PR off master.
 Go to:
 
 ```
-https://github.com/zeroclaw-labs/zeroclaw/actions/workflows/release-stable-manual.yml
+https://github.com/ox1337claw-labs/ox1337claw/actions/workflows/release-stable-manual.yml
 ```
 
 Click **Run workflow**. Fill in:
@@ -633,7 +633,7 @@ Once `publish` completes, confirm:
 [ ] Release notes are non-empty
 [ ] SHA256SUMS asset is present and non-empty
 [ ] Both SPDX and CycloneDX SBOM assets are present
-[ ] Exactly one zeroclaw-vX.Y.Z-verification.tar.gz asset is present
+[ ] Exactly one ox1337claw-vX.Y.Z-verification.tar.gz asset is present
 [ ] No loose *.bundle, *.attestation.jsonl, or *.intoto.jsonl assets are present
 [ ] At least one binary archive is downloadable (spot-check linux x86_64)
 [ ] Every Plugin Smoke leg is green; each step summary carries its check table
@@ -861,7 +861,7 @@ under-scoped. Rotate the token per
 then dispatch Scoop Bucket Canary to confirm the fix without writing to the
 bucket. Rerun the Scoop publisher with `dry_run: false` and confirm the bucket
 landed the new version. Bucket-side Excavator recovery remains pending on
-`zeroclaw-labs/scoop-zeroclaw#1`, repository workflow write permission, and a
+`ox1337claw-labs/scoop-ox1337claw#1`, repository workflow write permission, and a
 maintainer smoke test; do not wait for it to repair a release until those steps
 are complete.
 

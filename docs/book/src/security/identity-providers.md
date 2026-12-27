@@ -2,13 +2,13 @@
 
 ZeroClaw signs people in through OpenID Connect, and it is strict about the access token a provider issues. Most providers need settings changed, and some don't work yet. This page lists what a provider needs, the providers tested with v0.9.0 pre-release builds, the ones known not to work yet, and the current limitations. Only the providers under [Tested providers](#tested-providers) are known to work. To configure a provider, see [OIDC](./authentication.md#oidc) and [Dashboard sign-in](./authentication.md#dashboard-sign-in).
 
-The daemon verifies every access token with the same rules, whether it arrives through dashboard sign-in or from a native client (`zerocode`, or a token from `zeroclaw oidc login`), so a provider whose access token is refused is refused everywhere. `zeroclaw oidc login` and `zeroclaw oidc token` only fetch a token and print it. A sign-in that succeeds there doesn't show that the daemon accepts the token.
+The daemon verifies every access token with the same rules, whether it arrives through dashboard sign-in or from a native client (`zerocode`, or a token from `ox1337claw oidc login`), so a provider whose access token is refused is refused everywhere. `ox1337claw oidc login` and `ox1337claw oidc token` only fetch a token and print it. A sign-in that succeeds there doesn't show that the daemon accepts the token.
 
 ## What a provider needs
 
 - **Discovery.** `<issuer>/.well-known/openid-configuration` must name exactly the configured `issuer`, trailing slash included.
-- **PKCE with S256, for browser sign-in.** Dashboard sign-in, `zeroclaw oidc login --browser` and the gateway's browser enrollment need the discovery document to list `S256` in `code_challenge_methods_supported`. They refuse an issuer that leaves the field out, because a missing field means no PKCE, and `plain` is never accepted. The device grant and `client_credentials` don't read this field.
-- **The device grant, for `zerocode` and `zeroclaw oidc login`.** `zerocode`, and `zeroclaw oidc login` without `--browser`, sign in with the Device Authorization Grant (RFC 8628), so the provider must offer it and list `device_authorization_endpoint` in discovery. Dashboard sign-in doesn't use it.
+- **PKCE with S256, for browser sign-in.** Dashboard sign-in, `ox1337claw oidc login --browser` and the gateway's browser enrollment need the discovery document to list `S256` in `code_challenge_methods_supported`. They refuse an issuer that leaves the field out, because a missing field means no PKCE, and `plain` is never accepted. The device grant and `client_credentials` don't read this field.
+- **The device grant, for `zerocode` and `ox1337claw oidc login`.** `zerocode`, and `ox1337claw oidc login` without `--browser`, sign in with the Device Authorization Grant (RFC 8628), so the provider must offer it and list `device_authorization_endpoint` in discovery. Dashboard sign-in doesn't use it.
 - **An access token ZeroClaw can verify,** through one of the two `validation` modes:
   - `jwks`: an RFC 9068 JWT access token, with the header `typ` `at+jwt` (or `application/at+jwt`), signed with RS256 or ES256. It must carry `iss`, `aud`, `exp`, `iat` and `jti`, and name its client in `client_id` (for a person's token, `azp` is accepted instead). Every key in the issuer's key set needs its own `kid`. By default a JWT typed `JWT` or with no `typ`, which is what many providers issue, is refused, because it can't be told apart from an ID token.
     - **Untyped access tokens.** Set `require_at_jwt = false` to accept a header with no `typ` or `typ` `JWT`. Such a token's `aud` must be exactly the configured `audience`: one string, or an array holding only that value. `audience` must also be an API identifier that no client signs in as: not the entry's `client_id`, not a declared client, and not a client of another entry for the same issuer. Configuration that breaks this rule is refused. An ID token must name the client it was issued to in `aud`, and it may list other audiences too, so the two rules together keep ID tokens out. You must also make sure nobody signs in at the provider *as* the API registration itself, which ZeroClaw can't check. Any other header `typ`, a `nonce`, an `events` claim (which marks a security event token such as a back-channel logout token), and non-access purpose markers are still refused.
@@ -20,12 +20,12 @@ The daemon verifies every access token with the same rules, whether it arrives t
 - **Nothing that marks it as another kind of token.** In either mode, the token (or the introspection answer) must not carry a `nonce` claim. A `typ` or `token_use` claim, if present, must name an access token: `typ` `Bearer` or `at+jwt`, and `token_use` exactly `access`.
 - **The audience.** The access token's `aud` must contain the configured `audience`.
 - **Roles or groups in the token.** The values at `claim_path` must be in the access token (or the introspection answer). ZeroClaw requests only `openid` unless the entry sets `scopes` (for the device grant and browser sign-in) or `service_scopes` (for `client_credentials`), so a provider that releases groups only for another scope needs that scope listed there. Otherwise, map people one by one, for example with `claim_path = "sub"`.
-- **Client authentication by request.** The authorization-code exchange (dashboard sign-in, `zeroclaw oidc login --browser` and the gateway's browser enrollment) sends the `client_secret` in the form body (`client_secret_post`). Introspection, the device grant and `client_credentials` send it with HTTP Basic (`client_secret_basic`). A provider that accepts only the method registered for a client may need a separate `[oidc.<alias>]` entry and client for the device grant or `client_credentials`. Dashboard sign-in with `introspection` can't be split that way: one client makes both the exchange and the introspection call, so it has to accept both methods.
+- **Client authentication by request.** The authorization-code exchange (dashboard sign-in, `ox1337claw oidc login --browser` and the gateway's browser enrollment) sends the `client_secret` in the form body (`client_secret_post`). Introspection, the device grant and `client_credentials` send it with HTTP Basic (`client_secret_basic`). A provider that accepts only the method registered for a client may need a separate `[oidc.<alias>]` entry and client for the device grant or `client_credentials`. Dashboard sign-in with `introspection` can't be split that way: one client makes both the exchange and the introspection call, so it has to accept both methods.
 - **Access-token lifetime.** Browser dashboard sign-in does not use refresh tokens, so a dashboard client needs a working-session access-token lifetime (such as one to eight hours) before users sign in again. For device-bound clients (`zerocode`) with `[oidc.<alias>] device_refresh = true` and `[secrets] encrypt = true`, keep access tokens short (for example, five to fifteen minutes) and let the IdP's refresh and session lifetime govern the device session; ZeroClaw never requests `offline_access` implicitly.
 
 ## Tested providers
 
-Each provider below signed in an administrator and a member account through dashboard sign-in, with the profiles their claims map to. On the bearer path, the same provider's ID token, refresh token, and an access token issued to another of its clients were each refused. The tests ran against v0.9.0 pre-release builds in October and November 2026. Keycloak was tested with the gateway on plain HTTP and on its own TLS listener, and with `zerocode` and `zeroclaw oidc login`. Zitadel and Authelia were tested with dashboard sign-in only. Pocket ID was tested in December 2026 with dashboard sign-in only, with one account. Its refusals of other tokens are covered only by unit tests that reproduce its introspection answers.
+Each provider below signed in an administrator and a member account through dashboard sign-in, with the profiles their claims map to. On the bearer path, the same provider's ID token, refresh token, and an access token issued to another of its clients were each refused. The tests ran against v0.9.0 pre-release builds in October and November 2026. Keycloak was tested with the gateway on plain HTTP and on its own TLS listener, and with `zerocode` and `ox1337claw oidc login`. Zitadel and Authelia were tested with dashboard sign-in only. Pocket ID was tested in December 2026 with dashboard sign-in only, with one account. Its refusals of other tokens are covered only by unit tests that reproduce its introspection answers.
 
 | Provider | Version tested | `validation` |
 |---|---|---|
@@ -65,7 +65,7 @@ Each provider below signed in an administrator and a member account through dash
 
 ### Pocket ID
 
-- Create a confidential client with PKCE, for example `zeroclaw`, with the callback URL `<dashboard origin>/oidc/callback`.
+- Create a confidential client with PKCE, for example `ox1337claw`, with the callback URL `<dashboard origin>/oidc/callback`.
 - Use `validation = "introspection"`, and set `client_id` and `audience` to that client. List it in `interactive_clients`. Pocket ID's introspection answer has no `token_type`, so ZeroClaw accepts it only for the entry's own sign-in token (see [Answers without `token_type`](#what-a-provider-needs)).
 - Pocket ID adds its own issuer to the `aud` of access tokens granted `openid` or another identity scope, so the answer's `aud` is `[<client>, <issuer>]`. That is accepted.
 - Map people one by one (`claim_path = "sub"`).
@@ -74,11 +74,11 @@ Each provider below signed in an administrator and a member account through dash
 ```toml
 [oidc.pocketid]
 issuer = "https://pocket-id.example"
-client_id = "zeroclaw"
+client_id = "ox1337claw"
 client_secret = "<the client's secret>"
-audience = "zeroclaw"
+audience = "ox1337claw"
 validation = "introspection"
-interactive_clients = ["zeroclaw"]
+interactive_clients = ["ox1337claw"]
 claim_path = "sub"
 
 [gateway.dashboard_sign_in]
@@ -91,7 +91,7 @@ These were tested and have no configuration that works in v0.9.0:
 
 - **Dex** (v2.46.1). Its JWT access tokens have no `typ` in their header and carry the sign-in nonce, and its introspection marks tokens `token_use: access_token` while answering for its ID tokens the same way. Accepting that would let an ID token be used as an access token, so it stays refused.
 - **Authentik** (2026.8.5). Its access token is typed `JWT` and carries the sign-in nonce, and its introspection answer has no `token_type`. An answer without `token_type` is accepted only for a token typed `at+jwt`, so that doesn't help.
-- **Logto** (1.45.0, tested with `zeroclaw oidc login` and not with the dashboard). Its access tokens for people are opaque unless the token request names an RFC 8707 `resource`, which ZeroClaw doesn't send yet. So people can't sign in. A Logto service client using `client_credentials` works only with a default API resource set and Logto's signing key rotated to RSA: its default key signs with ES384, which ZeroClaw doesn't verify.
+- **Logto** (1.45.0, tested with `ox1337claw oidc login` and not with the dashboard). Its access tokens for people are opaque unless the token request names an RFC 8707 `resource`, which ZeroClaw doesn't send yet. So people can't sign in. A Logto service client using `client_credentials` works only with a default API resource set and Logto's signing key rotated to RSA: its default key signs with ES384, which ZeroClaw doesn't verify.
 
 Not tested. Going by their documentation, published discovery documents and source, these aren't expected to work yet:
 
@@ -104,11 +104,11 @@ Any other provider, hosted or self-hosted, hasn't been tested. Check it against 
 
 - **No RFC 8707 `resource` parameter.** Providers that issue a verifiable access token only for a named resource, such as Logto, can't sign people in yet.
 - **No private certificate authority per provider.** The issuer's TLS certificate must chain to a certificate authority the daemon already trusts. There's no setting to add one for a single provider.
-- **The CLI's gateway admin commands don't work when the gateway serves TLS itself** ([#12091](https://github.com/zeroclaw-labs/zeroclaw/issues/12091)).
-  - The affected commands are `zeroclaw gateway get-paircode` in every form, `zeroclaw sop pending`, `logs`, `approve` and `deny`, and `zeroclaw gateway restart`.
+- **The CLI's gateway admin commands don't work when the gateway serves TLS itself** ([#12091](https://github.com/ox1337claw-labs/ox1337claw/issues/12091)).
+  - The affected commands are `ox1337claw gateway get-paircode` in every form, `ox1337claw sop pending`, `logs`, `approve` and `deny`, and `ox1337claw gateway restart`.
   - They always connect over plain `http://`, so with `[gateway.tls]` enabled they fail with "Failed to connect to gateway".
-  - `zeroclaw gateway restart` reads that failure as "no gateway running" and tries to start a second one on the same address.
-- **A provider outage when a session is verified again signs dashboard users out** ([#12096](https://github.com/zeroclaw-labs/zeroclaw/issues/12096)).
+  - `ox1337claw gateway restart` reads that failure as "no gateway running" and tries to start a second one on the same address.
+- **A provider outage when a session is verified again signs dashboard users out** ([#12096](https://github.com/ox1337claw-labs/ox1337claw/issues/12096)).
   - The gateway verifies a signed-in session's token again:
     - at each introspection revalidation deadline (`revalidation_secs`);
     - after a configuration reload, in either `validation` mode;

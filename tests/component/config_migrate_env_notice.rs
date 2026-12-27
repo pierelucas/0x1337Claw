@@ -7,7 +7,7 @@
 use std::process::{Command, Output};
 
 fn run_zeroclaw(config_dir: &std::path::Path, args: &[&str], env: &[(&str, &str)]) -> Output {
-    let bin = env!("CARGO_BIN_EXE_zeroclaw");
+    let bin = env!("CARGO_BIN_EXE_0x1337claw");
     let mut cmd = Command::new(bin);
     cmd.env("ZEROCLAW_CONFIG_DIR", config_dir)
         .env("RUST_LOG", "off")
@@ -15,7 +15,7 @@ fn run_zeroclaw(config_dir: &std::path::Path, args: &[&str], env: &[(&str, &str)
     for (k, v) in env {
         cmd.env(k, v);
     }
-    cmd.output().expect("run zeroclaw")
+    cmd.output().expect("run ox1337claw")
 }
 
 /// Shape that `migrate_file_in_place` treats as already current (see its noop test).

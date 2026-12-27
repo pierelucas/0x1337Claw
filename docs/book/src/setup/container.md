@@ -6,13 +6,13 @@ Run ZeroClaw in Docker, Podman, Kubernetes, or any OCI runtime.
 
 Pushed to GitHub Container Registry (`ghcr.io`) on every stable release:
 
-- `ghcr.io/zeroclaw-labs/zeroclaw:latest`: latest stable
-- `ghcr.io/zeroclaw-labs/zeroclaw:v0.9.0`: pinned
-- `ghcr.io/zeroclaw-labs/zeroclaw:debian`: Debian-based image (larger, broader glibc support)
+- `ghcr.io/ox1337claw-labs/ox1337claw:latest`: latest stable
+- `ghcr.io/ox1337claw-labs/ox1337claw:v0.9.0`: pinned
+- `ghcr.io/ox1337claw-labs/ox1337claw:debian`: Debian-based image (larger, broader glibc support)
 
 Multi-arch: `linux/amd64`, `linux/arm64`.
 
-The same images are on Docker Hub as `zeroclawlabs/zeroclaw`, with the same tags and the same digests, for example `docker pull zeroclawlabs/zeroclaw:latest`. They are copied there from `ghcr.io` once a release's images are published, so a new tag appears on `ghcr.io` first. Docker Hub [limits pulls](https://docs.docker.com/docker-hub/usage/) per address for anonymous users; for CI, or many hosts behind one address, pull from `ghcr.io` or sign in to Docker Hub.
+The same images are on Docker Hub as `zeroclawlabs/ox1337claw`, with the same tags and the same digests, for example `docker pull zeroclawlabs/ox1337claw:latest`. They are copied there from `ghcr.io` once a release's images are published, so a new tag appears on `ghcr.io` first. Docker Hub [limits pulls](https://docs.docker.com/docker-hub/usage/) per address for anonymous users; for CI, or many hosts behind one address, pull from `ghcr.io` or sign in to Docker Hub.
 
 The release workflow signs every image with [cosign](https://docs.sigstore.dev/cosign/), and the Docker Hub copy carries the same signature. To check an image:
 
@@ -23,13 +23,13 @@ The release workflow signs every image with [cosign](https://docs.sigstore.dev/c
 ```sh
 cosign verify \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  --certificate-identity-regexp '^https://github.com/zeroclaw-labs/zeroclaw/' \
-  ghcr.io/zeroclaw-labs/zeroclaw:latest
+  --certificate-identity-regexp '^https://github.com/ox1337claw-labs/ox1337claw/' \
+  ghcr.io/ox1337claw-labs/ox1337claw:latest
 ```
 
 </div>
 
-To check the Docker Hub copy, replace the last line with `zeroclawlabs/zeroclaw:latest`.
+To check the Docker Hub copy, replace the last line with `zeroclawlabs/ox1337claw:latest`.
 
 > **Note on shell access:** The default `latest` image is intentionally distroless and does not include `sh`, `ash`, or `bash`. Use the `debian` tag if you need a shell inside the container (for example, to run `docker exec` for debugging).
 
@@ -44,14 +44,14 @@ For the local platform:
 #### sh
 
 ```sh
-docker build -f Dockerfile.alpine -t zeroclaw:alpine \
+docker build -f Dockerfile.alpine -t ox1337claw:alpine \
   --build-arg ZEROCLAW_BUILD_ID="$(git rev-parse HEAD)" .
 ```
 
 </div>
 
 A build context carries no `.git` (`.dockerignore`), so that `--build-arg` is what
-lets `zeroclaw --version` name its commit; without it the package version is followed by
+lets `ox1337claw --version` name its commit; without it the package version is followed by
 `(unknown)`. Images published to `ghcr.io` are stamped by the release
 workflow and need nothing passed by hand.
 
@@ -62,11 +62,11 @@ For a multi-platform registry image, create a builder once and push the manifest
 #### sh
 
 ```sh
-docker buildx create --use --name zeroclaw-multiarch
+docker buildx create --use --name ox1337claw-multiarch
 docker buildx build -f Dockerfile.alpine \
   --platform linux/amd64,linux/arm64 \
   --build-arg ZEROCLAW_BUILD_ID="$(git rev-parse HEAD)" \
-  -t registry.example.com/zeroclaw:alpine \
+  -t registry.example.com/ox1337claw:alpine \
   --push .
 ```
 
@@ -88,7 +88,7 @@ Compose passes no build args here, so an image built this way reports the packag
 `(unknown)`; the published `ghcr.io` image the default compose file pulls is
 stamped by the release workflow.
 
-The Alpine image uses the same `/zeroclaw-data` mount, schema-mirror environment variables, dashboard path, and gateway port as the existing images.
+The Alpine image uses the same `/ox1337claw-data` mount, schema-mirror environment variables, dashboard path, and gateway port as the existing images.
 
 ## Minimum run
 
@@ -98,10 +98,10 @@ The Alpine image uses the same `/zeroclaw-data` mount, schema-mirror environment
 
 ```sh
 docker run -d \
-  --name zeroclaw \
-  -v zeroclaw-data:/zeroclaw-data \
+  --name ox1337claw \
+  -v ox1337claw-data:/ox1337claw-data \
   -p 127.0.0.1:42617:42617 \
-  ghcr.io/zeroclaw-labs/zeroclaw:latest
+  ghcr.io/ox1337claw-labs/ox1337claw:latest
 ```
 
 </div>
@@ -112,47 +112,47 @@ publishes the gateway on the host's loopback interface. Check the effective
 setting if you reuse a volume or build your own image:
 
 ```sh
-docker exec zeroclaw zeroclaw config get gateway.require_pairing
+docker exec ox1337claw ox1337claw config get gateway.require_pairing
 ```
 
-The image expects persistent state at `/zeroclaw-data`. On first run, it bootstraps a default config: you still need to run quickstart before it's useful:
+The image expects persistent state at `/ox1337claw-data`. On first run, it bootstraps a default config: you still need to run quickstart before it's useful:
 
 <div class="os-tabs-src">
 
 #### sh
 
 ```sh
-docker exec -it zeroclaw zeroclaw quickstart
+docker exec -it ox1337claw ox1337claw quickstart
 ```
 
 </div>
 
 ## Running zerocode (the TUI)
 
-The image ships the [zerocode](../zerocode/overview.md) terminal interface alongside the `zeroclaw` binary. The default entrypoint is `zeroclaw`, so launch zerocode by overriding it with `--entrypoint zerocode` and an interactive TTY (`-it`). Both published image variants carry it:
+The image ships the [zerocode](../zerocode/overview.md) terminal interface alongside the `ox1337claw` binary. The default entrypoint is `ox1337claw`, so launch zerocode by overriding it with `--entrypoint zerocode` and an interactive TTY (`-it`). Both published image variants carry it:
 
 <div class="os-tabs-src">
 
 #### distroless (`:latest`)
 
 ```sh
-docker run -it --entrypoint zerocode ghcr.io/zeroclaw-labs/zeroclaw:latest
+docker run -it --entrypoint zerocode ghcr.io/ox1337claw-labs/ox1337claw:latest
 ```
 
 #### debian
 
 ```sh
-docker run -it --entrypoint zerocode ghcr.io/zeroclaw-labs/zeroclaw:debian
+docker run -it --entrypoint zerocode ghcr.io/ox1337claw-labs/ox1337claw:debian
 ```
 
 </div>
 
 zerocode connects to a running ZeroClaw daemon, so point it at one:
 
-- **Same container's daemon:** run it against the container that already runs the daemon (`docker exec -it zeroclaw zerocode`), which reaches the daemon over the local IPC socket.
+- **Same container's daemon:** run it against the container that already runs the daemon (`docker exec -it ox1337claw zerocode`), which reaches the daemon over the local IPC socket.
 - **A remote daemon:** connect over WebSocket Secure with `zerocode --connect wss://<host>:<port>`; see [Remote setup (WSS)](../zerocode/remote.md). This is the portable way to drive a containerized or remote daemon from your own terminal.
 
-Persist `/zeroclaw-data` (as in [Minimum run](#minimum-run)) so the config and identity zerocode reads are the same ones the daemon uses.
+Persist `/ox1337claw-data` (as in [Minimum run](#minimum-run)) so the config and identity zerocode reads are the same ones the daemon uses.
 
 ## Compose
 
@@ -160,13 +160,13 @@ A minimal `docker-compose.yml`:
 
 ```yaml
 services:
-  zeroclaw:
-    image: ghcr.io/zeroclaw-labs/zeroclaw:latest
+  ox1337claw:
+    image: ghcr.io/ox1337claw-labs/ox1337claw:latest
     restart: unless-stopped
     ports:
       - "127.0.0.1:42617:42617"      # gateway, host loopback only
     volumes:
-      - ./data:/zeroclaw-data
+      - ./data:/ox1337claw-data
     environment:
       # host selects the container interface; allow_public_bind acknowledges
       # the non-loopback listener and silences the startup warning.
@@ -181,7 +181,7 @@ After the container starts, run quickstart:
 #### sh
 
 ```sh
-docker compose exec zeroclaw zeroclaw quickstart
+docker compose exec ox1337claw ox1337claw quickstart
 ```
 
 </div>
@@ -210,7 +210,7 @@ boundaries are involved and only one of them is enforced:
 The authentication boundary is {{#env-var-name gateway.require_pairing}}, which
 defaults to `true` in both the schema and the image's baked config. On first
 boot, pair a client by fetching the one-time pairing code from the running
-container (`docker compose exec zeroclaw zeroclaw gateway get-paircode`) and
+container (`docker compose exec ox1337claw ox1337claw gateway get-paircode`) and
 exchanging it at `/pair` (or via the dashboard login prompt). Only set
 `require_pairing = false` explicitly in a mounted `config.toml` if the gateway
 is strictly isolated behind an authenticating reverse proxy or private network.
@@ -222,19 +222,19 @@ the container, use the current Debian image and bind a host data directory:
 
 ```yaml
 services:
-  zeroclaw:
-    image: ghcr.io/zeroclaw-labs/zeroclaw:debian
-    container_name: zeroclaw
+  ox1337claw:
+    image: ghcr.io/ox1337claw-labs/ox1337claw:debian
+    container_name: ox1337claw
     restart: unless-stopped
     ports:
       - "127.0.0.1:42617:42617"
     volumes:
-      - ./data:/zeroclaw-data
+      - ./data:/ox1337claw-data
     environment:
       - ZEROCLAW_gateway__host=0.0.0.0
       - ZEROCLAW_gateway__allow_public_bind=true
     healthcheck:
-      test: ["CMD", "zeroclaw", "status", "--format=exit-code"]
+      test: ["CMD", "ox1337claw", "status", "--format=exit-code"]
       interval: 60s
       timeout: 10s
       retries: 3
@@ -242,7 +242,7 @@ services:
 ```
 
 The current Debian image carries the packaged dashboard outside
-`/zeroclaw-data`, so the bind mount does not hide it and no
+`/ox1337claw-data`, so the bind mount does not hide it and no
 `gateway.web_dist_dir` override is needed. The gateway overrides use the
 schema-mirror spellings shown by {{#env-var-name gateway.host}} and
 {{#env-var-name gateway.allow_public_bind}}. They take precedence over a
@@ -289,7 +289,7 @@ A quadlet is a `*.container` file (siblings: `.pod`, `.volume`, `.network`, `.ku
 
 Rootful units live in `/etc/containers/systemd/`; rootless in `~/.config/containers/systemd/`.
 
-`/etc/containers/systemd/zeroclaw.container`:
+`/etc/containers/systemd/ox1337claw.container`:
 
 ```ini
 [Unit]
@@ -299,10 +299,10 @@ Wants=network-online.target
 
 [Container]
 # Pin a release in production; :latest is distroless (no shell — use :debian to exec a shell).
-Image=ghcr.io/zeroclaw-labs/zeroclaw:latest
-ContainerName=zeroclaw
+Image=ghcr.io/ox1337claw-labs/ox1337claw:latest
+ContainerName=ox1337claw
 PublishPort=127.0.0.1:42617:42617
-Volume=zeroclaw-data:/zeroclaw-data
+Volume=ox1337claw-data:/ox1337claw-data
 # Published on host loopback only; drop the 127.0.0.1: prefix to serve other
 # hosts, and enable pairing or a tunnel before you do. If you mount a
 # localhost-default config, override both gateway.host and
@@ -325,9 +325,9 @@ Deploy (idempotent, safe to re-run; re-applying converges the running container,
 #### sh
 
 ```sh
-sudo cp zeroclaw.container /etc/containers/systemd/
-sudo systemctl daemon-reload      # generator turns .container into zeroclaw.service
-sudo systemctl restart zeroclaw
+sudo cp ox1337claw.container /etc/containers/systemd/
+sudo systemctl daemon-reload      # generator turns .container into ox1337claw.service
+sudo systemctl restart ox1337claw
 ```
 
 </div>
@@ -339,22 +339,22 @@ Then onboard once, and manage it like any service:
 #### sh
 
 ```sh
-sudo podman exec -it zeroclaw zeroclaw quickstart
-systemctl status zeroclaw
-journalctl -u zeroclaw -f
+sudo podman exec -it ox1337claw ox1337claw quickstart
+systemctl status ox1337claw
+journalctl -u ox1337claw -f
 ```
 
 </div>
 
 There is no `systemctl enable` step for generated units: the `[Install] WantedBy=` line is what brings it up on boot.
 
-- **Version pinning vs `:latest`.** Pin a tag or digest (`Image=ghcr.io/zeroclaw-labs/zeroclaw:v0.9.0` or `...@sha256:...`) for reproducible, auditable deploys; upgrading is then a reviewable tag bump in the committed `.container` file. `Pull=newer` + `AutoUpdate=registry` instead give rolling upgrades, driven by `podman-auto-update.timer` (`sudo systemctl enable --now podman-auto-update.timer`). Pick reproducibility or currency; the deploy loop is the same either way.
-- **Rootless variant.** Drop the file in `~/.config/containers/systemd/`, use `systemctl --user daemon-reload && systemctl --user restart zeroclaw`, and run `loginctl enable-linger $USER` so it survives logout (same lingering note as [Service & daemon](../ops/service.md)).
+- **Version pinning vs `:latest`.** Pin a tag or digest (`Image=ghcr.io/ox1337claw-labs/ox1337claw:v0.9.0` or `...@sha256:...`) for reproducible, auditable deploys; upgrading is then a reviewable tag bump in the committed `.container` file. `Pull=newer` + `AutoUpdate=registry` instead give rolling upgrades, driven by `podman-auto-update.timer` (`sudo systemctl enable --now podman-auto-update.timer`). Pick reproducibility or currency; the deploy loop is the same either way.
+- **Rootless variant.** Drop the file in `~/.config/containers/systemd/`, use `systemctl --user daemon-reload && systemctl --user restart ox1337claw`, and run `loginctl enable-linger $USER` so it survives logout (same lingering note as [Service & daemon](../ops/service.md)).
 - **WSL2.** Modern WSL2 runs systemd (`[boot] systemd=true` in `/etc/wsl.conf`, then `wsl --shutdown`), so this exact quadlet pattern works inside a WSL distro: no Windows-specific dialect.
 
 ## Config inside containers
 
-To use a config file from the host, put it at `./data/.zeroclaw/config.toml`
+To use a config file from the host, put it at `./data/.ox1337claw/config.toml`
 and mount the entire `./data` directory. Give the container user (UID 65534 in
 the release image) write access so Quickstart and pairing can persist changes.
 
@@ -363,12 +363,12 @@ the release image) write access so Quickstart and pairing can persist changes.
 #### sh
 
 ```sh
-docker run -d --name zeroclaw \
-  -v "$PWD/data:/zeroclaw-data" \
+docker run -d --name ox1337claw \
+  -v "$PWD/data:/ox1337claw-data" \
   -e ZEROCLAW_gateway__host=0.0.0.0 \
   -e ZEROCLAW_gateway__allow_public_bind=true \
   -p 127.0.0.1:42617:42617 \
-  ghcr.io/zeroclaw-labs/zeroclaw:latest
+  ghcr.io/ox1337claw-labs/ox1337claw:latest
 ```
 
 </div>
@@ -398,13 +398,13 @@ Configure a tunnel by setting the top-level `[tunnel]` `tunnel_provider` (overri
 
 ## Kubernetes
 
-Sample Kubernetes manifests are provided in the [`deploy-k8s/`](https://github.com/zeroclaw-labs/zeroclaw/tree/master/deploy-k8s) directory. Typical manifest fragment:
+Sample Kubernetes manifests are provided in the [`deploy-k8s/`](https://github.com/ox1337claw-labs/ox1337claw/tree/master/deploy-k8s) directory. Typical manifest fragment:
 
 ```yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: zeroclaw
+  name: ox1337claw
 spec:
   replicas: 1
   strategy:
@@ -412,20 +412,20 @@ spec:
   template:
     spec:
       containers:
-        - name: zeroclaw
-          image: ghcr.io/zeroclaw-labs/zeroclaw:v0.9.0
+        - name: ox1337claw
+          image: ghcr.io/ox1337claw-labs/ox1337claw:v0.9.0
           ports:
             - containerPort: 42617
           volumeMounts:
             - name: data
-              mountPath: /zeroclaw-data
+              mountPath: /ox1337claw-data
           # `containerPort` does not publish to the host; a Service or Ingress
           # governs exposure here. If you mount a localhost-default config,
           # override both gateway.host and gateway.allow_public_bind together.
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: zeroclaw-data
+            claimName: ox1337claw-data
 ```
 
 **Scaling:** ZeroClaw is single-writer per workspace. Don't scale horizontally; run one instance per agent.
@@ -439,7 +439,7 @@ If you log out of the web UI while running in a container, the existing paircode
 #### sh
 
 ```sh
-docker exec -it zeroclaw zeroclaw gateway get-paircode --new
+docker exec -it ox1337claw ox1337claw gateway get-paircode --new
 ```
 
 </div>
@@ -451,7 +451,7 @@ For Compose deployments, use `docker compose exec` instead:
 #### sh
 
 ```sh
-docker compose exec zeroclaw zeroclaw gateway get-paircode --new
+docker compose exec ox1337claw ox1337claw gateway get-paircode --new
 ```
 
 </div>
@@ -460,8 +460,8 @@ docker compose exec zeroclaw zeroclaw gateway get-paircode --new
 
 - **macOS hostname quirks (Docker Desktop, colima, Rancher Desktop).** `host.docker.internal` works out of the box on **Docker Desktop** for macOS. On **colima**, it is only reachable if you installed with `colima start --network-address` (otherwise the container can't see the host at all; connect via the VM's gateway IP, usually `192.168.5.2`, or tunnel through a shared network). **Rancher Desktop** behaves like Docker Desktop for recent versions but has had `host.docker.internal` resolve-failures on older releases. If provider calls fail with `connection refused` to `host.docker.internal`, verify with `docker run --rm alpine getent hosts host.docker.internal`: empty output means the hostname isn't resolvable and you need an explicit IP.
 - **Host-side services.** If a provider is Ollama on the host, `uri = "http://host.docker.internal:11434"` (under `[providers.models.ollama.<alias>]`) works on Docker Desktop. On Linux Docker you may need `--add-host=host.docker.internal:host-gateway`.
-- **Memory persistence.** Agent memory (the SQLite `brain.db`) lives under the config directory at `/zeroclaw-data/.zeroclaw/agents/<alias>/workspace/memory/`, with shared instance databases under `/zeroclaw-data/.zeroclaw/data/`. Mount `/zeroclaw-data` to persist both when replacing the container. An ordinary restart retains the writable layer. Removing the container discards that layer.
-- **Bind-mounting `/zeroclaw-data`.** A host bind mount on `/zeroclaw-data` replaces the entire image directory, including the default config and (previously) the dashboard bundle. The dashboard is now installed at `/usr/share/zeroclawlabs/web/dist`, outside the mount, so a bind mount no longer hides it. On first run, mount an empty host directory and the container bootstraps a fresh config; the gateway auto-detects the dashboard from its image path.
+- **Memory persistence.** Agent memory (the SQLite `brain.db`) lives under the config directory at `/ox1337claw-data/.ox1337claw/agents/<alias>/workspace/memory/`, with shared instance databases under `/ox1337claw-data/.ox1337claw/data/`. Mount `/ox1337claw-data` to persist both when replacing the container. An ordinary restart retains the writable layer. Removing the container discards that layer.
+- **Bind-mounting `/ox1337claw-data`.** A host bind mount on `/ox1337claw-data` replaces the entire image directory, including the default config and (previously) the dashboard bundle. The dashboard is now installed at `/usr/share/zeroclawlabs/web/dist`, outside the mount, so a bind mount no longer hides it. On first run, mount an empty host directory and the container bootstraps a fresh config; the gateway auto-detects the dashboard from its image path.
 - **No hardware passthrough by default.** GPIO / USB need explicit `--device` flags (`--device /dev/ttyUSB0`), and the container user needs matching GID for `dialout`/`gpio` groups.
 
 ## Next

@@ -160,7 +160,7 @@ jobs:
           FEATURES="$(cargo run --quiet -p xtask --bin generate -- features --selection "$DISTRIBUTION" --target "$TARGET")"
           echo "Resolved features: $FEATURES"
           $BUILD_CMD --release --locked --no-default-features --features "${FEATURES}" --target "$TARGET"
-          binary="target/$TARGET/release/${{ runner.os == 'Windows' && 'zeroclaw.exe' || 'zeroclaw' }}"
+          binary="target/$TARGET/release/${{ runner.os == 'Windows' && 'ox1337claw.exe' || 'ox1337claw' }}"
           bytes="$(wc -c < "$binary" | tr -d ' ')"
           if [ "$RUNNER_OS" = "macOS" ]; then
             sha256="$(shasum -a 256 "$binary" | cut -d ' ' -f 1)"
@@ -178,8 +178,8 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         id: binary
         with:
-          name: zeroclaw-manual-${{ inputs.distribution }}-${{ inputs.target }}${{ env.RETRY_SUFFIX }}
-          path: target/${{ inputs.target }}/release/${{ runner.os == 'Windows' && 'zeroclaw.exe' || 'zeroclaw' }}
+          name: ox1337claw-manual-${{ inputs.distribution }}-${{ inputs.target }}${{ env.RETRY_SUFFIX }}
+          path: target/${{ inputs.target }}/release/${{ runner.os == 'Windows' && 'ox1337claw.exe' || 'ox1337claw' }}
           if-no-files-found: error
           retention-days: 1
       - name: Build ZeroCode companion
@@ -210,7 +210,7 @@ jobs:
         shell: bash
         env:
           BINARY_SIZE_HARD_LIMIT: "83886080"
-        run: bash scripts/ci/check_binary_size.sh "target/$TARGET/release/${{ runner.os == 'Windows' && 'zeroclaw.exe' || 'zeroclaw' }}" "$TARGET"
+        run: bash scripts/ci/check_binary_size.sh "target/$TARGET/release/${{ runner.os == 'Windows' && 'ox1337claw.exe' || 'ox1337claw' }}" "$TARGET"
 
       - name: Package and verify standard release archive
         if: inputs.distribution == 'dist'
@@ -227,7 +227,7 @@ jobs:
           done
           test -n "$archive_python"
           target="$TARGET"
-          main="${{ runner.os == 'Windows' && 'zeroclaw.exe' || 'zeroclaw' }}"
+          main="${{ runner.os == 'Windows' && 'ox1337claw.exe' || 'ox1337claw' }}"
           ext="${{ runner.os == 'Windows' && 'zip' || 'tar.gz' }}"
           suffix="${{ runner.os == 'Windows' && '.exe' || '' }}"
           companions=()
@@ -241,10 +241,10 @@ jobs:
             --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" \
             --features "$RELEASE_ARCHIVE_FEATURES" --output archive-evidence/input-manifest.json
           bash scripts/ci/package_release_archive.sh "$target" "$main" "$ext" "$RUNNER_OS"
-          extract_dir="$(mktemp -d "$RUNNER_TEMP/zeroclaw-archive-check.XXXXXX")"
+          extract_dir="$(mktemp -d "$RUNNER_TEMP/ox1337claw-archive-check.XXXXXX")"
           trap 'rm -rf -- "$extract_dir"' EXIT
           "$archive_python" scripts/ci/verify_release_archive.py verify \
-            --archive "zeroclaw-$target.$ext" --manifest archive-evidence/input-manifest.json \
+            --archive "ox1337claw-$target.$ext" --manifest archive-evidence/input-manifest.json \
             --extract-dir "$extract_dir" --expected-source "$GITHUB_SHA" --expected-target "$target" \
             --expected-run "$GITHUB_RUN_ID" --expected-attempt "$GITHUB_RUN_ATTEMPT" \
             --evidence archive-evidence/validation.json
@@ -253,9 +253,9 @@ jobs:
         if: inputs.distribution == 'dist'
         id: packaged
         with:
-          name: zeroclaw-manual-archive-dist-${{ inputs.target }}${{ env.RETRY_SUFFIX }}
+          name: ox1337claw-manual-archive-dist-${{ inputs.target }}${{ env.RETRY_SUFFIX }}
           path: |
-            zeroclaw-${{ inputs.target }}.${{ runner.os == 'Windows' && 'zip' || 'tar.gz' }}
+            ox1337claw-${{ inputs.target }}.${{ runner.os == 'Windows' && 'zip' || 'tar.gz' }}
             archive-evidence/
           if-no-files-found: error
           retention-days: 7
@@ -351,7 +351,7 @@ jobs:
           SMOKE_DISTRIBUTION: ${{ inputs.distribution }}
           SMOKE_BINARY: ${{ steps.archive.outputs.binary }}
           SMOKE_ARCHIVE: ${{ steps.archive.outputs.archive }}
-          SMOKE_BINARY_NAME: ${{ runner.os == 'Windows' && 'zeroclaw.exe' || 'zeroclaw' }}
+          SMOKE_BINARY_NAME: ${{ runner.os == 'Windows' && 'ox1337claw.exe' || 'ox1337claw' }}
           SMOKE_LABEL: ${{ inputs.distribution }} / ${{ inputs.target }}
           SMOKE_EVIDENCE: plugin-smoke-${{ inputs.target }}.md
         run: |

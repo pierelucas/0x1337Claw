@@ -101,14 +101,14 @@ def dashboard(out, brand):
 def applications(out, brand):
     name = brand["name"]
     # Only presentation catalogues. Preserve executable names, Fluent keys and variables.
-    for directory in ("crates/zeroclaw-i18n/locales", "apps/zerocode/locales"):
+    for directory in ("crates/ox1337claw-i18n/locales", "apps/zerocode/locales"):
         for path in (out / directory).glob("*/*.ftl"):
             text = path.read_text()
             updated = text.replace("ZeroClaw", name).replace("ZeroCode", name + " Code")
             if updated != text:
                 path.write_text(updated)
     # Match the exported catalogue in the upstream presentation assertions only.
-    replace(out / "crates/zeroclaw-i18n/src/lib.rs", {
+    replace(out / "crates/ox1337claw-i18n/src/lib.rs", {
         'success.contains("ZeroClaw")': f'success.contains("{name}")',
         '["WeChat", "ZeroClaw"]': f'["WeChat", "{name}"]',
         '&["ZeroClaw"][..]': f'&["{name}"][..]',
@@ -140,7 +140,7 @@ def distribution(out, brand):
     book = out / "docs/book"
     replace(book / "book.toml", {
         "ZeroClaw Docs": name + " Docs", "the ZeroClaw personal": "the " + name + " personal",
-        "github.com/zeroclaw-labs/zeroclaw": "github.com/" + repo,
+        "github.com/ox1337claw-labs/ox1337claw": "github.com/" + repo,
     })
     replace(book / "theme/pc-enhance.js", {">ZeroClaw</div>": f">{name}</div>"})
     replace(book / "src/introduction.md", {"# ZeroClaw": f"# {name}",

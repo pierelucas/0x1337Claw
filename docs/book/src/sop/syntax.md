@@ -22,7 +22,7 @@ hand-authored manifest examples.
 Use this page for the syntax that remains visible when reviewing, validating, or
 debugging SOPs: `SOP.md` step bullets, trigger field summaries generated from
 the runtime schema, and `condition` expressions. Before running a generated or
-checked-in SOP, validate it with `zeroclaw sop validate <name>`.
+checked-in SOP, validate it with `ox1337claw sop validate <name>`.
 
 `SOP.toml` carries the SOP's identity (`name`, `description`, `version`), its
 `triggers`, its owning `agent`, and its execution knobs.
@@ -61,7 +61,7 @@ state could not be saved, and need a free slot under both again to resume. An ap
 the run parked, so approve it again once a slot frees. Under the default
 `approval_timeout_action`, nothing retries it for you.
 The refusal a trigger gets at capacity (`execution slots full`) names the SOP but not
-the limit, and `zeroclaw sop show` reports only the SOP's own `max_concurrent`. If
+the limit, and `ox1337claw sop show` reports only the SOP's own `max_concurrent`. If
 fewer runs of that SOP hold a slot than its `max_concurrent`, the global cap is
 the one in effect. See the [config reference](../reference/config.md) for the
 `[sop]` settings.
@@ -128,7 +128,7 @@ Members may be source-qualified (`http:<subject>`, `ws:<subject>`,
 `agent:<alias>`) to grant approval rights on one transport only, or bare
 (`ZeroClawOperator`) to grant any source carrying that identity. HTTP and WebSocket
 approval surfaces use the paired-token subject; the current CLI approval path
-(`zeroclaw sop approve`) is anonymous and cannot satisfy `cli:<user>`
+(`ox1337claw sop approve`) is anonymous and cannot satisfy `cli:<user>`
 membership yet.
 
 The paired-token subject is the lowercase SHA-256 hex digest of the bearer
@@ -265,7 +265,7 @@ description = "Classify an incoming alert, remediate critical alerts, and notify
 type = "manual"
 ```
 
-Then run `zeroclaw sop validate alert-triage`, which reports the SOP as valid.
+Then run `ox1337claw sop validate alert-triage`, which reports the SOP as valid.
 
 ### `[sop.approval]` policies and route delivery
 
@@ -293,7 +293,7 @@ which is the default.
 
 Route delivery has no durable retry queue. A daemon exit before the asynchronous
 send completes, or a channel send failure, can lose the notice without changing
-the parked gate. Operators can inspect pending runs with `zeroclaw sop pending`
+the parked gate. Operators can inspect pending runs with `ox1337claw sop pending`
 and contact an eligible approver through an authenticated approval surface.
 
 Approval groups that grant channel-native approvers must use the channel-qualified
@@ -305,7 +305,7 @@ platforms and channel aliases.
 ### Deterministic checkpoints: approval and resume
 
 A deterministic run paused at a `kind: checkpoint` step is resolved by the SAME
-approve/deny surfaces as an approval gate (`zeroclaw sop pending` lists both,
+approve/deny surfaces as an approval gate (`ox1337claw sop pending` lists both,
 distinguished by `kind`). On approve, the engine resumes the run and drives any
 following `kind: capability` steps headlessly to the next pause or completion -
 so a `checkpoint -> capability` tail (e.g. posting an approved draft) executes
@@ -543,8 +543,8 @@ Use:
 #### sh
 
 ```sh
-zeroclaw sop validate
-zeroclaw sop validate <name>
+ox1337claw sop validate
+ox1337claw sop validate <name>
 ```
 
 </div>

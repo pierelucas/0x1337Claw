@@ -4,26 +4,26 @@ Install, update, run as a Windows scheduled task, and uninstall on Windows 10 / 
 
 If you're running WSL2, you can follow the [Linux setup](./linux.md) instead; `install.sh` runs unchanged under WSL.
 
-> **Note on `setup.bat`.** The `#6118` hard-stop failures (the 32-bit `set /a` disk-space overflow and the unescaped-parens `if/else` parse error) were fixed in [#6137](https://github.com/zeroclaw-labs/zeroclaw/pull/6137) and ship in **v0.7.4 and later**. Current releases complete normally. One caveat remains: `setup.bat --prebuilt` still checks for `cargo` before reaching the prebuilt branch, so the **manual prebuilt** path (Option 1 below) is the true no-Rust install. Building from source (Option 3) also works.
+> **Note on `setup.bat`.** The `#6118` hard-stop failures (the 32-bit `set /a` disk-space overflow and the unescaped-parens `if/else` parse error) were fixed in [#6137](https://github.com/ox1337claw-labs/ox1337claw/pull/6137) and ship in **v0.7.4 and later**. Current releases complete normally. One caveat remains: `setup.bat --prebuilt` still checks for `cargo` before reaching the prebuilt branch, so the **manual prebuilt** path (Option 1 below) is the true no-Rust install. Building from source (Option 3) also works.
 
 ## Install
 
 ### Option 1: Prebuilt binary (recommended)
 
-Download the latest Windows release zip, verify its `SHA256SUMS` entry, extract `zeroclaw.exe`, and put it on your `PATH`. Both downloads use the same resolved release tag. A missing or mismatched checksum stops installation before extraction.
+Download the latest Windows release zip, verify its `SHA256SUMS` entry, extract `ox1337claw.exe`, and put it on your `PATH`. Both downloads use the same resolved release tag. A missing or mismatched checksum stops installation before extraction.
 
 From a PowerShell prompt:
 
 <!-- >>> generated:windows-prebuilt-powershell by `cargo generate installers` - do not edit <<< -->
 ```powershell
-# Installation and PATH setup are idempotent. If zeroclaw is already at the
+# Installation and PATH setup are idempotent. If ox1337claw is already at the
 # latest release and on the user PATH, those steps are skipped; Quickstart
 # still runs at the end.
 $ErrorActionPreference = 'Stop'
-$tag = (Invoke-RestMethod 'https://api.github.com/repos/zeroclaw-labs/zeroclaw/releases/latest').tag_name
+$tag = (Invoke-RestMethod 'https://api.github.com/repos/ox1337claw-labs/ox1337claw/releases/latest').tag_name
 $ver = $tag.TrimStart('v')
-$dst = "$env:USERPROFILE\.zeroclaw\bin"
-$exe = "$dst\zeroclaw.exe"
+$dst = "$env:USERPROFILE\.ox1337claw\bin"
+$exe = "$dst\ox1337claw.exe"
 
 $current = if (Test-Path $exe) {
     ((& $exe --version 2>$null) | Select-String -Pattern '\d+\.\d+\.\d+').Matches.Value
@@ -33,20 +33,20 @@ if ($current -ne $ver) {
     & {
         param(
             [string]$ReleaseTag,
-            [string]$DestinationPath = (Join-Path $env:USERPROFILE '.zeroclaw/bin')
+            [string]$DestinationPath = (Join-Path $env:USERPROFILE '.ox1337claw/bin')
         )
 
         $ErrorActionPreference = 'Stop'
         if (-not $ReleaseTag) {
-            $ReleaseTag = (Invoke-RestMethod -Uri 'https://api.github.com/repos/zeroclaw-labs/zeroclaw/releases/latest').tag_name
+            $ReleaseTag = (Invoke-RestMethod -Uri 'https://api.github.com/repos/ox1337claw-labs/ox1337claw/releases/latest').tag_name
         }
         if ($ReleaseTag -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$') {
             throw 'The release response did not contain a valid version tag.'
         }
 
-        $asset = 'zeroclaw-x86_64-pc-windows-msvc.zip'
-        $releaseUrl = "https://github.com/zeroclaw-labs/zeroclaw/releases/download/$ReleaseTag"
-        $workDir = Join-Path ([IO.Path]::GetTempPath()) ('zeroclaw-install-' + [guid]::NewGuid().ToString('N'))
+        $asset = 'ox1337claw-x86_64-pc-windows-msvc.zip'
+        $releaseUrl = "https://github.com/ox1337claw-labs/ox1337claw/releases/download/$ReleaseTag"
+        $workDir = Join-Path ([IO.Path]::GetTempPath()) ('ox1337claw-install-' + [guid]::NewGuid().ToString('N'))
         New-Item -ItemType Directory -Path $workDir | Out-Null
         try {
             $archive = Join-Path $workDir $asset
@@ -96,7 +96,7 @@ The prebuilt zip is self-contained; Visual Studio Build Tools are required only 
 After install, verify:
 
 ```powershell
-zeroclaw --version    # matches the latest release
+ox1337claw --version    # matches the latest release
 ```
 
 ### Option 2: `setup.bat` (from a release)
@@ -119,17 +119,17 @@ Flags:
 
 > ⚠️ **Known issue (current).** `setup.bat --prebuilt` still checks for `cargo` before it reaches the prebuilt branch, so Option 2 does not honor a no-Rust promise. If you don't have a Rust toolchain, use **Option 1** above.
 >
-> _Historical (pre-`v0.7.4`)._ Earlier releases had two hard-stop failures and an onboarding-command mismatch reported in [#6118](https://github.com/zeroclaw-labs/zeroclaw/issues/6118): a 32-bit `set /a` disk-space overflow (`Invalid number. Numbers are limited to 32-bits of precision.`), an unescaped-parens `if/else` parse error (`.[0m was unexpected at this time.`), and a final `zeroclaw init` prompt. All were fixed in [#6137](https://github.com/zeroclaw-labs/zeroclaw/pull/6137) (v0.7.4 / 0.7.5 / 0.8.0); current releases print `zeroclaw quickstart` and complete normally.
+> _Historical (pre-`v0.7.4`)._ Earlier releases had two hard-stop failures and an onboarding-command mismatch reported in [#6118](https://github.com/ox1337claw-labs/ox1337claw/issues/6118): a 32-bit `set /a` disk-space overflow (`Invalid number. Numbers are limited to 32-bits of precision.`), an unescaped-parens `if/else` parse error (`.[0m was unexpected at this time.`), and a final `ox1337claw init` prompt. All were fixed in [#6137](https://github.com/ox1337claw-labs/ox1337claw/pull/6137) (v0.7.4 / 0.7.5 / 0.8.0); current releases print `ox1337claw quickstart` and complete normally.
 
 ### Option 3: From source
 
 Requires Rust (`rustup`) and Visual Studio Build Tools:
 
 ```cmd
-git clone https://github.com/zeroclaw-labs/zeroclaw
-cd zeroclaw
+git clone https://github.com/ox1337claw-labs/ox1337claw
+cd ox1337claw
 cargo install --locked --path .
-zeroclaw quickstart
+ox1337claw quickstart
 ```
 
 ### Native runtime shell
@@ -158,70 +158,70 @@ See [Sandboxing](../security/sandboxing.md#shell-binary) for the full rules.
 ### Option 4: Scoop
 
 ```cmd
-scoop bucket add zeroclaw https://github.com/zeroclaw-labs/scoop-zeroclaw
-scoop install zeroclaw
-zeroclaw quickstart
+scoop bucket add ox1337claw https://github.com/ox1337claw-labs/scoop-ox1337claw
+scoop install ox1337claw
+ox1337claw quickstart
 ```
 
 ### Option 5: Docker
 
-ZeroClaw publishes a Linux container image at **`ghcr.io/zeroclaw-labs/zeroclaw:latest`** (and `:vX.Y.Z` for tagged releases). On Windows, run it via Docker Desktop or via `sudo apt install docker.io` inside a WSL distro; both work, and the container behaviour is identical.
+ZeroClaw publishes a Linux container image at **`ghcr.io/ox1337claw-labs/ox1337claw:latest`** (and `:vX.Y.Z` for tagged releases). On Windows, run it via Docker Desktop or via `sudo apt install docker.io` inside a WSL distro; both work, and the container behaviour is identical.
 
 Quick start:
 
 ```powershell
-# Persistent volume for config + workspace; ZeroClaw's data dir inside the container is /zeroclaw-data
-docker run -d --name zeroclaw `
+# Persistent volume for config + workspace; ZeroClaw's data dir inside the container is /ox1337claw-data
+docker run -d --name ox1337claw `
   --restart=unless-stopped `
   -p 127.0.0.1:42617:42617 `
-  -v zeroclaw-data:/zeroclaw-data `
-  ghcr.io/zeroclaw-labs/zeroclaw:latest
+  -v ox1337claw-data:/ox1337claw-data `
+  ghcr.io/ox1337claw-labs/ox1337claw:latest
 
 # Check health and the effective pairing setting.
 Invoke-RestMethod http://127.0.0.1:42617/health
-docker exec zeroclaw zeroclaw config get gateway.require_pairing
+docker exec ox1337claw ox1337claw config get gateway.require_pairing
 
 # To pair the dashboard, obtain a one-time code and enter it in the browser.
-docker exec -it zeroclaw zeroclaw gateway get-paircode --new
+docker exec -it ox1337claw ox1337claw gateway get-paircode --new
 ```
 
 **Release image layout (v0.9.0):**
 
 - **Base:** `gcr.io/distroless/cc-debian13:nonroot`
-- **Startup:** the default command runs `zeroclaw daemon`, which serves the gateway on port 42617.
-- **Storage:** mount `/zeroclaw-data` to persist the config under `.zeroclaw/`, per-agent workspaces under `.zeroclaw/agents/<alias>/workspace/`, and instance databases under `.zeroclaw/data/`.
+- **Startup:** the default command runs `ox1337claw daemon`, which serves the gateway on port 42617.
+- **Storage:** mount `/ox1337claw-data` to persist the config under `.ox1337claw/`, per-agent workspaces under `.ox1337claw/agents/<alias>/workspace/`, and instance databases under `.ox1337claw/data/`.
 - **Pairing:** the v0.9.0 release image uses the schema default of `true` on a fresh volume. An existing config or environment override can change it.
-- **Web dashboard:** bundled and served by default in the published image. The image sets `gateway.web_dist_dir = "/usr/share/zeroclawlabs/web/dist"` and includes the built frontend there, so the gateway serves the SPA fallback out-of-the-box. The assets live **outside** the `/zeroclaw-data` mount point so a `-v …:/zeroclaw-data` volume mount cannot shadow them (ref #6400).
+- **Web dashboard:** bundled and served by default in the published image. The image sets `gateway.web_dist_dir = "/usr/share/zeroclawlabs/web/dist"` and includes the built frontend there, so the gateway serves the SPA fallback out-of-the-box. The assets live **outside** the `/ox1337claw-data` mount point so a `-v …:/ox1337claw-data` volume mount cannot shadow them (ref #6400).
 
 Build from source against the bundled Dockerfile:
 
 ```powershell
-git clone https://github.com/zeroclaw-labs/zeroclaw
-cd zeroclaw
-docker build -t zeroclaw:local -f Dockerfile.debian .
+git clone https://github.com/ox1337claw-labs/ox1337claw
+cd ox1337claw
+docker build -t ox1337claw:local -f Dockerfile.debian .
 ```
 
 **Verified on Windows + Docker:**
 
-- **Container behaviour matches Linux.** Pulled and ran `ghcr.io/zeroclaw-labs/zeroclaw:latest` in WSL Debian on Windows 11 build 26200.8313. Image starts cleanly, gateway listens on `:42617`, `/health` returns valid JSON. With `require_pairing = true` set in config and the container restarted, the pairing-code flow on `/pair` also works as documented.
+- **Container behaviour matches Linux.** Pulled and ran `ghcr.io/ox1337claw-labs/ox1337claw:latest` in WSL Debian on Windows 11 build 26200.8313. Image starts cleanly, gateway listens on `:42617`, `/health` returns valid JSON. With `require_pairing = true` set in config and the container restarted, the pairing-code flow on `/pair` also works as documented.
 - **Docker without Docker Desktop.** `wsl --install` to enable WSL2, then `sudo apt install docker.io` inside the WSL distro, gives you the daemon directly; verified to pull and runs the published image without modification.
 
-**Host-side best practices**: general Docker + WSL2 guidance, not zeroclaw-specific runtime claims. Sourced from Microsoft Learn and Docker's own docs where applicable:
+**Host-side best practices**: general Docker + WSL2 guidance, not ox1337claw-specific runtime claims. Sourced from Microsoft Learn and Docker's own docs where applicable:
 
-- **Volume mounts.** Bind-mounting Windows-side paths (`-v C:/Users/...:/zeroclaw-data`) into a Linux container crosses the WSL2 ⇄ Windows filesystem boundary; Microsoft documents the layout and the cross-OS path implications in the [WSL file systems](https://learn.microsoft.com/en-us/windows/wsl/filesystems) reference. Prefer Docker named volumes (`-v zeroclaw-data:/zeroclaw-data`) or store the workspace inside the WSL filesystem (`\\wsl$\Debian\home\...`) for near-native performance.
+- **Volume mounts.** Bind-mounting Windows-side paths (`-v C:/Users/...:/ox1337claw-data`) into a Linux container crosses the WSL2 ⇄ Windows filesystem boundary; Microsoft documents the layout and the cross-OS path implications in the [WSL file systems](https://learn.microsoft.com/en-us/windows/wsl/filesystems) reference. Prefer Docker named volumes (`-v ox1337claw-data:/ox1337claw-data`) or store the workspace inside the WSL filesystem (`\\wsl$\Debian\home\...`) for near-native performance.
 - **Networking.** Default WSL2 networking is NAT'd, so services in the container are reachable from Windows via `localhost:<port>` after `-p` forwarding (verified on Windows 11 + WSL2). If you need to reach the container from another box on the LAN, or run multi-container setups where intra-container DNS matters, switch to mirrored mode per Microsoft's [Mirrored mode networking](https://learn.microsoft.com/en-us/windows/wsl/networking#mirrored-mode-networking) reference, by adding to `%USERPROFILE%\.wslconfig`:
   ```
   [wsl2]
   networkingMode=mirrored
   ```
-- **Daemon under Docker, not Task Scheduler.** Inside the container there is no Windows Task Scheduler. Use Docker's [restart policy](https://docs.docker.com/engine/containers/start-containers-automatically/), `--restart=unless-stopped` as in the example above, for daemon-mode startup. The published image runs as PID 1 / nonroot user; the container _is_ the service; don't run `zeroclaw service install` inside it.
+- **Daemon under Docker, not Task Scheduler.** Inside the container there is no Windows Task Scheduler. Use Docker's [restart policy](https://docs.docker.com/engine/containers/start-containers-automatically/), `--restart=unless-stopped` as in the example above, for daemon-mode startup. The published image runs as PID 1 / nonroot user; the container _is_ the service; don't run `ox1337claw service install` inside it.
 - **Skill sandbox via host Docker socket.** ZeroClaw's skill-execution sandbox can shell out to Docker. If you're running ZeroClaw itself in a container and want skill sandboxing to also use Docker, mount the host Docker socket so child containers run on the host daemon rather than nesting Docker-in-Docker:
   ```
   # PowerShell / cmd.exe: use a single leading slash.
   # Git Bash / MINGW: use //var/run/docker.sock to bypass MSYS path rewriting.
   -v /var/run/docker.sock:/var/run/docker.sock
   ```
-  Be aware that mounting the Docker socket grants root-equivalent host access to anything inside the container; Docker's [Protect the Docker daemon socket](https://docs.docker.com/engine/security/protect-access/) page covers the trade-off. On Docker Desktop for Windows, the host socket is `\\.\pipe\docker_engine`; the bind-mount syntax above translates correctly. The pattern is general; it has not been benchmarked specifically against zeroclaw's skill sandbox in this doc.
+  Be aware that mounting the Docker socket grants root-equivalent host access to anything inside the container; Docker's [Protect the Docker daemon socket](https://docs.docker.com/engine/security/protect-access/) page covers the trade-off. On Docker Desktop for Windows, the host socket is `\\.\pipe\docker_engine`; the bind-mount syntax above translates correctly. The pattern is general; it has not been benchmarked specifically against ox1337claw's skill sandbox in this doc.
 - **Resource limits.** Docker Desktop on Windows allocates RAM/CPU via `%USERPROFILE%\.wslconfig`, which defaults to half host RAM. The full configuration surface is documented in Microsoft's [Advanced settings configuration in WSL](https://learn.microsoft.com/en-us/windows/wsl/wsl-config) reference. A reasonable starting envelope for a single-user ZeroClaw deployment is:
   ```
   [wsl2]
@@ -241,27 +241,27 @@ If you're using **Option 1**, you don't need the Rust toolchain; the binary is s
 
 ## Running as a service
 
-On Windows, ZeroClaw installs as a **user-scoped scheduled task** named `ZeroClaw Daemon`. There is no Windows Service / LocalSystem option in the current release; the underlying code path always installs a scheduled task, regardless of whether `zeroclaw service install` is run from an elevated or non-elevated shell.
+On Windows, ZeroClaw installs as a **user-scoped scheduled task** named `ZeroClaw Daemon`. There is no Windows Service / LocalSystem option in the current release; the underlying code path always installs a scheduled task, regardless of whether `ox1337claw service install` is run from an elevated or non-elevated shell.
 
 ```cmd
-zeroclaw service install
-zeroclaw service start
+ox1337claw service install
+ox1337claw service start
 ```
 
 This creates a task in Task Scheduler (`taskschd.msc`) under your user account that starts on login. Manage it via:
 
 ```cmd
-zeroclaw service status
-zeroclaw service restart
-zeroclaw service stop
-zeroclaw service logs
+ox1337claw service status
+ox1337claw service restart
+ox1337claw service stop
+ox1337claw service logs
 ```
 
 > **About `--service-init`.** The CLI exposes a `--service-init [auto|systemd|openrc]` flag for cross-platform consistency, but on Windows it is a no-op; the scheduled-task path is always used.
 
-Logs go to `%USERPROFILE%\.zeroclaw\logs\` (specifically, `<config_dir>/logs/` where `<config_dir>` defaults to `%USERPROFILE%\.zeroclaw\`). The task runs the ZeroClaw binary directly through an internal runner, which keeps each `daemon.stdout.log` and `daemon.stderr.log` file within 8 MiB while retaining recent output. To replace an existing task, including an older `.cmd` wrapper or this direct runner, first run `schtasks /Change /TN "ZeroClaw Daemon" /Disable`, reboot Windows, then run `zeroclaw service install`. Installation refuses to replace a task in any state except Disabled because Task Scheduler's Ready state does not prove that its processes exited; `zeroclaw service stop` alone is insufficient. The installer checks that the task is Disabled but cannot verify that Windows rebooted, so complete that step before reinstalling. The old wrapper file may remain but is no longer used. The runner restricts the config root and log files to the task account and rejects reparse-point paths, so existing paths owned by another account must be corrected before the task can start. Literal `%` signs in executable or config paths are unsupported because Task Scheduler expands them in action paths.
+Logs go to `%USERPROFILE%\.ox1337claw\logs\` (specifically, `<config_dir>/logs/` where `<config_dir>` defaults to `%USERPROFILE%\.ox1337claw\`). The task runs the ZeroClaw binary directly through an internal runner, which keeps each `daemon.stdout.log` and `daemon.stderr.log` file within 8 MiB while retaining recent output. To replace an existing task, including an older `.cmd` wrapper or this direct runner, first run `schtasks /Change /TN "ZeroClaw Daemon" /Disable`, reboot Windows, then run `ox1337claw service install`. Installation refuses to replace a task in any state except Disabled because Task Scheduler's Ready state does not prove that its processes exited; `ox1337claw service stop` alone is insufficient. The installer checks that the task is Disabled but cannot verify that Windows rebooted, so complete that step before reinstalling. The old wrapper file may remain but is no longer used. The runner restricts the config root and log files to the task account and rejects reparse-point paths, so existing paths owned by another account must be corrected before the task can start. Literal `%` signs in executable or config paths are unsupported because Task Scheduler expands them in action paths.
 
-Windows currently attaches an empty console window to this interactive scheduled task. Leave it open while the service runs; closing it may stop the runner and daemon. Background launch without that window is tracked in [#10991](https://github.com/zeroclaw-labs/zeroclaw/issues/10991).
+Windows currently attaches an empty console window to this interactive scheduled task. Leave it open while the service runs; closing it may stop the runner and daemon. Background launch without that window is tracked in [#10991](https://github.com/ox1337claw-labs/ox1337claw/issues/10991).
 
 > **Server / multi-user installs.** Native Windows Service / LocalSystem support is on the roadmap but not yet implemented. For now, on a server box, install ZeroClaw under the account that the agent should run as; the scheduled-task path will start it on that user's login. If you need it to start before any user logs in, use **Task Scheduler → ZeroClaw Daemon → Properties → General → "Run whether user is logged on or not."**
 
@@ -269,10 +269,10 @@ Windows currently attaches an empty console window to this interactive scheduled
 
 ### Manual (Option 1 path)
 
-Re-run the PowerShell install block from **Option 1** with the new `$ver`. The new zip overwrites the existing `zeroclaw.exe` in place. Then:
+Re-run the PowerShell install block from **Option 1** with the new `$ver`. The new zip overwrites the existing `ox1337claw.exe` in place. Then:
 
 ```powershell
-zeroclaw service restart
+ox1337claw service restart
 ```
 
 ### `setup.bat`
@@ -280,23 +280,23 @@ zeroclaw service restart
 Re-download the latest release and re-run `setup.bat --prebuilt` (or whichever flag you used originally). Then:
 
 ```cmd
-zeroclaw service restart
+ox1337claw service restart
 ```
 
 ### Scoop
 
 ```cmd
-scoop update zeroclaw
-zeroclaw service restart
+scoop update ox1337claw
+ox1337claw service restart
 ```
 
 ### From source
 
 ```cmd
-cd C:\path\to\zeroclaw
+cd C:\path\to\ox1337claw
 git pull
 cargo install --locked --path . --force
-zeroclaw service restart
+ox1337claw service restart
 ```
 
 ## Uninstall
@@ -304,30 +304,30 @@ zeroclaw service restart
 Stop and remove the scheduled task:
 
 ```cmd
-zeroclaw service stop
-zeroclaw service uninstall
+ox1337claw service stop
+ox1337claw service uninstall
 ```
 
 Remove the binary:
 
 ```cmd
 :: Option 1 (manual prebuilt) or setup.bat
-rmdir /s /q "%USERPROFILE%\.zeroclaw\bin"
+rmdir /s /q "%USERPROFILE%\.ox1337claw\bin"
 
 :: Option 3 (cargo install)
-del "%USERPROFILE%\.cargo\bin\zeroclaw.exe"
+del "%USERPROFILE%\.cargo\bin\ox1337claw.exe"
 
 :: Option 4 (Scoop)
-scoop uninstall zeroclaw
+scoop uninstall ox1337claw
 ```
 
 Remove config, workspace, and logs (optional; this deletes conversation history):
 
 ```cmd
-rmdir /s /q "%USERPROFILE%\.zeroclaw"
+rmdir /s /q "%USERPROFILE%\.ox1337claw"
 ```
 
-> The previous version of this doc referenced `%LOCALAPPDATA%\ZeroClaw\`; that path is **not** used by the current release; only `%USERPROFILE%\.zeroclaw\` is.
+> The previous version of this doc referenced `%LOCALAPPDATA%\ZeroClaw\`; that path is **not** used by the current release; only `%USERPROFILE%\.ox1337claw\` is.
 
 ## Gotchas
 
@@ -343,7 +343,7 @@ rmdir /s /q "%USERPROFILE%\.zeroclaw"
   - "Stop if the computer switches to battery power": unchecked
   - "Start the task only if the computer is idle for…": unchecked
 
-- **Killing the daemon frees its port at once.** A `zeroclaw daemon` or `zeroclaw gateway start` process places itself in a Windows job object that terminates every process it spawned (browser sessions, MCP servers, shell commands) when the daemon itself ends, however it ends. Those processes used to survive a Task Manager or `taskkill /F` kill and keep the gateway port bound until they exited by themselves. The post-upgrade self-respawn opts out of the job, so it still outlives the daemon. On a host that refuses the job, the daemon logs a warning and runs unconfined, as before.
+- **Killing the daemon frees its port at once.** A `ox1337claw daemon` or `ox1337claw gateway start` process places itself in a Windows job object that terminates every process it spawned (browser sessions, MCP servers, shell commands) when the daemon itself ends, however it ends. Those processes used to survive a Task Manager or `taskkill /F` kill and keep the gateway port bound until they exited by themselves. The post-upgrade self-respawn opts out of the job, so it still outlives the daemon. On a host that refuses the job, the daemon logs a warning and runs unconfined, as before.
 
 - **OpenSSH password auth.** If you're driving Windows over SSH and pubkey isn't accepted, drop your key into `C:\Users\<user>\.ssh\authorized_keys` (regular user) or `C:\ProgramData\ssh\administrators_authorized_keys` (when logged in as a member of `Administrators`).
 

@@ -14,7 +14,7 @@
 //! host-owned egress policy gates *reach*, not construction.
 //!
 //! The first three tests build the declaration and the grant by hand. The next
-//! two let the shipped `zeroclaw` binary write them into an isolated config
+//! two let the shipped `ox1337claw` binary write them into an isolated config
 //! directory: `plugin install --channel-alias` binds the alias and creates the
 //! instance's row, `config set` supplies what the binding ceremony leaves to
 //! the operator, and the channel is constructed from the file the binary wrote.
@@ -39,18 +39,18 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, OnceLock};
 
 use tempfile::TempDir;
-use zeroclaw_config::providers::{ChannelRef, ModelProviderRef};
-use zeroclaw_config::schema::{
+use ox1337claw_config::providers::{ChannelRef, ModelProviderRef};
+use ox1337claw_config::schema::{
     AliasedAgentConfig, AnthropicModelProviderConfig, Config, PluginChannelConfig,
     PluginEntryConfig, RiskProfileConfig,
 };
-use zeroclaw_config::secrets::SecretStore;
-use zeroclaw_plugins::PluginCapability;
-use zeroclaw_plugins::host::PluginHost;
-use zeroclaw_plugins::instance::PluginInstanceScope;
+use ox1337claw_config::secrets::SecretStore;
+use ox1337claw_plugins::PluginCapability;
+use ox1337claw_plugins::host::PluginHost;
+use ox1337claw_plugins::instance::PluginInstanceScope;
 
 const MANIFEST: &str =
-    "crates/zeroclaw-plugins/tests/fixtures/channel-egress-fixture/plugin-manifest.toml";
+    "crates/ox1337claw-plugins/tests/fixtures/channel-egress-fixture/plugin-manifest.toml";
 
 /// The destination the ceremony-driven tests declare, grant and reach: the
 /// loopback address [`TestServer`] listens on.
@@ -69,7 +69,7 @@ fn fixture() -> PathBuf {
     FIXTURE
         .get_or_init(|| {
             let fixture_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                .join("crates/zeroclaw-plugins/tests/fixtures/channel-egress-fixture");
+                .join("crates/ox1337claw-plugins/tests/fixtures/channel-egress-fixture");
             let target_dir =
                 PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("channel-egress-fixture");
             let status = Command::new(env!("CARGO"))
@@ -79,7 +79,7 @@ fn fixture() -> PathBuf {
                     "--locked",
                     "--quiet",
                     "--package",
-                    "zeroclaw-channel-egress-plugin-fixture",
+                    "ox1337claw-channel-egress-plugin-fixture",
                     "--target",
                     "wasm32-wasip2",
                     "--target-dir",
@@ -93,7 +93,7 @@ fn fixture() -> PathBuf {
             );
 
             let wasm =
-                target_dir.join("wasm32-wasip2/debug/zeroclaw_channel_egress_plugin_fixture.wasm");
+                target_dir.join("wasm32-wasip2/debug/ox1337claw_channel_egress_plugin_fixture.wasm");
             assert!(
                 wasm.is_file(),
                 "channel egress fixture WASM was not produced"
@@ -269,7 +269,7 @@ fn activation_config(plugins: &TempDir, alias: &str, entry: PluginEntryConfig) -
 fn load_activation_config(config_dir: &Path, alias: &str) -> Config {
     let path = config_dir.join("config.toml");
     let raw = std::fs::read_to_string(&path).expect("read the config the binary wrote");
-    let load = zeroclaw_config::migration::migrate_to_current_salvaged(&raw);
+    let load = ox1337claw_config::migration::migrate_to_current_salvaged(&raw);
     assert!(
         load.dropped.is_empty() && load.dropped_security.is_empty(),
         "the config the binary wrote must load whole; dropped {:?} and {:?}:\n{raw}",
@@ -341,7 +341,7 @@ async fn construct_and_probe(config: Config) -> (usize, Option<String>) {
         .validate()
         .expect("the activation declaration is valid operator config");
     let channels =
-        zeroclaw_runtime::plugin_runtime::configured_plugin_channels(Arc::new(config), None).await;
+        ox1337claw_runtime::plugin_runtime::configured_plugin_channels(Arc::new(config), None).await;
     assert_eq!(
         channels.len(),
         1,
@@ -374,7 +374,7 @@ fn config_dir_with_plugins_dir() -> TempDir {
         format!(
             "schema_version = {}\nlocale = \"en\"\n\n[plugins]\nenabled = true\n\
              auto_discover = false\nmax_active_instances = 1\nplugins_dir = '{plugins_dir}'\n",
-            zeroclaw_config::migration::CURRENT_SCHEMA_VERSION
+            ox1337claw_config::migration::CURRENT_SCHEMA_VERSION
         ),
     )
     .expect("write config.toml");
@@ -386,19 +386,19 @@ fn plugins_dir_of(config_dir: &Path) -> PathBuf {
     config_dir.join("plugins")
 }
 
-/// Run the real `zeroclaw` binary against an isolated config directory, as the
+/// Run the real `ox1337claw` binary against an isolated config directory, as the
 /// component CLI tests do.
 fn run_zeroclaw(config_dir: &Path, args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_zeroclaw"))
+    Command::new(env!("CARGO_BIN_EXE_0x1337claw"))
         .env("ZEROCLAW_CONFIG_DIR", config_dir)
         .env("RUST_LOG", "off")
         .env("LANG", "en_US.UTF-8")
         .args(args)
         .output()
-        .expect("run zeroclaw")
+        .expect("run ox1337claw")
 }
 
-/// `zeroclaw plugin install <source> --channel-alias <alias> --egress <egress>`.
+/// `ox1337claw plugin install <source> --channel-alias <alias> --egress <egress>`.
 fn install_with_alias(config_dir: &Path, source: &TempDir, alias: &str, egress: &str) -> Output {
     let source = source.path().to_str().expect("utf-8 temp path");
     run_zeroclaw(
@@ -415,7 +415,7 @@ fn install_with_alias(config_dir: &Path, source: &TempDir, alias: &str, egress: 
     )
 }
 
-/// `zeroclaw config set --no-interactive <path> <value>`, which must succeed.
+/// `ox1337claw config set --no-interactive <path> <value>`, which must succeed.
 /// Every `config.*` value of a row is a secret, which `config set` otherwise
 /// reads from a masked prompt; `--no-interactive` takes the value as given,
 /// and for a plain value such as `egress_allow_private` it changes nothing.
@@ -451,14 +451,14 @@ fn seeded_key(stdout: &str) -> Option<&str> {
 
 /// Every printed command in `stdout` that sets the `egress_hosts` of the row
 /// named `key`. A printed operator command starts with the
-/// `zeroclaw --config-dir <dir>` invocation and ends its line, so each one is
+/// `ox1337claw --config-dir <dir>` invocation and ends its line, so each one is
 /// the tail of its line from that invocation on.
 fn grant_commands<'a>(stdout: &'a str, key: &str) -> Vec<&'a str> {
     let grant = format!(" config set plugins.entries.{key}.egress_hosts ");
     stdout
         .lines()
         .filter_map(|line| {
-            line.find("zeroclaw --config-dir ")
+            line.find("ox1337claw --config-dir ")
                 .map(|start| &line[start..])
         })
         .filter(|command| command.contains(&grant))
@@ -472,19 +472,19 @@ fn grant_commands<'a>(stdout: &'a str, key: &str) -> Vec<&'a str> {
 fn undeclared_hosts_command<'a>(stdout: &'a str, key: &str) -> Option<&'a str> {
     let path = format!(" config set --no-interactive 'plugins.entries.{key}.egress_hosts'");
     stdout.lines().find_map(|line| {
-        let command = &line[line.find("zeroclaw --config-dir ")?..];
+        let command = &line[line.find("ox1337claw --config-dir ")?..];
         command.ends_with(&path).then_some(command)
     })
 }
 
 /// Run `command` as an operator pastes it: through a POSIX `sh` that finds
-/// `zeroclaw` on `PATH`, with this build's directory first, and with
+/// `ox1337claw` on `PATH`, with this build's directory first, and with
 /// `ZEROCLAW_CONFIG_DIR` removed, so only the printed `--config-dir` selects
 /// the configuration. There is no terminal: standard input is closed, and
 /// `EDITOR=false` is an editor that exits without saving.
 #[cfg(unix)]
 fn run_as_pasted(command: &str) -> Output {
-    let binary_dir = Path::new(env!("CARGO_BIN_EXE_zeroclaw"))
+    let binary_dir = Path::new(env!("CARGO_BIN_EXE_0x1337claw"))
         .parent()
         .expect("the binary's directory");
     let path = std::env::join_paths(std::iter::once(binary_dir.to_path_buf()).chain(
@@ -869,7 +869,7 @@ async fn a_declined_grant_denies_egress_until_the_printed_command_is_applied() {
     );
     let dir_text = dir.to_str().expect("utf-8 temp path");
     assert!(
-        command.starts_with(&format!("zeroclaw --config-dir '{dir_text}' ")),
+        command.starts_with(&format!("ox1337claw --config-dir '{dir_text}' ")),
         "the printed command must select this configuration: {command}"
     );
 

@@ -134,9 +134,9 @@ impl RoutinesEngine {
             }
 
             if !routine.enabled {
-                ::zeroclaw_log::record!(
+                ::ox1337claw_log::record!(
                     DEBUG,
-                    ::zeroclaw_log::Event::new(module_path!(), ::zeroclaw_log::Action::Note)
+                    ::ox1337claw_log::Event::new(module_path!(), ::ox1337claw_log::Action::Note)
                         .with_attrs(::serde_json::json!({"routine": routine.name})),
                     "routine matched but disabled"
                 );
@@ -154,7 +154,7 @@ impl RoutinesEngine {
                 let cooldown = Duration::from_secs(routine.cooldown_secs);
                 if elapsed < cooldown {
                     let remaining = cooldown.saturating_sub(elapsed).as_secs();
-                    ::zeroclaw_log::record!(DEBUG, ::zeroclaw_log::Event::new(module_path!(), ::zeroclaw_log::Action::Note).with_attrs(::serde_json::json!({"routine": routine.name, "remaining_secs": remaining})), "routine in cooldown");
+                    ::ox1337claw_log::record!(DEBUG, ::ox1337claw_log::Event::new(module_path!(), ::ox1337claw_log::Action::Note).with_attrs(::serde_json::json!({"routine": routine.name, "remaining_secs": remaining})), "routine in cooldown");
                     results.push(RoutineDispatchResult::Cooldown {
                         routine_name: routine.name.clone(),
                         remaining_secs: remaining,
@@ -163,7 +163,7 @@ impl RoutinesEngine {
                 }
             }
 
-            ::zeroclaw_log::record!(INFO, ::zeroclaw_log::Event::new(module_path!(), ::zeroclaw_log::Action::Note).with_attrs(::serde_json::json!({"routine": routine.name, "source": event.source, "topic": event.topic})), "routine fired");
+            ::ox1337claw_log::record!(INFO, ::ox1337claw_log::Event::new(module_path!(), ::ox1337claw_log::Action::Note).with_attrs(::serde_json::json!({"routine": routine.name, "source": event.source, "topic": event.topic})), "routine fired");
             self.cooldowns.insert(routine.name.clone(), now);
             results.push(RoutineDispatchResult::Fired {
                 routine_name: routine.name.clone(),
@@ -190,10 +190,10 @@ pub fn load_routines_from_file(path: &std::path::Path) -> Vec<Routine> {
         Ok(content) => match toml::from_str::<RoutinesManifest>(&content) {
             Ok(manifest) => manifest.routines,
             Err(e) => {
-                ::zeroclaw_log::record!(
+                ::ox1337claw_log::record!(
                     WARN,
-                    ::zeroclaw_log::Event::new(module_path!(), ::zeroclaw_log::Action::Note)
-                        .with_outcome(::zeroclaw_log::EventOutcome::Unknown)
+                    ::ox1337claw_log::Event::new(module_path!(), ::ox1337claw_log::Action::Note)
+                        .with_outcome(::ox1337claw_log::EventOutcome::Unknown)
                         .with_attrs(::serde_json::json!({"error": format!("{}", e)})),
                     &format!("Failed to parse routines file {}", path.display())
                 );
@@ -201,9 +201,9 @@ pub fn load_routines_from_file(path: &std::path::Path) -> Vec<Routine> {
             }
         },
         Err(e) => {
-            ::zeroclaw_log::record!(
+            ::ox1337claw_log::record!(
                 DEBUG,
-                ::zeroclaw_log::Event::new(module_path!(), ::zeroclaw_log::Action::Note)
+                ::ox1337claw_log::Event::new(module_path!(), ::ox1337claw_log::Action::Note)
                     .with_attrs(::serde_json::json!({"error": format!("{}", e)})),
                 &format!("Routines file not found at {}", path.display())
             );

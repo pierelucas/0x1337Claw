@@ -6,7 +6,7 @@ English and keep runtime strings in their owning catalogues.
 | Surface | Edit here |
 | --- | --- |
 | Product name and theme | [Brand settings](branding/brand.toml) |
-| Runtime and CLI | [Fluent catalogues](crates/zeroclaw-i18n/locales) |
+| Runtime and CLI | [Fluent catalogues](crates/ox1337claw-i18n/locales) |
 | ZeroCode | [App catalogues](apps/zerocode/locales) |
 | Dashboard | [Web translations](web/src/lib/i18n.ts) |
 | Technical documentation | [English book](docs/book/src) |

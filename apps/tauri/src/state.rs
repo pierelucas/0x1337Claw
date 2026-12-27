@@ -12,7 +12,7 @@ pub enum AgentStatus {
     Error,
 }
 
-/// Status the splash listens for (`zeroclaw://splash-status`). Drives the
+/// Status the splash listens for (`ox1337claw://splash-status`). Drives the
 /// splash copy when the app starts its own daemon or hits a problem; the happy
 /// path is covered by the splash's own health polling.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
@@ -72,13 +72,13 @@ mod tests {
     fn splash_status_serializes_the_fields_the_splash_reads() {
         let status = SplashStatus {
             kind: "missing",
-            message: "Couldn't find the `zeroclaw` binary.".to_string(),
+            message: "Couldn't find the `ox1337claw` binary.".to_string(),
         };
         assert_eq!(
             serde_json::to_value(&status).unwrap(),
             serde_json::json!({
                 "kind": "missing",
-                "message": "Couldn't find the `zeroclaw` binary.",
+                "message": "Couldn't find the `ox1337claw` binary.",
             })
         );
     }

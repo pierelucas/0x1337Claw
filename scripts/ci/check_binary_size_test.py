@@ -14,7 +14,7 @@ MIB = 1024 * 1024
 
 class BinarySizeGateTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix="zeroclaw-size-gate-")
+        self.temp = tempfile.TemporaryDirectory(prefix="ox1337claw-size-gate-")
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.binary = self.root / "test binary"

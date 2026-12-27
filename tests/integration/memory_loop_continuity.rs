@@ -2,10 +2,10 @@
 
 use std::sync::Arc;
 
-use zeroclaw::config::MemoryConfig;
-use zeroclaw::memory::sqlite::SqliteMemory;
-use zeroclaw::memory::traits::{Memory, MemoryCategory};
-use zeroclaw::providers::ToolCall;
+use ox1337claw::config::MemoryConfig;
+use ox1337claw::memory::sqlite::SqliteMemory;
+use ox1337claw::memory::traits::{Memory, MemoryCategory};
+use ox1337claw::providers::ToolCall;
 
 use crate::support::helpers::{build_agent_with_sqlite_memory, text_response, tool_response};
 use crate::support::{CountingTool, EchoTool, MockModelProvider};
@@ -233,14 +233,14 @@ async fn agent_handles_interleaved_tools_and_text() {
 
 #[tokio::test]
 async fn agent_survives_large_tool_output() {
-    use zeroclaw::tools::{Tool, ToolResult};
+    use ox1337claw::tools::{Tool, ToolResult};
 
     /// Tool that returns a very large output.
     struct LargeOutputTool;
 
-    impl ::zeroclaw_api::attribution::Attributable for LargeOutputTool {
-        fn role(&self) -> ::zeroclaw_api::attribution::Role {
-            ::zeroclaw_api::attribution::Role::Tool(::zeroclaw_api::attribution::ToolKind::Plugin)
+    impl ::ox1337claw_api::attribution::Attributable for LargeOutputTool {
+        fn role(&self) -> ::ox1337claw_api::attribution::Role {
+            ::ox1337claw_api::attribution::Role::Tool(::ox1337claw_api::attribution::ToolKind::Plugin)
         }
         fn alias(&self) -> &str {
             <Self as Tool>::name(self)
@@ -382,10 +382,10 @@ async fn agent_multi_turn_with_tools_builds_context() {
 
 #[tokio::test]
 async fn bounded_mock_preserves_scripted_response_when_shared_budget_is_exhausted() {
-    use zeroclaw::providers::traits::{
+    use ox1337claw::providers::traits::{
         GenerationAttemptBudget, GenerationAttemptBudgetExhausted, ToolRoundPolicy,
     };
-    use zeroclaw::providers::{ChatRequest, ModelProvider};
+    use ox1337claw::providers::{ChatRequest, ModelProvider};
 
     let provider = MockModelProvider::new(vec![text_response("first"), text_response("second")]);
     let budget = GenerationAttemptBudget::new(1);
@@ -438,7 +438,7 @@ async fn consolidation_extracts_facts_to_memory() {
         r#"{"history_entry": "User shared project deadline info", "memory_update": "Project deadline is April 15th 2026"}"#,
     )]);
 
-    let result = zeroclaw::memory::consolidation::consolidate_turn(
+    let result = ox1337claw::memory::consolidation::consolidate_turn(
         &model_provider,
         "test-model",
         None,
@@ -470,7 +470,7 @@ async fn memory_survives_rapid_consolidation() {
             r#"{{"history_entry": "Turn {i} conversation", "memory_update": null}}"#,
         ))]);
 
-        let _ = zeroclaw::memory::consolidation::consolidate_turn(
+        let _ = ox1337claw::memory::consolidation::consolidate_turn(
             &model_provider,
             "test-model",
             None,
@@ -500,9 +500,9 @@ async fn memory_survives_rapid_consolidation() {
 
 #[tokio::test]
 async fn session_backend_persists_messages() {
-    use zeroclaw::channels::session_backend::SessionBackend;
-    use zeroclaw::channels::session_sqlite::SqliteSessionBackend;
-    use zeroclaw::providers::traits::ChatMessage;
+    use ox1337claw::channels::session_backend::SessionBackend;
+    use ox1337claw::channels::session_sqlite::SqliteSessionBackend;
+    use ox1337claw::providers::traits::ChatMessage;
 
     let tmp = tempfile::TempDir::new().unwrap();
     let backend = SqliteSessionBackend::new(tmp.path()).unwrap();
@@ -521,8 +521,8 @@ async fn session_backend_persists_messages() {
 
 #[tokio::test]
 async fn session_state_transitions() {
-    use zeroclaw::channels::session_backend::SessionBackend;
-    use zeroclaw::channels::session_sqlite::SqliteSessionBackend;
+    use ox1337claw::channels::session_backend::SessionBackend;
+    use ox1337claw::channels::session_sqlite::SqliteSessionBackend;
 
     let tmp = tempfile::TempDir::new().unwrap();
     let backend = SqliteSessionBackend::new(tmp.path()).unwrap();
@@ -532,7 +532,7 @@ async fn session_state_transitions() {
     assert!(state.is_none(), "Initial state should be absent");
 
     // Create the session row by appending a message (set_session_state only UPDATEs)
-    use zeroclaw::providers::traits::ChatMessage;
+    use ox1337claw::providers::traits::ChatMessage;
     let msg = ChatMessage::user("hello".to_string());
     backend.append("test_session", &msg).unwrap();
 

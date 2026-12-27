@@ -1,13 +1,13 @@
 # Logs & observability
 
-Every event ZeroClaw emits flows through one crate: `zeroclaw-log`. The crate owns the on-disk JSONL schema, the in-process broadcast stream the dashboard reads, the optional typed `Observer` bridge, the native OTLP log-export bridge, and the macros (`record!`, `scope!`, `spawn!`) that subsystems call.
+Every event ZeroClaw emits flows through one crate: `ox1337claw-log`. The crate owns the on-disk JSONL schema, the in-process broadcast stream the dashboard reads, the optional typed `Observer` bridge, the native OTLP log-export bridge, and the macros (`record!`, `scope!`, `spawn!`) that subsystems call.
 
 This page covers what an operator needs: configuration, where the log lives,
 the shape of the events, and how to query them.
 
 ## Desktop daemon capture
 
-The Desktop supervisor captures daemon stdout and stderr into one bounded file: `<config-dir>/logs/zeroclaw-desktop-daemon.log`. `<config-dir>` follows canonical config resolution precedence: `ZEROCLAW_CONFIG_DIR`, then `ZEROCLAW_DATA_DIR`, then deprecated `ZEROCLAW_WORKSPACE`, then Homebrew/default resolution. The file is capped at 8 MiB; when output crosses the cap, the oldest bytes are compacted away and the newest tail is retained.
+The Desktop supervisor captures daemon stdout and stderr into one bounded file: `<config-dir>/logs/ox1337claw-desktop-daemon.log`. `<config-dir>` follows canonical config resolution precedence: `ZEROCLAW_CONFIG_DIR`, then `ZEROCLAW_DATA_DIR`, then deprecated `ZEROCLAW_WORKSPACE`, then Homebrew/default resolution. The file is capped at 8 MiB; when output crosses the cap, the oldest bytes are compacted away and the newest tail is retained.
 
 ## Config (`[observability]`)
 
@@ -15,7 +15,7 @@ Defaults: `log_persistence = "rolling"`, `log_persistence_max_entries = 200`,
 `log_tool_io = "redacted"`, `log_tool_io_truncate_bytes = 40960`,
 `log_llm_request_payload = "off"`. A fresh
 install keeps the newest 200 events in a rolling JSONL at
-`~/.zeroclaw/data/state/runtime-trace.jsonl`, which holds up to 250 between
+`~/.ox1337claw/data/state/runtime-trace.jsonl`, which holds up to 250 between
 trims, and the dashboard's Logs page works without further configuration.
 
 On a running supervised daemon, a published edit to
@@ -84,7 +84,7 @@ default builds because of its larger SDK and HTTP-client footprint.
 [observability]
 backend = "otel"
 otel_endpoint = "http://localhost:4318"
-otel_service_name = "zeroclaw"
+otel_service_name = "ox1337claw"
 
 # Local/offline inspection remains available at the same time.
 log_persistence = "rolling"
@@ -112,10 +112,10 @@ Each canonical `LogEvent` maps into the stable OpenTelemetry Logs Data Model:
 | `_file`, `_line` | `code.file.path`, `code.line.number` |
 | model/provider/token fields | `gen_ai.*` semantic attributes |
 | tool identity | `tool.name` |
-| `zeroclaw.*` attribution | namespaced LogRecord attributes, including `zeroclaw.sop_run_id` |
+| `ox1337claw.*` attribution | namespaced LogRecord attributes, including `ox1337claw.sop_run_id` |
 
 Application correlation strings that are not valid OTel trace/span identifiers
-remain searchable as `zeroclaw.trace_id` / `zeroclaw.span_id` attributes rather
+remain searchable as `ox1337claw.trace_id` / `ox1337claw.span_id` attributes rather
 than being coerced into invented trace context. Nested JSON values map to OTel
 `AnyValue` maps and lists. Broadcast-only ephemeral attributes, including pairing
 codes, are never presented to the exporter.
@@ -187,13 +187,13 @@ otel_tool_io_max_chars = 1000        # per-field truncation limit
 attributed agent turn, so a full turn (memory recall, autosave store,
 LLM calls, tool calls) renders as one trace in Langfuse/Tempo. The three
 events carry the same `channel` / `agent_alias` / `turn_id` triple as LLM
-and tool events, exposed as `zeroclaw.channel`, `gen_ai.agent.name`, and
-`zeroclaw.turn_id` span attributes.
+and tool events, exposed as `ox1337claw.channel`, `gen_ai.agent.name`, and
+`ox1337claw.turn_id` span attributes.
 
 Memory operations outside a correlated turn keep producing root spans: the
 gateway REST memory store, and the `process_message` hardware-RAG
 retrieval, which runs before the turn bracket opens and therefore stays a
-root span carrying the matching `zeroclaw.turn_id` attribute (full nesting
+root span carrying the matching `ox1337claw.turn_id` attribute (full nesting
 of that span is tracked in #8844). A `turn_id` that no longer matches a
 live turn also degrades to a root span rather than guessing a parent.
 
@@ -250,7 +250,7 @@ redeploy.
 
 JSONL: one event per line, UTF-8, `0o600` permissions on Unix. The
 hot path does no file I/O: `record_event` hands the serialized event
-to a dedicated background thread (`zeroclaw-log-writer`) via a bounded
+to a dedicated background thread (`ox1337claw-log-writer`) via a bounded
 channel and returns, unless the channel is full (see
 [Events that were not written](#events-that-were-not-written)). The worker calls `sync_all` on a
 periodic cadence: every 100 writes or every 1 second of wall-clock
@@ -288,7 +288,7 @@ daemon: 10 seconds under the launchd service wrapper, 600 under the
 generated systemd and OpenRC units, 15 under the Nix module. A daemon
 whose own teardown uses up that time is killed before the wait ends.
 
-Line shape mirrors `zeroclaw_log::event::LogEvent`. Top-level keys:
+Line shape mirrors `ox1337claw_log::event::LogEvent`. Top-level keys:
 
 | Key | Type | Notes |
 | --- | --- | --- |
@@ -299,11 +299,11 @@ Line shape mirrors `zeroclaw_log::event::LogEvent`. Top-level keys:
 | `event.category` | string | `agent`, `channel`, `cron`, `memory`, `tool`, `provider`, `session`, `system`, or `internal`. |
 | `event.action` | string | Stable identifier (`llm_request`, `channel_message_inbound`, …). |
 | `event.outcome` | string \| omitted | `success`, `failure`, `unknown` (omitted when `unknown`). |
-| `service.name` | string | Constant `"zeroclaw"`. |
+| `service.name` | string | Constant `"ox1337claw"`. |
 | `service.version` | string | Crate version of the running daemon. |
 | `trace_id` | hex string \| omitted | Per-turn correlation. One agent turn = one trace_id. |
 | `span_id` | hex string \| omitted | Sub-span within a turn. |
-| `zeroclaw.*` | flat string map | Alias-bound attribution (see below). |
+| `ox1337claw.*` | flat string map | Alias-bound attribution (see below). |
 | `message` | string \| omitted | Human-readable line body. |
 | `attributes` | object \| omitted | Free-form per-action payload. |
 | `schema_version` | u8 | Currently `2`. v1 rows migrate in-place on startup. |
@@ -369,10 +369,10 @@ row in that file on a new line. A second process that appends to the
 same file first does not, and the two rows then share one line that
 cannot be parsed.
 
-### `zeroclaw.*` attribution
+### `ox1337claw.*` attribution
 
 The Rust source of truth is `ATTRIBUTION_FIELDS` + `COMPOSITE_PREFIXES`
-in `crates/zeroclaw-log/src/event.rs`. The `/api/logs` response carries
+in `crates/ox1337claw-log/src/event.rs`. The `/api/logs` response carries
 the canonical list as `attribution_keys`; fetch it instead of
 hard-coding.
 
@@ -456,10 +456,10 @@ extra round-trip.
 
 The JSONL schema is an OTel-logs + ECS hybrid: `@timestamp`,
 `severity_number` + `severity_text`, `event.{category,action,outcome}`,
-`service.{name,version}`, `attributes`, plus the `zeroclaw.*` vendor
+`service.{name,version}`, `attributes`, plus the `ox1337claw.*` vendor
 namespace. Most log viewers ingest it with little or no transform.
 Replace `<install>` with the absolute path to your install dir in the
-examples below (typically `~/.zeroclaw` expanded).
+examples below (typically `~/.ox1337claw` expanded).
 
 ### Grafana Loki
 
@@ -468,17 +468,17 @@ they're filterable in Grafana:
 
 ```yaml
 scrape_configs:
-  - job_name: zeroclaw
+  - job_name: ox1337claw
     static_configs:
       - targets: [localhost]
         labels:
-          job: zeroclaw
+          job: ox1337claw
           __path__: <install>/data/state/runtime-trace.jsonl
     pipeline_stages:
       - json:
           expressions:
-            agent: zeroclaw.agent_alias
-            channel: zeroclaw.channel
+            agent: ox1337claw.agent_alias
+            channel: ox1337claw.channel
             level: severity_text
       - labels:
           agent:
@@ -508,7 +508,7 @@ JSONL, or running a separate file shipper:
 
 ```yaml
 receivers:
-  filelog/zeroclaw:
+  filelog/ox1337claw:
     include: [<install>/data/state/runtime-trace.jsonl]
     operators:
       - type: json_parser
@@ -555,7 +555,7 @@ during the rewrite. With no legacy rows, the file stays untouched.
 See [Logging architecture](../architecture/logging.md#schema-migration-is-an-active-file-rewrite) for the detection and rewrite details.
 
 A migration (or a `rolling` trim) cut short by a kill can leave its temp file
-in the `.zeroclaw-log-staging` directory inside the log directory; a start (or
+in the `.ox1337claw-log-staging` directory inside the log directory; a start (or
 a config reload) removes it once it is at least 30 minutes old and no live
 process holds it, as described in
 [Logging architecture](../architecture/logging.md#orphaned-temp-files-are-swept-when-the-writer-starts).
@@ -579,23 +579,23 @@ volume governor for genuine errors.
 
 ## Files of interest
 
-- `crates/zeroclaw-log/src/event.rs`: the canonical `LogEvent` shape.
-- `crates/zeroclaw-log/src/layer.rs`: the `tracing-subscriber` Layer
+- `crates/ox1337claw-log/src/event.rs`: the canonical `LogEvent` shape.
+- `crates/ox1337claw-log/src/layer.rs`: the `tracing-subscriber` Layer
   that captures every `tracing::*` call and feeds the pipeline.
-- `crates/zeroclaw-log/src/macro.rs`: `record!`, `scope!`, `spawn!`.
-- `crates/zeroclaw-log/src/writer.rs`: append, rolling trim, and archive
+- `crates/ox1337claw-log/src/macro.rs`: `record!`, `scope!`, `spawn!`.
+- `crates/ox1337claw-log/src/writer.rs`: append, rolling trim, and archive
   rotation.
-- `crates/zeroclaw-log/src/reader.rs`: `/api/logs` reader.
-- `crates/zeroclaw-log/src/config.rs`: `StoragePolicy`, `ToolIoPolicy`,
+- `crates/ox1337claw-log/src/reader.rs`: `/api/logs` reader.
+- `crates/ox1337claw-log/src/config.rs`: `StoragePolicy`, `ToolIoPolicy`,
   `ResolvedPolicy`.
-- `crates/zeroclaw-log/src/migrate.rs`: schema-1 → schema-2 streaming
+- `crates/ox1337claw-log/src/migrate.rs`: schema-1 → schema-2 streaming
   migration.
-- `crates/zeroclaw-log/src/observer_bridge.rs`: typed `Observer`
+- `crates/ox1337claw-log/src/observer_bridge.rs`: typed `Observer`
   projection for Prometheus / OTel consumers.
-- `crates/zeroclaw-log/src/export_bridge.rs`: nonblocking canonical-event
+- `crates/ox1337claw-log/src/export_bridge.rs`: nonblocking canonical-event
   bridge used by the native OTLP log exporter.
-- `crates/zeroclaw-observability/src/observability/otel_logs.rs`: OTel Logs Data
+- `crates/ox1337claw-observability/src/observability/otel_logs.rs`: OTel Logs Data
   Model mapping and OTLP/HTTP protobuf exporter.
-- `crates/zeroclaw-gateway/src/api_logs.rs`: the HTTP adapter.
+- `crates/ox1337claw-gateway/src/api_logs.rs`: the HTTP adapter.
 
 Touch the source before you trust the prose on this page.

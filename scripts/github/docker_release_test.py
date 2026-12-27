@@ -12,7 +12,7 @@ from pathlib import Path
 
 WORKFLOW = (Path(__file__).resolve().parents[2] /
             ".github/workflows/docker-publish.yml").read_text()
-REPO = "zeroclaw-labs/zeroclaw"
+REPO = "ox1337claw-labs/ox1337claw"
 TAG = "v0.8.6"
 SHA = "a" * 40
 OTHER = "b" * 40

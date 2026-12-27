@@ -1,15 +1,15 @@
 apiVersion: route.openshift.io/v1
 kind: Route
 metadata:
-  name: zeroclaw
-  namespace: zeroclaw
+  name: ox1337claw
+  namespace: ox1337claw
   labels:
-    app.kubernetes.io/name: zeroclaw
-    app.kubernetes.io/part-of: zeroclaw
+    app.kubernetes.io/name: ox1337claw
+    app.kubernetes.io/part-of: ox1337claw
 spec:
   to:
     kind: Service
-    name: zeroclaw
+    name: ox1337claw
     weight: 100
   port:
     targetPort: gateway

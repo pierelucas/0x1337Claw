@@ -15,7 +15,7 @@ fn write_config(config_dir: &Path, state_file: &Path, enabled: bool) {
 }
 
 fn run_estop(config_dir: &Path, args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_zeroclaw"))
+    Command::new(env!("CARGO_BIN_EXE_0x1337claw"))
         .env("RUST_LOG", "off")
         .env_remove("ZEROCLAW_CONFIG_DIR")
         .env_remove("ZEROCLAW_DATA_DIR")
@@ -25,7 +25,7 @@ fn run_estop(config_dir: &Path, args: &[&str]) -> Output {
         .arg("estop")
         .args(args)
         .output()
-        .expect("failed to run zeroclaw estop")
+        .expect("failed to run ox1337claw estop")
 }
 
 fn assert_refused(output: &Output, args: &[&str]) {
@@ -33,15 +33,15 @@ fn assert_refused(output: &Output, args: &[&str]) {
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(
         !output.status.success(),
-        "`zeroclaw estop {args:?}` must not succeed\nstdout:\n{stdout}\nstderr:\n{stderr}"
+        "`ox1337claw estop {args:?}` must not succeed\nstdout:\n{stdout}\nstderr:\n{stderr}"
     );
     assert!(
-        stderr.contains("`zeroclaw estop` is not enforced"),
-        "`zeroclaw estop {args:?}` must say it is not enforced\nstdout:\n{stdout}\nstderr:\n{stderr}"
+        stderr.contains("`ox1337claw estop` is not enforced"),
+        "`ox1337claw estop {args:?}` must say it is not enforced\nstdout:\n{stdout}\nstderr:\n{stderr}"
     );
     assert!(
         !stdout.contains("Estop engaged") && !stdout.contains("Estop resume completed"),
-        "`zeroclaw estop {args:?}` must not report a stop\nstdout:\n{stdout}"
+        "`ox1337claw estop {args:?}` must not report a stop\nstdout:\n{stdout}"
     );
 }
 
@@ -74,7 +74,7 @@ fn estop_refuses_every_form_and_leaves_the_state_file_untouched() {
         assert_eq!(
             std::fs::read_to_string(&state_file).unwrap(),
             STATE_BEFORE,
-            "`zeroclaw estop {args:?}` changed the state file"
+            "`ox1337claw estop {args:?}` changed the state file"
         );
     }
 }
@@ -90,7 +90,7 @@ fn estop_does_not_create_a_state_file_and_refuses_when_disabled() {
         assert_refused(&output, args);
         assert!(
             !state_file.exists(),
-            "`zeroclaw estop {args:?}` created the state file"
+            "`ox1337claw estop {args:?}` created the state file"
         );
     }
 }

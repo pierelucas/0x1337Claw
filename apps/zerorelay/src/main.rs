@@ -17,7 +17,7 @@
 //! dashboards' plaintext HTTP, and warns at startup.
 //!
 //! `zerorelay` is a standalone networking app (not daemon-path code), so bare
-//! `tokio::spawn` is the right primitive here; the `zeroclaw_spawn::spawn!` rule
+//! `tokio::spawn` is the right primitive here; the `ox1337claw_spawn::spawn!` rule
 //! is for in-daemon tasks. Mirrors the `apps/zerocode` exemption (and lib.rs).
 #![expect(
     clippy::disallowed_methods,
@@ -744,7 +744,7 @@ fn build_outer_client_verifier(
                     "[admission].outer_client_auth = {mode} requires [admission].outer_client_ca"
                 ))
             })?;
-            let verifier = zeroclaw_tls::build_client_verifier(&zeroclaw_tls::ClientAuthParams {
+            let verifier = ox1337claw_tls::build_client_verifier(&ox1337claw_tls::ClientAuthParams {
                 ca_cert_path: ca,
                 require_client_cert: mode == "required",
                 pinned_certs: vec![],
@@ -815,7 +815,7 @@ fn build_tls_acceptor(
 }
 
 /// Self-provision the relay's outer TLS cert (CA + server leaf with SANs) on first
-/// run, reusing the daemon's `zeroclaw-tls` machinery so no openssl is needed.
+/// run, reusing the daemon's `ox1337claw-tls` machinery so no openssl is needed.
 /// Reused on later runs. Prints the CA path daemons/clients should trust.
 fn provision_tls_acceptor(
     tls_dir: Option<&str>,
@@ -830,7 +830,7 @@ fn provision_tls_acceptor(
             sans.push(s.clone());
         }
     }
-    let mats = zeroclaw_tls::ensure_server_materials(&dir, &sans)
+    let mats = ox1337claw_tls::ensure_server_materials(&dir, &sans)
         .with_context(|| format!("self-provisioning relay TLS in {}", dir.display()))?;
     let acceptor = build_tls_acceptor(
         &mats.server_cert_path.to_string_lossy(),
@@ -942,7 +942,7 @@ mod tests {
         .with_safe_default_protocol_versions()
         .unwrap()
         .dangerous()
-        .with_custom_certificate_verifier(Arc::new(zeroclaw_tls::testing::AcceptAnyServerCert))
+        .with_custom_certificate_verifier(Arc::new(ox1337claw_tls::testing::AcceptAnyServerCert))
         .with_no_client_auth();
         cfg.alpn_protocols = alpn.iter().map(|p| p.to_vec()).collect();
         let name = rustls::pki_types::ServerName::try_from(server_name.to_string()).unwrap();
@@ -960,10 +960,10 @@ mod tests {
     #[tokio::test]
     async fn dashboard_names_get_the_dashboard_certificate_over_http_1_1_only() {
         let relay_dir = tempfile::tempdir().unwrap();
-        let relay = zeroclaw_tls::ensure_server_materials(relay_dir.path(), &["relay.test".into()])
+        let relay = ox1337claw_tls::ensure_server_materials(relay_dir.path(), &["relay.test".into()])
             .unwrap();
         let dash_dir = tempfile::tempdir().unwrap();
-        let dash = zeroclaw_tls::ensure_server_materials(dash_dir.path(), &["*.relay.test".into()])
+        let dash = ox1337claw_tls::ensure_server_materials(dash_dir.path(), &["*.relay.test".into()])
             .unwrap();
         let dashboard = DashboardTls {
             domain: "relay.test".into(),

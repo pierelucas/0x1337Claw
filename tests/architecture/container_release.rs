@@ -258,7 +258,7 @@ fn docker_hub_receives_copies_of_published_images_not_rebuilds() {
     for required in [
         "\n    needs: [publish, publish-relay]\n",
         // The copy script refuses a prerelease tag, which Docker Publish builds.
-        "\n    if: ${{ !cancelled() && github.repository == 'zeroclaw-labs/zeroclaw' && (inputs.push || github.event_name == 'push') && startsWith(inputs.release_ref || github.ref_name, 'v') && !contains(inputs.release_ref || github.ref_name, '-') }}\n",
+        "\n    if: ${{ !cancelled() && github.repository == 'ox1337claw-labs/ox1337claw' && (inputs.push || github.event_name == 'push') && startsWith(inputs.release_ref || github.ref_name, 'v') && !contains(inputs.release_ref || github.ref_name, '-') }}\n",
         "uses: ./.github/workflows/docker-hub-mirror.yml",
         "release_ref: ${{ inputs.release_ref || github.ref_name }}",
         "\n    permissions:\n      contents: read\n    secrets:\n      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}",
@@ -313,7 +313,7 @@ fn docker_hub_receives_copies_of_published_images_not_rebuilds() {
     let copy_job = top_level_job(&mirror, "mirror");
     for required in [
         "environment:\n      name: docker-hub",
-        "if: github.repository == 'zeroclaw-labs/zeroclaw'",
+        "if: github.repository == 'ox1337claw-labs/ox1337claw'",
         "bash scripts/ci/mirror_release_to_dockerhub.sh \"${RELEASE_REF}\" --push",
     ] {
         assert!(
@@ -459,9 +459,9 @@ fn compose_smoke_proves_override_precedence_through_the_published_port() {
     for required in [
         "host = \"127.0.0.1\"",
         "HOST_PORT=\"127.0.0.1:${requested_host_port}\"",
-        "port zeroclaw 42617",
+        "port ox1337claw 42617",
         "http://127.0.0.1:${published_port}/health",
-        ":/zeroclaw-data/.zeroclaw/config.toml:ro",
+        ":/ox1337claw-data/.ox1337claw/config.toml:ro",
     ] {
         assert!(
             smoke.contains(required),
@@ -527,28 +527,28 @@ fn shell_free_release_image_smoke_stays_wired_and_selected() {
             r"scripts/ci/mock_chat_server\.py",
         ),
         (
-            "- crates/zeroclaw-config/src/platform/**",
-            "crates/zeroclaw-config/src/platform/.*",
+            "- crates/ox1337claw-config/src/platform/**",
+            "crates/ox1337claw-config/src/platform/.*",
         ),
         (
-            "- crates/zeroclaw-runtime/src/tools/mod.rs",
-            r"crates/zeroclaw-runtime/src/(tools|skills)/mod\.rs",
+            "- crates/ox1337claw-runtime/src/tools/mod.rs",
+            r"crates/ox1337claw-runtime/src/(tools|skills)/mod\.rs",
         ),
         (
-            "- crates/zeroclaw-runtime/src/skills/mod.rs",
-            r"crates/zeroclaw-runtime/src/(tools|skills)/mod\.rs",
+            "- crates/ox1337claw-runtime/src/skills/mod.rs",
+            r"crates/ox1337claw-runtime/src/(tools|skills)/mod\.rs",
         ),
         (
-            "- crates/zeroclaw-kernel/src/tools/mod.rs",
-            r"crates/zeroclaw-kernel/src/tools/mod\.rs",
+            "- crates/ox1337claw-kernel/src/tools/mod.rs",
+            r"crates/ox1337claw-kernel/src/tools/mod\.rs",
         ),
         (
-            "- crates/zeroclaw-runtime/src/cron/port.rs",
-            r"crates/zeroclaw-runtime/src/cron/port\.rs",
+            "- crates/ox1337claw-runtime/src/cron/port.rs",
+            r"crates/ox1337claw-runtime/src/cron/port\.rs",
         ),
         (
-            "- crates/zeroclaw-api/src/runtime_traits.rs",
-            r"crates/zeroclaw-api/src/runtime_traits\.rs",
+            "- crates/ox1337claw-api/src/runtime_traits.rs",
+            r"crates/ox1337claw-api/src/runtime_traits\.rs",
         ),
     ] {
         assert!(
@@ -570,7 +570,7 @@ fn shell_free_release_image_smoke_stays_wired_and_selected() {
     // build only the distroless image and skip the rest of the matrix.
     assert_eq!(
         capability_inputs.trim(),
-        r"shell_capability_inputs='^(scripts/ci/smoke_release_image_no_shell\.sh|scripts/ci/mock_chat_server\.py|crates/zeroclaw-config/src/platform/.*|crates/zeroclaw-runtime/src/(tools|skills)/mod\.rs|crates/zeroclaw-kernel/src/tools/mod\.rs|crates/zeroclaw-runtime/src/cron/port\.rs|crates/zeroclaw-api/src/runtime_traits\.rs)$'",
+        r"shell_capability_inputs='^(scripts/ci/smoke_release_image_no_shell\.sh|scripts/ci/mock_chat_server\.py|crates/ox1337claw-config/src/platform/.*|crates/ox1337claw-runtime/src/(tools|skills)/mod\.rs|crates/ox1337claw-kernel/src/tools/mod\.rs|crates/ox1337claw-runtime/src/cron/port\.rs|crates/ox1337claw-api/src/runtime_traits\.rs)$'",
         "shell_capability_inputs must list exactly the shell-capability inputs"
     );
 
@@ -594,7 +594,7 @@ fn shell_free_release_image_smoke_stays_wired_and_selected() {
     assert!(
         narrow.contains(r#"grep -Eqv "$shell_capability_inputs""#)
             && narrow.contains(
-                r#""dockerfile":"Dockerfile","platform":"linux/amd64","tag":"zeroclaw-pr-source-default:build","cache-scope":"docker-source-default-amd64","gateway_smoke":true"#
+                r#""dockerfile":"Dockerfile","platform":"linux/amd64","tag":"ox1337claw-pr-source-default:build","cache-scope":"docker-source-default-amd64","gateway_smoke":true"#
             ),
         "the shell-capability branch must build the default amd64 image with its smoke"
     );
@@ -635,9 +635,9 @@ fn shell_free_release_image_smoke_stays_wired_and_selected() {
     // shell, the fixture leaves `runtime.shell` unset, the turn succeeds with
     // the provider's reply, and the offered tools are checked.
     for required in [
-        r#"docker run --rm --entrypoint zeroclaw "$image" --version"#,
+        r#"docker run --rm --entrypoint ox1337claw "$image" --version"#,
         "for shell_path in /bin/sh /usr/bin/sh /bin/bash /usr/bin/bash /busybox/sh",
-        ":/zeroclaw-data/.zeroclaw/config.toml:ro",
+        ":/ox1337claw-data/.ox1337claw/config.toml:ro",
         "require_pairing = false",
         "/webhook",
         r#"grep -q "$reply_text""#,
@@ -703,12 +703,12 @@ fn plugin_enabled_container_variants_stage_wit_and_have_source_build_coverage() 
     for (dockerfile, tag, cache_scope) in [
         (
             "Dockerfile.debian",
-            "zeroclaw-pr-source-debian-wasm:build",
+            "ox1337claw-pr-source-debian-wasm:build",
             "docker-source-debian-wasm",
         ),
         (
             "Dockerfile.alpine",
-            "zeroclaw-pr-source-alpine-wasm:build",
+            "ox1337claw-pr-source-alpine-wasm:build",
             "docker-source-alpine-wasm-amd64",
         ),
     ] {
@@ -866,7 +866,7 @@ COPY Cargo.toml Cargo.lock ./
 COPY *.rs .
 COPY --parents crates/*/Cargo.toml ./
 COPY --parents tests/fixtures/*/Cargo.toml ./
-COPY --parents crates/zeroclaw-macros/src/ ./
+COPY --parents crates/ox1337claw-macros/src/ ./
 COPY vendor/ vendor/
 COPY xtask/Cargo.toml xtask/Cargo.toml
 COPY apps/tauri/Cargo.toml apps/elsewhere/Cargo.toml
@@ -875,9 +875,9 @@ COPY --from=web-builder /app/tools/x/Cargo.toml tools/x/Cargo.toml
     for staged in [
         "Cargo.toml",
         "build.rs",
-        "crates/zeroclaw-api/Cargo.toml",
+        "crates/ox1337claw-api/Cargo.toml",
         "tests/fixtures/consumer/Cargo.toml",
-        "crates/zeroclaw-macros/src/lib.rs",
+        "crates/ox1337claw-macros/src/lib.rs",
         "vendor/crossterm/Cargo.toml",
         "xtask/Cargo.toml",
     ] {
@@ -885,7 +885,7 @@ COPY --from=web-builder /app/tools/x/Cargo.toml tools/x/Cargo.toml
     }
     for unstaged in [
         // `*` does not cross `/`: the single-level crate glob misses fixtures.
-        "crates/zeroclaw-log/tests/fixtures/consumer/Cargo.toml",
+        "crates/ox1337claw-log/tests/fixtures/consumer/Cargo.toml",
         "tests/fixtures/consumer/src/lib.rs",
         "src/main.rs",
         // Copied, but to another path.
@@ -1110,7 +1110,7 @@ fn sign_manifest_is_staged_for_prefetch(builder: &str, target: &str) -> bool {
 fn source_containerfiles_stage_sign_manifest_example_during_prefetch() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let manifest: toml::Value =
-        toml::from_str(&repository_file("crates/zeroclaw-plugins/Cargo.toml"))
+        toml::from_str(&repository_file("crates/ox1337claw-plugins/Cargo.toml"))
             .expect("the plugin manifest must be valid TOML");
     let examples: Vec<_> = manifest["example"]
         .as_array()
@@ -1127,7 +1127,7 @@ fn source_containerfiles_stage_sign_manifest_example_during_prefetch() {
         .get("path")
         .and_then(toml::Value::as_str)
         .unwrap_or("examples/sign_manifest.rs");
-    let target = format!("crates/zeroclaw-plugins/{relative}");
+    let target = format!("crates/ox1337claw-plugins/{relative}");
     assert!(
         root.join(&target).is_file(),
         "the real signer source must exist"
@@ -1169,10 +1169,10 @@ fn source_containerfiles_stage_sign_manifest_example_during_prefetch() {
 
 #[test]
 fn sign_manifest_prefetch_guard_checks_order_stage_and_exact_target() {
-    let target = "crates/zeroclaw-plugins/examples/sign_manifest.rs";
-    let directory = "crates/zeroclaw-plugins/examples";
+    let target = "crates/ox1337claw-plugins/examples/sign_manifest.rs";
+    let directory = "crates/ox1337claw-plugins/examples";
     let stub = format!("RUN mkdir -p {directory} \\\n    && echo \"fn main() {{}}\" > {target}\n");
-    let build = "RUN cargo build --release --locked -p zeroclaw\n";
+    let build = "RUN cargo build --release --locked -p ox1337claw\n";
     assert!(sign_manifest_is_staged_for_prefetch(
         &format!("{stub}{build}"),
         target
@@ -1278,7 +1278,7 @@ fn source_containerfiles_stage_canonical_path_patches_during_prefetch() {
 #[test]
 fn vendor_patch_prefetch_guard_rejects_missing_late_and_removed_inputs() {
     let copy = "COPY vendor/ vendor/\n";
-    let build = "RUN cargo build --release --locked -p zeroclaw\n";
+    let build = "RUN cargo build --release --locked -p ox1337claw\n";
     assert!(vendor_patch_is_staged_for_prefetch(&format!(
         "{copy}{build}"
     )));

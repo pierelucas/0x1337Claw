@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# prepare-kernel.sh: build (or reuse) the `zeroclaw` kernel binary and place it
+# prepare-kernel.sh: build (or reuse) the `ox1337claw` kernel binary and place it
 # where the Tauri bundler expects a sidecar, so the desktop installer is
 # self-contained — double-click, and the app starts its own daemon from the
 # bundled kernel with nothing pre-installed.
 #
-# The desktop app already prefers a sibling `zeroclaw` binary at runtime
+# The desktop app already prefers a sibling `ox1337claw` binary at runtime
 # (apps/tauri/src/daemon.rs::find_zeroclaw_binary), which is exactly where
 # Tauri places externalBin sidecars. This script only produces the build-time
-# input: apps/tauri/binaries/zeroclaw-<target-triple>[.exe].
+# input: apps/tauri/binaries/ox1337claw-<target-triple>[.exe].
 #
 # Usage:
 #   scripts/desktop/prepare-kernel.sh                          # host triple
@@ -106,10 +106,10 @@ build_kernel() {
     resolved_features="$resolved_features,$FEATURES"
   fi
   echo "prepare-kernel: $DISTRIBUTION for $triple; features: $resolved_features" >&2
-  (cd "$REPO_ROOT" && run_kernel_command cargo build --locked --profile "$PROFILE" --bin zeroclaw --target "$triple" --no-default-features --features "$resolved_features")
+  (cd "$REPO_ROOT" && run_kernel_command cargo build --locked --profile "$PROFILE" --bin ox1337claw --target "$triple" --no-default-features --features "$resolved_features")
   local dir="release"
   [[ "$PROFILE" != "release" ]] && dir="$PROFILE"
-  echo "$REPO_ROOT/target/$triple/$dir/zeroclaw$exe"
+  echo "$REPO_ROOT/target/$triple/$dir/ox1337claw$exe"
 }
 
 # Strip a copy of the kernel into place; re-sign on macOS (stripping
@@ -131,24 +131,24 @@ place_stripped() {
 mkdir -p "$OUT_DIR"
 
 if [[ "$TARGET" == "universal-apple-darwin" ]]; then
-  # Tauri's universal build expects binaries/zeroclaw-universal-apple-darwin.
+  # Tauri's universal build expects binaries/ox1337claw-universal-apple-darwin.
   # A single prebuilt kernel can't serve both slices — always build per-arch.
   ZEROCLAW_KERNEL_PATH=""
   ARM_SRC="$(build_kernel aarch64-apple-darwin)"
   X86_SRC="$(build_kernel x86_64-apple-darwin)"
-  place_stripped "$ARM_SRC" "$OUT_DIR/zeroclaw-aarch64-apple-darwin"
-  place_stripped "$X86_SRC" "$OUT_DIR/zeroclaw-x86_64-apple-darwin"
+  place_stripped "$ARM_SRC" "$OUT_DIR/ox1337claw-aarch64-apple-darwin"
+  place_stripped "$X86_SRC" "$OUT_DIR/ox1337claw-x86_64-apple-darwin"
   lipo -create \
-    "$OUT_DIR/zeroclaw-aarch64-apple-darwin" \
-    "$OUT_DIR/zeroclaw-x86_64-apple-darwin" \
-    -output "$OUT_DIR/zeroclaw-universal-apple-darwin"
-  DEST="$OUT_DIR/zeroclaw-universal-apple-darwin"
+    "$OUT_DIR/ox1337claw-aarch64-apple-darwin" \
+    "$OUT_DIR/ox1337claw-x86_64-apple-darwin" \
+    -output "$OUT_DIR/ox1337claw-universal-apple-darwin"
+  DEST="$OUT_DIR/ox1337claw-universal-apple-darwin"
 else
   TARGET="${TARGET:-$(host_triple)}"
   EXE=""
   [[ "$TARGET" == *windows* ]] && EXE=".exe"
   SRC="$(build_kernel "$TARGET")"
-  DEST="$OUT_DIR/zeroclaw-$TARGET$EXE"
+  DEST="$OUT_DIR/ox1337claw-$TARGET$EXE"
   place_stripped "$SRC" "$DEST"
 fi
 

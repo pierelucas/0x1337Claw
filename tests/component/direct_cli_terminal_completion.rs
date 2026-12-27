@@ -1,4 +1,4 @@
-//! Regression coverage for direct `zeroclaw agent` terminal-failure delivery.
+//! Regression coverage for direct `ox1337claw agent` terminal-failure delivery.
 //!
 //! These tests launch the production binary against loopback provider fixtures
 //! and check terminal delivery, request counts, and interactive recovery.
@@ -79,7 +79,7 @@ runtime_profile = "default"
                 ),
             )
             .unwrap();
-            let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_zeroclaw"));
+            let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_0x1337claw"));
             command
                 .env("RUST_LOG", "off")
                 .current_dir(config.path())
@@ -240,7 +240,7 @@ runtime_profile = "default"
     let session_file = config_dir.path().join("session.json");
     let image = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC";
     let image_marker = format!("[IMAGE:{image}]");
-    let mut child = tokio::process::Command::new(env!("CARGO_BIN_EXE_zeroclaw"))
+    let mut child = tokio::process::Command::new(env!("CARGO_BIN_EXE_0x1337claw"))
         .env("RUST_LOG", "off")
         .current_dir(config_dir.path())
         .arg("--config-dir")
@@ -252,7 +252,7 @@ runtime_profile = "default"
         .stderr(Stdio::piped())
         .kill_on_drop(true)
         .spawn()
-        .expect("start interactive zeroclaw agent");
+        .expect("start interactive ox1337claw agent");
     child
         .stdin
         .take()
@@ -263,7 +263,7 @@ runtime_profile = "default"
     let output = tokio::time::timeout(Duration::from_secs(90), child.wait_with_output())
         .await
         .expect("interactive CLI must finish within 90 seconds")
-        .expect("wait for interactive zeroclaw agent");
+        .expect("wait for interactive ox1337claw agent");
     let stdout = String::from_utf8_lossy(&output.stdout);
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(
@@ -387,7 +387,7 @@ runtime_profile = "default"
 
     let config_dir_arg = config_dir.path().to_path_buf();
     let output = std::thread::spawn(move || {
-        Command::new(env!("CARGO_BIN_EXE_zeroclaw"))
+        Command::new(env!("CARGO_BIN_EXE_0x1337claw"))
             .env("RUST_LOG", "off")
             .args([
                 "--config-dir",
@@ -399,13 +399,13 @@ runtime_profile = "default"
                 "test prompt",
             ])
             .output()
-            .expect("run zeroclaw agent")
+            .expect("run ox1337claw agent")
     })
     .join()
-    .expect("zeroclaw agent process must not panic");
+    .expect("ox1337claw agent process must not panic");
 
     let stderr = String::from_utf8_lossy(&output.stderr);
-    let expected = zeroclaw_runtime::agent::semantic_empty_terminal_completion_message(None);
+    let expected = ox1337claw_runtime::agent::semantic_empty_terminal_completion_message(None);
     assert!(
         !output.status.success(),
         "semantic-empty terminal completion must fail\nstdout:\n{}\nstderr:\n{stderr}",
@@ -473,7 +473,7 @@ runtime_profile = "default"
 
     let config_dir_arg = config_dir.path().to_path_buf();
     let output = std::thread::spawn(move || {
-        let mut child = Command::new(env!("CARGO_BIN_EXE_zeroclaw"))
+        let mut child = Command::new(env!("CARGO_BIN_EXE_0x1337claw"))
             .env("RUST_LOG", "off")
             .args([
                 "--config-dir",
@@ -486,7 +486,7 @@ runtime_profile = "default"
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .spawn()
-            .expect("start interactive zeroclaw agent");
+            .expect("start interactive ox1337claw agent");
         child
             .stdin
             .as_mut()
@@ -495,13 +495,13 @@ runtime_profile = "default"
             .expect("send interactive prompt and quit");
         child
             .wait_with_output()
-            .expect("wait for interactive zeroclaw agent")
+            .expect("wait for interactive ox1337claw agent")
     })
     .join()
-    .expect("interactive zeroclaw agent process must not panic");
+    .expect("interactive ox1337claw agent process must not panic");
 
     let stderr = String::from_utf8_lossy(&output.stderr);
-    let expected = zeroclaw_runtime::agent::semantic_empty_terminal_completion_message(None);
+    let expected = ox1337claw_runtime::agent::semantic_empty_terminal_completion_message(None);
     assert!(
         output.status.success(),
         "interactive CLI handles the terminal error then exits on /quit\nstdout:\n{}\nstderr:\n{stderr}",

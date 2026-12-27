@@ -1,6 +1,6 @@
 //! Device-grant enrollment against the daemon gateway's OIDC API.
 //!
-//! zerocode holds no IdP client credentials and, by gate, no zeroclaw
+//! zerocode holds no IdP client credentials and, by gate, no ox1337claw
 //! crate dependencies, so it enrolls through the gateway's cross-surface
 //! enrollment API (`/api/oidc/{alias}/device/*`), which proxies the
 //! RFC 8628 device grant with the `[oidc.<alias>]` entry's credentials.
@@ -124,7 +124,7 @@ struct GatewayError {
 /// Validate and normalize the gateway's enrollment origin.
 ///
 /// Returns the origin with any trailing slash stripped, keeping a path prefix
-/// so a gateway served under one (`https://host/zeroclaw`) still works.
+/// so a gateway served under one (`https://host/ox1337claw`) still works.
 /// Rejects anything that would put the device code or the returned bearer
 /// token on the wire in the clear, or in a place they can be logged: a
 /// non-`https` scheme (except to a loopback gateway), embedded credentials,

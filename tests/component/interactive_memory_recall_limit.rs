@@ -1,4 +1,4 @@
-//! The interactive `zeroclaw agent` REPL injects at most the agent's
+//! The interactive `ox1337claw agent` REPL injects at most the agent's
 //! runtime-profile `memory_recall_limit` memories into a turn.
 //!
 //! This launches the production binary in interactive mode against a local
@@ -13,7 +13,7 @@ use std::time::Duration;
 use tokio::io::AsyncWriteExt;
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
-use zeroclaw_memory::{MEMORY_CONTEXT_CLOSE, MEMORY_CONTEXT_OPEN, MemoryCategory};
+use ox1337claw_memory::{MEMORY_CONTEXT_CLOSE, MEMORY_CONTEXT_OPEN, MemoryCategory};
 
 const ALPHA: &str = "RECALL-LIMIT-ALPHA-6E1D";
 const BRAVO: &str = "RECALL-LIMIT-BRAVO-93C4";
@@ -164,10 +164,10 @@ async fn seed_memories(config_dir: &Path) {
     // Unlike the binary's config load, this applies no `ZEROCLAW_*`
     // environment overrides, so the test's environment cannot change it.
     let mut config =
-        zeroclaw_config::migration::migrate_to_current(&raw).expect("parse test config");
+        ox1337claw_config::migration::migrate_to_current(&raw).expect("parse test config");
     // `--config-dir <dir>` keeps the install's databases under `<dir>/data`.
     config.data_dir = config_dir.join("data");
-    let memory = zeroclaw_memory::create_memory_for_agent(&config, "default", None)
+    let memory = ox1337claw_memory::create_memory_for_agent(&config, "default", None)
         .await
         .expect("open the default agent's memory");
     for (key, marker) in [("probe_alpha", ALPHA), ("probe_bravo", BRAVO)] {
@@ -220,7 +220,7 @@ async fn first_turn_request(
     // variable overrides the fixture config (`ZEROCLAW_memory__auto_save`, for
     // one), and the developer's HOME must not reach the run. It keeps PATH
     // and, on Windows, SystemRoot, without which sockets fail to initialize.
-    let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_zeroclaw"));
+    let mut command = tokio::process::Command::new(env!("CARGO_BIN_EXE_0x1337claw"));
     command.env_clear().env("HOME", home).env("RUST_LOG", "off");
     for key in ["PATH", "SystemRoot"] {
         if let Some(value) = std::env::var_os(key) {
@@ -237,7 +237,7 @@ async fn first_turn_request(
         .stderr(Stdio::piped())
         .kill_on_drop(true)
         .spawn()
-        .expect("start interactive zeroclaw agent");
+        .expect("start interactive ox1337claw agent");
     child
         .stdin
         .take()
@@ -248,7 +248,7 @@ async fn first_turn_request(
     let output = tokio::time::timeout(Duration::from_secs(90), child.wait_with_output())
         .await
         .expect("interactive CLI must finish within 90 seconds")
-        .expect("wait for interactive zeroclaw agent");
+        .expect("wait for interactive ox1337claw agent");
     assert!(
         output.status.success(),
         "interactive CLI must exit successfully\nstdout:\n{}\nstderr:\n{}",

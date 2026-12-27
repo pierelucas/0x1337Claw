@@ -2,7 +2,7 @@
 #![cfg(windows)]
 
 use std::process::Command;
-use zeroclaw::plugins::registry::{
+use ox1337claw::plugins::registry::{
     PluginRegistryEntry, PluginRegistryIndex, write_cached_registry_index,
 };
 
@@ -29,7 +29,7 @@ fn windows_plugin_list_reports_unavailable_recipe_without_hiding_metadata() {
         }],
     };
     write_cached_registry_index(&data, origin, &index).unwrap();
-    let output = Command::new(env!("CARGO_BIN_EXE_zeroclaw"))
+    let output = Command::new(env!("CARGO_BIN_EXE_0x1337claw"))
         .env("ZEROCLAW_CONFIG_DIR", dir.path())
         .env("ZEROCLAW_PLUGIN_REGISTRY_URL", origin)
         .env("LANG", "en")
@@ -47,7 +47,7 @@ fn windows_plugin_list_reports_unavailable_recipe_without_hiding_metadata() {
         text.contains("copy-ready install command is unavailable"),
         "{text}"
     );
-    assert!(!text.contains("zeroclaw plugin install"), "{text}");
+    assert!(!text.contains("ox1337claw plugin install"), "{text}");
     assert!(!text.contains("# PowerShell only"), "{text}");
     // The catalog version is still displayed as metadata, not an install hint.
     let hint = text

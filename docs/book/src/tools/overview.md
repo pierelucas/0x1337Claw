@@ -2,7 +2,7 @@
 
 **Tools** are the agent's hands. A tool is a capability the model can invoke mid-conversation, run a shell command, fetch an HTTP URL, open a browser, write a file, read a sensor. Every tool call is subject to [security policy](../security/overview.md). Successful executions can include a [tool receipt](../security/tool-receipts.md) when receipts are enabled.
 
-Tools are not to be confused with `zeroclaw` CLI subcommands. CLI commands are for operators; tools are for the agent.
+Tools are not to be confused with `ox1337claw` CLI subcommands. CLI commands are for operators; tools are for the agent.
 
 An agent gets its tools through the skill, knowledge, and MCP bundles it references; see [Agents](../agents/overview.md) for how bundles attach to an agent.
 For the turn-level path from provider tool call to approval, dispatch, receipt,
@@ -14,7 +14,7 @@ use the [Built-In Tool Inventory](../developing/tool-inventory.md)
 to choose the smallest durable home. Working built-in integrations stay
 available until a replacement is real, documented, and independently reviewed;
 that replacement-first rule is the accepted
-[RFC #6165](https://github.com/zeroclaw-labs/zeroclaw/issues/6165) policy,
+[RFC #6165](https://github.com/ox1337claw-labs/ox1337claw/issues/6165) policy,
 recorded in the inventory's
 [Replacement-First Policy](../developing/tool-inventory.md#replacement-first-policy)
 section.
@@ -91,11 +91,11 @@ Progressive schema disclosure is a separate feature, not part of these settings.
 To select minimal, set `optional = []` in `[tools]`, or run:
 
 ```sh
-zeroclaw config set tools.optional '[]' --no-interactive
+ox1337claw config set tools.optional '[]' --no-interactive
 ```
 
 Reload the daemon after changing selection. Config schema stays version 3.
-`zeroclaw config migrate` records `optional = ["*"]` for an existing file
+`ox1337claw config migrate` records `optional = ["*"]` for an existing file
 without `[tools]`; ordinary saves also retain selector intent.
 
 ### Builds and upgrade path
@@ -126,9 +126,9 @@ recover it:
 # From a source checkout; use the target you intend to run.
 TARGET=x86_64-unknown-linux-gnu
 FEATURES="$(cargo run --quiet --locked -p xtask --bin generate -- features --selection dist --target "$TARGET")"
-cargo build --release --locked --bin zeroclaw --target "$TARGET" --no-default-features --features "$FEATURES"
+cargo build --release --locked --bin ox1337claw --target "$TARGET" --no-default-features --features "$FEATURES"
 # For a local Linux image, resolve features for its build target.
-docker build -t zeroclaw-dist-local .
+docker build -t ox1337claw-dist-local .
 ```
 
 For a Homebrew installation whose formula omits adapters, run the standard
@@ -144,11 +144,11 @@ Android omits Cranelift and WhatsApp Web. Cargo defaults do not include a plugin
 host. Compiling the host leaves `plugins.enabled` and `plugins.auto_discover`
 false; consent, trust, grants and configured activation still apply. Runtime-only
 precompiled `.cwasm` support and Pulley do not replace portable registry `.wasm`
-compilation. Target policy comes from `package.metadata.zeroclaw` in `Cargo.toml`.
+compilation. Target policy comes from `package.metadata.ox1337claw` in `Cargo.toml`.
 
 Minimal is a runtime catalog selection. Standard `dist` still carries the
 compiled native adapters, so minimal alone is not binary-size evidence for
-[the tool extraction work](https://github.com/zeroclaw-labs/zeroclaw/issues/10998).
+[the tool extraction work](https://github.com/ox1337claw-labs/ox1337claw/issues/10998).
 Container, Kubernetes and Nix defaults omit `[tools]` and load full like any
 other configuration; set `optional = []` in them for minimal.
 
@@ -243,7 +243,7 @@ ZeroClaw does not retry the query with a different provider.
 This example runs one public search from a source checkout without starting an agent.
 
 ```sh
-cargo test -p zeroclaw-tools --features tools-external --lib contextdev_live -- --ignored --nocapture
+cargo test -p ox1337claw-tools --features tools-external --lib contextdev_live -- --ignored --nocapture
 ```
 
 The output should include `(via Context.dev)` and a numbered list of sources.
@@ -264,7 +264,7 @@ timeout_secs = 60
 
 Choosing the billed account is a separate permission: a delegated `web_search.*` config writer can tune search but cannot change `web_search.codex_auth_profile` or replace the entire section without an additional exact grant for the binding. This changes whole-section writes on upgrade even when Codex search is disabled. Existing delegates can still update non-billing fields individually. Administrators and unrestricted config writers retain access. After a change of billing profile, a retained search tool refuses lookups until rebuilt on reload; it cannot switch accounts mid-conversation.
 
-Each tool call sends the explicit query (not chat history, workspace files, or other tools) to the native ChatGPT Codex endpoint. It reads only the named ZeroClaw Codex OAuth profile, never switches the active profile, and uses neither the Codex CLI nor a custom gateway. Subscription search requires a locally stored OAuth access token (plaintext or ZeroClaw-encrypted). It rejects a 1Password (`op://`) reference before invoking `op`, charging an action, or sending a request. The CLI and WebUI quota checks still report their own selected account, not the last search account. The lookup does not refresh an expired token. For the example above, refresh the research profile explicitly with `zeroclaw auth refresh --model-provider openai-codex --profile research`. If refresh cannot renew it (for example, the token expired before the stored expiry), sign in again with `zeroclaw auth login --model-provider openai-codex --profile research`. For login, use the short name (`research`), not the full ID (`openai-codex:research`). Login activates that profile; use `zeroclaw auth use` to restore the previous chat profile if needed. Search uses the `tool.web_search` proxy policy; quota checks continue to use `model_provider.openai`. A lookup consumes one action when the request is dispatched, even if the transport fails or the answer lacks citations. A local rejection (such as a missing profile) does not consume an action. OpenAI may perform multiple searches within one request. The reply is JSON text: `answer`, URL `citations`, and `additional_sources` (consulted URLs, not necessarily cited). Answers longer than 4,000 characters return the first 4,000 characters followed by `[excerpt truncated]`; the source lists still describe the full answer. `max_results` limits the combined source list (1–10), not upstream searches. No snippets or rankings are inferred. Missing auth, timeout, or missing evidence of a completed cited search is an error, not a fallback. Restore your previous `search_provider` to switch back.
+Each tool call sends the explicit query (not chat history, workspace files, or other tools) to the native ChatGPT Codex endpoint. It reads only the named ZeroClaw Codex OAuth profile, never switches the active profile, and uses neither the Codex CLI nor a custom gateway. Subscription search requires a locally stored OAuth access token (plaintext or ZeroClaw-encrypted). It rejects a 1Password (`op://`) reference before invoking `op`, charging an action, or sending a request. The CLI and WebUI quota checks still report their own selected account, not the last search account. The lookup does not refresh an expired token. For the example above, refresh the research profile explicitly with `ox1337claw auth refresh --model-provider openai-codex --profile research`. If refresh cannot renew it (for example, the token expired before the stored expiry), sign in again with `ox1337claw auth login --model-provider openai-codex --profile research`. For login, use the short name (`research`), not the full ID (`openai-codex:research`). Login activates that profile; use `ox1337claw auth use` to restore the previous chat profile if needed. Search uses the `tool.web_search` proxy policy; quota checks continue to use `model_provider.openai`. A lookup consumes one action when the request is dispatched, even if the transport fails or the answer lacks citations. A local rejection (such as a missing profile) does not consume an action. OpenAI may perform multiple searches within one request. The reply is JSON text: `answer`, URL `citations`, and `additional_sources` (consulted URLs, not necessarily cited). Answers longer than 4,000 characters return the first 4,000 characters followed by `[excerpt truncated]`; the source lists still describe the full answer. `max_results` limits the combined source list (1–10), not upstream searches. No snippets or rankings are inferred. Missing auth, timeout, or missing evidence of a completed cited search is an error, not a fallback. Restore your previous `search_provider` to switch back.
 
 When `web_fetch` checks link provenance, only the returned `citations` and `additional_sources` count as search results. Links mentioned solely in `answer` do not count. The same query-echo filter as for other providers applies; a result does not authorize its entire host.
 
@@ -280,7 +280,7 @@ keenable_api_key = "..."
 ```
 
 Search queries, the configured result limit and a fixed
-`X-Keenable-Title: zeroclaw` header are sent to
+`X-Keenable-Title: ox1337claw` header are sent to
 `https://api.keenable.ai/v1/search/public`. When `keenable_api_key` is
 configured, ZeroClaw sends them to `https://api.keenable.ai/v1/search` instead,
 with the key in an `X-API-Key` header. Keenable
@@ -324,7 +324,7 @@ firecrawl_api_key = "..."
 ```
 
 Search queries, the configured result limit and a fixed `origin` identifier
-(`zeroclaw`) are sent to `https://api.firecrawl.dev/v2/search`. ZeroClaw sends
+(`ox1337claw`) are sent to `https://api.firecrawl.dev/v2/search`. ZeroClaw sends
 the key only as a Bearer authorization header, and the request asks for web
 results only, so each result is a title, URL, and short description like the
 other providers. Use `web_fetch` to read a full page; its optional Firecrawl
@@ -462,7 +462,7 @@ tinyfish_api_key = "..."
 
 Search queries (at most 2,000 characters) are sent to
 `https://api.search.tinyfish.ai`. ZeroClaw sends the key only in the `X-API-Key`
-header, plus an `X-TF-Client-Name: zeroclaw` header that carries no user data.
+header, plus an `X-TF-Client-Name: ox1337claw` header that carries no user data.
 The API has no result-count parameter, so results are trimmed locally to
 `max_results`. Selecting this provider sends search queries to a third-party
 service. It does not change the default provider and is not used as an
@@ -471,7 +471,7 @@ automatic fallback.
 Live check, with `TINYFISH_API_KEY` exported:
 
 ```bash
-cargo test -p zeroclaw-tools --features tools-external --lib tinyfish_live -- --ignored --nocapture
+cargo test -p ox1337claw-tools --features tools-external --lib tinyfish_live -- --ignored --nocapture
 ```
 
 ### Perplexity provider
@@ -627,7 +627,7 @@ For IDE-side integration where an editor drives ZeroClaw as a subprocess, see [A
 
 ## Authoring a tool
 
-Implement the `Tool` trait in `zeroclaw-api`:
+Implement the `Tool` trait in `ox1337claw-api`:
 
 ```rust
 #[async_trait]
@@ -652,7 +652,7 @@ It does not enter the ordinary approval, execution, or receipt lifecycle.
 
 Tool descriptions are [Mozilla Fluent](https://projectfluent.org/) strings: one per tool, localised per locale. This keeps tool descriptions terse in the model's context window while allowing UI localisation.
 
-Source of truth: `crates/zeroclaw-i18n/locales/en/tools.ftl`. Translations are generated and maintained via `cargo fluent fill --locale <code>` (see [Maintainers → Docs & Translations](../maintainers/docs-and-translations.md)).
+Source of truth: `crates/ox1337claw-i18n/locales/en/tools.ftl`. Translations are generated and maintained via `cargo fluent fill --locale <code>` (see [Maintainers → Docs & Translations](../maintainers/docs-and-translations.md)).
 
 ## Risk and approval
 

@@ -5,15 +5,15 @@ use std::io::{Read, Seek, Write};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 use tempfile::TempDir;
-use zeroclaw::plugins::PluginManifest;
-pub(crate) use zeroclaw::plugins::registry::search_registry_entries as search_entries;
-use zeroclaw::plugins::registry::{
+use ox1337claw::plugins::PluginManifest;
+pub(crate) use ox1337claw::plugins::registry::search_registry_entries as search_entries;
+use ox1337claw::plugins::registry::{
     PluginRegistryEntry, PluginRegistryIndex, RegistryCollection, effective_registry_selection,
     parse_plugin_spec, registry_origin_label, registry_url_is_private, resolve_registry_entry,
     write_cached_registry_collection,
 };
 
-pub(crate) use zeroclaw::plugins::registry::DEFAULT_REGISTRY_URL;
+pub(crate) use ox1337claw::plugins::registry::DEFAULT_REGISTRY_URL;
 pub(crate) const MAX_PLUGIN_ZIP_BYTES: usize = 50 * 1024 * 1024;
 pub(crate) const MAX_PLUGIN_EXTRACTED_BYTES: u64 = 50 * 1024 * 1024;
 const REGISTRY_URL_ENV: &str = "ZEROCLAW_PLUGIN_REGISTRY_URL";
@@ -78,7 +78,7 @@ fn display_url(url: &str) -> std::borrow::Cow<'_, str> {
 }
 
 fn validate_registry_sources(value: &str) -> Result<Vec<String>> {
-    let sources = zeroclaw::plugins::registry::registry_sources(value)?;
+    let sources = ox1337claw::plugins::registry::registry_sources(value)?;
     // Validate every URL before the first network request.
     for source in &sources {
         let url = reqwest::Url::parse(source)
@@ -634,7 +634,7 @@ capabilities = ["tool"]
         let dir = tempfile::tempdir().unwrap();
         let old = fetch_registry_index(&a_url).await.unwrap();
         write_cached_registry_collection(dir.path(), &old).unwrap();
-        let cache = zeroclaw::plugins::registry::registry_cache_path(dir.path());
+        let cache = ox1337claw::plugins::registry::registry_cache_path(dir.path());
         let previous = std::fs::read(&cache).unwrap();
         for server in [&a, &b] {
             Mock::given(method("GET"))
@@ -720,7 +720,7 @@ capabilities = ["tool"]
         let dir = tempfile::tempdir().unwrap();
         let previous_index = fetch_registry_index(&a_url).await.unwrap();
         write_cached_registry_collection(dir.path(), &previous_index).unwrap();
-        let path = zeroclaw::plugins::registry::registry_cache_path(dir.path());
+        let path = ox1337claw::plugins::registry::registry_cache_path(dir.path());
         let previous = std::fs::read(&path).unwrap();
         let client = RegistryClient::new(RegistryTimeouts {
             index: TEST_TIMEOUT,
@@ -908,13 +908,13 @@ capabilities = ["tool"]
             author: None,
             wasm_path: None,
             wasm_sha256: None,
-            capabilities: vec![zeroclaw::plugins::PluginCapability::Tool],
+            capabilities: vec![ox1337claw::plugins::PluginCapability::Tool],
             provides: None,
             permissions: Vec::new(),
             config_schema: None,
             signature: None,
             publisher_key: None,
-            egress: zeroclaw::plugins::PluginEgressDeclaration::default(),
+            egress: ox1337claw::plugins::PluginEgressDeclaration::default(),
         };
 
         assert!(verify_manifest_matches_registry(&entry, &manifest).is_err());
@@ -1076,7 +1076,7 @@ capabilities = ["tool"]
 
         assert_eq!(origin, registry_url);
         assert_eq!(downloaded.manifest().name, "sample");
-        let cached = zeroclaw::plugins::registry::read_cached_registry_index(data_dir.path())
+        let cached = ox1337claw::plugins::registry::read_cached_registry_index(data_dir.path())
             .unwrap()
             .expect("the fetched index is cached");
         assert_eq!(cached.registry_url.as_deref(), Some(registry_url.as_str()));

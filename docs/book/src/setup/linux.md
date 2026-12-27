@@ -16,7 +16,7 @@ That is the whole install. Run it from a clone, or pipe it from `curl`:
 
 <!-- >>> generated:unix-fast-command by `cargo generate installers` - do not edit <<< -->
 ```sh
-curl -fsSL https://raw.githubusercontent.com/zeroclaw-labs/zeroclaw/master/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/ox1337claw-labs/ox1337claw/master/install.sh | sh
 ```
 <!-- >>> end generated:unix-fast-command <<< -->
 
@@ -31,19 +31,19 @@ The [canonical installation paths](../getting-started/quickstart.md#install) exp
 #### sh
 
 ```sh
-brew install zeroclaw
+brew install ox1337claw
 ```
 
 </div>
 
-Homebrew-on-Linux installs follow Homebrew's service path convention, your workspace lives under `$HOMEBREW_PREFIX/var/zeroclaw/` instead of `~/.zeroclaw/`. See [Service management](./service.md) for why this matters.
+Homebrew-on-Linux installs follow Homebrew's service path convention, your workspace lives under `$HOMEBREW_PREFIX/var/ox1337claw/` instead of `~/.ox1337claw/`. See [Service management](./service.md) for why this matters.
 
 ### NixOS
 
 The upstream flake provides the ZeroClaw CLI. With Nix and flakes enabled:
 
 ```sh
-nix run github:zeroclaw-labs/zeroclaw -- --version
+nix run github:ox1337claw-labs/ox1337claw -- --version
 ```
 
 See [NixOS](./nixos.md) for source builds, the Nixpkgs package, and the
@@ -60,7 +60,7 @@ the standard features without the dashboard and the web gateway.
 #### sh
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/zeroclaw-labs/zeroclaw/master/install.sh | sh -s -- --cli-only
+curl -fsSL https://raw.githubusercontent.com/ox1337claw-labs/ox1337claw/master/install.sh | sh -s -- --cli-only
 ```
 
 </div>
@@ -68,13 +68,13 @@ curl -fsSL https://raw.githubusercontent.com/zeroclaw-labs/zeroclaw/master/insta
 It builds from source, so the installer sets up Rust when it is missing. In a
 CLI-only build:
 
-- `zeroclaw gateway` and `zeroclaw desktop` say that the dashboard needs the
-  standard build, and `zeroclaw status` shows the web UI as not included.
+- `ox1337claw gateway` and `ox1337claw desktop` say that the dashboard needs the
+  standard build, and `ox1337claw status` shows the web UI as not included.
 - Channels that receive webhooks, such as `webhook` and Lark, keep their own
   listeners.
 - To update and stay CLI-only, re-run the installer with `--cli-only`.
-  Releases publish only the standard build, so `zeroclaw update` stops and
-  explains the choice. `zeroclaw update --standard` switches to the standard
+  Releases publish only the standard build, so `ox1337claw update` stops and
+  explains the choice. `ox1337claw update --standard` switches to the standard
   build, which adds the dashboard and web gateway; the daemon then starts the
   gateway, by default on `127.0.0.1:42617` with pairing required.
 - There is no gateway pairing for remote clients. Run zerocode on the server
@@ -104,9 +104,9 @@ Systemd is the default. OpenRC is detected and supported as a fallback.
 #### sh
 
 ```sh
-zeroclaw service install
-zeroclaw service start
-zeroclaw service status
+ox1337claw service install
+ox1337claw service start
+ox1337claw service status
 ```
 
 </div>
@@ -118,7 +118,7 @@ Logs go to the systemd journal by default:
 #### sh
 
 ```sh
-journalctl --user -u zeroclaw -f
+journalctl --user -u ox1337claw -f
 ```
 
 </div>
@@ -139,7 +139,7 @@ On a Raspberry Pi or similar SBC, build with the hardware feature:
 
 </div>
 
-For hardware access without running as root, the service user needs the `gpio`, `spi`, and `i2c` groups. The user-level unit that `zeroclaw service install` writes does not set these; use the system-level Pi unit template at [`scripts/zeroclaw.service`](https://github.com/zeroclaw-labs/zeroclaw/blob/master/scripts/zeroclaw.service), which includes `SupplementaryGroups=gpio spi i2c`. Either way, verify your user is in those groups:
+For hardware access without running as root, the service user needs the `gpio`, `spi`, and `i2c` groups. The user-level unit that `ox1337claw service install` writes does not set these; use the system-level Pi unit template at [`scripts/ox1337claw.service`](https://github.com/ox1337claw-labs/ox1337claw/blob/master/scripts/ox1337claw.service), which includes `SupplementaryGroups=gpio spi i2c`. Either way, verify your user is in those groups:
 
 <div class="os-tabs-src">
 
@@ -173,7 +173,7 @@ Re-run the installer, it detects the existing install and upgrades in place
 #### sh
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/zeroclaw-labs/zeroclaw/master/install.sh | sh -s -- --skip-quickstart
+curl -fsSL https://raw.githubusercontent.com/ox1337claw-labs/ox1337claw/master/install.sh | sh -s -- --skip-quickstart
 ```
 
 </div>
@@ -185,7 +185,7 @@ Or from a clone:
 #### sh
 
 ```sh
-cd /path/to/zeroclaw
+cd /path/to/ox1337claw
 git pull
 ./install.sh --skip-quickstart
 ```
@@ -199,7 +199,7 @@ If installed via Homebrew instead:
 #### sh
 
 ```sh
-brew update && brew upgrade zeroclaw
+brew update && brew upgrade ox1337claw
 ```
 
 </div>
@@ -211,7 +211,7 @@ After updating, restart the service:
 #### sh
 
 ```sh
-zeroclaw service restart
+ox1337claw service restart
 ```
 
 </div>
@@ -237,8 +237,8 @@ Stop and remove the service:
 #### sh
 
 ```sh
-zeroclaw service stop
-zeroclaw service uninstall
+ox1337claw service stop
+ox1337claw service uninstall
 ```
 
 </div>
@@ -251,10 +251,10 @@ Remove the binary:
 
 ```sh
 # cargo install / bootstrap
-rm ~/.cargo/bin/zeroclaw
+rm ~/.cargo/bin/ox1337claw
 
 # Homebrew
-brew uninstall zeroclaw
+brew uninstall ox1337claw
 ```
 
 </div>
@@ -266,7 +266,7 @@ Remove config and workspace (optional: this deletes conversation history):
 #### sh
 
 ```sh
-rm -rf ~/.zeroclaw ~/.config/zeroclaw
+rm -rf ~/.ox1337claw ~/.config/ox1337claw
 ```
 
 </div>

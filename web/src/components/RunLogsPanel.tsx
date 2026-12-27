@@ -60,7 +60,7 @@ function EventRow({ event }: { event: LogEvent }) {
   const presentation = presentRunLogEvent(event);
   const hasDetails =
     Object.keys(event.attributes ?? {}).length > 0 ||
-    Object.keys(event.zeroclaw ?? {}).length > 0 ||
+    Object.keys(event.ox1337claw ?? {}).length > 0 ||
     Boolean(event.trace_id);
 
   return (
@@ -141,7 +141,7 @@ function EventRow({ event }: { event: LogEvent }) {
             {JSON.stringify(
               {
                 trace_id: event.trace_id ?? undefined,
-                zeroclaw: event.zeroclaw,
+                ox1337claw: event.ox1337claw,
                 attributes: event.attributes,
               },
               null,

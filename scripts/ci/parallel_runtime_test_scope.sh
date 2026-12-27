@@ -11,10 +11,10 @@ while IFS= read -r path; do
         scripts/ci/parallel_runtime_test_*.sh)
             scope=all
             ;;
-        crates/zeroclaw-kernel/*|crates/zeroclaw-runtime/*)
+        crates/ox1337claw-kernel/*|crates/ox1337claw-runtime/*)
             scope=all
             ;;
-        crates/zeroclaw-channels/*)
+        crates/ox1337claw-channels/*)
             if [ "$scope" = none ]; then
                 scope=channels
             fi

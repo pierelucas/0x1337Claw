@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-echo "==> zerocode gate: zeroclaw-api is the only allowed zeroclaw-* dependency"
+echo "==> zerocode gate: ox1337claw-api is the only allowed ox1337claw-* dependency"
 
 repo_root="$(git rev-parse --show-toplevel)"
 cd "$repo_root"
@@ -42,7 +42,7 @@ def find_offending(candidate):
 
     def flag(label):
         if (
-            label.startswith("zeroclaw-") or label.startswith("zeroclaw_")
+            label.startswith("ox1337claw-") or label.startswith("zeroclaw_")
         ) and label not in allowed:
             found.add(label)
 
@@ -61,17 +61,17 @@ def find_offending(candidate):
     return sorted(found)
 
 
-allowed = {"zeroclaw-api", "zeroclaw_api"}
+allowed = {"ox1337claw-api", "ox1337claw_api"}
 
 # Keep the exception narrow even when a dependency is renamed or target-gated.
-assert find_offending({"dependencies": {"zeroclaw-api": {"workspace": True}}}) == []
-assert find_offending({"dependencies": {"zeroclaw_api": {"workspace": True}}}) == []
-assert find_offending({"dependencies": {"zeroclaw-runtime": {"workspace": True}}}) == [
-    "zeroclaw-runtime"
+assert find_offending({"dependencies": {"ox1337claw-api": {"workspace": True}}}) == []
+assert find_offending({"dependencies": {"ox1337claw_api": {"workspace": True}}}) == []
+assert find_offending({"dependencies": {"ox1337claw-runtime": {"workspace": True}}}) == [
+    "ox1337claw-runtime"
 ]
 assert find_offending(
-    {"target": {"cfg(unix)": {"dependencies": {"backend": {"package": "zeroclaw-config"}}}}}
-) == ["zeroclaw-config"]
+    {"target": {"cfg(unix)": {"dependencies": {"backend": {"package": "ox1337claw-config"}}}}}
+) == ["ox1337claw-config"]
 
 for name in find_offending(manifest):
     print(name)
@@ -79,12 +79,12 @@ PY
 )"
 
 if [ -n "$offending" ]; then
-    echo "::error file=${manifest}::zerocode may depend on zeroclaw-api only; found implementation dependencies:"
+    echo "::error file=${manifest}::zerocode may depend on ox1337claw-api only; found implementation dependencies:"
     while IFS= read -r dep; do
         echo "  - ${dep}"
     done <<<"$offending"
-    echo "zerocode is an RPC-only surface: shared contracts may come from zeroclaw-api, while runtime/config/channel/tool behavior must come over the wire."
+    echo "zerocode is an RPC-only surface: shared contracts may come from ox1337claw-api, while runtime/config/channel/tool behavior must come over the wire."
     exit 1
 fi
 
-echo "zerocode gate passed: no zeroclaw-* implementation dependencies."
+echo "zerocode gate passed: no ox1337claw-* implementation dependencies."

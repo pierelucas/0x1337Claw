@@ -6,7 +6,7 @@ Status: proposed implementation specification. Phase 3 is reported implemented b
 
 Read AGENTS.md and IMPLEMENTATION_PLAN.md. Record HEAD, workspace members, active runtime profiles, Phase 3 configuration, migrations, memory CRUD, FTS5, post-turn extractor, session persistence, provider selection, cancellation and scheduler interfaces. Use `rg` for `SkillImprover|skill_creation|skill_manage|read_skill|prompt_injection_mode|post_turn|CancellationToken|FTS5`. Inspect callers and tests. Record exact paths and signatures in the PR. Do not duplicate existing skill registry, loader, tools, memory backend or provider factory.
 
-Upstream documentation confirms skill bundles, SKILL.md/TOML loading, compact prompt mode, read_skill, autonomous creation and optional reflection. Upstream issue #6645 identifies `crates/zeroclaw-runtime/src/skills/improver.rs`, `skills/constants.rs`, `tools/read_skill.rs`, and `tools/skill_manage.rs`. Verify these at fork HEAD. Prefer canonical SKILL.md for learned skills. Existing upstream creation and reflection must not run a second time for the same execution. Preserve legacy behavior when extension disabled.
+Upstream documentation confirms skill bundles, SKILL.md/TOML loading, compact prompt mode, read_skill, autonomous creation and optional reflection. Upstream issue #6645 identifies `crates/ox1337claw-runtime/src/skills/improver.rs`, `skills/constants.rs`, `tools/read_skill.rs`, and `tools/skill_manage.rs`. Verify these at fork HEAD. Prefer canonical SKILL.md for learned skills. Existing upstream creation and reflection must not run a second time for the same execution. Preserve legacy behavior when extension disabled.
 
 ## 2. Architecture
 
@@ -115,8 +115,8 @@ Reuse existing command router and authorization. `/dreaming status`, `/dreaming 
 
 ## References
 
-- https://docs.zeroclaw.com/master/en/tools/skills.html
-- https://github.com/zeroclaw-labs/zeroclaw/issues/6645
+- https://docs.ox1337claw.com/master/en/tools/skills.html
+- https://github.com/ox1337claw-labs/ox1337claw/issues/6645
 - https://github.com/openclaw/openclaw/blob/main/docs/concepts/dreaming.md
 - https://github.com/NousResearch/hermes-agent
 - https://agentskills.io/

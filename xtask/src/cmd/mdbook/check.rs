@@ -617,7 +617,7 @@ mod tests {
                 "empty argument before comment",
             ),
             ("# stop it\n", "Detener\n", "missing command comment marker"),
-            ("# PROVIDE: zeroclaw\n", "zeroclaw\n", "service directive"),
+            ("# PROVIDE: ox1337claw\n", "ox1337claw\n", "service directive"),
             (
                 "# KEYWORD: shutdown\n",
                 "# MOT-CLÉ : shutdown\n",
@@ -795,8 +795,8 @@ msgstr ""
     #[test]
     fn flags_translated_command_literal_for_6407() {
         let issue = entry(
-            "[`zeroclaw daemon`↴](#zeroclaw-daemon)",
-            "[`zeroclaw 守护进程`↴](#zeroclaw-daemon)",
+            "[`ox1337claw daemon`↴](#ox1337claw-daemon)",
+            "[`ox1337claw 守护进程`↴](#ox1337claw-daemon)",
         );
         assert_eq!(generated_response_reason(&issue), None);
         assert_eq!(
@@ -862,8 +862,8 @@ msgstr ""
     #[test]
     fn allows_translated_prose_around_preserved_literals() {
         let clean = entry(
-            "Run `zeroclaw daemon` after setting `[observability]`.",
-            "设置 `[observability]` 后运行 `zeroclaw daemon`。",
+            "Run `ox1337claw daemon` after setting `[observability]`.",
+            "设置 `[observability]` 后运行 `ox1337claw daemon`。",
         );
         assert_eq!(protected_literal_reason(&clean), None);
     }
@@ -871,8 +871,8 @@ msgstr ""
     #[test]
     fn allows_translated_cli_placeholders() {
         let clean = entry(
-            "**Usage:** `zeroclaw [OPTIONS] <COMMAND>`",
-            "**Uso:** `zeroclaw [OPCIONES] <COMANDO>`",
+            "**Usage:** `ox1337claw [OPTIONS] <COMMAND>`",
+            "**Uso:** `ox1337claw [OPCIONES] <COMANDO>`",
         );
         assert_eq!(protected_literal_reason(&clean), None);
     }
@@ -881,13 +881,13 @@ msgstr ""
     fn flags_translation_introduced_posix_local_path() {
         let issue = entry(
             "The failure log is next to the catalog.",
-            "Le journal est dans /Users/alice/zeroclaw/docs/book/po/fr.failures.log.",
+            "Le journal est dans /Users/alice/ox1337claw/docs/book/po/fr.failures.log.",
         );
         let entries = vec![issue];
         let leaks = audit_local_path_leaks(&entries);
         assert_eq!(
             leaks[0].1.as_str(),
-            "/Users/alice/zeroclaw/docs/book/po/fr.failures.log"
+            "/Users/alice/ox1337claw/docs/book/po/fr.failures.log"
         );
     }
 
@@ -895,20 +895,20 @@ msgstr ""
     fn flags_translation_introduced_private_tmp_and_volume_paths() {
         let private_tmp = entry(
             "The failure log is next to the catalog.",
-            "日志位于 /private/tmp/zeroclaw/zh-CN.failures.log。",
+            "日志位于 /private/tmp/ox1337claw/zh-CN.failures.log。",
         );
         assert_eq!(
             introduced_local_absolute_path(&private_tmp.msgid, &private_tmp.msgstr).as_deref(),
-            Some("/private/tmp/zeroclaw/zh-CN.failures.log")
+            Some("/private/tmp/ox1337claw/zh-CN.failures.log")
         );
 
         let volume = entry(
             "The failure log is next to the catalog.",
-            "ログは /Volumes/Example Disk/zeroclaw/ja.failures.log にあります。",
+            "ログは /Volumes/Example Disk/ox1337claw/ja.failures.log にあります。",
         );
         assert_eq!(
             introduced_local_absolute_path(&volume.msgid, &volume.msgstr).as_deref(),
-            Some("/Volumes/Example Disk/zeroclaw/ja.failures.log")
+            Some("/Volumes/Example Disk/ox1337claw/ja.failures.log")
         );
     }
 
@@ -916,19 +916,19 @@ msgstr ""
     fn flags_translation_introduced_windows_local_path() {
         let issue = entry(
             "The failure log is next to the catalog.",
-            r#"El registro está en C:\Users\Alice\zeroclaw\docs\book\po\es.failures.log."#,
+            r#"El registro está en C:\Users\Alice\ox1337claw\docs\book\po\es.failures.log."#,
         );
         assert_eq!(
             introduced_local_absolute_path(&issue.msgid, &issue.msgstr).as_deref(),
-            Some(r#"C:\Users\Alice\zeroclaw\docs\book\po\es.failures.log"#)
+            Some(r#"C:\Users\Alice\ox1337claw\docs\book\po\es.failures.log"#)
         );
     }
 
     #[test]
     fn allows_source_preserved_absolute_path() {
         let clean = entry(
-            "Write `/home/alice/zeroclaw/web/dist` instead of `~/zeroclaw/web/dist`.",
-            "Escriba `/home/alice/zeroclaw/web/dist` en lugar de `~/zeroclaw/web/dist`.",
+            "Write `/home/alice/ox1337claw/web/dist` instead of `~/ox1337claw/web/dist`.",
+            "Escriba `/home/alice/ox1337claw/web/dist` en lugar de `~/ox1337claw/web/dist`.",
         );
         assert_eq!(protected_literal_reason(&clean), None);
         assert_eq!(

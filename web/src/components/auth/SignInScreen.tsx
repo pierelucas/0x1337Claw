@@ -21,7 +21,7 @@ export function PairingDialog({
   const [codeLoading, setCodeLoading] = useState(true);
 
   const gatewayPort = window.location.port;
-  const cliRecoveryCommand = `zeroclaw gateway get-paircode --new${gatewayPort ? ` --port ${gatewayPort}` : ""}`;
+  const cliRecoveryCommand = `ox1337claw gateway get-paircode --new${gatewayPort ? ` --port ${gatewayPort}` : ""}`;
   const [recoveryBeforeCommand, recoveryAfterCommand] = t("auth.signin.pairing_recovery").split("{command}");
 
   // Load pairing status and prefill any code the gateway returns. The current

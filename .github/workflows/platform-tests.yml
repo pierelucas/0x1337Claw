@@ -5,10 +5,10 @@ on:
     branches: [master]
     paths:
       - ".github/workflows/platform-tests.yml"
-      - "crates/zeroclaw-tools/src/coding_cli.rs"
-      - "crates/zeroclaw-runtime/src/skills/tools/skill_tool.rs"
+      - "crates/ox1337claw-tools/src/coding_cli.rs"
+      - "crates/ox1337claw-runtime/src/skills/tools/skill_tool.rs"
       - "apps/zerocode/src/input_bar.rs"
-      - "crates/zeroclaw-config/src/browse.rs"
+      - "crates/ox1337claw-config/src/browse.rs"
   workflow_dispatch:
   schedule:
     - cron: "17 3 * * *"
@@ -99,4 +99,4 @@ jobs:
           case ":$PATH:" in *":$bin:"*) ;; *) echo "$bin" >> "$GITHUB_PATH" ;; esac
       - name: Run tests
         shell: bash
-        run: cargo nextest run --locked --workspace --exclude zeroclaw-desktop --no-fail-fast
+        run: cargo nextest run --locked --workspace --exclude ox1337claw-desktop --no-fail-fast

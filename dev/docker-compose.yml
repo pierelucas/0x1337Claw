@@ -8,20 +8,20 @@
 # Usage:
 #   cd dev && ./cli.sh up
 #   or from root: ./dev/cli.sh up
-name: zeroclaw-dev
+name: ox1337claw-dev
 services:
   # ── The Agent (Development Image) ──
   # Builds from source using the 'dev' stage of the root Dockerfile
-  zeroclaw-dev:
+  ox1337claw-dev:
     build:
       context: ..
       dockerfile: Dockerfile
       target: dev
-    container_name: zeroclaw-dev
+    container_name: ox1337claw-dev
     restart: unless-stopped
     environment:
       - ZEROCLAW_GATEWAY_PORT=42617
-      - SANDBOX_HOST=zeroclaw-sandbox
+      - SANDBOX_HOST=ox1337claw-sandbox
     secrets:
       - source: zeroclaw_env
         target: zeroclaw_env
@@ -33,12 +33,12 @@ services:
           . /run/secrets/zeroclaw_env
           set +a
         fi
-        exec zeroclaw gateway start --port "${ZEROCLAW_GATEWAY_PORT:-42617}" --host "[::]"
+        exec ox1337claw gateway start --port "${ZEROCLAW_GATEWAY_PORT:-42617}" --host "[::]"
     volumes:
-      # Mount single config file (avoids shadowing other files in .zeroclaw)
-      - ../target/.zeroclaw/config.toml:/zeroclaw-data/.zeroclaw/config.toml
+      # Mount single config file (avoids shadowing other files in .ox1337claw)
+      - ../target/.ox1337claw/config.toml:/ox1337claw-data/.ox1337claw/config.toml
       # Mount shared workspace
-      - ../playground:/zeroclaw-data/workspace
+      - ../playground:/ox1337claw-data/workspace
     ports:
       - "127.0.0.1:42617:42617"
     networks:
@@ -50,7 +50,7 @@ services:
     build:
       context: sandbox # Context relative to dev/
       dockerfile: Dockerfile
-    container_name: zeroclaw-sandbox
+    container_name: ox1337claw-sandbox
     hostname: dev-box
     command: ["tail", "-f", "/dev/null"]
     working_dir: /home/developer/workspace

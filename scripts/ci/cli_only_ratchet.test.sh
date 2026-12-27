@@ -13,10 +13,10 @@ symbols="${fixture_dir}/symbols.txt"
 reset_fixtures() {
   printf '%s\n' \
     'axum v0.8.9' \
-    'zeroclaw v0.8.6 (/repo)' \
-    'zeroclaw-channels v0.8.6 (/repo/crates/zeroclaw-channels)' > "$tree"
-  printf '%s\n' 'zeroclaw-channels v0.8.6 (/repo/crates/zeroclaw-channels) (*)' > "$axum"
-  printf '%s\n' '0000000000001000 T zeroclaw_runtime::daemon::run' > "$symbols"
+    'ox1337claw v0.8.6 (/repo)' \
+    'ox1337claw-channels v0.8.6 (/repo/crates/ox1337claw-channels)' > "$tree"
+  printf '%s\n' 'ox1337claw-channels v0.8.6 (/repo/crates/ox1337claw-channels) (*)' > "$axum"
+  printf '%s\n' '0000000000001000 T ox1337claw_runtime::daemon::run' > "$symbols"
 }
 
 expect_pass() {
@@ -42,7 +42,7 @@ sed -i.bak '/^axum /d' "$tree"
 expect_pass "no axum at all"
 
 reset_fixtures
-echo 'zeroclaw-gateway v0.8.6 (/repo/crates/zeroclaw-gateway)' >> "$tree"
+echo 'ox1337claw-gateway v0.8.6 (/repo/crates/ox1337claw-gateway)' >> "$tree"
 expect_fail "the gateway crate is linked"
 
 reset_fixtures
@@ -50,11 +50,11 @@ echo 'include_dir v0.7.4' >> "$tree"
 expect_fail "dashboard assets are embedded"
 
 reset_fixtures
-echo 'zeroclaw-gateway v0.8.6 (/repo/crates/zeroclaw-gateway)' >> "$axum"
+echo 'ox1337claw-gateway v0.8.6 (/repo/crates/ox1337claw-gateway)' >> "$axum"
 expect_fail "axum through a crate that is not a listener exception"
 
 reset_fixtures
-echo '0000000000002000 T zeroclaw_gateway::run_gateway' >> "$symbols"
+echo '0000000000002000 T ox1337claw_gateway::run_gateway' >> "$symbols"
 expect_fail "gateway symbols in the binary"
 
 reset_fixtures
@@ -75,12 +75,12 @@ case "$*" in
       exec "$RATCHET_REAL_CARGO" "$@"
     fi
     if [[ "$*" == *" -i "* ]]; then
-      printf '%s\n' 'axum v0.8.9' 'zeroclaw-channels v0.8.6 (/repo/crates/zeroclaw-channels)'
+      printf '%s\n' 'axum v0.8.9' 'ox1337claw-channels v0.8.6 (/repo/crates/ox1337claw-channels)'
       exit 0
     fi
-    printf '%s\n' 'axum v0.8.9' 'zeroclaw v0.8.6 (/repo)' 'zeroclaw-channels v0.8.6 (/repo/crates/zeroclaw-channels)'
+    printf '%s\n' 'axum v0.8.9' 'ox1337claw v0.8.6 (/repo)' 'ox1337claw-channels v0.8.6 (/repo/crates/ox1337claw-channels)'
     if [ -n "${RATCHET_STUB_GATEWAY:-}" ]; then
-      echo 'zeroclaw-gateway v0.8.6 (/repo/crates/zeroclaw-gateway)'
+      echo 'ox1337claw-gateway v0.8.6 (/repo/crates/ox1337claw-gateway)'
     fi
     ;;
   *) exit 2 ;;
@@ -88,7 +88,7 @@ esac
 STUB
 cat > "${stub_dir}/nm" <<'STUB'
 #!/usr/bin/env bash
-echo '0000000000001000 T zeroclaw_runtime::daemon::run'
+echo '0000000000001000 T ox1337claw_runtime::daemon::run'
 STUB
 chmod +x "${stub_dir}/cargo" "${stub_dir}/nm"
 
@@ -108,7 +108,7 @@ for package_path in . channels axum-older axum-current; do
 done
 cat > "$multi_version_dir/Cargo.toml" <<'TOML'
 [package]
-name = "zeroclaw"
+name = "ox1337claw"
 version = "0.1.0"
 edition = "2021"
 [workspace]
@@ -117,11 +117,11 @@ exclude = ["axum-older", "axum-current"]
 agent-runtime = []
 schema-export = []
 [dependencies]
-zeroclaw-channels = { path = "channels" }
+ox1337claw-channels = { path = "channels" }
 TOML
 cat > "$multi_version_dir/channels/Cargo.toml" <<'TOML'
 [package]
-name = "zeroclaw-channels"
+name = "ox1337claw-channels"
 version = "0.1.0"
 edition = "2021"
 [dependencies]
@@ -146,7 +146,7 @@ real_cargo="$(command -v cargo)"
     exit 1
   fi
   printf '%s\n' "$output"
-  [[ "$output" == *'axum is linked through zeroclaw, which is not a documented listener exception'* ]]
+  [[ "$output" == *'axum is linked through ox1337claw, which is not a documented listener exception'* ]]
 )
 
 echo "cli_only_ratchet tests passed."

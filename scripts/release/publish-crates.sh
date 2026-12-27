@@ -198,7 +198,7 @@ crates_io_status() {
   if ! code="$(curl -sS --connect-timeout 15 --max-time 60 \
     --retry 3 --retry-delay 2 --retry-all-errors \
     -o /dev/null -w '%{http_code}' \
-    -H "User-Agent: zeroclaw-release (https://github.com/zeroclaw-labs/zeroclaw)" \
+    -H "User-Agent: ox1337claw-release (https://github.com/ox1337claw-labs/ox1337claw)" \
     "https://crates.io/api/v1/crates/$1")"; then
     printf '000\n'
     return
@@ -394,4 +394,4 @@ done
 
 echo
 echo "Published ${published} crate(s) at ${VERSION}; skipped ${skipped} already present."
-echo "Verify: cargo install zeroclaw --version $VERSION --locked"
+echo "Verify: cargo install ox1337claw --version $VERSION --locked"

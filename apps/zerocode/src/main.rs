@@ -110,7 +110,7 @@ impl ShutdownSignals {
     version,
     long_version = concat!(
         env!("CARGO_PKG_VERSION"),
-        "\n\nThis version must exactly match the running zeroclaw daemon. ",
+        "\n\nThis version must exactly match the running ox1337claw daemon. ",
         "The TUI and daemon share a wire protocol with no cross-version ",
         "compatibility guarantee; mismatched versions may fail to connect ",
         "or behave unpredictably."
@@ -1477,8 +1477,8 @@ fn ephemeral_daemon_command(
 ) -> std::process::Command {
     let exe = std::env::current_exe()
         .ok()
-        .and_then(|p| p.parent().map(|d| d.join("zeroclaw")))
-        .unwrap_or_else(|| PathBuf::from("zeroclaw"));
+        .and_then(|p| p.parent().map(|d| d.join("ox1337claw")))
+        .unwrap_or_else(|| PathBuf::from("ox1337claw"));
 
     let mut cmd = std::process::Command::new(&exe);
     configure_ephemeral_daemon_command(&mut cmd, config_dir, socket);
@@ -2477,11 +2477,11 @@ mod connection_tests {
 
     #[test]
     fn ephemeral_daemon_command_sets_selected_socket() {
-        let mut cmd = std::process::Command::new("zeroclaw");
+        let mut cmd = std::process::Command::new("ox1337claw");
         configure_ephemeral_daemon_command(
             &mut cmd,
-            std::path::Path::new("/tmp/zeroclaw-config"),
-            std::path::Path::new("/tmp/zeroclaw.sock"),
+            std::path::Path::new("/tmp/ox1337claw-config"),
+            std::path::Path::new("/tmp/ox1337claw.sock"),
         );
 
         assert_eq!(
@@ -2492,14 +2492,14 @@ mod connection_tests {
                 "daemon",
                 "--ephemeral",
                 "--config-dir",
-                "/tmp/zeroclaw-config",
+                "/tmp/ox1337claw-config",
             ]
         );
         assert_eq!(
             cmd.get_envs()
                 .find(|(name, _)| *name == OsStr::new("ZEROCLAW_SOCKET"))
                 .and_then(|(_, value)| value),
-            Some(OsStr::new("/tmp/zeroclaw.sock"))
+            Some(OsStr::new("/tmp/ox1337claw.sock"))
         );
     }
 

@@ -14,50 +14,50 @@ fn path_with_fixture_first(dir: &Path) -> OsString {
 fn write_fake_zeroclaw(dir: &Path) -> PathBuf {
     use std::os::unix::fs::PermissionsExt;
 
-    let path = dir.join("zeroclaw");
+    let path = dir.join("ox1337claw");
     std::fs::write(
         &path,
         "#!/bin/sh\nprintf '%s\\n' '{\"error\":null,\"migrated\":false,\"schema_version\":3,\"valid\":true}'\n",
     )
-    .expect("write fake zeroclaw");
+    .expect("write fake ox1337claw");
     let mut permissions = std::fs::metadata(&path)
-        .expect("stat fake zeroclaw")
+        .expect("stat fake ox1337claw")
         .permissions();
     permissions.set_mode(0o755);
-    std::fs::set_permissions(&path, permissions).expect("make fake zeroclaw executable");
+    std::fs::set_permissions(&path, permissions).expect("make fake ox1337claw executable");
     path
 }
 
 #[cfg(windows)]
 fn write_fake_zeroclaw(dir: &Path) -> PathBuf {
-    let path = dir.join("zeroclaw.cmd");
+    let path = dir.join("ox1337claw.cmd");
     std::fs::write(
         &path,
         "@echo off\r\necho {\"error\":null,\"migrated\":false,\"schema_version\":3,\"valid\":true}\r\n",
     )
-    .expect("write fake zeroclaw.cmd");
+    .expect("write fake ox1337claw.cmd");
     path
 }
 
 #[cfg(unix)]
 fn run_path_zeroclaw(path: &OsString, config_dir: &Path) -> Output {
     Command::new("sh")
-        .args(["-c", "zeroclaw config migrate --json"])
+        .args(["-c", "ox1337claw config migrate --json"])
         .env("PATH", path)
         .env("ZEROCLAW_CONFIG_DIR", config_dir)
         .output()
-        .expect("run PATH zeroclaw fixture through sh")
+        .expect("run PATH ox1337claw fixture through sh")
 }
 
 #[cfg(windows)]
 fn run_path_zeroclaw(path: &OsString, config_dir: &Path) -> Output {
     Command::new("cmd.exe")
-        .args(["/D", "/S", "/C", "zeroclaw config migrate --json"])
+        .args(["/D", "/S", "/C", "ox1337claw config migrate --json"])
         .env("PATH", path)
         .env("PATHEXT", ".COM;.EXE;.BAT;.CMD")
         .env("ZEROCLAW_CONFIG_DIR", config_dir)
         .output()
-        .expect("run PATH zeroclaw fixture through cmd.exe")
+        .expect("run PATH ox1337claw fixture through cmd.exe")
 }
 
 #[test]
@@ -78,7 +78,7 @@ level = "autonomous"
 
     let fake_bin_dir = tempfile::tempdir().expect("temp fake-bin dir");
     let fake_zeroclaw = write_fake_zeroclaw(fake_bin_dir.path());
-    assert!(fake_zeroclaw.exists(), "fake PATH zeroclaw must exist");
+    assert!(fake_zeroclaw.exists(), "fake PATH ox1337claw must exist");
 
     let test_path = path_with_fixture_first(fake_bin_dir.path());
     let path_result = run_path_zeroclaw(&test_path, config_dir.path());
@@ -86,10 +86,10 @@ level = "autonomous"
     let path_stderr = String::from_utf8_lossy(&path_result.stderr);
     assert!(
         path_result.status.success() && path_stdout.contains("\"valid\":true"),
-        "PATH zeroclaw must accept the fixture config\nstdout:\n{path_stdout}\nstderr:\n{path_stderr}"
+        "PATH ox1337claw must accept the fixture config\nstdout:\n{path_stdout}\nstderr:\n{path_stderr}"
     );
 
-    let daemon_bin = Path::new(env!("CARGO_BIN_EXE_zeroclaw"));
+    let daemon_bin = Path::new(env!("CARGO_BIN_EXE_0x1337claw"));
     let output = Command::new(daemon_bin)
         .arg("--config-dir")
         .arg(config_dir.path())
@@ -98,7 +98,7 @@ level = "autonomous"
         .env("LC_ALL", "C")
         .env("TERM", "dumb")
         .output()
-        .expect("run real zeroclaw daemon");
+        .expect("run real ox1337claw daemon");
 
     let stdout = String::from_utf8_lossy(&output.stdout);
     let stderr = String::from_utf8_lossy(&output.stderr);
@@ -117,8 +117,8 @@ level = "autonomous"
         "remediation must bind config migration to the running executable {daemon_path}: {stderr}"
     );
     assert!(
-        !stderr.contains("Run `zeroclaw config migrate`")
-            && !stderr.contains("run `zeroclaw config migrate`"),
+        !stderr.contains("Run `ox1337claw config migrate`")
+            && !stderr.contains("run `ox1337claw config migrate`"),
         "daemon startup must not direct the operator through PATH: {stderr}"
     );
 }
@@ -137,25 +137,25 @@ level = "autonomous"
     )
     .expect("write degraded config");
 
-    let zeroclaw = Path::new(env!("CARGO_BIN_EXE_zeroclaw"));
-    let output = Command::new(zeroclaw)
+    let ox1337claw = Path::new(env!("CARGO_BIN_EXE_0x1337claw"));
+    let output = Command::new(ox1337claw)
         .arg("--config-dir")
         .arg(config_dir.path())
         .arg("daemon")
         .env("LC_ALL", "C")
         .env("TERM", "dumb")
         .output()
-        .expect("run no-runtime zeroclaw");
+        .expect("run no-runtime ox1337claw");
 
     let stderr = String::from_utf8_lossy(&output.stderr);
-    let executable = zeroclaw.display().to_string();
+    let executable = ox1337claw.display().to_string();
 
     assert!(
         stderr.contains(&executable) && stderr.contains("config migrate"),
         "no-runtime fallback must retain the actual executable path {executable}: {stderr}"
     );
     assert!(
-        !stderr.contains("`zeroclaw config migrate`"),
+        !stderr.contains("`ox1337claw config migrate`"),
         "no-runtime fallback must not direct remediation through PATH: {stderr}"
     );
 }

@@ -17,7 +17,7 @@ cat > "${mock_dir}/bin/cargo" <<'EOF'
 printf '%s\n' "$@" > "$ZEROCLAW_CLIPPY_TEST_ARGS"
 printf '%s\n' \
     'Downloaded demo-crate v1.0.0' \
-    'Compiling zeroclaw-runtime v0.8.5 (/workspace/zeroclaw/crates/zeroclaw-runtime)' \
+    'Compiling ox1337claw-runtime v0.8.5 (/workspace/ox1337claw/crates/ox1337claw-runtime)' \
     'Compiling serde v1.0.0'
 exit "${ZEROCLAW_CLIPPY_TEST_STATUS:-0}"
 EOF
@@ -69,7 +69,7 @@ assert_args "workspace" \
     clippy \
     --locked \
     --workspace \
-    --exclude zeroclaw-desktop \
+    --exclude ox1337claw-desktop \
     --all-targets \
     --features ci-all \
     -- -D warnings
@@ -90,7 +90,7 @@ assert_args "targeted workspace" \
     clippy \
     --locked \
     --workspace \
-    --exclude zeroclaw-desktop \
+    --exclude ox1337claw-desktop \
     --all-targets \
     --features ci-all \
     --target aarch64-apple-darwin \
@@ -105,7 +105,7 @@ run_runner \
 assert_args "targeted tools" \
     clippy \
     --locked \
-    -p zeroclaw-tools \
+    -p ox1337claw-tools \
     --all-targets \
     --all-features \
     --target x86_64-pc-windows-msvc \

@@ -4,10 +4,10 @@ Configuration is both an operator interface and a runtime contract. Treat it as
 state with a clear owner, not as loose settings copied into whichever subsystem
 needs them.
 
-The canonical source is `zeroclaw_config::schema::Config`, loaded from
+The canonical source is `ox1337claw_config::schema::Config`, loaded from
 `config.toml`. User-facing config surfaces, the generated config reference, the
-gateway config editor, env-var overrides, `zeroclaw config set`,
-`zeroclaw config patch`, Quickstart, and RPC config methods all route through
+gateway config editor, env-var overrides, `ox1337claw config set`,
+`ox1337claw config patch`, Quickstart, and RPC config methods all route through
 that same typed schema.
 
 For the build order, tracked-output rules, and drift checks that turn the typed schema into the config reference, see [Generated documentation pipeline](./generated-documentation-pipeline.md).
@@ -16,7 +16,7 @@ For the build order, tracked-output rules, and drift checks that turn the typed 
 
 | Surface | Owner | Persistence boundary | Runtime apply boundary |
 | --- | --- | --- | --- |
-| Config schema | `crates/zeroclaw-config/src/schema.rs` plus `Configurable` derives | Code, not generated docs | New binary build |
+| Config schema | `crates/ox1337claw-config/src/schema.rs` plus `Configurable` derives | Code, not generated docs | New binary build |
 | Generated reference | `cargo mdbook refs` / `markdown-schema` | `docs/book/src/reference/config.md` at build time | Documentation only |
 | Bootstrap location | `ZEROCLAW_CONFIG_DIR`, `ZEROCLAW_DATA_DIR`, deprecated `ZEROCLAW_WORKSPACE` | Environment only | Before `Config` exists |
 | Schema-mirror overrides | `ZEROCLAW_<lowercase_path>` with `__` for dots | In-memory only | Each `Config::load_or_init()` |
@@ -163,7 +163,7 @@ agent-alias mutations use the running daemon's RPC; agent-targeting
 
 Authorization sections (`[users]`, `[permission_profiles]`, `[oidc]`,
 `security.trust_daemon_uid`) are the exception: this configuration's running
-daemon commits a `zeroclaw config set` or `config patch` edit to them and
+daemon commits a `ox1337claw config set` or `config patch` edit to them and
 publishes it at save time; when it does not, the CLI saves the file and
 reports the edit pending reload, or fails without saving. See
 [When authorization edits take effect](../security/authentication.md#when-authorization-edits-take-effect).
@@ -194,13 +194,13 @@ logs `Disk config change not applied` with the reason. Saving through the
 dashboard, the CLI or RPC can also change the rest of the file. Direct edits
 then need a reload, or the other settings put back as they were.
 
-Standalone `zeroclaw gateway start` has no daemon supervisor. Its reload
+Standalone `ox1337claw gateway start` has no daemon supervisor. Its reload
 endpoint returns a restart-required response because there is no outer daemon
 loop to signal.
 
 ## Published pair and writer serialization
 
-The supervised process keeps one canonical published pair: the `Config` together with its revision, an opaque authority epoch plus a checked sequence. Readers receive a read-only live handle (`zeroclaw_config::live::LiveConfigHandle`) and observe the config and its revision as one unit; that handle neither exposes mutation nor maintains a second config copy.
+The supervised process keeps one canonical published pair: the `Config` together with its revision, an opaque authority epoch plus a checked sequence. Readers receive a read-only live handle (`ox1337claw_config::live::LiveConfigHandle`) and observe the config and its revision as one unit; that handle neither exposes mutation nor maintains a second config copy.
 
 Every participating HTTP, RPC, TUI, Quickstart, pairing, and channel-identity writer admits through the daemon generation's `LiveConfigAuthority` (`begin_config_commit`). The commit acquires the process-wide config writer mutex once, then retains a generation config-write lease through publication. Waiting on the mutex does not hold a config-write lease. A separate agent-alias reservation, such as RPC Quickstart's reservation before admission, can still count toward generation drain. The irreversible phase (persist, then publish under a revision allocated before any disk I/O) runs retained, so a cancelled request cannot abandon a dispatched commit between the atomic file replacement and its publication. Commits fail closed once the generation is closing; a full reload starts a fresh authority with a fresh epoch (sequences compare only within one epoch).
 
@@ -241,7 +241,7 @@ for one agent. For example, if the installation already has an agent named
 `research` and a profile named `custom.local`, run the following command.
 
 ```sh
-zeroclaw config set agents.research.model_provider custom.local
+ox1337claw config set agents.research.model_provider custom.local
 ```
 
 The CLI sends a single `config/set` request. An idle session that inherits
@@ -284,7 +284,7 @@ When replacing an existing file, the writer creates a same-directory
 Gateway writes also snapshot the pre-write file and best-effort restore it if
 persistence fails before publishing the new pair.
 
-The CLI's `zeroclaw config migrate` keeps the pre-migration file as
+The CLI's `ox1337claw config migrate` keeps the pre-migration file as
 `config.toml.backup`, which the next CLI migration replaces. Dashboard migration
 instead writes `config.toml.bak`; the next save can replace that copy, so it is
 not a lasting downgrade backup. The first rewrite of a file at an older schema
@@ -339,15 +339,15 @@ For config-schema, env-var, default, or reload changes, ask:
 
 ## Source pointers
 
-- Config schema and persistence: `crates/zeroclaw-config/src/schema.rs`
-- Published pair storage and read-only handle: `crates/zeroclaw-config/src/live.rs`
-- Live-config authority, commits, and lifecycle: `crates/zeroclaw-runtime/src/live_config_authority.rs`
-- Env override grammar: `crates/zeroclaw-config/src/env_overrides.rs`
+- Config schema and persistence: `crates/ox1337claw-config/src/schema.rs`
+- Published pair storage and read-only handle: `crates/ox1337claw-config/src/live.rs`
+- Live-config authority, commits, and lifecycle: `crates/ox1337claw-runtime/src/live_config_authority.rs`
+- Env override grammar: `crates/ox1337claw-config/src/env_overrides.rs`
 - Config CLI commands: `src/main.rs`
-- RPC and TUI config methods: `crates/zeroclaw-runtime/src/rpc/dispatch.rs`
-- Shared Quickstart apply path: `crates/zeroclaw-runtime/src/quickstart/mod.rs`
-- Web Quickstart reload signaling: `crates/zeroclaw-gateway/src/api_quickstart.rs`
-- Gateway config API and reload banner: `crates/zeroclaw-gateway/src/api_config.rs`
-- Reload endpoint and access gate: `crates/zeroclaw-gateway/src/lib.rs`
-- Gateway bearer auth helper: `crates/zeroclaw-gateway/src/api.rs`
+- RPC and TUI config methods: `crates/ox1337claw-runtime/src/rpc/dispatch.rs`
+- Shared Quickstart apply path: `crates/ox1337claw-runtime/src/quickstart/mod.rs`
+- Web Quickstart reload signaling: `crates/ox1337claw-gateway/src/api_quickstart.rs`
+- Gateway config API and reload banner: `crates/ox1337claw-gateway/src/api_config.rs`
+- Reload endpoint and access gate: `crates/ox1337claw-gateway/src/lib.rs`
+- Gateway bearer auth helper: `crates/ox1337claw-gateway/src/api.rs`
 - Generated reference pipeline: `xtask/src/cmd/mdbook/refs.rs`

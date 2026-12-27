@@ -37,7 +37,7 @@ fn sop_list(root: &Path) -> (Output, String) {
         "schema_version = 4\nlocale = 'en'\n[sop]\nsops_dir = 'sops'\n",
     )
     .unwrap();
-    let output = Command::new(env!("CARGO_BIN_EXE_zeroclaw"))
+    let output = Command::new(env!("CARGO_BIN_EXE_0x1337claw"))
         .arg("--config-dir")
         .arg(root)
         .args(["sop", "list"])

@@ -8,8 +8,8 @@ src = "src"
 [output.html]
 default-theme = "default-dark"
 preferred-dark-theme = "default-dark"
-git-repository-url = "https://github.com/zeroclaw-labs/zeroclaw"
-edit-url-template = "https://github.com/zeroclaw-labs/zeroclaw/edit/master/docs/book/{path}"
+git-repository-url = "https://github.com/ox1337claw-labs/ox1337claw"
+edit-url-template = "https://github.com/ox1337claw-labs/ox1337claw/edit/master/docs/book/{path}"
 site-url = "/"
 additional-js = [
   "theme/version-selector.js",

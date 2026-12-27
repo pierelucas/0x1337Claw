@@ -37,7 +37,7 @@ issuer/group policy, not registration of an individual user or device. No local
 `[users]` entry, paired token, pending code, existing client certificate, or
 separate `[enroll]` listener is needed. The alias below is that daemon-side
 alias, not an identity-provider brand or issuer URL. Run the gateway as part
-of `zeroclaw daemon`, which owns the certificate CA and shared audit authority;
+of `ox1337claw daemon`, which owns the certificate CA and shared audit authority;
 a separately started gateway does not issue device certificates.
 
 ```sh
@@ -131,11 +131,11 @@ device or stop renewal.
 
 Revoking the device is a separate operator step:
 
-1. Run `zeroclaw security list-client-certs`. The certificate issued at
+1. Run `ox1337claw security list-client-certs`. The certificate issued at
    sign-in records the user's canonical `oidc:<issuer>:<subject>` principal
    as its `actor`. Older rows may show `oidc:oidc:<issuer>:<subject>`.
    Note the `device` for each matching certificate in either format.
-2. Run `zeroclaw security revoke-client-cert --device <id>`. That revokes
+2. Run `ox1337claw security revoke-client-cert --device <id>`. That revokes
    every active certificate the device holds.
 
 Revoke by device, not by fingerprint. A renewed certificate is recorded with
@@ -215,7 +215,7 @@ startup; leave it empty and use the printed pairing code.
 
 ## On the remote host (daemon side)
 
-1. **Enable WSS.** Set the `wss` config through the [Config](./config.md) pane (or the gateway / `zeroclaw config set`):
+1. **Enable WSS.** Set the `wss` config through the [Config](./config.md) pane (or the gateway / `ox1337claw config set`):
 
    ```toml
    [wss]
@@ -249,7 +249,7 @@ startup; leave it empty and use the printed pairing code.
    #### sh
 
    ```sh
-   zeroclaw daemon
+   ox1337claw daemon
    ```
 
    </div>
@@ -264,7 +264,7 @@ rather bring your own client certificate instead of enrolling interactively:
 1. **Issue a client certificate on the daemon host**, from the daemon's mTLS CA:
 
    ```sh
-   zeroclaw security issue-client-cert --name my-laptop --out-dir /tmp/my-laptop-tls
+   ox1337claw security issue-client-cert --name my-laptop --out-dir /tmp/my-laptop-tls
    ```
 
    This writes `ca.crt`, `client.crt`, and `client.key` to `--out-dir`. Add

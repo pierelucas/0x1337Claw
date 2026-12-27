@@ -97,8 +97,8 @@ match the Telegram bot username.
 Set the token through the masked secret prompt, then enable the channel:
 
 ```sh
-zeroclaw config set channels.telegram.home.bot_token
-zeroclaw config set channels.telegram.home.enabled true
+ox1337claw config set channels.telegram.home.bot_token
+ox1337claw config set channels.telegram.home.enabled true
 ```
 
 List your agent aliases, then add `telegram.home` to the intended agent's
@@ -106,8 +106,8 @@ existing channel list. Omitting the value opens the list editor, so you can add
 the new entry without discarding other channel bindings:
 
 ```sh
-zeroclaw agents list
-zeroclaw config set agents.primary.channels
+ox1337claw agents list
+ox1337claw config set agents.primary.channels
 ```
 
 Afterward, the relevant non-secret structure is equivalent to:
@@ -337,7 +337,7 @@ unchanged.
 
 ### What an unauthorized sender is told
 
-A sender outside the resolved peer set receives a notice instead of an agent reply. The built-in text follows the authorization path in use. While a one-time pairing code is still outstanding and no effective grant authorizes a peer, it carries the operator `zeroclaw channel bind-telegram` command. Once that code is redeemed or an effective grant authorizes a peer, the notice names the identity to authorize instead. Deny-only lists and grants shadowed by denies keep recovery pairing available.
+A sender outside the resolved peer set receives a notice instead of an agent reply. The built-in text follows the authorization path in use. While a one-time pairing code is still outstanding and no effective grant authorizes a peer, it carries the operator `ox1337claw channel bind-telegram` command. Once that code is redeemed or an effective grant authorizes a peer, the notice names the identity to authorize instead. Deny-only lists and grants shadowed by denies keep recovery pairing available.
 
 Set `unauthorized_message` to replace that text, for example when the bot faces end users who need to contact support:
 
@@ -351,7 +351,7 @@ Ask our support team to release access for {identity}.
 
 `{identity}` expands to the sender's Telegram user ID, or the username when no ID is available; `{bind_command}` expands to the bind command for this alias. Unset or blank keeps the built-in notice. The notice is always sent as a text message: a URL, a file path, or an attachment marker in it reaches the sender as written, never as a document or a voice note.
 
-The notice reads the daemon's published configuration when it is sent. Changes published through its shared config authority reach the next notice. Edits made only to disk, including `config.toml` edits and `zeroclaw config set`, need a daemon reload or process restart; see [Restart and persistence behavior](#restart-and-persistence-behavior).
+The notice reads the daemon's published configuration when it is sent. Changes published through its shared config authority reach the next notice. Edits made only to disk, including `config.toml` edits and `ox1337claw config set`, need a daemon reload or process restart; see [Restart and persistence behavior](#restart-and-persistence-behavior).
 
 ## 4. Start the channel and inspect it
 
@@ -359,26 +359,26 @@ Use the full daemon for normal operation, the channel-only process for a
 foreground diagnostic run, or the installed service for long-running use:
 
 ```sh
-zeroclaw daemon
+ox1337claw daemon
 
 # Alternative foreground diagnostic: starts all configured channels.
-zeroclaw channel start
+ox1337claw channel start
 
 # If ZeroClaw is installed as a managed service.
-zeroclaw service restart
+ox1337claw service restart
 ```
 
 Telegram uses `getUpdates` long polling, so it does not need an inbound port or
 public callback URL. In another terminal, check connectivity and follow logs:
 
 ```sh
-zeroclaw channel doctor
-zeroclaw service logs --follow
+ox1337claw channel doctor
+ox1337claw service logs --follow
 ```
 
 With an empty peer set, look for `Telegram pairing required; one-time bind code
 issued`. The structured event includes the channel alias and `pairing_code`.
-Foreground `zeroclaw daemon` and `zeroclaw channel start` runs also print the
+Foreground `ox1337claw daemon` and `ox1337claw channel start` runs also print the
 code directly. Treat the code and log output as sensitive until the code is
 consumed.
 
@@ -418,13 +418,13 @@ The code is one-time. On later restarts the saved grant keeps pairing disabled a
 The operator runs `bind-telegram` on the ZeroClaw host with the identity to approve. While startup pairing is available, an unauthorized user who messages the bot receives this command with their numeric ID filled in. Once an effective grant authorizes a peer, the built-in notice names that ID instead, and the operator composes the command. For the `home` alias it has this form:
 
 ```sh
-zeroclaw channel bind-telegram 111111111 --alias home
+ox1337claw channel bind-telegram 111111111 --alias home
 ```
 
 You can also bind a Telegram username without its leading `@`:
 
 ```sh
-zeroclaw channel bind-telegram example_user --alias home
+ox1337claw channel bind-telegram example_user --alias home
 ```
 
 `--alias` must match the key in `[channels.telegram.<alias>]`. The CLI defaults
@@ -432,7 +432,7 @@ to `default`, so only omit the flag when the configured channel really is
 `[channels.telegram.default]`:
 
 ```sh
-zeroclaw channel bind-telegram 111111111
+ox1337claw channel bind-telegram 111111111
 ```
 
 The command rejects an unknown alias instead of creating a peer group that no
@@ -445,9 +445,9 @@ running channel would read. For a valid alias it creates or updates
 | Change | When the running channel sees it |
 |---|---|
 | Successful `/bind <code>` in Telegram | Immediately; the channel updates the shared in-process config and saves it. |
-| `zeroclaw channel bind-telegram ...` with a detected running systemd, OpenRC, or launchd service | The CLI saves the config and restarts the managed service automatically. |
-| `bind-telegram` while `zeroclaw daemon` or `zeroclaw channel start` is running in another terminal | After you stop and restart that foreground process. The CLI process changed the file, not the other process's in-memory config. |
-| Direct `config.toml` edit or standalone `zeroclaw config set` change | After a daemon reload or process restart. Saving alone does not rebuild long-running listeners. |
+| `ox1337claw channel bind-telegram ...` with a detected running systemd, OpenRC, or launchd service | The CLI saves the config and restarts the managed service automatically. |
+| `bind-telegram` while `ox1337claw daemon` or `ox1337claw channel start` is running in another terminal | After you stop and restart that foreground process. The CLI process changed the file, not the other process's in-memory config. |
+| Direct `config.toml` edit or standalone `ox1337claw config set` change | After a daemon reload or process restart. Saving alone does not rebuild long-running listeners. |
 | `trusted_groups` or `trusted_dm_users` changed through the running config authority | On the next message; the channel resolves the grants from live config. |
 | Restart with no matching peers | A new one-time pairing code is generated. |
 | Restart after a peer was saved | The peer remains authorized and startup pairing is not activated. |
@@ -456,8 +456,8 @@ If automatic reload fails, the bind command keeps the saved change and tells
 you to restart manually:
 
 ```sh
-zeroclaw service stop
-zeroclaw service start
+ox1337claw service stop
+ox1337claw service start
 ```
 
 ## Switching models from the chat (`/model`)
@@ -528,8 +528,8 @@ finalized reply is rewritten from the answer alone and never contains it.
 For an installed service:
 
 ```sh
-zeroclaw service logs --lines 200
-zeroclaw service logs --follow
+ox1337claw service logs --lines 200
+ox1337claw service logs --follow
 ```
 
 For a foreground run, read the process output. When persistent structured
@@ -541,7 +541,7 @@ logging is enabled, events are also written under the install directory at
 | `Telegram channel alias 'default' is not configured` | The channel uses another alias. Re-run the bind with the matching `--alias`, such as `--alias home`. |
 | No pairing code appears | A matching peer group already resolves at least one peer, possibly `"*"`. Pairing is intentionally inactive; use the operator bind command or correct the peer group and restart. |
 | The bot still asks for operator approval after `bind-telegram` | The running foreground process has not reloaded, or the identity was bound to the wrong alias. Restart it and verify the `--alias` value. |
-| The bot is silent | Confirm `enabled = true`, confirm an enabled agent owns `telegram.<alias>`, run `zeroclaw channel doctor`, then inspect logs. |
+| The bot is silent | Confirm `enabled = true`, confirm an enabled agent owns `telegram.<alias>`, run `ox1337claw channel doctor`, then inspect logs. |
 | `Telegram polling conflict (409)` | More than one process is using the same bot token. Stop the duplicate daemon or channel process. |
 | Group messages are ignored | With `mention_only = true`, mention the bot or reply directly to one of its messages. If the sender has no peer-group entry, add the group's negative `chat.id` (or one topic as `<chat_id>:<thread_id>`) to `channels.telegram.<alias>.trusted_groups`, use `"*"`, or authorize the sender. Direct messages are still processed. |
 | Direct messages are ignored | Authorize the sender through peer groups, add their positive user ID to `channels.telegram.<alias>.trusted_dm_users` (or use `"*"`), or pair them with `/bind <code>`. A `trusted_groups` entry does not admit direct messages. |

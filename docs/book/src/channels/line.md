@@ -15,7 +15,7 @@ the identities already accepted by `pairing`.
 
 1. A [LINE Developers Console](https://developers.line.biz) account.
 2. A public HTTPS endpoint reachable from LINE's servers (or ngrok for local development).
-3. ZeroClaw built with LINE channel support enabled (the `channel-line` feature on the `zeroclaw-channels` crate).
+3. ZeroClaw built with LINE channel support enabled (the `channel-line` feature on the `ox1337claw-channels` crate).
 
 ---
 
@@ -93,7 +93,7 @@ Copy the `https://` URL ngrok provides (e.g. `https://abc123.ngrok.io`).
 #### sh
 
 ```sh
-zeroclaw daemon
+ox1337claw daemon
 ```
 
 </div>

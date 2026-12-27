@@ -1,5 +1,5 @@
 #[allow(unused_imports)]
-pub use zeroclaw_memory::rag::*;
+pub use ox1337claw_memory::rag::*;
 
 #[cfg(test)]
 mod tests {

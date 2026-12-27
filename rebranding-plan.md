@@ -50,7 +50,7 @@ Use the [RFC process](docs/book/src/contributing/rfcs.md) for breaking changes.
 
 ```bash
 mkdir -p target/branding-review
-git grep -nIiE 'zero[-_ ]?(claw|code|relay)|zeroclaw-labs' HEAD -- . > target/branding-review/names.txt
+git grep -nIiE 'zero[-_ ]?(claw|code|relay)|ox1337claw-labs' HEAD -- . > target/branding-review/names.txt
 cargo metadata --locked --no-deps --format-version 1 > target/branding-review/workspace.json
 python3 branding/check.py
 ```
@@ -69,8 +69,8 @@ The following technical names are proposals for maintainer approval.
 | --- | --- | --- |
 | Display name | 0x1337Claw | 0x1337Claw |
 | User command | `0x1337claw` launcher | Native `0x1337claw` executable |
-| Cargo package / Rust import | `zeroclaw-runtime` / `zeroclaw_runtime` | `claw1337-runtime` / `claw1337_runtime` |
-| Configuration | `~/.zeroclaw` | `~/.0x1337claw` |
+| Cargo package / Rust import | `ox1337claw-runtime` / `ox1337claw_runtime` | `claw1337-runtime` / `claw1337_runtime` |
+| Configuration | `~/.ox1337claw` | `~/.0x1337claw` |
 | Environment | `ZEROCLAW_*` | `CLAW1337_*` |
 | Service | Existing unit | `0x1337claw.service` |
 | Companion apps | Branded labels, stable executable names | `claw1337-code`, `claw1337-relay` |

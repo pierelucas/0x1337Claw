@@ -1,9 +1,9 @@
 #[allow(unused_imports)]
-pub use zeroclaw_providers::integrations::*;
+pub use ox1337claw_providers::integrations::*;
 
 use anyhow::Result;
-use zeroclaw_config::schema::Config;
-use zeroclaw_i18n::{get_required_cli_string, get_required_cli_string_with_args};
+use ox1337claw_config::schema::Config;
+use ox1337claw_i18n::{get_required_cli_string, get_required_cli_string_with_args};
 
 pub fn handle_command(command: crate::IntegrationCommands, config: &Config) -> Result<()> {
     match command {
@@ -21,10 +21,10 @@ pub fn show_integration_info(config: &Config, name: &str) -> Result<()> {
             "cli-integrations-unknown",
             &[
                 ("name", name),
-                ("quickstart", "`zeroclaw quickstart`"),
+                ("quickstart", "`ox1337claw quickstart`"),
                 (
                     "channel_config",
-                    "`zeroclaw config set channels.<name>.<field>=<value>`",
+                    "`ox1337claw config set channels.<name>.<field>=<value>`",
                 ),
             ],
         );
@@ -55,7 +55,7 @@ pub fn show_integration_info(config: &Config, name: &str) -> Result<()> {
     println!();
 
     // Setup hints. Channel-specific steps that are not yet covered by a
-    // standalone book walkthrough stay here so `zeroclaw integration info
+    // standalone book walkthrough stay here so `ox1337claw integration info
     // <name>` keeps producing actionable output. The Chat-category catch-all
     // points operators at the per-channel config keys.
     match entry.name.as_str() {
@@ -118,7 +118,7 @@ pub fn show_integration_info(config: &Config, name: &str) -> Result<()> {
                 get_required_cli_string("cli-integrations-setup-heading")
             );
             println!("    1. Get API key at https://openrouter.ai/keys");
-            println!("    2. Run: zeroclaw quickstart --model-provider openrouter --api-key <key>");
+            println!("    2. Run: ox1337claw quickstart --model-provider openrouter --api-key <key>");
             println!("    Access 200+ models with one key.");
         }
         "Ollama" => {
@@ -140,13 +140,13 @@ pub fn show_integration_info(config: &Config, name: &str) -> Result<()> {
                 "       Permissions: Issues R/W, Pull requests R/W, Metadata R. Webhook: off."
             );
             println!("    2. Generate a private key (.pem) and install the app on your repos");
-            println!("    3. Run: zeroclaw config set channels.git.default.provider github");
-            println!("       Run: zeroclaw config set channels.git.default.app-id <id>");
+            println!("    3. Run: ox1337claw config set channels.git.default.provider github");
+            println!("       Run: ox1337claw config set channels.git.default.app-id <id>");
             println!(
-                "       Run: zeroclaw config set channels.git.default.private-key-path <path>"
+                "       Run: ox1337claw config set channels.git.default.private-key-path <path>"
             );
-            println!("       Run: zeroclaw config set channels.git.default.enabled true");
-            println!("    4. Start: zeroclaw channel start");
+            println!("       Run: ox1337claw config set channels.git.default.enabled true");
+            println!("    4. Start: ox1337claw channel start");
         }
         "Browser" => {
             println!(
@@ -161,8 +161,8 @@ pub fn show_integration_info(config: &Config, name: &str) -> Result<()> {
                 "  {}:",
                 get_required_cli_string("cli-integrations-builtin-heading")
             );
-            println!("    Schedule tasks in ~/.zeroclaw/workspace/cron/");
-            println!("    Run: zeroclaw cron list");
+            println!("    Schedule tasks in ~/.ox1337claw/workspace/cron/");
+            println!("    Run: ox1337claw cron list");
         }
         "Weather" => {
             println!(
@@ -235,7 +235,7 @@ mod tests {
         let err = show_integration_info(&config, requested_name).unwrap_err();
         let message = err.to_string();
         assert!(message.contains(requested_name));
-        assert!(message.contains("`zeroclaw quickstart`"));
-        assert!(message.contains("`zeroclaw config set channels.<name>.<field>=<value>`"));
+        assert!(message.contains("`ox1337claw quickstart`"));
+        assert!(message.contains("`ox1337claw config set channels.<name>.<field>=<value>`"));
     }
 }

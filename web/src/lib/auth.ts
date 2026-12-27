@@ -50,13 +50,13 @@ export const CSRF_HEADER = 'X-ZeroClaw-CSRF';
  * streams that a session is usable again.
  */
 export const AUTH_EVENTS = {
-  unauthorized: 'zeroclaw-unauthorized',
-  reauth: 'zeroclaw-reauth',
-  sessionEnded: 'zeroclaw-session-ended',
-  accessLost: 'zeroclaw-access-lost',
-  resumed: 'zeroclaw-auth-resumed',
+  unauthorized: 'ox1337claw-unauthorized',
+  reauth: 'ox1337claw-reauth',
+  sessionEnded: 'ox1337claw-session-ended',
+  accessLost: 'ox1337claw-access-lost',
+  resumed: 'ox1337claw-auth-resumed',
   // Storage events do not reach the tab that set or cleared its own bearer.
-  credentialsChanged: 'zeroclaw-credentials-changed',
+  credentialsChanged: 'ox1337claw-credentials-changed',
 } as const;
 
 let oidcSession: OidcSession | null = null;

@@ -1,1 +1,1 @@
-pub use zeroclaw_config::traits::*;
+pub use ox1337claw_config::traits::*;

@@ -182,7 +182,7 @@ Honored when the selected compatible adapter sends Chat Completions. Actual Resp
 
 ## Wire protocol: `wire_api = "responses"`
 
-New **OpenAI** provider slots that are *written to config* (`providers.models.openai.<alias>`, as created by `zeroclaw quickstart` or the gateway/config UI) default to `wire_api = "responses"` because OpenAI's recent GPT models use `POST /v1/responses` as the primary wire. Other bring-your-own-endpoint slots (`custom`, `llamacpp`, and OpenAI-compatible vendors) still default to the chat-completions wire; an endpoint that only speaks the OpenAI **responses** wire (some self-hosted vLLM / TGI deployments) needs an explicit `wire_api = "responses"` opt-in on the alias entry.
+New **OpenAI** provider slots that are *written to config* (`providers.models.openai.<alias>`, as created by `ox1337claw quickstart` or the gateway/config UI) default to `wire_api = "responses"` because OpenAI's recent GPT models use `POST /v1/responses` as the primary wire. Other bring-your-own-endpoint slots (`custom`, `llamacpp`, and OpenAI-compatible vendors) still default to the chat-completions wire; an endpoint that only speaks the OpenAI **responses** wire (some self-hosted vLLM / TGI deployments) needs an explicit `wire_api = "responses"` opt-in on the alias entry.
 
 When set to `"responses"`, the provider is built as an `OpenAiResponsesModelProvider` (full streaming tool calls over the responses protocol) instead of a chat-completions provider. Set `"chat_completions"` to force the legacy wire. Two cases keep chat-completions at runtime for backward compatibility, so no existing setup changes wire on upgrade:
 
@@ -226,16 +226,16 @@ Regardless of approach:
 #### sh
 
 ```sh
-zeroclaw config list                          # loads config; any validation failures print to stderr
-zeroclaw models refresh --model-provider <type>.<alias>   # list models the endpoint advertises
-zeroclaw agent -a <alias> -m "hello"          # smoke-test against the agent at `[agents.<alias>]`
+ox1337claw config list                          # loads config; any validation failures print to stderr
+ox1337claw models refresh --model-provider <type>.<alias>   # list models the endpoint advertises
+ox1337claw agent -a <alias> -m "hello"          # smoke-test against the agent at `[agents.<alias>]`
 ```
 
 </div>
 
 ## Rust request construction
 
-`zeroclaw_api::model_provider::ChatRequest` includes an optional neutral
+`ox1337claw_api::model_provider::ChatRequest` includes an optional neutral
 `thinking_level` independent of its legacy `thinking` token-budget payload.
 Initialize `thinking_level: None` for an unrelated request. When rebuilding an
 existing request, copy its `thinking_level` (or use a struct update) so routing,
@@ -243,10 +243,10 @@ fallback and recovery preserve the selected level. Exhaustive destructuring
 must include `thinking_level` or `..`. Providers that do not support it can
 ignore the field.
 
-`ThinkingLevel` is canonical in `zeroclaw_api::model_provider`; existing config
+`ThinkingLevel` is canonical in `ox1337claw_api::model_provider`; existing config
 and runtime re-exports retain their paths and serialized values. Rust callers
 of `default_budget_tokens()` must import
-`zeroclaw_config::scattered_types::ThinkingLevelBudget`, which keeps the budget
+`ox1337claw_config::scattered_types::ThinkingLevelBudget`, which keeps the budget
 policy in configuration. Existing TOML keys, values and budgets are unchanged.
 
 Downstream literals of the runtime's `ThinkingParams` also need its new
@@ -254,7 +254,7 @@ Downstream literals of the runtime's `ThinkingParams` also need its new
 the existing opt-in and selected level; use `None` for a context without an
 explicit native level.
 
-The future returned by `zeroclaw_runtime::agent::loop_::run_tool_call_loop`
+The future returned by `ox1337claw_runtime::agent::loop_::run_tool_call_loop`
 now explicitly guarantees `Send`. It still borrows the supplied turn data
 for the same lifetime.
 
@@ -262,7 +262,7 @@ for the same lifetime.
 
 If the endpoint isn't OpenAI-compatible and isn't one of the local-server slots, you need code.
 
-The trait lives in `crates/zeroclaw-api/src/model_provider.rs`:
+The trait lives in `crates/ox1337claw-api/src/model_provider.rs`:
 
 ```rust
 #[async_trait]
@@ -282,7 +282,7 @@ pub trait ModelProvider: Send + Sync {
 
 Implementation pattern:
 
-1. Define the typed config in `crates/zeroclaw-config/src/schema.rs`:
+1. Define the typed config in `crates/ox1337claw-config/src/schema.rs`:
    ```rust
    pub struct MyProviderModelProviderConfig {
        #[serde(flatten)]
@@ -298,9 +298,9 @@ Implementation pattern:
        }
    }
    ```
-2. Add the slot to `for_each_model_provider_slot!` in `crates/zeroclaw-config/src/providers.rs`. Every helper picks up the new slot automatically.
-3. Add the runtime impl in `crates/zeroclaw-providers/src/myprovider.rs`. Translate `Vec<Message>` to the wire format, stream the response, emit `StreamEvent` values.
-4. Wire the factory branch in `crates/zeroclaw-providers/src/lib.rs::create_provider_with_url_and_options`.
+2. Add the slot to `for_each_model_provider_slot!` in `crates/ox1337claw-config/src/providers.rs`. Every helper picks up the new slot automatically.
+3. Add the runtime impl in `crates/ox1337claw-providers/src/myprovider.rs`. Translate `Vec<Message>` to the wire format, stream the response, emit `StreamEvent` values.
+4. Wire the factory branch in `crates/ox1337claw-providers/src/lib.rs::create_provider_with_url_and_options`.
 5. Add a feature flag in `Cargo.toml` if the provider pulls heavy deps.
 
 See `anthropic.rs` as a reference for a provider with a fully custom wire format. See `compatible.rs` for the SSE-streaming OpenAI-compat pattern.

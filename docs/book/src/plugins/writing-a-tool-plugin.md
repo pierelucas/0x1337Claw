@@ -9,18 +9,18 @@ thing easiest to get wrong.
 
 Everything on this page is checked against the contract source: the
 `tool-plugin` world in `wit/v0/tool.wit`, the host-side call path in
-`crates/zeroclaw-plugins/src/runtime.rs` and `wasm_tool.rs`, and manifest
+`crates/ox1337claw-plugins/src/runtime.rs` and `wasm_tool.rs`, and manifest
 validation in `host.rs`. Source paths are citations into the ZeroClaw
 repository for verification; the plugin itself is your own crate in your own
 repository. You never need a ZeroClaw checkout to build one, only the `wit/`
-contract files (fetched in step 1) and an installed `zeroclaw` binary with
+contract files (fetched in step 1) and an installed `ox1337claw` binary with
 the plugin host compiled in to run it.
 
 > **Check which binary you have.** The release archives for the 64-bit
 > desktop and server targets carry the plugin host and the compiler that
 > loads `.wasm` components, and every release executes a plugin from each of
 > them before it publishes. The 32-bit ARM archives and the experimental Android archive do
-> not (`zeroclaw plugin ...` is an unrecognized subcommand there), and
+> not (`ox1337claw plugin ...` is an unrecognized subcommand there), and
 > `plugins-wasm` is not in the crate's default feature set, so a source build
 > with Cargo defaults has no host either. For those, build the host side from
 > source with an execution backend; every backend feature carries the
@@ -153,9 +153,9 @@ mod component {
     });
 
     use crate::redact::{redact, RedactConfig};
-    use exports::zeroclaw::plugin::plugin_info::Guest as PluginInfo;
-    use exports::zeroclaw::plugin::tool::{Guest as Tool, ToolResult};
-    use zeroclaw::plugin::logging::{
+    use exports::ox1337claw::plugin::plugin_info::Guest as PluginInfo;
+    use exports::ox1337claw::plugin::tool::{Guest as Tool, ToolResult};
+    use ox1337claw::plugin::logging::{
         log_record, LogLevel, PluginAction, PluginEvent, PluginOutcome,
     };
 
@@ -260,8 +260,8 @@ Contract points, each anchored in the host source:
 - **Log through the imported `logging` interface, never `wasi:logging`.**
   `log-record` is fire-and-forget; the host absorbs all errors so a failed
   log write can never crash your call, and events land in every destination
-  `zeroclaw_log` writes to, carrying the
-  [`zeroclaw.*` attribution](../ops/observability.md#zeroclaw-attribution)
+  `ox1337claw_log` writes to, carrying the
+  [`ox1337claw.*` attribution](../ops/observability.md#ox1337claw-attribution)
   (`agent_alias`, `session_key`, provider, channel) of the host span your
   call runs under. Note the `attrs` field on `plugin-event` is **not**
   attribution: it is the free-form `attributes` payload of the log row.
@@ -293,7 +293,7 @@ into `execute` under the reserved `__config` key:
   real JSON booleans, numbers, arrays, and objects, not those storage strings.
 - A direct top-level string property marked `x-secret = true` is excluded from
   `__config`. Read it explicitly with the generated
-  `zeroclaw::plugin::secrets::get` function. Nested markers, false/non-boolean
+  `ox1337claw::plugin::secrets::get` function. Nested markers, false/non-boolean
   markers, and secret non-string properties fail manifest admission.
 - The host enables secret reads only while dispatching `execute`. Calls from
   component initialization or metadata exports return `unavailable` without
@@ -306,7 +306,7 @@ into `execute` under the reserved `__config` key:
 - Unknown keys, invalid JSON encodings, wrong types, and schema constraint
   failures reject the plugin before its code runs. Operators currently set
   values under the installation-printed instance key through TOML or the
-  generic `zeroclaw config set` path; those values encrypt at rest under the
+  generic `ox1337claw config set` path; those values encrypt at rest under the
   config's secret key. Schema-driven zerocode and gateway editors are future
   SDK/config-surface work.
 
@@ -364,7 +364,7 @@ metadata discovery. It does not change which tools bounded delegates inherit.
 
 Add `agent_dispatch` only if the tool needs to enqueue asynchronous wake turns
 for configured agents: bind `wit/v0` with `features: ["plugins-wit-v0",
-"plugins-wit-v0-dispatch"]` and call `zeroclaw::plugin::dispatch::wake`.
+"plugins-wit-v0-dispatch"]` and call `ox1337claw::plugin::dispatch::wake`.
 Declaring `agent_dispatch` seeds an empty instance row on install, and every
 target still stays denied until an operator adds aliases (or `"*"`) to
 `plugins.entries.<key>.dispatch_agents`. A dispatch-capable tool is available
@@ -403,7 +403,7 @@ cargo add waki --target 'cfg(target_family = "wasm")'
 The shape of a call, inside `execute` after parsing public `__config`:
 
 ```rust
-let api_key = zeroclaw::plugin::secrets::get("api_key")
+let api_key = ox1337claw::plugin::secrets::get("api_key")
     .map_err(|_| "api_key is unavailable".to_string())?;
 let resp = waki::Client::new()
     .get("https://api.example.com/search")
@@ -423,7 +423,7 @@ both without issue. Neither requires action.
 One version fact that **is** breakage: the world you vendor must match the host's
 exported world exactly. `wit/v0` is experimental and can gain a variant under the
 same `@0.1.0` (for example, `memory-audit` is a case of the
-`zeroclaw:plugin/logging` `plugin-action` enum). A component built against an
+`ox1337claw:plugin/logging` `plugin-action` enum). A component built against an
 older copy may compile cleanly but fail during instantiation. The host preserves
 the Wasmtime error chain and adds a conditional WIT-drift hint; inspect that
 chain, then diff your vendored `wit/v0` against the WIT from the host revision
@@ -476,7 +476,7 @@ non-full autonomy the call surfaces the operator approval prompt like any
 other privileged tool; anticipate that in your tool description rather than
 being surprised by it. Your `log-record` events appear in the structured log
 with the
-[span attribution](../ops/observability.md#zeroclaw-attribution) of the host
+[span attribution](../ops/observability.md#ox1337claw-attribution) of the host
 call site.
 
 Two operational constraints worth repeating from the
@@ -515,9 +515,9 @@ Two operational constraints worth repeating from the
 
 | Symptom | Likely cause |
 |---|---|
-| `zeroclaw plugin install` fails with `does not load against this host` | The component was built against a WIT that differs from this host's `wit/v0` (a stale `configure` signature, a capability flag the host does not share), or for the wrong target (a core module or `wasm32-wasip1`). The install-time load check is the same instantiation the daemon runs at startup, so nothing was installed. Rebuild against the shipped WIT and reinstall; `--no-verify` installs it anyway, and the daemon will then skip it at startup with the same diagnostic. |
-| Plugin missing from `zeroclaw plugin list` | Plugin system disabled; malformed manifest; `wasm_path` file missing; signature policy rejected it. The startup log carries the specific skip warning. |
-| Present in `zeroclaw plugin list` but the tool never loads | `plugins.auto_discover` is `false` (the default). Auto-discovered tool and skill capabilities load only when `plugins.auto_discover = true`; `plugins.enabled = true` alone activates only explicitly-declared channels. Run `zeroclaw config set plugins.auto_discover true`. |
+| `ox1337claw plugin install` fails with `does not load against this host` | The component was built against a WIT that differs from this host's `wit/v0` (a stale `configure` signature, a capability flag the host does not share), or for the wrong target (a core module or `wasm32-wasip1`). The install-time load check is the same instantiation the daemon runs at startup, so nothing was installed. Rebuild against the shipped WIT and reinstall; `--no-verify` installs it anyway, and the daemon will then skip it at startup with the same diagnostic. |
+| Plugin missing from `ox1337claw plugin list` | Plugin system disabled; malformed manifest; `wasm_path` file missing; signature policy rejected it. The startup log carries the specific skip warning. |
+| Present in `ox1337claw plugin list` but the tool never loads | `plugins.auto_discover` is `false` (the default). Auto-discovered tool and skill capabilities load only when `plugins.auto_discover = true`; `plugins.enabled = true` alone activates only explicitly-declared channels. Run `ox1337claw config set plugins.auto_discover true`. |
 | Tool rejected during registration | Config validation or the metadata probe failed, the package or tool name conflicts with an already registered tool, or the tool name contains the MCP separator `__`. Check the log for the specific error: a name conflict carries `error_key` `plugin_package_name_conflict` or `plugin_tool_name_conflict`, a name containing `__` carries `plugin_tool_name_reserved`, and a probe failure usually means the component was built against mismatched WIT. |
 | Tool never selected by the model | The description/schema do not tell the model when the tool applies. A tool that is missing from the model's catalog entirely is a loading problem instead; start with the rows above. |
 | `__config` absent despite configured section | The effective scope denied `config_read`, the entry does not use the installation-printed full-instance key, the validated object is empty, or every validated property is marked secret. A `config_schema`/permission mismatch rejects the plugin instead. |

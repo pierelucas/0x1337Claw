@@ -75,7 +75,7 @@ fn app_sentence(policy: AppPolicy) -> String {
             apps.join(", ")
         ),
         AppPolicy::CoreOnly => {
-            "This command installs the core `zeroclaw` binary; it does not install optional apps."
+            "This command installs the core `ox1337claw` binary; it does not install optional apps."
                 .to_owned()
         }
     }
@@ -268,11 +268,11 @@ fn render_readme_unix_fast_block(routes: &[InstallRoute]) -> anyhow::Result<Stri
         .ok_or_else(|| anyhow::Error::msg("Unix fast route must define an entry command"))?;
     let quickstart_subcommand = variant
         .quickstart_command
-        .strip_prefix("zeroclaw ")
+        .strip_prefix("ox1337claw ")
         .filter(|subcommand| !subcommand.is_empty() && !subcommand.contains(char::is_whitespace))
         .ok_or_else(|| anyhow::Error::msg("Unix Quickstart command must be one subcommand"))?;
     Ok(format!(
-        "```sh\n{command}\n\"${{CARGO_HOME:-$HOME/.cargo}}/bin/zeroclaw\" {quickstart_subcommand}\n```"
+        "```sh\n{command}\n\"${{CARGO_HOME:-$HOME/.cargo}}/bin/ox1337claw\" {quickstart_subcommand}\n```"
     ))
 }
 
@@ -313,7 +313,7 @@ fn render_windows_prebuilt_block(root: &Path, routes: &[InstallRoute]) -> anyhow
 
     let quickstart_subcommand = variant
         .quickstart_command
-        .strip_prefix("zeroclaw ")
+        .strip_prefix("ox1337claw ")
         .filter(|subcommand| !subcommand.is_empty() && !subcommand.contains(char::is_whitespace))
         .ok_or_else(|| anyhow::Error::msg("Windows Quickstart command must be one subcommand"))?;
 
@@ -331,14 +331,14 @@ fn render_windows_prebuilt_block(root: &Path, routes: &[InstallRoute]) -> anyhow
         .join("\n");
 
     Ok(r#"```powershell
-# Installation and PATH setup are idempotent. If zeroclaw is already at the
+# Installation and PATH setup are idempotent. If ox1337claw is already at the
 # latest release and on the user PATH, those steps are skipped; Quickstart
 # still runs at the end.
 $ErrorActionPreference = 'Stop'
-$tag = (Invoke-RestMethod 'https://api.github.com/repos/zeroclaw-labs/zeroclaw/releases/latest').tag_name
+$tag = (Invoke-RestMethod 'https://api.github.com/repos/ox1337claw-labs/ox1337claw/releases/latest').tag_name
 $ver = $tag.TrimStart('v')
-$dst = "$env:USERPROFILE\.zeroclaw\bin"
-$exe = "$dst\zeroclaw.exe"
+$dst = "$env:USERPROFILE\.ox1337claw\bin"
+$exe = "$dst\ox1337claw.exe"
 
 $current = if (Test-Path $exe) {
     ((& $exe --version 2>$null) | Select-String -Pattern '\d+\.\d+\.\d+').Matches.Value
@@ -410,12 +410,12 @@ mod tests {
     fn markdown_projects_route_behavior() {
         let markdown = render_markdown().unwrap();
         assert!(markdown.contains("noninteractive"));
-        assert!(markdown.contains("prints `zeroclaw quickstart`"));
-        assert!(markdown.contains("offers `zeroclaw quickstart` or browser-based Quickstart"));
+        assert!(markdown.contains("prints `ox1337claw quickstart`"));
+        assert!(markdown.contains("offers `ox1337claw quickstart` or browser-based Quickstart"));
         assert!(markdown.contains("reload the parent shell"));
         assert!(markdown.contains("cargo install --locked --path ."));
         assert!(markdown.contains("does not edit PATH"));
-        assert!(markdown.contains("running `zeroclaw quickstart` automatically"));
+        assert!(markdown.contains("running `ox1337claw quickstart` automatically"));
         assert!(markdown.contains("lets you change the app selection"));
     }
 
@@ -490,7 +490,7 @@ mod tests {
             (
                 "automatic Quickstart",
                 "& $exe quickstart",
-                "Write-Host 'Run zeroclaw quickstart later'",
+                "Write-Host 'Run ox1337claw quickstart later'",
             ),
         ];
 
@@ -586,7 +586,7 @@ mod tests {
         );
         let readme = render_readme_unix_fast_block(&routes).unwrap();
         assert!(readme.contains(command));
-        assert!(readme.contains("/bin/zeroclaw\" quickstart"));
+        assert!(readme.contains("/bin/ox1337claw\" quickstart"));
     }
 
     fn mutate_variant(

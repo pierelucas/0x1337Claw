@@ -22,7 +22,7 @@ If the IMAP or SMTP server's certificate chains to an internal or corporate CA, 
 
 ```toml
 [channels.email.<alias>]
-tls_ca_cert_path = "/etc/zeroclaw/mail-ca.pem"
+tls_ca_cert_path = "/etc/ox1337claw/mail-ca.pem"
 ```
 
 ### Inbound-only mode (no SMTP)

@@ -1,16 +1,16 @@
 //! Thin CLI adapter for the read-only plugin package catalog.
 
-use zeroclaw::plugins::catalog::{
+use ox1337claw::plugins::catalog::{
     OriginCatalogEntry as PluginCatalogEntry, origin_package_catalog as package_catalog,
 };
-use zeroclaw::plugins::host::PluginHost;
-use zeroclaw::plugins::registry::read_cached_registry_collection;
-use zeroclaw_runtime::i18n::{get_required_cli_string, get_required_cli_string_with_args};
+use ox1337claw::plugins::host::PluginHost;
+use ox1337claw::plugins::registry::read_cached_registry_collection;
+use ox1337claw_runtime::i18n::{get_required_cli_string, get_required_cli_string_with_args};
 
 pub(crate) fn print(config: &crate::config::schema::Config, host: &PluginHost) {
     let installed = host.list_plugins();
     let cached_registry = match read_cached_registry_collection(&config.data_dir) {
-        Ok(index) => index.filter(zeroclaw::plugins::registry::cache_matches_environment),
+        Ok(index) => index.filter(ox1337claw::plugins::registry::cache_matches_environment),
         Err(error) => {
             let error = error.to_string();
             eprintln!(
@@ -86,8 +86,8 @@ fn render(entries: &[PluginCatalogEntry<'_>], config_dir: &std::path::Path) {
         };
         println!("{line}");
         if let Some(available) = entry.available() {
-            let command = zeroclaw::plugins::registry::registry_install_command_for(
-                zeroclaw::plugins::registry::ShellDialect::host(),
+            let command = ox1337claw::plugins::registry::registry_install_command_for(
+                ox1337claw::plugins::registry::ShellDialect::host(),
                 available,
                 entry.origin,
                 Some(config_dir),
@@ -105,7 +105,7 @@ fn render(entries: &[PluginCatalogEntry<'_>], config_dir: &std::path::Path) {
                         |origin| {
                             format!(
                                 "{}: {notice}",
-                                zeroclaw::plugins::registry::registry_origin_label(origin)
+                                ox1337claw::plugins::registry::registry_origin_label(origin)
                             )
                         },
                     )

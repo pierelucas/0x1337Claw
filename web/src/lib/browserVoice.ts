@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { apiFetch, getProp, putProp } from './api';
 import { getOidcSession, getUsableOidcSession, getToken, subscribeOidcSession, subscribeUsableOidcSession } from './auth';
 
-export const voicePlaybackIdle = 'zeroclaw-voice-playback-idle';
+export const voicePlaybackIdle = 'ox1337claw-voice-playback-idle';
 let activeVoicePlayback: SpeechSynthesisUtterance | null = null;
 
 // Browser audio has one owner: microphone capture and narration must not
@@ -55,8 +55,8 @@ const defaults: VoicePreferences = {
   recognition: 'local', voice: '', rate: 1,
 };
 interface DevicePreferences { device_id: string; preferences: VoicePreferences }
-const preferenceEvent = 'zeroclaw-device-voice-updated';
-const oidcPreferenceEvent = 'zeroclaw-oidc-voice-updated';
+const preferenceEvent = 'ox1337claw-device-voice-updated';
+const oidcPreferenceEvent = 'ox1337claw-oidc-voice-updated';
 interface VoicePreferenceState {
   pairedIdentity?: string | null;
   path: string;
@@ -68,7 +68,7 @@ interface VoicePreferenceState {
 function preferencePath(deviceId?: string): string {
   return deviceId ? `/api/devices/${encodeURIComponent(deviceId)}/voice` : '/api/devices/me/voice';
 }
-const notificationTopic = 'zeroclaw-device-voice-invalidated';
+const notificationTopic = 'ox1337claw-device-voice-invalidated';
 function notificationChannel(): BroadcastChannel | undefined {
   if (!('BroadcastChannel' in window)) return;
   try { return new window.BroadcastChannel(notificationTopic); }
@@ -88,7 +88,7 @@ export function useUsableOidcVoiceSession() {
 async function oidcPreferenceKey(principal: string): Promise<string> {
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(principal));
   const digest = Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('');
-  return `zeroclaw-oidc-voice:v2:${digest}`;
+  return `ox1337claw-oidc-voice:v2:${digest}`;
 }
 
 function readOidcPreferences(key: string): string | null {
@@ -167,7 +167,7 @@ export function useVoicePreferences(targetDeviceId?: string): VoicePreferenceSta
     void oidcPreferenceKey(principal).then(derivedKey => {
       if (!active || getUsableOidcSession()?.principal_id !== principal) return;
       try {
-        const previous = `zeroclaw-oidc-voice:${encodeURIComponent(principal)}`;
+        const previous = `ox1337claw-oidc-voice:${encodeURIComponent(principal)}`;
         const raw = readOidcPreferences(previous);
         if (raw !== null && readOidcPreferences(derivedKey) === null) localStorage.setItem(derivedKey, raw);
         localStorage.removeItem(previous);
@@ -330,14 +330,14 @@ function subscribeGlobalVoice(listener: (state: GlobalVoiceState) => void) {
       }
     };
     window.addEventListener('focus', refresh);
-    window.addEventListener('zeroclaw-config-mutated', refresh);
+    window.addEventListener('ox1337claw-config-mutated', refresh);
     document.addEventListener('visibilitychange', refresh);
     const poll = setInterval(() => void refresh(), 30_000);
     stopGlobalVoiceRefresh = () => {
       active = false;
       clearInterval(poll);
       window.removeEventListener('focus', refresh);
-      window.removeEventListener('zeroclaw-config-mutated', refresh);
+      window.removeEventListener('ox1337claw-config-mutated', refresh);
       document.removeEventListener('visibilitychange', refresh);
     };
     void refresh();
@@ -362,5 +362,5 @@ export function useGlobalVoiceTimeout(enabled = true) {
 
 export async function saveGlobalVoiceTimeout(seconds: number) {
   await putProp('gateway.voice_silence_timeout_secs', seconds);
-  window.dispatchEvent(new Event('zeroclaw-config-mutated'));
+  window.dispatchEvent(new Event('ox1337claw-config-mutated'));
 }

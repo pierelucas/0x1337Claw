@@ -11,12 +11,12 @@
 use std::collections::BTreeSet;
 
 use serde_json::Value;
-use zeroclaw::plugins::catalog::PluginCatalogEntry;
-use zeroclaw::plugins::registry::PluginRegistryEntry;
-use zeroclaw::plugins::signature::{VerificationResult, verify_manifest};
-use zeroclaw::plugins::{PluginCapability, PluginInfo, PluginManifest, PluginPermission};
-use zeroclaw_config::traits::PropKind;
-use zeroclaw_runtime::quickstart::FieldDescriptor;
+use ox1337claw::plugins::catalog::PluginCatalogEntry;
+use ox1337claw::plugins::registry::PluginRegistryEntry;
+use ox1337claw::plugins::signature::{VerificationResult, verify_manifest};
+use ox1337claw::plugins::{PluginCapability, PluginInfo, PluginManifest, PluginPermission};
+use ox1337claw_config::traits::PropKind;
+use ox1337claw_runtime::quickstart::FieldDescriptor;
 
 use crate::plugins::channel_instance::{RequiredKey, unconditional_required_names};
 
@@ -252,7 +252,7 @@ pub(crate) fn plugin_choices(catalog: &[PluginCatalogEntry<'_>]) -> Vec<PluginCh
 }
 
 pub(crate) fn origin_plugin_choices(
-    catalog: &[zeroclaw::plugins::catalog::OriginCatalogEntry<'_>],
+    catalog: &[ox1337claw::plugins::catalog::OriginCatalogEntry<'_>],
 ) -> Vec<PluginChoice> {
     catalog
         .iter()
@@ -359,7 +359,7 @@ pub(crate) fn config_fields(schema: &Value) -> ConfigFields {
             .and_then(Value::as_str)
             .and_then(ValueKind::from_schema_type);
         let (true, Some(node), Some(kind)) = (
-            zeroclaw_api::plugin_key::is_valid_portable_plugin_key(name),
+            ox1337claw_api::plugin_key::is_valid_portable_plugin_key(name),
             resolved,
             kind,
         ) else {
@@ -503,7 +503,7 @@ pub(crate) fn field_descriptor(field: &ConfigField, hint: Option<&str>) -> Field
     }
 }
 
-/// The string `zeroclaw config set plugins.entries.<key>.config.<name>` stores
+/// The string `ox1337claw config set plugins.entries.<key>.config.<name>` stores
 /// for one answer, or `None` when the answer leaves the property unset.
 ///
 /// Instance config is a string map typed at resolution time: a string
@@ -994,8 +994,8 @@ mod tests {
     use super::*;
     use serde_json::json;
     use std::path::PathBuf;
-    use zeroclaw::plugins::catalog::package_catalog;
-    use zeroclaw::plugins::registry::PluginRegistryIndex;
+    use ox1337claw::plugins::catalog::package_catalog;
+    use ox1337claw::plugins::registry::PluginRegistryIndex;
 
     use crate::config::schema::PluginEntryConfig;
     use crate::plugins::channel_instance::required_keys;

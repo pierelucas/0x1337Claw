@@ -11,8 +11,8 @@ import sys
 from pathlib import Path
 
 root = Path(sys.argv[2])
-names = ["zeroclaw", "zeroclaw-channels", "zeroclaw-kernel", "zeroclaw-runtime", "zeroclaw-service", "zeroclaw-config", "zeroclaw-spawn"]
-packages = [{"id": name, "name": name, "manifest_path": str(root / ("Cargo.toml" if name == "zeroclaw" else f"crates/{name}/Cargo.toml")), "dependencies": []} for name in names]
+names = ["ox1337claw", "ox1337claw-channels", "ox1337claw-kernel", "ox1337claw-runtime", "ox1337claw-service", "ox1337claw-config", "ox1337claw-spawn"]
+packages = [{"id": name, "name": name, "manifest_path": str(root / ("Cargo.toml" if name == "ox1337claw" else f"crates/{name}/Cargo.toml")), "dependencies": []} for name in names]
 Path(sys.argv[1]).write_text(json.dumps({"packages": packages, "workspace_members": names, "resolve": None}))
 PY
 
@@ -27,13 +27,13 @@ check() {
     }
 }
 
-check false pull_request docs/README.md crates/zeroclaw-config/src/policy.rs web/src/main.ts
-for path in crates/zeroclaw-kernel/src/control_plane/authority.rs \
-    crates/zeroclaw-kernel/src/control_plane/task_registry.rs \
-    crates/zeroclaw-config/src/platform/job_object.rs \
-    crates/zeroclaw-config/src/platform/pipe_server.rs \
-    crates/zeroclaw-kernel/src/lib.rs crates/zeroclaw-runtime/src/lib.rs Cargo.lock Cargo.toml \
-    crates/zeroclaw-kernel/Cargo.toml crates/zeroclaw-runtime/Cargo.toml crates/zeroclaw-runtime/build.rs \
+check false pull_request docs/README.md crates/ox1337claw-config/src/policy.rs web/src/main.ts
+for path in crates/ox1337claw-kernel/src/control_plane/authority.rs \
+    crates/ox1337claw-kernel/src/control_plane/task_registry.rs \
+    crates/ox1337claw-config/src/platform/job_object.rs \
+    crates/ox1337claw-config/src/platform/pipe_server.rs \
+    crates/ox1337claw-kernel/src/lib.rs crates/ox1337claw-runtime/src/lib.rs Cargo.lock Cargo.toml \
+    crates/ox1337claw-kernel/Cargo.toml crates/ox1337claw-runtime/Cargo.toml crates/ox1337claw-runtime/build.rs \
     rust-toolchain.toml .cargo/config.toml .github/actions/rust-cache/action.yml \
     .github/workflows/ci.yml scripts/ci/windows_recovery_change_filter.sh \
     scripts/ci/windows_recovery_change_filter.test.sh; do
