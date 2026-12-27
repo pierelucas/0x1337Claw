@@ -846,24 +846,29 @@ mod tests {
 
     #[test]
     fn validate_rejects_malformed_enabled_sections() {
-        let mut learning = LearningConfig::default();
-        learning.auto_start = true;
-        learning.model = "  ".to_string();
+        let learning = LearningConfig {
+            auto_start: true,
+            model: "  ".to_string(),
+            ..Default::default()
+        };
         assert!(learning.validate().is_err());
 
-        let mut mcp = McpConfig::default();
-
-        mcp.registry = "/absolute/path.json".to_string();
+        let mcp = McpConfig {
+            registry: "/absolute/path.json".to_string(),
+            ..Default::default()
+        };
         assert!(mcp.validate().is_err());
 
-        let mut memory = MemoryConfig::default();
-
-        memory.min_confidence = 1.5;
+        let memory = MemoryConfig {
+            min_confidence: 1.5,
+            ..Default::default()
+        };
         assert!(memory.validate().is_err());
 
-        let mut models = ModelsConfig::default();
-
-        models.default_model = Some("default".to_string());
+        let models = ModelsConfig {
+            default_model: Some("default".to_string()),
+            ..Default::default()
+        };
         assert!(models.validate().is_err());
     }
 }

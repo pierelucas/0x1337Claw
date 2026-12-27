@@ -74,22 +74,20 @@ pub fn resolve_session_model(
     let registry = ModelRegistry::from_config(config, allow_direct_ref);
 
     // 1. Uncensored mode takes highest precedence
-    if uncensored_enabled {
-        if let Some(uc_default) = uncensored_default {
-            let target = registry.resolve(config, uc_default)?;
-            return Ok(ModelResolution {
-                resolved: ResolvedModel {
-                    provider_ref: target.provider_ref,
-                    model: target.model,
-                    api_key: target.api_key,
-                    source: ResolutionSource::Uncensored,
-                    strict: strict_routing,
-                    automatic: false,
-                },
-                reference: Some(uc_default.to_string()),
-                uncensored_active: true,
-            });
-        }
+    if uncensored_enabled && let Some(uc_default) = uncensored_default {
+        let target = registry.resolve(config, uc_default)?;
+        return Ok(ModelResolution {
+            resolved: ResolvedModel {
+                provider_ref: target.provider_ref,
+                model: target.model,
+                api_key: target.api_key,
+                source: ResolutionSource::Uncensored,
+                strict: strict_routing,
+                automatic: false,
+            },
+            reference: Some(uc_default.to_string()),
+            uncensored_active: true,
+        });
     }
 
     // 2. Session override
