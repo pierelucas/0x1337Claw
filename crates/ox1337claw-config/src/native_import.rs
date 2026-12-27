@@ -115,7 +115,7 @@ const MODELS_NESTED: NestedSchema<'static> = &[("uncensored", MODELS_UNCENSORED_
 pub(crate) fn merge(native: &str, legacy: &str) -> Result<String> {
     let current: Table = toml::from_str(native)?;
     let mut source: Table =
-        toml::from_str(legacy).map_err(|_| anyhow::anyhow!("Invalid extensions.toml"))?;
+        toml::from_str(legacy).map_err(|_| anyhow::Error::msg("Invalid extensions.toml"))?;
     if let Some(version) = source.remove("schema_version") {
         ensure!(
             version.as_integer() == Some(1),
