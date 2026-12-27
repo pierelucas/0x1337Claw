@@ -115,7 +115,7 @@ const MODELS_NESTED: NestedSchema<'static> = &[("uncensored", MODELS_UNCENSORED_
 pub(crate) fn merge(native: &str, legacy: &str) -> Result<String> {
     let current: Table = toml::from_str(native)?;
     let mut source: Table =
-        toml::from_str(legacy).map_err(|_| anyhow::anyhow!("Invalid extensions.toml"))?;
+        toml::from_str(legacy).map_err(|_| anyhow::Error::msg("Invalid extensions.toml"))?;
     if let Some(version) = source.remove("schema_version") {
         ensure!(
             version.as_integer() == Some(1),
@@ -196,6 +196,85 @@ pub(crate) fn merge(native: &str, legacy: &str) -> Result<String> {
     }
     // Append only new tables. Preserve the original comments and encrypted values.
     Ok(format!("{native}\n{}", toml::to_string(&additions)?))
+}
+
+/// A dormant legacy setting: present in the v1 file but not activated in the
+/// native config. Reported so the operator can decide whether to keep, migrate
+/// manually, or remove the source. Never activated automatically.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DormantSetting {
+    /// Full dotted key path in the legacy file (e.g. "models.uncensored.prompt_profile").
+    pub key_path: String,
+    /// Why this setting is dormant.
+    pub reason: DormantReason,
+}
+
+/// Why a legacy setting is dormant (present but not activated).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DormantReason {
+    /// Parent section has `enabled = false`; child settings exist but are inactive.
+    DisabledParent,
+    /// Section exists in legacy but has no native destination mapping.
+    NoNativeDestination,
+}
+
+/// Report legacy settings that are present in the v1 file but will not be
+/// activated in the native config. These need an operator decision: keep the
+/// legacy source, migrate manually, or remove. Never activated automatically
+/// and never removed from the source file.
+///
+/// This is a read-only analysis — it does not modify any files.
+pub fn report_dormant_settings(legacy: &str) -> Result<Vec<DormantSetting>> {
+    let source: Table = toml::from_str(legacy)
+        .map_err(|_| anyhow::Error::msg("Invalid extensions.toml"))?;
+    let mut dormant = Vec::new();
+
+    for (section_name, section_value) in &source {
+        if section_name == "schema_version" {
+            continue;
+        }
+        let Some(section) = section_value.as_table() else {
+            continue;
+        };
+
+        // Check if the section has an explicit enabled=false parent switch.
+        let parent_disabled = section
+            .get("enabled")
+            .and_then(Value::as_bool)
+            .is_some_and(|e| !e);
+
+        if parent_disabled {
+            // All non-enabled keys in a disabled section are dormant.
+            for key in section.keys() {
+                if key == "enabled" {
+                    continue;
+                }
+                dormant.push(DormantSetting {
+                    key_path: format!("{section_name}.{key}"),
+                    reason: DormantReason::DisabledParent,
+                });
+            }
+            // Also report nested tables under a disabled parent.
+            for (key, value) in section {
+                if key == "enabled" {
+                    continue;
+                }
+                if let Some(nested) = value.as_table() {
+                    for nested_key in nested.keys() {
+                        if nested_key == "enabled" {
+                            continue;
+                        }
+                        dormant.push(DormantSetting {
+                            key_path: format!("{section_name}.{key}.{nested_key}"),
+                            reason: DormantReason::DisabledParent,
+                        });
+                    }
+                }
+            }
+        }
+    }
+
+    Ok(dormant)
 }
 
 #[cfg(test)]
@@ -322,5 +401,46 @@ mod tests {
         assert_eq!(parsed["learning"]["auto_start"].as_bool(), Some(true));
         // The legacy `enabled` key must not leak into the output.
         assert!(parsed["learning"].get("enabled").is_none());
+    }
+
+    #[test]
+    fn dormant_settings_reports_disabled_parent_keys() {
+        let legacy = "[models]\nenabled = false\ndefault_model = \"daily\"\n[models.uncensored]\nprompt_profile = \"strict\"\n";
+        let dormant = report_dormant_settings(legacy).unwrap();
+        let paths: Vec<&str> = dormant.iter().map(|d| d.key_path.as_str()).collect();
+        assert!(paths.contains(&"models.default_model"));
+        assert!(paths.contains(&"models.uncensored"));
+        assert!(paths.contains(&"models.uncensored.prompt_profile"));
+        assert!(dormant.iter().all(|d| d.reason == DormantReason::DisabledParent));
+    }
+
+    #[test]
+    fn dormant_settings_empty_for_enabled_sections() {
+        let legacy = "[models]\nenabled = true\ndefault_model = \"daily\"\n";
+        let dormant = report_dormant_settings(legacy).unwrap();
+        assert!(dormant.is_empty());
+    }
+
+    #[test]
+    fn dormant_settings_empty_for_empty_file() {
+        assert!(report_dormant_settings("").unwrap().is_empty());
+        assert!(report_dormant_settings("schema_version = 1\n").unwrap().is_empty());
+    }
+
+    #[test]
+    fn dormant_settings_skips_schema_version() {
+        let legacy = "schema_version = 1\n[learning]\nenabled = true\n";
+        let dormant = report_dormant_settings(legacy).unwrap();
+        assert!(dormant.is_empty());
+    }
+
+    #[test]
+    fn dormant_settings_reports_nested_under_disabled_parent() {
+        let legacy = "[learning]\nenabled = false\n[learning.rem]\ninterval_seconds = 900\nmax_input_tokens = 1500\n";
+        let dormant = report_dormant_settings(legacy).unwrap();
+        let paths: Vec<&str> = dormant.iter().map(|d| d.key_path.as_str()).collect();
+        assert!(paths.contains(&"learning.rem"));
+        assert!(paths.contains(&"learning.rem.interval_seconds"));
+        assert!(paths.contains(&"learning.rem.max_input_tokens"));
     }
 }
