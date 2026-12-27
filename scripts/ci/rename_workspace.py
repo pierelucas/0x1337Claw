@@ -44,7 +44,7 @@ SKIP_CONTENT_PATHS = ("vendor/", "target/", "LICENSE-", "NOTICE", "wit/", "scrip
 
 CONTENT_EXTENSIONS = {
     ".rs", ".toml", ".lock", ".md", ".yml", ".yaml", ".sh", ".py",
-    ".ts", ".tsx", ".json", ".nix", ".ftl", ".c", ".h", ".cpp",
+    ".ts", ".tsx", ".json", ".nix", ".ftl", ".c", ".h", ".cpp", ".tsv", ".example", ".ps1", ".bat", ".service", ".rc",
 }
 CONTENT_FILENAMES = {
     "Cargo.lock", "Cargo.toml", "Dockerfile", "Containerfile", "Makefile",
