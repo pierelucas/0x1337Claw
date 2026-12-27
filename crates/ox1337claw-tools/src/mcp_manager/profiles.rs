@@ -7,17 +7,23 @@
 use super::catalog::McpCatalog;
 use super::error::McpError;
 use ox1337claw_api::session_scope::SessionScope;
+use ox1337claw_infra::extensions_store::ExtensionsStore;
 use std::sync::Arc;
 
 /// Manages MCP preset activation state per session.
+///
+/// Activation state is persisted in the shared extensions store
+/// (`session_mcp_presets` table, migration 002) so selections survive
+/// restarts. Implements plan item 06.2.
 pub struct McpProfileManager {
     catalog: Arc<McpCatalog>,
+    store: Arc<ExtensionsStore>,
 }
 
 impl McpProfileManager {
     /// Create a new profile manager.
-    pub fn new(catalog: Arc<McpCatalog>) -> Self {
-        Self { catalog }
+    pub fn new(catalog: Arc<McpCatalog>, store: Arc<ExtensionsStore>) -> Self {
+        Self { catalog, store }
     }
 
     /// List all available presets with their approval status.
@@ -48,12 +54,14 @@ impl McpProfileManager {
             .collect()
     }
 
-    /// Activate a preset for a session.
+    /// Activate a preset for a session (persisted).
     ///
     /// Returns an error if the preset is not approved or doesn't exist.
+    /// The activation is persisted in the shared extensions store so it
+    /// survives restarts.
     pub fn activate_preset(
         &self,
-        _scope: &SessionScope,
+        scope: &SessionScope,
         preset_name: &str,
     ) -> Result<(), McpError> {
         let preset = self
@@ -65,21 +73,27 @@ impl McpProfileManager {
             return Err(McpError::NotApproved);
         }
 
-        // Persist activation state
-        // Note: In a full implementation, this would store in a session_mcp_presets
-        // table (migration 002). For now, we track activation in memory.
+        self.store
+            .activate_mcp_preset(scope, preset_name)
+            .map_err(|e| McpError::ActivationFailed(e.to_string()))?;
+
         Ok(())
     }
 
-    /// Deactivate a preset for a session.
+    /// Deactivate a preset for a session (persisted).
     pub fn deactivate_preset(
         &self,
-        _scope: &SessionScope,
+        scope: &SessionScope,
         preset_name: &str,
     ) -> Result<(), McpError> {
         if self.catalog.get_preset(preset_name).is_none() {
             return Err(McpError::PresetNotFound(preset_name.to_string()));
         }
+
+        self.store
+            .deactivate_mcp_preset(scope, preset_name)
+            .map_err(|e| McpError::ActivationFailed(e.to_string()))?;
+
         Ok(())
     }
 
@@ -198,10 +212,53 @@ mod tests {
         serde_json::from_str(json).unwrap()
     }
 
+    fn test_store() -> Arc<ExtensionsStore> {
+        let dir = std::env::temp_dir().join(format!("ox1337-mcp-test-{}", uuid::Uuid::new_v4()));
+        Arc::new(ExtensionsStore::open(&dir.join("test.sqlite3")).unwrap())
+    }
+
+    #[test]
+    fn activate_preset_persists_and_deactivate_removes() {
+        let catalog = Arc::new(test_catalog());
+        let store = test_store();
+        let manager = McpProfileManager::new(catalog, store.clone());
+        let scope = SessionScope::new("telegram", "chat1", "assistant");
+
+        // Initially not active
+        assert!(!store.is_mcp_preset_active(&scope, "test-server").unwrap());
+
+        // Activate — should persist
+        manager.activate_preset(&scope, "test-server").unwrap();
+        assert!(store.is_mcp_preset_active(&scope, "test-server").unwrap());
+        assert_eq!(
+            store.list_active_mcp_presets(&scope).unwrap(),
+            vec!["test-server".to_string()]
+        );
+
+        // Deactivate — should remove
+        manager.deactivate_preset(&scope, "test-server").unwrap();
+        assert!(!store.is_mcp_preset_active(&scope, "test-server").unwrap());
+        assert!(store.list_active_mcp_presets(&scope).unwrap().is_empty());
+    }
+
+    #[test]
+    fn activate_preset_is_idempotent() {
+        let catalog = Arc::new(test_catalog());
+        let store = test_store();
+        let manager = McpProfileManager::new(catalog, store.clone());
+        let scope = SessionScope::new("telegram", "chat1", "assistant");
+
+        manager.activate_preset(&scope, "test-server").unwrap();
+        let rev1 = store.activate_mcp_preset(&scope, "test-server").unwrap();
+        let rev2 = store.activate_mcp_preset(&scope, "test-server").unwrap();
+        assert!(rev2 > rev1, "revision should increment on re-activation");
+        assert_eq!(store.list_active_mcp_presets(&scope).unwrap().len(), 1);
+    }
+
     #[test]
     fn list_presets_returns_catalog_entries() {
         let catalog = Arc::new(test_catalog());
-        let manager = McpProfileManager::new(catalog);
+        let manager = McpProfileManager::new(catalog, test_store());
 
         let presets = manager.list_presets();
         assert_eq!(presets.len(), 1);
@@ -212,7 +269,7 @@ mod tests {
     #[test]
     fn activate_unknown_preset_fails() {
         let catalog = Arc::new(test_catalog());
-        let manager = McpProfileManager::new(catalog);
+        let manager = McpProfileManager::new(catalog, test_store());
         let scope = SessionScope::new("telegram", "chat1", "assistant");
 
         assert!(manager.activate_preset(&scope, "nonexistent").is_err());
@@ -221,7 +278,7 @@ mod tests {
     #[test]
     fn activate_profile_activates_all_presets() {
         let catalog = Arc::new(test_catalog());
-        let manager = McpProfileManager::new(catalog);
+        let manager = McpProfileManager::new(catalog, test_store());
         let scope = SessionScope::new("telegram", "chat1", "assistant");
 
         let activated = manager.activate_profile(&scope, "default").unwrap();
@@ -232,7 +289,7 @@ mod tests {
     #[test]
     fn to_server_config_converts_correctly() {
         let catalog = Arc::new(test_catalog());
-        let manager = McpProfileManager::new(catalog);
+        let manager = McpProfileManager::new(catalog, test_store());
 
         let config = manager.to_server_config("test-server").unwrap();
         assert_eq!(config.name, "test-server");

@@ -26,6 +26,9 @@ pub fn run_migrations(conn: &Connection) -> anyhow::Result<()> {
     if current_version < 1 {
         migration_001_session_model_overrides(conn)?;
     }
+    if current_version < 2 {
+        migration_002_session_mcp_presets(conn)?;
+    }
 
     Ok(())
 }
@@ -66,6 +69,42 @@ fn migration_001_session_model_overrides(conn: &Connection) -> anyhow::Result<()
     Ok(())
 }
 
+/// Migration 002: Create `session_mcp_presets` table.
+///
+/// Stores per-session MCP preset activation state keyed by canonical session
+/// scope. No credentials are stored — only preset names and activation state.
+/// Implements plan item 06.2: activate_preset/deactivate_preset must persist
+/// the selection instead of returning success without side effects.
+fn migration_002_session_mcp_presets(conn: &Connection) -> anyhow::Result<()> {
+    let tx = conn.unchecked_transaction()?;
+
+    tx.execute_batch(
+        "CREATE TABLE IF NOT EXISTS session_mcp_presets (
+            session_key TEXT NOT NULL,
+            preset_name TEXT NOT NULL,
+            channel TEXT NOT NULL,
+            chat_id TEXT NOT NULL,
+            agent_alias TEXT NOT NULL,
+            activated_at TEXT NOT NULL DEFAULT (datetime('now')),
+            revision INTEGER NOT NULL DEFAULT 1,
+            PRIMARY KEY (session_key, preset_name)
+        )",
+    )?;
+
+    tx.execute_batch(
+        "CREATE INDEX IF NOT EXISTS idx_session_mcp_presets_scope
+         ON session_mcp_presets(channel, chat_id, agent_alias)",
+    )?;
+
+    tx.execute(
+        "INSERT INTO _extensions_migrations (version) VALUES (2)",
+        [],
+    )?;
+
+    tx.commit()?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -81,7 +120,7 @@ mod tests {
                 row.get(0)
             })
             .unwrap();
-        assert_eq!(version, 1);
+        assert_eq!(version, 2);
     }
 
     #[test]
