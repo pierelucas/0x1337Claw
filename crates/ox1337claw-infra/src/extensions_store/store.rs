@@ -105,9 +105,56 @@ impl ExtensionsStore {
         .map_err(Into::into)
     }
 
+    /// Resolve channel/chat_id/agent_alias for persistence.
+    ///
+    /// Prefers the scope's authenticated context. When the scope was built
+    /// via `SessionScope::from_canonical_key` (blank metadata), falls back to
+    /// previously persisted metadata for the same session key. Rejects when
+    /// neither source can provide metadata (ambiguous ownership).
+    fn resolve_metadata(
+        conn: &Connection,
+        scope: &SessionScope,
+    ) -> anyhow::Result<(String, String, String)> {
+        if !scope.channel().is_empty()
+            && !scope.chat_id().is_empty()
+            && !scope.agent_alias().is_empty()
+        {
+            return Ok((
+                scope.channel().to_string(),
+                scope.chat_id().to_string(),
+                scope.agent_alias().to_string(),
+            ));
+        }
+
+        let key = scope.key();
+        let existing: Option<(String, String, String)> = conn
+            .query_row(
+                "SELECT channel, chat_id, agent_alias FROM session_model_overrides WHERE session_key = ?1",
+                [key],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+            )
+            .optional()?;
+
+        match existing {
+            Some((ch, ci, aa)) if !ch.is_empty() && !ci.is_empty() && !aa.is_empty() => {
+                Ok((ch, ci, aa))
+            }
+            _ => Err(anyhow::anyhow!(
+                "ambiguous session ownership: scope metadata is blank and no prior \
+                 row exists for session_key '{key}'. Provide authenticated channel, \
+                 chat_id and agent_alias via SessionScope::new()."
+            )),
+        }
+    }
+
     /// Set or clear the model override for a session.
     ///
     /// Uses an atomic upsert. Returns the new revision number.
+    ///
+    /// Rejects scopes with blank channel/chat_id/agent_alias metadata unless
+    /// a prior row for the same session_key already carries metadata (in which
+    /// case the existing metadata is preserved). This prevents persisting
+    /// ambiguous ownership from `SessionScope::from_canonical_key` callers.
     pub fn set_override(
         &self,
         scope: &SessionScope,
@@ -117,6 +164,7 @@ impl ExtensionsStore {
     ) -> anyhow::Result<i64> {
         let conn = self.conn.lock().unwrap_or_else(|e| e.into_inner());
         let key = scope.key();
+        let (channel, chat_id, agent_alias) = Self::resolve_metadata(&conn, scope)?;
 
         // Get current revision for optimistic concurrency
         let current_rev: i64 = conn
@@ -143,9 +191,9 @@ impl ExtensionsStore {
                 revision = excluded.revision",
             rusqlite::params![
                 key,
-                scope.channel(),
-                scope.chat_id(),
-                scope.agent_alias(),
+                channel,
+                chat_id,
+                agent_alias,
                 model_ref,
                 if uncensored_enabled { 1 } else { 0 },
                 previous_model_ref,
@@ -177,6 +225,7 @@ impl ExtensionsStore {
     ) -> anyhow::Result<i64> {
         let conn = self.conn.lock().unwrap_or_else(|e| e.into_inner());
         let key = scope.key();
+        let (channel, chat_id, agent_alias) = Self::resolve_metadata(&conn, scope)?;
 
         // Get current state
         let current: Option<(Option<String>, i64)> = conn
@@ -205,9 +254,9 @@ impl ExtensionsStore {
                 revision = excluded.revision",
             rusqlite::params![
                 key,
-                scope.channel(),
-                scope.chat_id(),
-                scope.agent_alias(),
+                channel,
+                chat_id,
+                agent_alias,
                 current_model,
                 if enabled { 1 } else { 0 },
                 previous,
@@ -323,5 +372,50 @@ mod tests {
 
         assert_eq!(o1.selected_model_ref, Some("daily".to_string()));
         assert_eq!(o2.selected_model_ref, Some("code".to_string()));
+    }
+
+    #[test]
+    fn rejects_blank_metadata_without_prior_row() {
+        let store = temp_store();
+        let scope = SessionScope::from_canonical_key("telegram_chat1_assistant");
+
+        // from_canonical_key leaves metadata blank; no prior row exists
+        let result = store.set_override(&scope, Some("daily"), false, None);
+        assert!(result.is_err());
+        assert!(result.unwrap_err().to_string().contains("ambiguous session ownership"));
+    }
+
+    #[test]
+    fn preserves_existing_metadata_when_scope_is_blank() {
+        let store = temp_store();
+        let full_scope = SessionScope::new("telegram", "chat1", "assistant");
+
+        // First write with full metadata
+        store.set_override(&full_scope, Some("daily"), false, None).unwrap();
+
+        // Second write with blank metadata (from_canonical_key) — should
+        // preserve the existing metadata, not overwrite with blanks
+        let blank_scope = SessionScope::from_canonical_key(full_scope.key());
+        store.set_override(&blank_scope, Some("code"), false, None).unwrap();
+
+        let override_ = store.get_override(&full_scope).unwrap().unwrap();
+        assert_eq!(override_.selected_model_ref, Some("code".to_string()));
+        assert_eq!(override_.channel, "telegram");
+        assert_eq!(override_.chat_id, "chat1");
+        assert_eq!(override_.agent_alias, "assistant");
+    }
+
+    #[test]
+    fn full_metadata_scope_always_succeeds() {
+        let store = temp_store();
+        let scope = SessionScope::new("discord", "guild123", "helper");
+
+        let rev = store.set_override(&scope, Some("daily"), false, None).unwrap();
+        assert_eq!(rev, 1);
+
+        let override_ = store.get_override(&scope).unwrap().unwrap();
+        assert_eq!(override_.channel, "discord");
+        assert_eq!(override_.chat_id, "guild123");
+        assert_eq!(override_.agent_alias, "helper");
     }
 }
