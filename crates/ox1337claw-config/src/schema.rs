@@ -28097,6 +28097,34 @@ impl Config {
                 );
             }
 
+            // Detect a legacy customizations/extensions.toml alongside the
+            // config file. When present, its settings are NOT active — they
+            // require an explicit `ox1337claw config migrate --extensions`.
+            // Surface this as a startup warning so the operator knows a
+            // migration decision is pending (plan item 03.4).
+            let legacy_extensions_path = config_path
+                .parent()
+                .map(|p| p.join("customizations").join("extensions.toml"));
+            if let Some(legacy_path) = legacy_extensions_path
+                && legacy_path.is_file()
+            {
+                ::ox1337claw_log::record!(
+                    WARN,
+                    ::ox1337claw_log::Event::new(module_path!(), ::ox1337claw_log::Action::Note)
+                        .with_outcome(::ox1337claw_log::EventOutcome::Unknown)
+                        .with_attrs(::serde_json::json!({
+                            "legacy_path": legacy_path.display().to_string(),
+                        })),
+                    &format!(
+                        "Legacy settings file at {} exists but is NOT active. \
+                         Run `ox1337claw config migrate --extensions` to import \
+                         them into native settings, or remove the file if the \
+                         settings are no longer needed.",
+                        legacy_path.display()
+                    )
+                );
+            }
+
             // Ensure the built-in default auto_approve entries are always
             // present on a `risk_profiles.default` entry that already
             // exists (typically post-V1/V2→V3 migration). When a user
