@@ -139,11 +139,11 @@ impl ExtensionsStore {
             Some((ch, ci, aa)) if !ch.is_empty() && !ci.is_empty() && !aa.is_empty() => {
                 Ok((ch, ci, aa))
             }
-            _ => Err(anyhow::anyhow!(
+            _ => Err(anyhow::Error::msg(format!(
                 "ambiguous session ownership: scope metadata is blank and no prior \
                  row exists for session_key '{key}'. Provide authenticated channel, \
                  chat_id and agent_alias via SessionScope::new()."
-            )),
+            ))),
         }
     }
 
