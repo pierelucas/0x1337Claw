@@ -202,6 +202,7 @@
   - [Testing](./contributing/testing.md)
   - [User-boundary proof](./contributing/user-boundary-proof.md)
   - [Agent-policy parity](./contributing/agent-policy-parity-harness.md)
+  - [Agent-runtime feature audit](./contributing/agent-runtime-feature-audit.md)
   - [PR review protocol](./contributing/pr-review-protocol.md)
   - [Contributor License Agreement](./contributing/cla.md)
 - [Maintainers](./maintainers/index.md)
