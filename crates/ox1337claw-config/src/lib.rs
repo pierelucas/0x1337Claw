@@ -11,7 +11,7 @@ pub mod cost;
 pub mod cron_delivery;
 pub mod domain_matcher;
 pub mod env_overrides;
-pub mod extension_settings;
+pub mod native_settings;
 pub mod field_visibility;
 pub mod goal;
 pub mod helpers;

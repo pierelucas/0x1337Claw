@@ -11,7 +11,7 @@ use super::storage::LearningStore;
 use super::utility_client::UtilityClient;
 use std::sync::Arc;
 use tokio::sync::RwLock;
-use ox1337claw_config::extension_settings::LearningConfig;
+use ox1337claw_config::native_settings::LearningConfig;
 
 /// Coordinator state.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

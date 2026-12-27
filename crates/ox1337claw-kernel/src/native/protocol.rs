@@ -24,8 +24,8 @@ pub struct ExtensionCommandContext {
     pub args: String,
     /// Whether this is a private (1:1) chat.
     pub is_private_chat: bool,
-    pub uncensored: ox1337claw_config::extension_settings::UncensoredConfig,
-    pub memory: ox1337claw_config::extension_settings::MemoryConfig,
+    pub uncensored: ox1337claw_config::native_settings::UncensoredConfig,
+    pub memory: ox1337claw_config::native_settings::MemoryConfig,
 }
 
 pub trait ExtensionCommandHandler: Send + Sync {

@@ -325,7 +325,7 @@ mod tests {
             agent_alias: "assistant".to_string(),
             args: args.to_string(),
             is_private_chat: is_private,
-            uncensored: ox1337claw_config::extension_settings::UncensoredConfig {
+            uncensored: ox1337claw_config::native_settings::UncensoredConfig {
                 enabled: true,
                 private_chats_only: true,
                 ..Default::default()
