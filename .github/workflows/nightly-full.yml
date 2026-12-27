@@ -1,0 +1,63 @@
+name: Nightly Full Test
+on:
+  schedule:
+    - cron: '0 3 * * *'  # 03:00 UTC daily
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: stable
+      - name: Cache
+        uses: actions/cache@0400d5f644dc74513175e3cd8d07132dd4860809
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target/debug
+          key: nightly-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            nightly-${{ runner.os }}-
+      - name: cargo test --workspace
+        run: cargo test --locked --workspace --all-targets
+        env:
+          CARGO_BUILD_JOBS: 4
+          RUST_TEST_THREADS: 4
+
+  clippy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: stable
+          components: clippy
+      - name: Cache
+        uses: actions/cache@0400d5f644dc74513175e3cd8d07132dd4860809
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target/debug
+          key: nightly-clippy-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            nightly-clippy-${{ runner.os }}-
+      - name: cargo clippy --all-targets
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+        env:
+          CARGO_BUILD_JOBS: 4
