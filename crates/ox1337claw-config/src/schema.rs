@@ -831,7 +831,7 @@ pub struct Config {
     #[serde(default)]
     #[nested]
     #[group = "Agent"]
-    pub learning: crate::extension_settings::LearningConfig,
+    pub learning: crate::native_settings::LearningConfig,
 
     /// Model registry alias defaults and uncensored mode (`[model_registry]`).
     /// Consolidated from the former separate extensions.toml (R2). Distinct
@@ -839,7 +839,7 @@ pub struct Config {
     #[serde(default)]
     #[nested]
     #[group = "Foundation"]
-    pub model_registry: crate::extension_settings::ModelsConfig,
+    pub model_registry: crate::native_settings::ModelsConfig,
 
     /// MCP preset catalog settings (`[mcp_presets]`). Consolidated from the
     /// former separate extensions.toml (R2). Distinct from the native `[mcp]`
@@ -847,7 +847,7 @@ pub struct Config {
     #[serde(default)]
     #[nested]
     #[group = "Integrations"]
-    pub mcp_presets: crate::extension_settings::McpConfig,
+    pub mcp_presets: crate::native_settings::McpConfig,
 
     /// Adaptive-memory extraction settings (`[adaptive_memory]`). Consolidated
     /// from the former separate extensions.toml (R2). Distinct from the native
@@ -855,7 +855,7 @@ pub struct Config {
     #[serde(default)]
     #[nested]
     #[group = "Agent"]
-    pub adaptive_memory: crate::extension_settings::MemoryConfig,
+    pub adaptive_memory: crate::native_settings::MemoryConfig,
 }
 
 /// Multi-client workspace isolation configuration.
@@ -25897,10 +25897,10 @@ impl Default for Config {
             sop: SopConfig::default(),
             shell_tool: ShellToolConfig::default(),
             escalation: EscalationConfig::default(),
-            learning: crate::extension_settings::LearningConfig::default(),
-            model_registry: crate::extension_settings::ModelsConfig::default(),
-            mcp_presets: crate::extension_settings::McpConfig::default(),
-            adaptive_memory: crate::extension_settings::MemoryConfig::default(),
+            learning: crate::native_settings::LearningConfig::default(),
+            model_registry: crate::native_settings::ModelsConfig::default(),
+            mcp_presets: crate::native_settings::McpConfig::default(),
+            adaptive_memory: crate::native_settings::MemoryConfig::default(),
         }
     }
 }
@@ -43904,10 +43904,10 @@ auto_save = true
             sop: SopConfig::default(),
             shell_tool: ShellToolConfig::default(),
             escalation: EscalationConfig::default(),
-            learning: crate::extension_settings::LearningConfig::default(),
-            model_registry: crate::extension_settings::ModelsConfig::default(),
-            mcp_presets: crate::extension_settings::McpConfig::default(),
-            adaptive_memory: crate::extension_settings::MemoryConfig::default(),
+            learning: crate::native_settings::LearningConfig::default(),
+            model_registry: crate::native_settings::ModelsConfig::default(),
+            mcp_presets: crate::native_settings::McpConfig::default(),
+            adaptive_memory: crate::native_settings::MemoryConfig::default(),
             env_overridden_paths: std::collections::HashSet::new(),
             pre_override_snapshots: std::collections::HashMap::new(),
             onepassword_reference_snapshots: std::collections::HashMap::new(),
@@ -45988,10 +45988,10 @@ default_temperature = 0.7
             sop: SopConfig::default(),
             shell_tool: ShellToolConfig::default(),
             escalation: EscalationConfig::default(),
-            learning: crate::extension_settings::LearningConfig::default(),
-            model_registry: crate::extension_settings::ModelsConfig::default(),
-            mcp_presets: crate::extension_settings::McpConfig::default(),
-            adaptive_memory: crate::extension_settings::MemoryConfig::default(),
+            learning: crate::native_settings::LearningConfig::default(),
+            model_registry: crate::native_settings::ModelsConfig::default(),
+            mcp_presets: crate::native_settings::McpConfig::default(),
+            adaptive_memory: crate::native_settings::MemoryConfig::default(),
             env_overridden_paths: std::collections::HashSet::new(),
             pre_override_snapshots: std::collections::HashMap::new(),
             onepassword_reference_snapshots: std::collections::HashMap::new(),

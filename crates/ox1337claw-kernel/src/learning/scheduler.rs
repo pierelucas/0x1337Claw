@@ -15,7 +15,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use tokio::sync::RwLock;
 use tokio::task::JoinHandle;
-use ox1337claw_config::extension_settings::LearningConfig;
+use ox1337claw_config::native_settings::LearningConfig;
 
 /// Foreground admission latency tracker.
 ///

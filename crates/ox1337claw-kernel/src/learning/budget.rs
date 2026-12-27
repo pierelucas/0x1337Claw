@@ -5,7 +5,7 @@
 
 use super::error::LearningError;
 use std::sync::{Arc, Mutex};
-use ox1337claw_config::extension_settings::LearningConfig;
+use ox1337claw_config::native_settings::LearningConfig;
 
 /// Budget usage snapshot.
 #[derive(Debug, Clone, Default)]
@@ -172,7 +172,7 @@ impl LearningBudget {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ox1337claw_config::extension_settings::LearningConfig;
+    use ox1337claw_config::native_settings::LearningConfig;
 
     fn test_budget() -> LearningBudget {
         let config = Arc::new(LearningConfig {

@@ -2,7 +2,7 @@
 
 use super::error::RegistryError;
 use std::collections::HashMap;
-use ox1337claw_config::extension_settings::is_reserved_name;
+use ox1337claw_config::native_settings::is_reserved_name;
 use ox1337claw_config::schema::Config;
 
 /// A resolved model target: provider profile reference + model ID.
