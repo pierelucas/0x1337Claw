@@ -871,6 +871,20 @@ issues are closed.
   (plan item 02.3 — resolve at decision boundary from live config). Route
   resolution reconciliation (plan item 02.6) not yet done. Next: step 03.
 
+### Step 02 follow-up — PR #18, PR #19 (2026-12-27)
+
+- **PR #18** (merged `35682ea8d`): plan item 02.3 partial — `LearningCoordinator`
+  now owns the canonical `Arc<LearningConfig>` shared with budget and scheduler
+  via `Arc::clone`, eliminating per-component policy clones. Runtime config
+  reload (rebuild clients on generation change) still open.
+- **PR #19** (branch `fix/route-reconciliation`): plan item 02.5 — `set_override`
+  and `set_uncensored` now validate scope metadata via `resolve_metadata()`:
+  prefers authenticated context, falls back to persisted metadata, rejects
+  ambiguous ownership. 3 new tests green. Plan item 02.4 — feature audit
+  documented in `docs/book/src/contributing/agent-runtime-feature-audit.md`:
+  minimal build is a safe kernel-only utility build, all agent profiles
+  include agent-runtime, no code changes required.
+
 ### Step 03 — `fix/native-settings-import` — commit `0a5b1dfe4` (2026-12-26)
 
 - **Revision:** base `e5364c601` (step 02), branch `fix/native-settings-import`.
