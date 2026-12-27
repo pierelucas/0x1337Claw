@@ -120,8 +120,11 @@ async fn build(config: &Config, root: PathBuf) -> anyhow::Result<Services> {
     } else {
         McpCatalog::default()
     };
-    let presets = Some(Arc::new(McpProfileManager::new(Arc::new(catalog))));
     let store = Arc::new(ExtensionsStore::open_from_data_dir(&config.data_dir)?);
+    let presets = Some(Arc::new(McpProfileManager::new(
+        Arc::new(catalog),
+        store.clone(),
+    )));
     let memory = Arc::new(AdaptiveMemoryStore::open(store.path())?);
     let jobs = Arc::new(LearningStore::open(store.path())?);
     let policy = &config.learning;

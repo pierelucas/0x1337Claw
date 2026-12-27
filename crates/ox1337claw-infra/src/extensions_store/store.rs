@@ -294,6 +294,96 @@ impl ExtensionsStore {
 
         rows.collect::<Result<Vec<_>, _>>().map_err(Into::into)
     }
+
+    /// Activate an MCP preset for a session (persisted).
+    ///
+    /// Idempotent: re-activating an already-active preset bumps the revision.
+    /// Uses `resolve_metadata` to ensure authenticated scope metadata.
+    pub fn activate_mcp_preset(
+        &self,
+        scope: &SessionScope,
+        preset_name: &str,
+    ) -> anyhow::Result<i64> {
+        let conn = self.conn.lock().unwrap_or_else(|e| e.into_inner());
+        let key = scope.key();
+        let (channel, chat_id, agent_alias) = Self::resolve_metadata(&conn, scope)?;
+
+        let current_rev: i64 = conn
+            .query_row(
+                "SELECT revision FROM session_mcp_presets WHERE session_key = ?1 AND preset_name = ?2",
+                rusqlite::params![key, preset_name],
+                |row| row.get(0),
+            )
+            .optional()?
+            .unwrap_or(0);
+
+        let new_rev = current_rev + 1;
+
+        conn.execute(
+            "INSERT INTO session_mcp_presets
+             (session_key, preset_name, channel, chat_id, agent_alias, activated_at, revision)
+             VALUES (?1, ?2, ?3, ?4, ?5, datetime('now'), ?6)
+             ON CONFLICT(session_key, preset_name) DO UPDATE SET
+                activated_at = datetime('now'),
+                revision = excluded.revision",
+            rusqlite::params![key, preset_name, channel, chat_id, agent_alias, new_rev],
+        )?;
+
+        Ok(new_rev)
+    }
+
+    /// Deactivate an MCP preset for a session (persisted).
+    ///
+    /// Returns true if a row was removed, false if the preset was not active.
+    pub fn deactivate_mcp_preset(
+        &self,
+        scope: &SessionScope,
+        preset_name: &str,
+    ) -> anyhow::Result<bool> {
+        let conn = self.conn.lock().unwrap_or_else(|e| e.into_inner());
+        let key = scope.key();
+
+        let changed = conn.execute(
+            "DELETE FROM session_mcp_presets WHERE session_key = ?1 AND preset_name = ?2",
+            rusqlite::params![key, preset_name],
+        )?;
+
+        Ok(changed > 0)
+    }
+
+    /// Check whether an MCP preset is active for a session.
+    pub fn is_mcp_preset_active(
+        &self,
+        scope: &SessionScope,
+        preset_name: &str,
+    ) -> anyhow::Result<bool> {
+        let conn = self.conn.lock().unwrap_or_else(|e| e.into_inner());
+        let key = scope.key();
+
+        let count: i64 = conn.query_row(
+            "SELECT COUNT(*) FROM session_mcp_presets WHERE session_key = ?1 AND preset_name = ?2",
+            rusqlite::params![key, preset_name],
+            |row| row.get(0),
+        )?;
+
+        Ok(count > 0)
+    }
+
+    /// List all active MCP presets for a session.
+    pub fn list_active_mcp_presets(
+        &self,
+        scope: &SessionScope,
+    ) -> anyhow::Result<Vec<String>> {
+        let conn = self.conn.lock().unwrap_or_else(|e| e.into_inner());
+        let key = scope.key();
+
+        let mut stmt = conn.prepare(
+            "SELECT preset_name FROM session_mcp_presets WHERE session_key = ?1 ORDER BY activated_at",
+        )?;
+
+        let rows = stmt.query_map(rusqlite::params![key], |row| row.get::<_, String>(0))?;
+        rows.collect::<Result<Vec<_>, _>>().map_err(Into::into)
+    }
 }
 
 #[cfg(test)]
