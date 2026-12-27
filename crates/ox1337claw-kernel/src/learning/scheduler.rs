@@ -77,7 +77,7 @@ impl AdmissionLatencyTracker {
 
 /// Scheduler state shared across tasks.
 struct SchedulerInner {
-    config: LearningConfig,
+    config: Arc<LearningConfig>,
     store: Arc<LearningStore>,
     budget: Arc<LearningBudget>,
     deep_window: DeepWindow,
@@ -105,7 +105,7 @@ pub struct LearningScheduler {
 impl LearningScheduler {
     /// Create a new scheduler.
     pub fn new(
-        config: LearningConfig,
+        config: Arc<LearningConfig>,
         store: Arc<LearningStore>,
         budget: Arc<LearningBudget>,
     ) -> Self {
@@ -114,7 +114,7 @@ impl LearningScheduler {
 
     /// Create a new scheduler with an optional utility model client.
     pub fn with_utility_client(
-        config: LearningConfig,
+        config: Arc<LearningConfig>,
         store: Arc<LearningStore>,
         budget: Arc<LearningBudget>,
         utility_client: Option<Arc<UtilityClient>>,
@@ -583,12 +583,12 @@ mod tests {
     fn test_scheduler() -> LearningScheduler {
         let dir = std::env::temp_dir().join(format!("ox1337-sched-test-{}", uuid::Uuid::new_v4()));
         let store = Arc::new(LearningStore::open(&dir.join("test.sqlite3")).unwrap());
-        let config = LearningConfig {
+        let config = Arc::new(LearningConfig {
             auto_start: true,
             idle_after_seconds: 0, // Always idle for testing
             ..Default::default()
-        };
-        let budget = Arc::new(LearningBudget::new(config.clone()));
+        });
+        let budget = Arc::new(LearningBudget::new(Arc::clone(&config)));
         LearningScheduler::new(config, store, budget)
     }
 
