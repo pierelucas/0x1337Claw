@@ -900,6 +900,20 @@ issues are closed.
   file acceptance, idempotency, comment preservation.
 - **Behavior:** stricter import — typos in legacy files are now caught with
   their full key path instead of being silently carried forward.
-- **Remaining:** module rename `extension_settings` → `native_settings`,
-  dry-run audit of `migrate_file_with_import`, dormant-settings reporting,
-  startup migration-requirement visibility. Next: step 04.
+- **Remaining:** startup migration-requirement visibility (03.4). Next: step 04.
+
+### Step 03 follow-up — PR #20, #22, #25 (2026-12-27)
+
+- **PR #20** (merged `31ea9a3be`): plan item 03.1 — module renamed
+  `extension_settings` → `native_settings` across all 8 importing files.
+  Pure mechanical rename, `cargo check` green.
+- **PR #22** (merged `1aa618936`): plan item 03.3 audit — documented in
+  `docs/book/src/contributing/migrate-dry-run-audit.md`. Finding:
+  `migrate_file_with_import` is internally dry-run safe, but
+  `Config::load_or_init()` has side effects (directory creation, V2→V3
+  filesystem migration) before the dry-run check is reached. Fix requires
+  early-dispatch before config loading — not yet implemented.
+- **PR #25** (merged `fd9e39a7e`): plan item 03.2 — added
+  `report_dormant_settings()` for read-only analysis of legacy v1 files.
+  Reports settings under disabled parent sections. 16/16 native_import
+  tests green (5 new).
