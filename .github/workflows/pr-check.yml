@@ -55,6 +55,10 @@ jobs:
           CARGO_BUILD_JOBS: 4
 
   clippy:
+    # Advisory: the workspace has pre-existing clippy warnings that predate
+    # this workflow. Strict -D warnings enforcement happens in ci.yml on
+    # master. Here we surface diagnostics without blocking PRs.
+    continue-on-error: true
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
